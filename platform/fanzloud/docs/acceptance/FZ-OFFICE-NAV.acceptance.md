@@ -133,3 +133,46 @@ grant source binding. Installing changed source may make an old unused grant fai
 `remote_grant_source_changed`, as designed. This change neither migrates/recreates
 grants nor retries them; T29 and all consumed authorizations remain untouched.
 No private installation or grant was changed during this test.
+
+## Compiled runtime verification and handoff
+
+2026-11-29, base `b46939f5ca66dffb7db0210a38749ad063c2352d`.
+The [browser runner instructions](../../acceptance/README.md#office-navigation-browser-check)
+reproduce the same navigation using compiled Fanzloud and existing Office HTTP.
+The previous PR1071/1072 evidence remains the feature baseline.
+
+| Check | Result |
+| --- | --- |
+| R01 | Locked offline Rust 1.97.1 build passed. Chromium 153.0.8010.12, Node 24.18.0 and Python 3.12.3 passed first-open, source-tab login, hash-verified download, refresh, expiration, unavailable upstream and return. Five embedded assets and Rust security headers matched the checks. Browser observed 12 Fanzloud GETs, 22 Office GETs and the synthetic AP server saw two session GETs. Zero POSTs or provider launches. Office's stored synthetic records were checked for unchanged bytes and modification times. |
+| R02 | The original static fixture mode passed the same journey. Both positive runs exited cleanly and left their scratch parent empty. A fast-exit binary and a fake DevTools endpoint that closes the connection failed explicitly, emitted no success receipt, and left scratch empty. |
+| R03 | 65 focused Node tests, syntax, changed links, staged whitespace and repository indexes passed (55 project contracts, 9 navigation indexes). Independent review and delivery gates are recorded with the PR. |
+
+The Rust run used binary SHA-256
+`41037cd1f88df93227a4ea6e8fe13a530dde6d4f2c470b6be52aa26f9fcd6d14`.
+Driver SHA-256
+`4d9b58cc067452cfb25c73378fd478c3d5eda54237e1c07f55d83c954243381c`
+and launcher SHA-256
+`b60df2085cccb99191c5d8f9f3b0f664e3a4cd1ec603a706cfab02742f89d209`
+are in both final receipts. The test setup uses a caller-built binary and compares
+served assets to the checkout before starting Chromium. AP and Office data are
+synthetic. The local listener and subprocess state are temporary.
+
+First runs reached the browser assertions but left Chromium singleton sockets
+outside the owned scratch directory. Moving browser temporaries under that
+directory exposed Chromium's Unix socket path limit with a long test parent.
+Shortening the scratch path and shutting Chromium down cleanly resolved both
+issues. The independent review identified unbounded debugger waits. Connection
+and command deadlines now fail the test and run cleanup on debugger disconnect.
+The final run used fresh output directories, retaining the historic receipt.
+Fresh-context review accepted the final driver and verified receipt hashes, GET-only
+traffic, cleanup and failed-start evidence. The initial index check lacked OpenCC. The retry with the same pinned checker
+dependency as hosted CI passed.
+
+Resume navigation work by identifying the browser machine with the owner's
+Office installation and checking its running Office port and compatible
+Fanzloud version. Then use the original Office login in its own tab and verify
+one existing result and download. Record the source versions, read and write
+counts and resulting file-integrity outcome without private result contents.
+Private HTTPS trust and owner data remain pending. For the separate original
+FN07 journey, resume from the [M3-U owner handoff](M3-owner-operation.md) and the
+[current task board](../tasks/BOARD.md).

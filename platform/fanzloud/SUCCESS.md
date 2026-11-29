@@ -692,3 +692,11 @@ restore/server test or FN07 pass. [Evidence/remaining recovery steps](docs/accep
 Independent review found trailing-tar-content validation incomplete. Added three negative
 subcases and full zero-padding verification; final17tests and the actual retained snapshot
 pass. Review correction and original16-test checkpoint remain in the acceptance history.
+
+### Office navigation runtime check
+
+The [navigation task](docs/tasks/FZ-OFFICE-NAV.task.md#publish-the-real-rust-browser-check)
+packages the local Chromium check against the compiled Fanzloud Rust binary
+and existing Office reader. Acceptance covers both the original fixture mode and
+the compiled route, unchanged synthetic Office records, and process cleanup.
+Private installation and FN07 require their own evidence.

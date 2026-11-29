@@ -59,3 +59,31 @@ These checks do not establish a browser pass. The browser/container launch and i
 cleanup receipt are required separately. Live AC-04 still needs the exact official CLI and
 all SPEC-T007 operator prerequisites on the same production source; this fake harness does
 not discover credentials or submit live work.
+
+## Office navigation browser check
+
+From the repository root, build the Fanzloud binary from the checkout you want
+to verify. Use an existing Chromium installation in an isolated test environment,
+Node 24, Python 3 and a short temporary path for Chromium's Unix socket.
+
+```sh
+(cd platform/fanzloud && cargo +1.97.1 build --locked -p codebox-control-plane)
+nav_output=$(mktemp -d /tmp/fz-nav.XXXXXX)
+NAV_EVIDENCE_DIR="$nav_output" \
+NAV_FANZLOUD_BIN="$PWD/platform/fanzloud/target/debug/codebox-control-plane" \
+NAV_CHROMIUM_EXECUTABLE=/path/to/chromium \
+timeout 90 node platform/fanzloud/acceptance/office-navigation-browser.mjs
+```
+
+This mode launches the compiled gateway and Office on loopback, compares all five
+embedded Fanzloud assets and security headers against the checkout, and answers
+the gateway's session lookup with a synthetic AP response. Office reads synthetic
+saved runs in the test directory. The driver checks the result-view flow in
+Chromium and writes `browser.json` only after cleanup. The receipt identifies
+the mode, hashes, and request and cleanup evidence. If using a custom Cargo
+target directory, point `NAV_FANZLOUD_BIN` at that build's binary.
+
+Omit `NAV_FANZLOUD_BIN` and use a fresh `NAV_EVIDENCE_DIR` to exercise the original
+static Fanzloud fixture with actual Office HTTP. Both modes use plain HTTP
+loopback. Private HTTPS installation, private data, and FN07 require separate
+verification. [Acceptance and handoff](../docs/acceptance/FZ-OFFICE-NAV.acceptance.md#compiled-runtime-verification-and-handoff).

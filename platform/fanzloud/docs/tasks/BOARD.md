@@ -509,3 +509,13 @@ required by the existing recovery proposal. No original service/credential/inten
 change, worker/provider/VM, release or deployment occurred. Original M3-U/FN07/fullM3,
 mainline incomplete and usable_tag none remain unchanged; logical data recovery and
 current UI/TLS/owner-operation readiness are not claimed by tool delivery.
+
+## FZ-OFFICE-NAV runtime verification
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| FZ-NAV-R01 | Compile and exercise the Rust browser route | R01 | in_progress | 2026-11-29T11:07:02Z | | 2026-11-29T11:12:54Z |
+| FZ-NAV-R02 | Preserve fixture and failure cleanup | R02 | in_progress | 2026-11-29T11:07:02Z | | 2026-11-29T11:12:54Z |
+| FZ-NAV-R03 | Review, delivery and continuation pointer | R03 | in_progress | 2026-11-29T11:07:02Z | | 2026-11-29T11:12:54Z |
+
+[Scope and checks](FZ-OFFICE-NAV.task.md#publish-the-real-rust-browser-check).

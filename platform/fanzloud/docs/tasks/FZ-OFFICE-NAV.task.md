@@ -152,3 +152,23 @@ T29/PR1056 plus its closeout PR1066. Their owners completed those independently;
 this task did not execute them. Normal merge preserves both appended boards and
 all T049 tests; earlier draft/block status is historical. Rerun navigation browser
 and combined Fanzloud tests on the integrated source before publication.
+
+## Publish the real Rust browser check
+
+Owner requested PR delivery and a continuation pointer on 2026-11-29. Baseline
+`b46939f5`. Keep the existing navigation feature and its historical receipt.
+Package the previously local check so an operator can run the same browser
+journey against a caller-built Fanzloud isolated binary and real Office HTTP.
+
+| Check | Verification |
+| --- | --- |
+| R01 | The optional mode serves production Rust assets and headers on loopback, uses a temporary store, and forwards only a synthetic AP session read. Run Chromium through first-open, source login, refresh, verified download, denial and recovery. |
+| R02 | Keep the original fixture mode working. Both modes report their evidence scope, stop all owned processes on startup or test failure, and leave stored synthetic Office sources unchanged with no provider launch. Check an invalid binary and repeat the original fixture run. |
+| R03 | Publish how to reproduce the check and where to resume private acceptance. Run focused regression, repository checks, independent review and required CI, then merge and read back. |
+
+Writable paths: the existing browser driver, a test-only Rust launcher next
+to it, acceptance README, this task, navigation acceptance, Fanzloud SUCCESS
+and BOARD. Evidence for the new runs is summarized in acceptance. Use a
+fresh output directory for screenshots and receipts. Rollback reverts this
+verification tooling. SSH and firewall observations stay in the private
+working record. Owner HTTPS, actual private results and FN07 remain open.

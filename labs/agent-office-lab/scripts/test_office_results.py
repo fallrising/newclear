@@ -44,6 +44,28 @@ class OfficeResultsTest(unittest.TestCase):
     def read(self):
         return results.catalog([self.root])['runs']
 
+    def test_cursor_cancel_requires_native_exit_cleanup_and_deadline(self):
+        run, report = self.make_run('cursor')
+        report.update(status='cancelled', model_inference_verified=False, remaining_owned_processes=0,
+                      cancel_cleanup_duration_ms=10000)
+        report['office'].update(status='cancelled', native_cancel_verified=True)
+        for change, native_change, expected in [
+            ({}, {}, 'cancelled'),
+            ({'cancel_cleanup_duration_ms': 10001}, {}, 'unverified'),
+            ({'remaining_owned_processes': 1}, {}, 'unverified'),
+            ({'copied_credentials_removed': False}, {}, 'unverified'),
+            ({'cleanup_errors': ['timeout']}, {}, 'unverified'),
+            ({}, {'native_cancel_verified': False}, 'unverified'),
+            ({}, {'model': 'unknown'}, 'unverified'),
+        ]:
+            with self.subTest(change=change, native_change=native_change):
+                current = dict(report, **change)
+                current['office'] = dict(report['office'], **native_change)
+                (run / 'result.json').write_text(json.dumps(current))
+                row = self.read()[0]
+                self.assertEqual(row['status'], expected)
+                self.assertEqual(row['artifact']['status'], 'unavailable')
+
     def test_pi_resume_never_claims_task_completion_and_requires_history_and_cleanup(self):
         run,report=self.make_run('pi');(run/'workspace/result.json').unlink()
         report.update(status='stopped',model_inference_verified=False,resume_check={'source':'loopback','http_status':429},

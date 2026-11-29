@@ -326,6 +326,15 @@ def _normalize(run_fd, run_id):
     reported = report.get('status')
     if reported == 'failed':
         row.update(status='failed', reason='runner_reported_failure')
+    elif reported == 'cancelled' and provider == 'cursor':
+        duration = report.get('cancel_cleanup_duration_ms')
+        verified = (office.get('provider') == 'cursor' and office.get('status') == 'cancelled'
+                    and office.get('native_cancel_verified') is True and model_matches
+                    and row['cleanup_verified'] and report.get('model_inference_verified') is False
+                    and type(report.get('remaining_owned_processes')) is int and report['remaining_owned_processes'] == 0
+                    and type(duration) in (int, float) and 0 <= duration <= 10000)
+        row.update(status='cancelled' if verified else 'unverified', reason='native_cursor_cancel',
+                   artifact={'status': 'unavailable'})
     elif reported == 'cancelled':
         row.update(status='cancelled', reason='runner_reported_user_cancellation')
     elif reported in ('stopped', 'interrupted'):

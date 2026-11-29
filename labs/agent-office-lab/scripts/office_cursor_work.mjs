@@ -21,11 +21,15 @@ const report = { status: 'starting', provider: 'cursor',
   cloud_fallback: false, model_inference_verified: false, task_completed: false, session_hook_verified: false, states: [], authenticated_hooks: [] };
 const save = () => fs.writeFileSync(path.join(out, 'office-result.json'), JSON.stringify(report, null, 2) + '\n');
 let office, ws, worker, closing;
+let cancelRequested = false;
+let removedWorker;
+class CancelRequested extends Error {}
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(check, ms, reason) {
   const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
     if (check()) return;
+    if (cancelRequested) throw new CancelRequested();
     if (events().some(e => e.allowed === false || e.failed || (e.event === 'stop' && e.status !== 'completed'))) throw new Error('Cursor boundary or native failure');
     if (worker?.status === 'exited') throw new Error('Native Cursor failed');
     await sleep(100);
@@ -52,7 +56,30 @@ async function stop() {
   })();
   return closing;
 }
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { report.status = 'interrupted'; void stop().then(() => process.exit(1)); });
+async function cancelWorker() {
+  const owners = office?.floors().flatMap(f => f.workers.owners()).filter(
+    owner => owner.workerId === worker?.id && owner.agent && owner.cwd === workspace);
+  assert.equal(owners?.length, 1, 'Owned Cursor worker missing');
+  const [{workerId, pid}] = owners;
+  assert(Number.isInteger(pid) && pid > 1);
+  ws.send(JSON.stringify({t: 'worker.kill', workerId, cleanup: 'keep'}));
+  const deadline = performance.now() + 10000;
+  while (performance.now() < deadline) {
+    if (removedWorker === workerId) {
+      try { process.kill(pid, 0); } catch (error) {
+        if (error.code !== 'ESRCH') throw error;
+        report.native_cancel_verified = true;
+        report.model = plan.model;
+        report.status = 'cancelled';
+        return;
+      }
+    }
+    await sleep(50);
+  }
+  throw new Error('Cursor worker removal or exit timed out');
+}
+process.on('SIGINT', () => { cancelRequested = true; });
+process.on('SIGTERM', () => { void stop().finally(() => process.exit(1)); });
 try {
   assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: path.join(lab, 'vendor/agent-office'), encoding: 'utf8' }).trim(), '852e2ab28c4f3f31bffdf4b20353bd119c9d3270');
   const git = args => execFileSync('git', args, { cwd: workspace, stdio: 'pipe' });
@@ -82,6 +109,7 @@ try {
   let welcomed = false;
   ws.on('message', raw => {
     const msg = JSON.parse(raw);
+    if (msg.t === 'worker.remove') removedWorker = msg.workerId;
     if (msg.t === 'welcome') welcomed = true;
     if (msg.t === 'worker.update') {
       worker = msg.worker;
@@ -90,6 +118,7 @@ try {
   });
   await new Promise((resolve, reject) => { ws.once('open', resolve); ws.once('error', reject); });
   await until(() => welcomed, 10000, 'Office welcome missing');
+  if (cancelRequested) throw new CancelRequested();
   ws.send(JSON.stringify({ t: 'worker.spawn', deskId: 'desk-1', provider: 'cursor', model: plan.model, prompt: plan.prompt ?? undefined, worktree: false }));
   if (plan.allow_remote) {
     await until(() => worker?.status === 'done' && events().some(e => e.event === 'stop'), Math.max(0, plan.deadline * 1000 - Date.now()), 'Cursor task did not complete');
@@ -126,7 +155,10 @@ try {
   }
   report.status = 'completed';
 } catch (error) {
-  report.status = 'failed'; report.error = String(error); process.exitCode = 1;
+  report.status = 'failed'; process.exitCode = 1;
+  if (error instanceof CancelRequested && plan.allow_remote && worker) {
+    try { await cancelWorker(); } catch (cancelError) { report.error = String(cancelError); }
+  } else { report.error = String(error); }
 } finally {
   try { await stop(); } catch { report.status = 'failed'; report.cleanup_completed = false; process.exitCode = 1; }
   save();

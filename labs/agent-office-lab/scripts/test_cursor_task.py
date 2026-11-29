@@ -3,7 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 from cursor_task_hook import MODEL, PROMPT, evaluate
-from run_cursor_work import credential_path
+from unittest.mock import patch
+from run_cursor_work import credential_path, observe_owned
 
 
 class CursorTaskBoundary(unittest.TestCase):
@@ -13,6 +14,15 @@ class CursorTaskBoundary(unittest.TestCase):
         (self.workspace / 'input.json').write_text('{"values":[7,11,-2,9]}')
         (self.workspace / 'result.json').write_text('{}')
         self.state = {}
+
+    def test_owned_processes_survive_reparenting_but_exclude_reused_pids(self):
+        owned = {}
+        with patch('run_cursor_work.subprocess.check_output', side_effect=[
+            '10 1 birth1\n11 10 birth2\n12 11 birth3\n',
+            '10 1 new_birth\n13 10 birth4\n12 1 birth3\n14 12 birth5\n',
+        ]):
+            self.assertEqual(observe_owned(10, owned), {10, 11, 12})
+            self.assertEqual(observe_owned(None, owned), {12, 14})
 
     def call(self, event, **payload):
         return evaluate(event, {'conversation_id': 'fixture-session', 'model': MODEL, **payload},

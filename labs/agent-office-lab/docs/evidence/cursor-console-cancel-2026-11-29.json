@@ -1,0 +1,59 @@
+{
+  "milestone": "T-0034",
+  "date": "2026-11-29",
+  "base_commit": "9ba118056ac38fc722dc4c66f4a75ed598588ae0",
+  "scope": "AC-06 Cursor console cancellation",
+  "provider": "cursor",
+  "pinned_cli": "2026.10.22-27dcf5f",
+  "model": "composer-2.5",
+  "limits": {
+    "timeout_seconds": 120,
+    "host_retries": 0,
+    "provider_request_cap": null,
+    "output_tokens_per_request_cap": null,
+    "money_cap": null,
+    "tool_hook_gate": 4,
+    "max_prompts": 1,
+    "artifact_bytes_cap": 4096
+  },
+  "live_runs": 1,
+  "automatic_retries": 0,
+  "development_model_calls": 0,
+  "provider_request_count": null,
+  "billed_cost": null,
+  "stop_trigger": "first allowed native Read(input.json) after an accepted prompt",
+  "states": [
+    "idle",
+    "working"
+  ],
+  "status": "cancelled",
+  "native_worker_removal_and_pty_exit_verified": true,
+  "workspace_hooks_removed": true,
+  "copied_credentials_removed": true,
+  "stop_to_console_finished_ms": 255,
+  "signal_to_runner_cleanup_ms": 210.46,
+  "runner_seconds": 20.0,
+  "runner_owned_seen": 59,
+  "runner_owned_remaining": 0,
+  "process_sample": {
+    "owned_identities_observed": 63,
+    "click_to_observed_exit_ms": 257,
+    "total_identities_including_browser": 72,
+    "still_alive": 0,
+    "post_exit_signals": 0,
+    "full_descendant_audit": false
+  },
+  "shared_execution": "available",
+  "grant_consumed": true,
+  "pending_grants": 0,
+  "artifact": "unavailable",
+  "duplicate_execute_rejected": true,
+  "same_record_after_restart_and_refresh": true,
+  "source_bytes_unchanged": true,
+  "readonly_recovery_execute_requests": 0,
+  "acceptance_driver_notes": [
+    "The one-shot driver passed cancellation and refresh, then shadowed its server startup function before restart.",
+    "The first read-only restart comparison used a job display ID instead of the catalog display ID. A GET-only browser check compared the original and restarted catalog rows by stable reference and passed."
+  ],
+  "remote_server_stop_and_billing_verified": false
+}

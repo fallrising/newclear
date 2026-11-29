@@ -119,15 +119,15 @@ T-0011：整合四 provider 的唯讀結果入口，列出來源、模型、任�
 
 | AC ID | Given／When／Then | 狀態 | 證據或缺口 |
 | --- | --- | --- | --- |
-| AC-01 | Given 四種 CLI，When detect，Then 正確識別版本／能力，缺失或不相容不啟動。 | pending | [Grok／Pi 固定套件與實際 version/help 已通過](docs/evidence/remote-preflight-2026-11-01.json)；[統一 CLI 偵測與 launch gate](docs/DISPATCH.md) 及四 CLI 真實斷網預檢通過；[本地新入口任務／取消已通過](docs/evidence/local-dispatch-2026-11-01.json)，[Pi 操作台真實任務與指定重試通過](docs/evidence/pi-console-completed-2026-11-22.json)，Grok／Cursor 新入口仍待驗。 |
+| AC-01 | Given 四種 CLI，When detect，Then 正確識別版本／能力，缺失或不相容不啟動。 | pending | [Grok／Pi 固定套件與實際 version/help 已通過](docs/evidence/remote-preflight-2026-11-01.json)；[統一 CLI 偵測與 launch gate](docs/DISPATCH.md) 及四 CLI 真實斷網預檢通過；[本地新入口任務／取消已通過](docs/evidence/local-dispatch-2026-11-01.json)，[Pi 操作台真實任務與指定重試通過](docs/evidence/pi-console-completed-2026-11-22.json)，[Cursor 操作台真實任務已通過](docs/evidence/cursor-console-live-2026-11-23.json)，Grok 新入口待驗。 |
 | AC-02 | Given fixture workspace，When OpenCode 執行指定任務，Then 原生事件、session 與檔案 hash 證明成功。 | passed | [本輪實測](docs/evidence/lifecycle.md) 再驗證原生檔案任務；[原歷史摘要](docs/evidence/2026-10-31.json) 保留。 |
 | AC-03 | Given 確認版 Grok，When 執行同等任務，Then CLI 身分、session 與產物可核對。 | passed | [Grok 原生真實任務](docs/evidence/grok-completed-2026-11-01.json)：同 session／模型、兩讀一改、end_turn、產物 hash 與清理通過。 |
 | AC-04 | Given Pi + DeepSeek，When 執行同等任務，Then provider/model、settled 事件及檔案正確。 | passed | [Pi 原生工位實測](docs/evidence/pi-live-2026-11-01.json)：3 次 DeepSeek 請求、agent_settled、同 session/model、read/write、產物 hash 及清理通過。 |
 | AC-05 | Given 原生權限或使用者問題，When 等待與回覆，Then waiting_input 後繼續。 | pending | [OpenCode edit 權限子集通過](docs/evidence/lifecycle.md)；[Pi 測試指令原生拒絕／接受／逾時子集通過](docs/evidence/pi-question-2026-11-07.json)，模型驅動權限及 Grok／Cursor 等互動待驗。 |
-| AC-06 | Given 執行中任務，When 取消，Then 10 秒 grace 後所屬程序全部退出。 | pending | [OpenCode 新入口原生取消與 Ctrl+C](docs/evidence/local-dispatch-2026-11-01.json) 通過；[Pi 原生取消](docs/evidence/pi-cancel-2026-11-02.json) 及完整清理通過；Grok／Cursor 與遠端串流待驗。 |
+| AC-06 | Given 執行中任務，When 取消，Then 10 秒 grace 後所屬程序全部退出。 | pending | [OpenCode 新入口原生取消與 Ctrl+C](docs/evidence/local-dispatch-2026-11-01.json) 通過；[Pi 原生取消](docs/evidence/pi-cancel-2026-11-02.json) 及完整清理通過；[Cursor 操作台原生取消](docs/evidence/cursor-console-cancel-2026-11-29.json) 通過。Grok 與遠端服務端中止仍待驗。 |
 | AC-07 | Given crash／401／429，When 失敗，Then 不顯示成功且最多兩次顯式重試。 | pending | [Pi 401／429 本機注入＋原生錯誤與清理已通過](docs/FAILURES.md)；[Pi CLI crash／新 session 啟動通過](docs/CRASH.md)；[Pi 明確重試限制](docs/RETRY.md) 已加入；其他 provider 的故障／重試與整合流程仍待驗。 |
 | AC-08 | Given browser refresh 或 host 重啟，When 恢復，Then 不重跑、unfinished 標 interrupted。 | pending | [OpenCode 新程序／同 session 與瀏覽器刷新通過](docs/evidence/lifecycle.md)；[host restart 與手動恢復通過](docs/evidence/restart.md)；[Pi CLI 同 session 重新連接子集](docs/PI-RESUME.md) 通過，[Pi host crash／無 prompt 重連子集](docs/PI-HOST-RESTART.md) 通過；遠端串流續做及 Grok／Cursor 待驗。 |
-| AC-09 | Given 四 provider 真實 run，When 開啟結果，Then 產物、模型與來源可分辨。 | pending | [唯讀結果入口](docs/RESULTS.md) 已回讀四 provider 真實產物；[本地文字派工到下載](docs/LOCAL-TEXT-TASK.md) 及[單檔提案](docs/LOCAL-FILE-PROPOSAL.md) 通過，[Pi 遠端操作台到下載通過](docs/evidence/pi-console-completed-2026-11-22.json)，尚缺 Grok／Cursor 整合流程。 |
+| AC-09 | Given 四 provider 真實 run，When 開啟結果，Then 產物、模型與來源可分辨。 | pending | [唯讀結果入口](docs/RESULTS.md) 已回讀四 provider 真實產物；[本地文字派工到下載](docs/LOCAL-TEXT-TASK.md) 及[單檔提案](docs/LOCAL-FILE-PROPOSAL.md) 通過，[Pi 遠端操作台到下載通過](docs/evidence/pi-console-completed-2026-11-22.json)，[Cursor 操作台下載已通過](docs/evidence/cursor-console-live-2026-11-23.json)，Grok 整合流程待驗。 |
 | AC-10 | Given 本地 Strata，When 執行公開 GitHub tool loop，Then 真實 tool_call、API 結果與後續回答完成。 | pending | 獨立研究未通過，非 MVP 阻塞。 |
 | AC-11 | Given 路徑逃逸、偽造 hook 或金鑰輸出，When 操作，Then 阻擋或遮蔽。 | pending | [OpenCode sandbox probe](docs/evidence/2026-10-31.json) 僅驗證網路／寫入子集；[結果入口讀取／顯示邊界](docs/evidence/results-console-2026-11-01.json) 通過，[Pi hook 身分／session 子集通過](docs/PI-HOOK-BOUNDARY.md)，完整邊界仍待驗。 |
 | AC-12 | Given 公開匯入來源，When 執行 publication、policy 與 repo gates，Then 無 runtime 私人資料、導航正確且檢查通過。 | passed | [匯入驗證](docs/evidence/publication.md)；CI／交付另見任務板。 |
@@ -203,3 +203,9 @@ T-0031 本機結果：主導重現已消耗 Cursor grant id 可被新程序再�
 T-0032：已修正 Pi runner 接受任意格式正確授權參照的歸屬問題；首次與retry一律驗證dispatcher同PID／繼承鎖／來源／provider／收據並領取一次，retry還核對parent。245Python／74Node與Pi首次五組／retry四組／Cursor五組Chrome通過，失敗歷史與fixture保留；零產品模型請求。原生預檢及provider是明示替身，完整MVP仍pending。單次GLM開發審查使用owner指定1M上限，HTTP400 invalid_request未指明參數，未取得審查且未重試；主導獨立重現與審查。詳[證據](docs/evidence/pi-grant-handoff-2026-11-23.json)，交付狀態以任務板為準。
 
 T-0033 驗證從操作台明確派發一次 Cursor／Composer 2.5 固定合成任務，核對授權、原生結果、工具事件、下載及重新開啟結果。範圍涵蓋 AC-01／09／13 的入口整合。限制為一次 prompt、120 秒、四次工具及 4096 bytes 產物，模型請求數、token 與金額沒有硬上限。
+
+## T-0034 Cursor 操作台取消
+
+T-0034 驗證操作台停止執行中的 Cursor／Composer 2.5 任務。以原生工位移除、所屬程序十秒內退出、執行鎖釋放及刷新後同一筆已取消紀錄驗收 AC-06 子集。沿用 T33 限制，一次真實派工，零自動重試。
+
+T-0034 已驗證 Cursor／Composer 2.5 真實任務。第一次 Read 開始後按「停止執行」，255 毫秒內從操作台 API 讀到已取消與執行鎖釋放，Chrome 隨後也顯示「已取消」。外部取樣追蹤的 63 個所屬程序均在 257 毫秒內退出。重新整理與重啟操作台可讀回相同紀錄，產物不可下載。只派工一次，供應商端何時停止計算及實際費用未知。 [驗收證據](docs/evidence/cursor-console-cancel-2026-11-29.json)。

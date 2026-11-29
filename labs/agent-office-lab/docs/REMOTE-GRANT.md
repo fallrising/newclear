@@ -106,3 +106,7 @@ Pi 還須比對 grant 的 fresh／retry 範圍與繼承 journal 中的 parent；
 這修正的是授權參照歸屬，不表示先前瀏覽器會自動重跑；直接 `--allow-remote` 仍須另次明確操作員批准，並且不會沿用 server grant 指紋。合作協定與完整安全驗收界線不變。
 
 [證據](evidence/pi-grant-handoff-2026-11-23.json)：實際 runner 授權入口、dispatcher／exec／執行鎖及 Chrome，原生預檢與 provider 為明示替身。Pi 首次瀏覽器 harness 已改走真實 dispatcher／領取流程；指定重試保留原始歷史與同 fixture。零產品模型請求，沒有重跑歷史真實模型驗收；完整 MVP 仍 pending。
+
+## 取消執行中的 Cursor 任務
+
+在目前任務按「停止執行」。操作台會通知持有執行鎖的 runner，由 Office 對該任務的工位送出 `worker.kill`。runner 核對工位移除、PTY 退出、所屬程序清理及憑證副本移除。十秒內通過這些檢查，結果頁會顯示「已取消」，刷新或重啟操作台後仍可查看。同一張授權只消耗一次。供應商可能就已送出的請求計費。[Cursor 真實取消紀錄](evidence/cursor-console-cancel-2026-11-29.json)

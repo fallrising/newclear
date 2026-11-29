@@ -20,11 +20,29 @@ import time
 from cursor_cli import PIN, isolated_cursor_env, installed_cli, probe
 from cursor_task_hook import MODEL, PROMPT, EVENTS, MAX_TOOL_CALLS
 from remote_cli import LAB, private_directory, write_new_private
-from run_grok_startup import process_table, collect_owned, alive_owned
 from grok_startup import sandbox_profile
 
 SOURCES = ['execution_slot.py','run_cursor_work.py', 'cursor_cli.py', 'cursor_task_hook.py', 'cursor_work_policy.mjs',
            'office_cursor_work.mjs', 'cursor_hook_preflight.mjs', 'cursor-task/cursor-agent', 'remote_cli.py', 'run_grok_startup.py', 'grok_startup.py']
+
+
+def observe_owned(root, owned):
+    """Keep reparented descendants across exec; never adopt children of a stale PID."""
+    output = subprocess.check_output(['ps', '-axo', 'pid=,ppid=,lstart='], text=True)
+    table = {}
+    for line in output.splitlines():
+        pid, parent, birth = line.split(None, 2)
+        table[int(pid)] = (int(parent), birth)
+    if root is not None and root in table:
+        owned.setdefault(root, table[root][1])
+    live = {pid for pid, birth in owned.items() if pid in table and table[pid][1] == birth}
+    while True:
+        children = {pid for pid, (parent, _) in table.items() if parent in live and pid not in live}
+        if not children:
+            return live
+        for pid in children:
+            owned[pid] = table[pid][1]
+        live.update(children)
 
 
 def credential_path(lab=LAB):
@@ -111,8 +129,15 @@ def main():
     if authorization:
         report['authorization'] = {'kind':'server_grant', 'fingerprint':authorization}
     process = None; owned = {}; started = time.monotonic()
+    cancel_started = None
+    cancel_sent = False
+    def request_cancel(*_):
+        nonlocal cancel_started
+        if cancel_started is None:
+            cancel_started = time.monotonic()
     def interrupted(*_): raise InterruptedError('interrupted')
-    signal.signal(signal.SIGINT, interrupted); signal.signal(signal.SIGTERM, interrupted)
+    signal.signal(signal.SIGINT, request_cancel)
+    signal.signal(signal.SIGTERM, interrupted)
     try:
         env = prepare(out, socket_dir, args.allow_remote, args.timeout_seconds)
         report['source_sha256'] = {}
@@ -124,36 +149,49 @@ def main():
             cwd=out, env=env, capture_output=True, text=True, timeout=5)
         if denied.returncode or denied.stdout.strip() not in ('1', '13'): raise ValueError('network_denial_failed')
         with (out / 'office.stdout.log').open('w') as stdout, (out / 'office.stderr.log').open('w') as stderr:
+            if cancel_started is not None:
+                raise InterruptedError('cancelled_before_launch')
             process = subprocess.Popen([shutil.which('node'), str(LAB / 'scripts/office_cursor_work.mjs'), str(out)],
                 cwd=out, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
             while process.poll() is None:
-                owned = collect_owned(process_table(), owned, process.pid, socket_dir / 'unused.sock')
+                observe_owned(process.pid if process.poll() is None else None, owned)
+                if cancel_started is not None:
+                    if not cancel_sent:
+                        process.send_signal(signal.SIGINT)
+                        cancel_sent = True
+                    if time.monotonic() - cancel_started >= 10:
+                        raise TimeoutError('cancellation_deadline')
                 if time.monotonic() - started > args.timeout_seconds: raise TimeoutError('deadline')
                 time.sleep(0.1)
         office = json.loads((out / 'office-result.json').read_text()); report['office'] = office
-        if process.returncode or office['status'] != 'completed': raise ValueError('native_acceptance_failed')
-        report['model_inference_verified'] = bool(args.allow_remote and office.get('file_task_passed') and office.get('native_stop_verified'))
-        report['status'] = 'completed'
+        if cancel_sent and office.get('status') == 'cancelled' and office.get('native_cancel_verified') is True:
+            report['status'] = 'cancelled'
+        elif process.returncode == 0 and office.get('status') == 'completed':
+            report['model_inference_verified'] = bool(args.allow_remote and office.get('file_task_passed') and office.get('native_stop_verified'))
+            report['status'] = 'completed'
+        else:
+            raise ValueError('native_acceptance_failed')
     except (OSError, ValueError, subprocess.SubprocessError):
         report['status'] = 'failed'; report['reason'] = 'cursor_acceptance_failed'
     finally:
         signal.signal(signal.SIGINT, signal.SIG_IGN); signal.signal(signal.SIGTERM, signal.SIG_IGN)
         if process:
-            owned = collect_owned(process_table(), owned, process.pid, socket_dir / 'unused.sock')
+            observe_owned(process.pid if process.poll() is None else None, owned)
             if process.poll() is None:
                 process.terminate()
                 try: process.wait(timeout=12)
                 except subprocess.TimeoutExpired: report['cleanup_errors'].append('office_shutdown_timeout')
-            remaining = alive_owned(process_table(), owned)
+            remaining = observe_owned(None, owned)
             report['owned_processes_seen'] = len(owned)
             for sig in (signal.SIGTERM, signal.SIGKILL):
-                for pid in remaining:
+                for pid in remaining & observe_owned(None, owned):
                     try: os.kill(pid, sig)
                     except ProcessLookupError: pass
                 deadline = time.monotonic() + 5
                 while remaining and time.monotonic() < deadline:
-                    time.sleep(0.1); remaining = alive_owned(process_table(), owned)
+                    time.sleep(0.1); remaining = observe_owned(None, owned)
                 if not remaining: break
+            report['remaining_owned_processes'] = len(remaining)
             if remaining: report['cleanup_errors'].append('owned_process_survived')
             if process.poll() is None: process.wait(timeout=2)
         copied_auth = out / 'home/.cursor/auth.json'
@@ -161,6 +199,11 @@ def main():
         report['copied_credentials_removed'] = not copied_auth.exists()
         if (out / 'office-result.json').is_file(): report['office'] = json.loads((out / 'office-result.json').read_text())
         if not report.get('office', {}).get('cleanup_completed'): report['cleanup_errors'].append('native_cleanup_unverified')
+        if report['status'] == 'cancelled':
+            report['cancel_cleanup_duration_ms'] = (time.monotonic() - cancel_started) * 1000
+            if report['cancel_cleanup_duration_ms'] > 10000:
+                report['status'] = 'failed'
+                report['reason'] = 'cancellation_deadline'
         if report['cleanup_errors']: report['status'] = 'failed'; report['model_inference_verified'] = False
         report['elapsed_s'] = time.monotonic() - started
         (out / 'result.json').write_text(json.dumps(report, indent=2) + '\n')

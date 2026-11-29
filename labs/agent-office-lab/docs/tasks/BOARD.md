@@ -475,6 +475,8 @@ T-0034 驗證操作台停止執行中的 Cursor／Composer 2.5 任務。以原�
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0034-01 | Cursor 真實取消、清理與讀回 | AC-06 子集 | in_progress | 2026-11-29T10:52:24+00:00 | — | 2026-11-29T10:52:24+00:00 |
+| T-0034-01 | Cursor 真實取消、清理與讀回 | AC-06 子集 | done | 2026-11-29T10:52:24+00:00 | 2026-11-29T11:01:10Z | 2026-11-29T11:01:38Z |
 
 T-0034 已驗證 Cursor／Composer 2.5 真實任務。第一次 Read 開始後按「停止執行」，255 毫秒內從操作台 API 讀到已取消與執行鎖釋放，Chrome 隨後也顯示「已取消」。外部取樣追蹤的 63 個所屬程序均在 257 毫秒內退出。重新整理與重啟操作台可讀回相同紀錄，產物不可下載。只派工一次，供應商端何時停止計算及實際費用未知。 [驗收證據](../evidence/cursor-console-cancel-2026-11-29.json)。
+
+[功能 PR #1092](https://github.com/fallrising/newclear/pull/1092) 已於 2026-11-29T11:01:10Z 合併。已讀回遠端 main，元件與候選 `a1f238390a492e74e12ad8bce12098360810f9a3` 一致。必要檢查 [Agent Office Lab](https://github.com/fallrising/newclear/actions/runs/46255059782) 及 [Project success contracts](https://github.com/fallrising/newclear/actions/runs/46255059777) 均通過。本機 247 Python、74 Node、五組 Cursor 授權瀏覽器回歸與單次真實驗收通過。重啟讀回使用同一筆資料，保留驗收腳本的兩次失敗紀錄。

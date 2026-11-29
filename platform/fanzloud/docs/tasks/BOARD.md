@@ -514,8 +514,22 @@ current UI/TLS/owner-operation readiness are not claimed by tool delivery.
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| FZ-NAV-R01 | Compile and exercise the Rust browser route | R01 | in_progress | 2026-11-29T11:07:02Z | | 2026-11-29T11:12:54Z |
-| FZ-NAV-R02 | Preserve fixture and failure cleanup | R02 | in_progress | 2026-11-29T11:07:02Z | | 2026-11-29T11:12:54Z |
-| FZ-NAV-R03 | Review, delivery and continuation pointer | R03 | in_progress | 2026-11-29T11:07:02Z | | 2026-11-29T11:12:54Z |
+| FZ-NAV-R01 | Compile and exercise the Rust browser route | R01 | done | 2026-11-29T11:07:02Z | 2026-11-29T11:16:05Z | 2026-11-29T11:16:43Z |
+| FZ-NAV-R02 | Preserve fixture and failure cleanup | R02 | done | 2026-11-29T11:07:02Z | 2026-11-29T11:16:05Z | 2026-11-29T11:16:43Z |
+| FZ-NAV-R03 | Review, delivery and continuation pointer | R03 | done | 2026-11-29T11:07:02Z | 2026-11-29T11:16:05Z | 2026-11-29T11:16:43Z |
 
 [Scope and checks](FZ-OFFICE-NAV.task.md#publish-the-real-rust-browser-check).
+
+[PR #1094](https://github.com/fallrising/newclear/pull/1094) merged at
+`2026-11-29T11:16:05Z` as `ab82c1f4e80df8638fc253d518109467b2e22cd1`.
+Reviewed head `12d26924c5c8151dd3384c953af014e886eef285` passed
+[Fanzloud CI](https://github.com/fallrising/newclear/actions/runs/46256154434)
+and [Project success contracts](https://github.com/fallrising/newclear/actions/runs/46256154468).
+Remote main contains the merge and its full Fanzloud tree matches the reviewed head.
+
+R01–R03 accepted. Both Chromium modes, startup and debugger failure cleanup,
+65 focused tests, receipt hashes, indexes and whitespace passed. The
+[independent review and evidence](../acceptance/FZ-OFFICE-NAV.acceptance.md#compiled-runtime-verification-and-handoff)
+record the earlier cleanup finding and the successful recheck. Continue from
+that handoff for existing private Office results. Private HTTPS trust,
+owner data and the separate FN07 journey remain pending.

@@ -1,0 +1,21 @@
+diff --git a/labs/glyph-crossing/scene.js b/labs/glyph-crossing/scene.js
+index cb54242f..19076e71 100644
+--- a/labs/glyph-crossing/scene.js
++++ b/labs/glyph-crossing/scene.js
+@@ -213,0 +214,16 @@ function makeCrossing(canvas, options, materialFactory) {
++  // Low T-headed cedar mooring bollard on the west lip downstream of the bridge.
++  const bollard=group(3.38,0,4.55,fixed);
++  column(0,.155,0,.073,.095,.31,7,0x8b5c3f,bollard);
++  rod(bollard,[-.12,.305,0],[.44,.305,0],.068,.058,0x9a6a47,7);
++  column(0,.302,0,.061,.061,.024,7,0x6d4732,bollard);
++  column(0,.238,0,.088,.092,.034,7,0x3d7370,bollard);
++  column(0,.258,0,.084,.084,.012,7,0x2d5957,bollard);
++  // Hemp coil and a short slack tail rest on the bank lip.
++  const hemp=0xcbb78e;
++  for(const [y,r] of [[.024,.115],[.045,.112],[.066,.109]]){
++    const coil=mesh(new THREE.TorusGeometry(r,.019,5,14),hemp,0,y,0,bollard);
++    coil.rotation.x=Math.PI/2;
++  }
++  rod(bollard,[.105,.052,.03],[.26,.014,.13],.018,.009,hemp,5);
++  rod(bollard,[.26,.014,.13],[.34,.006,.05],.013,.006,hemp,5);
++

@@ -33,3 +33,26 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 塔內一束光要穿過六面可轉動的鏡子和兩道擋板。每次旋鏡後重新追蹤光線，畫面和通關共用同一條實際光路。Opus 從程式推演出經六鏡進入接光筒的路線，並指出從右側碰上擋板時光線穿入板內；現版依入射方向停在相應的板面。
 
 [開啟〈鏡室〉](../lens.html) · [桌面開場](../evidence/passage/lens-desktop-start.png) · [窄螢幕通關](../evidence/passage/lens-mobile-win.png)
+
+## 第十關　歸燈
+
+站上塔頂後，要用燈光引三艘舊識回港。燈匠舟帶來纜繩，壓艙渡船需要深水，裂帆的號燈船需要堤岸擋風。泊錯的船仍能挪到合適的空泊位。全員平安後，港燈在天光裡亮起，可回到第一關。依 Opus 的試算，錯誤提示先說明水深和風況；最後一艘靠岸時焦點移到結語，按住 Enter 也能讀完再離開。
+
+全程實拍回讀時，Opus 建議初見試玩特別觀察三處：玩家會選哪個輪子調整潮閘水位、能否在 320px 畫面認出已接起的三段橋面，以及光線終點貼近「丁」字時能否辨認當前鏡角。
+
+[開啟〈歸燈〉](../homefire.html) · [桌面開場](../evidence/passage/homefire-desktop-start.png) · [窄螢幕通關](../evidence/passage/homefire-mobile-win.png)
+
+## 十關離線版
+
+完整解壓後，開啟 `fog-ferry/index.html` 從霧渡口出發，也可直接開啟個別關卡。在桌面 Chromium 158 實測從第一關到終章，最後循連結回到第一關；另在 320px 觸控模擬由第五關連玩到終章。兩條路線都在停用網路的狀態下走完。
+
+[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `f924722a26c495c87009962eda4a0f07ec07e9a6c79d45cdedda8c50e527fded`。
+
+從 `labs/glyph-crossing` 重建與驗證：
+
+```sh
+npm ci --prefix ../glyph-optics
+python3 experiments/package-voyage.py /tmp/fog-ferry.zip
+unzip -q /tmp/fog-ferry.zip -d /tmp/voyage-test
+CHROME=/path/to/chrome PASSAGE_GAME_DIR=/tmp/voyage-test/fog-ferry node experiments/verify-passage.cjs lock bells crane sail lens homefire
+```

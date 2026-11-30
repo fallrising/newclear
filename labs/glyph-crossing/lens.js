@@ -100,6 +100,7 @@
     });
     scene.classList.toggle('landed', won);
     onward.hidden = !won;
+    document.querySelector('#next-chapter').hidden = !won;
     for (const button of moveButtons) button.disabled = won;
     turnButton.disabled = won;
     turnButton.textContent = won ? '航標已亮' : '旋鏡 E';

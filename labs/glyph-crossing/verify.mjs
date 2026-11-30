@@ -34,7 +34,8 @@ try {
   await expect(/1,3.*木材 0.*中斷/);await capture('start');
   await keys('ArrowRight','ArrowRight','ArrowRight');await expect(/不能通行.*3,3/);
   await keys('e');await expect(/3,3.*木材 0.*中斷/);
-  await keys('ArrowLeft','ArrowUp','e','e');await expect(/2,2.*木材 1/);
+  await keys('ArrowLeft','ArrowUp');await expect(/2,2.*木材 0/);await capture('wood-empty');
+  await keys('e','e');await capture('wood-carried');await expect(/2,2.*木材 1/);
   await keys('ArrowDown','ArrowRight','e');await expect(/3,3.*木材 0.*已修/);await capture('bridge');
   await keys(...Array(4).fill('ArrowRight'));await expect(/第一關完成.*7,3/);await capture('finish');
   await keys('r');await expect(/1,3.*木材 0.*中斷/);
@@ -53,6 +54,10 @@ try {
   await keys('ArrowUp');await expect(/3,3.*木材 1.*中斷/);await capture('site-ready');
   assert(!(await page.screenshot({clip:hammerClip})).equals(emptyPost),'the hammer must appear above the post');
   await keys('e');await expect(/3,3.*木材 0.*已修/);
+  await capture('site-unloaded');
+  await keys('r','ArrowRight','ArrowUp','e');await expect(/2,2.*木材 1/);
+  await keys('r');await expect(/1,3.*木材 0.*中斷/);
+  assert((await page.screenshot()).equals(await readFile(dir+'start.png')), 'reset while carrying must remove the timber');
   const video=page.video();
   await context.close();
   await rename(await video.path(),dir+'playthrough.webm');

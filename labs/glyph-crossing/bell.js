@@ -1,4 +1,12 @@
 function createHarborBell(toggle) {
+  return createHarborSound(toggle, [[330, .14, 1.4], [698, .06, .8], [1320, .025, .35]], .01, 0, 0);
+}
+
+function createDepartureWhistle(toggle) {
+  return createHarborSound(toggle, [[196, .10, .35], [294, .065, .35], [392, .025, .35]], .12, .38, .015);
+}
+
+function createHarborSound(toggle, partials, attack, hold, stopFade) {
   let ctx;
   let token = 0;
   const active = new Set();
@@ -12,9 +20,23 @@ function createHarborBell(toggle) {
 
   function stop() {
     for (const voice of active) {
-      voice.osc.stop();
-      voice.gain.disconnect();
-      voice.osc.disconnect();
+      if (stopFade && ctx.state === "running") {
+        const now = ctx.currentTime;
+        const level = voice.gain.gain;
+        if (level.cancelAndHoldAtTime) {
+          level.cancelAndHoldAtTime(now);
+        } else {
+          const value = level.value;
+          level.cancelScheduledValues(now);
+          level.setValueAtTime(value, now);
+        }
+        level.linearRampToValueAtTime(0, now + stopFade);
+        voice.osc.stop(now + stopFade);
+      } else {
+        voice.osc.stop();
+        voice.gain.disconnect();
+        voice.osc.disconnect();
+      }
       active.delete(voice);
     }
   }
@@ -22,9 +44,10 @@ function createHarborBell(toggle) {
   function ring() {
     if (!toggle.checked || !ctx || ctx.state !== "running") return;
     const now = ctx.currentTime;
+    const releaseAt = now + attack + hold;
 
     try {
-      for (const [freq, peak, dur] of [[330, .14, 1.4], [698, .06, .8], [1320, .025, .35]]) {
+      for (const [freq, peak, dur] of partials) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         const voice = { osc, gain };
@@ -32,8 +55,9 @@ function createHarborBell(toggle) {
         osc.type = "sine";
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(.0001, now);
-        gain.gain.linearRampToValueAtTime(peak, now + .01);
-        gain.gain.exponentialRampToValueAtTime(.0001, now + .01 + dur);
+        gain.gain.linearRampToValueAtTime(peak, now + attack);
+        if (hold) gain.gain.setValueAtTime(peak, releaseAt);
+        gain.gain.exponentialRampToValueAtTime(.0001, releaseAt + dur);
         osc.connect(gain).connect(ctx.destination);
         osc.onended = () => {
           active.delete(voice);
@@ -42,13 +66,13 @@ function createHarborBell(toggle) {
         };
 
         osc.start(now);
-        osc.stop(now + .01 + dur);
+        osc.stop(releaseAt + dur);
         active.add(voice);
       }
     } catch (e) {
       toggle.checked = false;
       stop();
-      console.warn("Harbor bell audio unavailable", e);
+      console.warn("Harbor audio unavailable", e);
     }
   }
 
@@ -68,7 +92,7 @@ function createHarborBell(toggle) {
         toggle.checked = false;
         stop();
       }
-      console.warn("Harbor bell audio unavailable", e);
+      console.warn("Harbor audio unavailable", e);
     }
   });
 

@@ -1,3 +1,4 @@
+import { compass } from './compass.js';
 const $ = (id) => document.getElementById(id);
 const role = document.body.dataset.role || 'a';
 const state = {
@@ -228,8 +229,10 @@ function resourceGlyph(kind) {
 function renderControls(snap) {
   const self = currentPlayer(snap);
   const target = targetObject(snap, $('target').value);
-  setActionState('gather', Boolean(self && target?.type === 'resource' && target.value.state === 'available' && adjacent(self, target.value)), '選擇鄰接可採集資源');
-  setActionState('attack', Boolean(self && target?.type === 'monster' && target.value.state === 'alive' && adjacentOrSame(self, target.value)), '選擇鄰接 slime');
+  const bearing = compass(self,target);
+  if ($('compass').textContent !== bearing) $('compass').textContent = bearing;
+  setActionState('gather', Boolean(self && self.hp > 0 && target?.type === 'resource' && target.value.state === 'available' && adjacent(self, target.value)), '選擇鄰接可採集資源');
+  setActionState('attack', Boolean(self && self.hp > 0 && target?.type === 'monster' && target.value.state === 'alive' && adjacentOrSame(self, target.value)), '選擇鄰接 slime');
   const patch = snap?.resources.find(n => n.id === 'herb-1');
   const den = snap?.monsters.find(m => m.id === 'slime-1');
   setActionState('rest', Boolean(self?.hp > 0 && adjacentOrSame(self,{x:7,y:9}) && patch?.state === 'depleted' && den?.state === 'dead' && !snap.players.some(p=>(p.x===patch.x && p.y===patch.y)||(p.x===den.x && p.y===den.y)) && state.ws?.readyState === WebSocket.OPEN), '在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人');

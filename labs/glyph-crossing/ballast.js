@@ -19,6 +19,14 @@ function loadDifference(){
 function boxName(weight){
   return weight===2?'大箱':'小箱';
 }
+function arrivalText(){
+  const stack=stacks[place];
+  let text=stack.length
+    ?`${names[place]}有${stack.length}箱，頂層${boxName(stack.at(-1))}。`
+    :`${names[place]}無貨。`;
+  if(hand)text+=`手持${boxName(hand)}。`;
+  return text;
+}
 function actionLabel(){
   if(phase==='slipping')return '退箱中';
   if(phase==='sailed')return '已出航';
@@ -90,8 +98,10 @@ function act(key){
   if(key==='r'){reset();return;}
   if(phase!=='loading')return;
   if(key==='ArrowLeft'||key==='ArrowRight'){
-    place=Math.max(0,Math.min(2,place+(key==='ArrowLeft'?1:-1)));
-    output.textContent=names[place]+'。'+(hand?'按 E 放下。':'按 E 搬起最上方的箱子。');
+    const nextPlace=Math.max(0,Math.min(2,place+(key==='ArrowLeft'?1:-1)));
+    if(nextPlace===place)return;
+    place=nextPlace;
+    output.textContent=arrivalText();
   }else if(key==='e'){
     if(!hand){
       hand=stacks[place].pop()||0;

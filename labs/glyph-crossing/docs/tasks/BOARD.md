@@ -252,6 +252,14 @@
 
 [程式 PR #1202](https://github.com/fallrising/newclear/pull/1202) 已合併。[決策、實拍與瀏覽器驗證](../../SUCCESS.md#第三關即時吃水讀數)
 
+## T-0026　退箱靠岸落點
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 退箱動畫末幀對齊碼頭貨箱 | 退箱靠岸落點 | in_progress | 2026-11-30T17:05:35Z | — | 2026-11-30T17:11:06Z |
+
+[三關瀏覽器測試](../../experiments/verify-voyage.mjs)取退箱末幀與到岸後的兩個箱角，逐座標比對，容許誤差小於一個 CSS 像素。
+
 ## T-0027　第二關登船操作
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |

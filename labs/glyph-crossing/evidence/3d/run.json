@@ -4,9 +4,9 @@
     "width": 1280,
     "height": 720
   },
-  "browser": "153.0.8010.12",
+  "browser": "159.0.8154.6",
   "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "runtimeSha256": "d33fb5a5d210e52b09dbdba95ca400780255b7d58cd60233610195e3aeef213e",
+  "runtimeSha256": "a271c22f70adc5e29565837a1a55ad704ace0a06c4282ab399e328fe774ae7d9",
   "errors": []
 }

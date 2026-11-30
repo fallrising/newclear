@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const query = new URLSearchParams(location.search);
   const num = (name,fallback) => query.has(name) && Number.isFinite(Number(query.get(name))) ? Number(query.get(name)) : fallback;
   if(query.get('hud')==='0') for(const el of document.querySelectorAll('header,footer')) el.hidden=true;
@@ -9,7 +9,18 @@
   });
   let view;
   try {
-    view=makeCrossing(canvas,{seed:num('seed',7),time:num('t',null),dpr:Math.max(.5,Math.min(2,num('dpr',devicePixelRatio)))});
+    let plankKitFactory;
+    if(query.get('plank')==='glyph'){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='vendor/glyph-kit.js';
+        script.onload=resolve;
+        script.onerror=()=>reject(new Error('Cannot load bridge plank material'));
+        document.head.append(script);
+      });
+      plankKitFactory=CrossingGlyphOptics.createGlyphKit;
+    }
+    view=makeCrossing(canvas,{seed:num('seed',7),time:num('t',null),plankKitFactory,dpr:Math.max(.5,Math.min(2,num('dpr',devicePixelRatio)))});
   } catch(error) {
     console.error(error);fallback.hidden=false;return;
   }

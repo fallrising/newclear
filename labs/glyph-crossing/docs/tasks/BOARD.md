@@ -37,3 +37,11 @@
 [背料版限時交接紀錄](../../evidence/timber-trials/README.md)
 
 [試玩與交接 PR #1119](https://github.com/fallrising/newclear/pull/1119) 已合併，遠端元件與驗證版本一致。四局按預算收尾，保留背料，第一關自動調整結束。
+
+## T-0004　中央橋板材質試用
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 同鏡位比較一塊橋板、驗證通關與重置 | AC-1/2，AC-4 試拍 | in_progress | 2026-11-30T12:02:50Z | — | 2026-11-30T12:02:50Z |
+
+[固定鏡位實拍](../../evidence/plank-trial/comparison.png)及[逐像素比對](../../evidence/plank-trial/result.json)已完成。試用入口使用 plank=glyph。

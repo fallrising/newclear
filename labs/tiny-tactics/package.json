@@ -6,7 +6,7 @@
   "scripts": {
     "build": "esbuild src/app.ts --bundle --format=iife --outfile=dist/game.js",
     "start": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1",
-    "test": "node --experimental-strip-types --test tests/rules.test.mjs",
+    "test": "node --experimental-strip-types --test tests/rules.test.mjs tests/audio.test.mjs",
     "typecheck": "tsc --noEmit",
     "test:browser": "node tests/browser.mjs"
   },

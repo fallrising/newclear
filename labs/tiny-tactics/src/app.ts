@@ -1,9 +1,18 @@
+import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
 import {createArena} from './arena.js';
 import {GAME,PROMOTION,ROUNDS,UNITS,statsFor,type Kind} from './config.ts';
 import {allies,apply,enemies,newGame,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
+const soundButton=el<HTMLButtonElement>('sound');
+const audio=new BattleAudio(state=>{
+  const labels={off:'音效：關',starting:'音效：啟動中',on:'音效：開',unavailable:'音效不可用'};
+  soundButton.textContent=labels[state];
+  soundButton.setAttribute('aria-pressed',String(state==='on'));
+  soundButton.disabled=state==='unavailable';
+});
+soundButton.onclick=()=>void audio.toggle();
 const action=el<HTMLButtonElement>('action');
 const modeSelect=el<HTMLSelectElement>('battle-mode');
 const refresh=el<HTMLButtonElement>('refresh');
@@ -216,7 +225,7 @@ function hits(attacks:Hit[],fighters:Fighter[]) {
 }
 function stop() {window.clearInterval(timer);timer=undefined;}
 function clearRoundUI() {
-  stop();selection=null;focusId=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
+  audio.stop();stop();selection=null;focusId=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
 }
 function dispatch(cmd:Command) {
   const next=apply(game,cmd);
@@ -253,24 +262,30 @@ action.onclick=()=>{
     clearRoundUI();dispatch({type:'next'});
   } else if(game.phase==='prep') {
     clearRoundUI();dispatch({type:'fight'});
+    if(game.result) audio.settle(game.result);
     if(game.battle && !game.result) {
       let deadline=performance.now()+GAME.tickMs;
       timer=window.setInterval(()=>{
         const now=performance.now();
+        let lastHits:Hit[]=[];
         while(now>=deadline && game.phase==='battle') {
           deadline+=GAME.tickMs;
           const before:Fighter[]=game.battle!.fighters;
           dispatch({type:'tick'});
           const battle=game.battle!;
           hits(battle.hits,before);
+          if (battle.hits.length) lastHits=battle.hits;
           for (const move of battle.moves) {
             const unit=before.find(f=>f.id===move.id)!;
             log.push((unit.side==='ally'?'我方':'敵軍')+unitName(unit)+' 移動 '+cellName(move.from)+' → '+cellName(move.to));
           }
           log=log.slice(-3);
         }
-        if(game.phase==='result'){stop();render();}
-        else {board();report();}
+        if(game.result){audio.settle(game.result);stop();render();}
+        else {
+          audio.clash(lastHits,game.battle!.fighters);
+          board();report();
+        }
       },GAME.tickMs);
     }
   }

@@ -66,6 +66,21 @@
       "result": "第 1 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 8"
     }
   ],
+  "audio": {
+    "rate": 48000,
+    "peak": 0.09844198077917099,
+    "lengths": [
+      120,
+      200,
+      180,
+      400
+    ],
+    "mutedRoundNewSources": 0,
+    "restartNewSources": 0,
+    "finalCueMs": 400,
+    "mutedInBattle": true,
+    "unavailableResult": "第 1 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 8"
+  },
   "promotion": {
     "cell": "C2",
     "rank": 2,

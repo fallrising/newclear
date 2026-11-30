@@ -170,7 +170,17 @@
 
 [程式與驗證 PR #1170](https://github.com/fallrising/newclear/pull/1170) 已合併。[決策、觸控列實拍及雙入口實測](../../SUCCESS.md#手機觸控操作列)
 
-## T-0018　3D 減少動態效果
+## T-0018　2D 移動回饋
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 成功移動後清除舊動作訊息，保留終點回饋 | AC-1/2 | done | 2026-11-30T16:17:54Z | 2026-11-30T16:19:20Z | 2026-11-30T16:19:20Z |
+
+[瀏覽器回歸](../../experiments/verify-fallback.mjs)從斷橋退回 (2,3)，核對狀態列，再採木、鋪板、到塔與重置。
+
+[里程碑 PR #1172](https://github.com/fallrising/newclear/pull/1172) 含產品決策、程式變更及修正前後驗證。已核對主線程式與測試。
+
+## T-0019　3D 減少動態效果
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|

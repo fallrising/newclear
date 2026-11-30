@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
-const origin='http://127.0.0.1:4173';
-const server=spawn('python3',['-u','-m','http.server','4173','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
+const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
 let browser;
 const receipt={browser:'',assets:[],rounds:[],restart:null,roundRestart:null,fallback:[]};
 try {
-  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Could not start game server')})]);
+  const lines=createInterface({input:server.stdout});
+  const [ready]=await Promise.race([once(lines,'line'),once(server,'exit').then(()=>{throw Error('Could not start game server')})]);
+  const port=ready.match(/ port (\d+) /)?.[1];
+  assert.ok(port,'Read ephemeral test server port');
+  const origin='http://127.0.0.1:'+port;
   browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   receipt.browser=browser.version();
   const page=await browser.newPage({viewport:{width:1366,height:900},locale:'zh-TW'});
@@ -153,6 +157,42 @@ try {
   await refresh.dblclick();
   assert.equal(await page.locator('#gold').innerText(),'4');
   assert.deepEqual(await offers(),['spark','scout','scout']);
+  // Start a fresh campaign from the settlement screen and select maneuver rules.
+  await button('開始戰鬥').click();
+  await button('重新開局').click();
+  const mode=page.getByRole('combobox',{name:'戰鬥規則'});
+  await mode.selectOption({label:'機動戰'});
+  assert.match(await page.locator('.card').first().innerText(),/射程 1/);
+  await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
+  await c2.click();
+  assert.match(await summary.innerText(),/距離 2 格，將移動接敵/);
+  receipt.maneuver={rounds:[]};
+  for(let round=1;round<=5;round++) {
+    await button('開始戰鬥').click();
+    assert.ok(await mode.isDisabled());
+    if (round===1) {
+      const moved=page.getByRole('button',{name:/^C1 我方 岩盾衛士 .*生命/});
+      await moved.waitFor();
+      assert.equal(await moved.locator('.side-mark').innerText(),'我');
+      await capture('maneuver');
+      receipt.maneuver.firstMove={unit:'岩盾衛士',from:'C2',to:'C1'};
+    }
+    await page.locator('#result').waitFor({timeout:70000});
+    receipt.maneuver.rounds.push(await page.locator('#result').innerText());
+    if (round<5) {
+      await button('下一回合').click();
+      await page.getByRole('button',{name:/^C2 我方 岩盾衛士 30 生命/}).waitFor();
+      await page.getByRole('button',{name:/^A2 我方 風羽斥候 13 生命/}).waitFor();
+      assert.ok(await mode.isDisabled());
+    }
+  }
+  assert.match(receipt.maneuver.rounds[4],/戰役勝利/);
+  await button('再玩一局').click();
+  assert.ok(await mode.isEnabled());
+  assert.equal(await mode.inputValue(),'maneuver');
+  assert.equal(await page.locator('#gold').innerText(),'6');
+  assert.equal(await page.getByRole('button',{name:/我方 .*生命/}).count(),0);
+  await mode.selectOption({label:'經典陣地戰'});
   assert.deepEqual(errors,[]);
   assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
   for(const file of ['character-male-a.glb','Textures/colormap.png']) {

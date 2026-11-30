@@ -2,10 +2,10 @@
 project: labs/glyph-commons
 purpose: 共享渡口：多人權威世界與斷線復原
 kind: lab
-mainline: implemented
-usable_tag: first-playable
+mainline: incomplete
+usable_tag: none
 reviewed: 2026-11-30
-source_commit: glyph-commons-first-playable
+source_commit: bd16d717c51d40ac9ac0681cb1b7da7fb13adb84
 ---
 
 ## 主線與範圍
@@ -16,9 +16,9 @@ source_commit: glyph-commons-first-playable
 
 | ID | Given/When/Then | 狀態 | 證據／原因 |
 |---|---|---|---|
-| AC-1 | Given 同一枯木 When 兩人採集 Then 只產一份木材；交付後修橋、到塔點燈，兩端 rev/背包/橋一致 | pass | `npm test` 的 `AC-1 two actors complete first level with consistent revs`；headless Chrome 兩 context 截圖：`docs/screenshots/01-joined-panel-a.png`、`02-joined-panel-b.png`、`03-final-panel-a.png`、`04-final-panel-b.png`，最終 snapshot `rev=14`、`tree=stump`、`bridge=fixed`、`beacon=lit`。 |
-| AC-2 | Given 已提交命令 When 重啟重連重送 Then actor 不變且不再結算；同 id 改 payload 被拒 | partial-pass | DB 層自動測試：`AC-2 same joinId and command replay are recoverable/idempotent`、`file DB restart keeps token and command idempotency`。WS failpoint 手動入口已實作，尚缺自動化 WS/瀏覽器層 transcript。 |
-| AC-3 | Given 協定與示例 When 兩人通關 Then 留存可回放事件及畫面狀態映射 | pass | `docs/packets-and-replay.md` 含版本化封包、兩人通關回放、snapshot→畫面狀態對照表；截圖保存在 `docs/screenshots/`。 |
+| AC-1 | Given 同一枯木 When 兩人採集 Then 只產一份木材；交付後修橋、到塔點燈，兩端 rev/背包/橋一致 | passed | `npm test` 的 `AC-1 two actors complete first level with consistent revs`；headless Chrome 兩 context 截圖：`docs/screenshots/01-joined-panel-a.png`、`02-joined-panel-b.png`、`03-final-panel-a.png`、`04-final-panel-b.png`，最終 snapshot `rev=14`、`tree=stump`、`bridge=fixed`、`beacon=lit`。 |
+| AC-2 | Given 已提交命令 When 重啟重連重送 Then actor 不變且不再結算；同 id 改 payload 被拒 | pending | DB 層自動測試：`AC-2 same joinId and command replay are recoverable/idempotent`、`file DB restart keeps token and command idempotency` 已通過；WS failpoint 手動入口已實作，尚缺自動化 WS/瀏覽器層 transcript，因此主線保留 pending。 |
+| AC-3 | Given 協定與示例 When 兩人通關 Then 留存可回放事件及畫面狀態映射 | passed | `docs/packets-and-replay.md` 含版本化封包、兩人通關回放、snapshot→畫面狀態對照表；截圖保存在 `docs/screenshots/`。 |
 
 ## 現況與缺口
 
@@ -61,4 +61,4 @@ GLYPH_RESET_KEY=local-reset npm start
 
 ## 可用版本
 
-`first-playable`：可用本地 loopback 服務與兩測試面板驗證第一關；AC-2 核心恢復/idempotency 有 DB 層測試，WS 層仍建議補自動化證據。
+`usable_tag: none`。本輪提供本地 loopback first playable 與 AC-1／AC-3 證據；AC-2 的核心恢復/idempotency 有 DB 層測試，但尚缺 WS／瀏覽器層自動化證據，因此不建立 usable tag、不宣稱主線 complete。

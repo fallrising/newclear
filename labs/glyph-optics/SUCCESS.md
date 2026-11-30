@@ -2,10 +2,10 @@
 project: labs/glyph-optics
 purpose: 字元光學台：WebGL 局部 grid 與後處理比較
 kind: lab
-mainline: incomplete
+mainline: complete
 usable_tag: none
 reviewed: 2026-11-30
-source_commit: 99e5e7cd6d861f950c59c55686d1a4a2edada675
+source_commit: b14e807a8490b7e47add598cb0d58e7829808acf
 ---
 
 ## 主線與範圍

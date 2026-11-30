@@ -99,4 +99,10 @@ Recovery evidence：
 
 `recovery-transcript` 會用 `ASCII_MMO_FAIL_AFTER_CMD_ID` 在 DB command commit 後、ack/broadcast 前 `SIGKILL` server；重啟後用 token resume，重送同一 command 回原 ack/rev，同 id 不同 payload 回 `ID_CONFLICT`，snapshot rev 不增加。
 
-本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。下一步是[產品方向審閱與雙人盲測計畫](docs/product-review.md)：先確認兩位真人會不會因彼此而改變行動，再決定是否擴充玩法。
+本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
+
+### Agent 採藥試玩（選跑，會呼叫付費模型）
+
+用 Node 24 先 `npm ci && npm run build`。安裝 Chrome（非 macOS 預設位置請設 `CHROME_PATH`），登入要使用的 CLI 後執行 `node scripts/agent-forage.mjs openai deepseek go cursor grok`，也可只指定其中一員。每位玩家有獨立房間和 browser context，只收到畫面上的字元地圖及目標選單，不傳 token、原始碼或 admin snapshot。模型每輪最多提出 8 個白名單操作，由瀏覽器點擊；3 輪截止。不使用固定通關路線。
+
+[試玩紀錄](docs/evidence/agent-forage.json) 每次執行會覆寫，包含觀察、計畫、實際操作及背包變化；未全數達標時 exit 1。這是對可見文字 UI 的單人採集試驗，不測像素辨識、雙人合作或真人樂趣。

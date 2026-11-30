@@ -2,9 +2,9 @@
 project: labs/tiny-tactics
 purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
 kind: lab
-mainline: complete
+mainline: incomplete
 usable_tag: none
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 source_commit: 64e96e3210597fb16428ec23cab82472a3106c32
 ---
 
@@ -12,7 +12,7 @@ source_commit: 64e96e3210597fb16428ec23cab82472a3106c32
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。本輪增加可選的機動戰，含射程與格上尋路。音效及後續裝備與連線仍待開發。
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。本輪加入可切換的出手、受擊與回合結算音效。裝備與連線留待後續。
 
 ## 驗收條件
 
@@ -30,6 +30,8 @@ source_commit: 64e96e3210597fb16428ec23cab82472a3106c32
 | AC-10 | Given 玩家持有兩枚一星，When 透過刷新招募第三枚，Then 成功升星、費用與餘額可見，開戰鎖定，再開局可重播。 | passed | [刷新後的商店](docs/playtest/reroll.png)及[試玩紀錄](docs/playtest/playthrough.json)。第二回合刷新後剩 3 金，招募第三名衛士後升二星、餘額 0 金。另驗雙擊只扣一次。 |
 | AC-11 | Given 雙方有不同射程與佔格，When 機動戰推進，Then 依穩定規則移動、入射程才攻擊，重播一致且永久陣容保留。 | passed | [規則測試](tests/rules.test.mjs)覆蓋三種射程、繞路、封路、爭格、同 tick 擊殺與不同畫面節奏重播。衛士 C2／斥候 A2 首戰獲勝，對調落敗。 |
 | AC-12 | Given 玩家在第一回合選擇機動戰，When 通過正常入口部署與開戰，Then 可看見射程、走位與交戰位置，結算後回到部署格。 | passed | [移動與交戰畫面](docs/playtest/maneuver.png)、[逐回合紀錄](docs/playtest/playthrough.json)。兩種模式均完成五回合，機動戰衛士由 C2 走至 C1，下一回合在 C2 滿血復位。 |
+| AC-13 | Given 戰鬥或結算事件，When 玩家開啟音效，Then 兵種出手、受擊及勝負和局以可重現的本機聲音回饋。 | pending | 聲音資料與事件測試待驗。 |
+| AC-14 | Given 真實桌面入口，When 玩家切換聲音、換回合與重開，Then 有聲與靜音可量測，音訊不可用也能遊玩。 | pending | Chrome 音訊輸出及五回合待驗。 |
 
 ## 現況與缺口
 

@@ -27,3 +27,11 @@
 [角色局部放大對照（左空手、右背料）](../../evidence/3d/wood-comparison.png)由同一對採木影格等比例裁切、放大兩倍。
 
 [實作 PR #1116](https://github.com/fallrising/newclear/pull/1116) 已合併。核對遠端版本 `89bb2a687d96044b8594d527063bfc15f3f7124f` 的元件內容與測試分支相同。三項規則測試、Chromium 鍵盤通關與持木重置、索引及 GitHub validate 均通過。真人辨識度待驗。
+
+## T-0003　第一關背料版限時試玩
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 重播基線、四局純畫面試玩、Opus 範圍審查及交接 | AC-2；AC-3/4 延期 | in_progress | 2026-11-30T11:38:00Z | — | 2026-11-30T11:38:00Z |
+
+[背料版限時交接紀錄](../../evidence/timber-trials/README.md)

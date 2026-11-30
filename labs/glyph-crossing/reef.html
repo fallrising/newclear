@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>過礁 · 霧渡口</title>
+<link rel="stylesheet" href="voyage.css">
+<body class="reef"><main>
+<header><small>霧渡口 ／ 第四關</small><h1>過礁</h1></header>
+<p>船夫握住舵柄。「過礁時，潮水會把船橫推一線。看準缺口，再選從哪裡出發。」</p>
+<svg class="stage" id="reef-stage" viewBox="0 0 960 480" role="img" aria-label="載貨渡船、潮流與三條礁間航線" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rc-water" x2=".18" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#8FA7B3"/><stop offset=".37" stop-color="#314B59"/><stop offset=".78" stop-color="#1B313F"/><stop offset="1" stop-color="#142936"/>
+    </linearGradient>
+    <linearGradient id="rc-foam" x2=".7" y2="1">
+      <stop stop-color="#E0E8DD"/><stop offset=".58" stop-color="#9CBDB8"/><stop offset="1" stop-color="#497A81"/>
+    </linearGradient>
+    <linearGradient id="rc-deck" x2="1" y2=".27">
+      <stop stop-color="#332928"/><stop offset=".52" stop-color="#795642"/><stop offset="1" stop-color="#49352D"/>
+    </linearGradient>
+    <linearGradient id="rc-gold" x2=".16" y2="1">
+      <stop stop-color="#FFD28A" stop-opacity=".8"/><stop offset="1" stop-color="#D78448" stop-opacity="0"/>
+    </linearGradient>
+    <g id="rc-basalt">
+      <path fill="#203945" opacity=".55" d="m-73 20 13-36 28-26 52-11 44 22 22 44-27 42-64 15-49-16Z"/>
+      <path fill="url(#rc-foam)" d="m-62 4 10-20 13-4 6-16 21-6 10-11 25 4 10 12 18 5 2 13 14 15-5 15 5 9-13 14-19 2-13 17-25-3-14 6-17-10-17-1-5-13-14-9Z"/>
+      <path fill="#56888C" d="m-55 13 14-27 33-24 32 2 26 20 9 32-17 17-25 9-31 1-28-11Z"/>
+      <path fill="#23333D" d="m-48 13 13-26 15-8 7-22 29-3 18 16 10 4 9 32-19 25-37 9-28-9Z"/>
+      <path fill="#77858A" d="m-35-13 15-8 7-22 29-3-8 21-22 13Z"/>
+      <path fill="#53656C" d="m16-46 18 16 10 4-16 17-20-16Z"/>
+      <path fill="#43535C" d="m-48 13 13-26 21 1-8 26-9 17Z"/>
+      <path fill="#354950" d="m-14-12 22-13 20 16L9 12l-31 2Z"/>
+      <path fill="#182832" d="m28-9 16-17 9 32-19 25L9 12Z"/>
+      <path fill="#2D4148" d="m-22 14 31-2 25 19-37 9-28-9Z"/>
+      <path fill="none" stroke="#D3E0D5" stroke-width="2" d="m-59 9 5-12 7-5m-6 37 8 7 12 1m44 9 14-4m31-22 7-7-3-8"/>
+      <path fill="#36574E" d="m-40 28 7 3 5 10-9-4-8-1Zm68 7 12-4-5 9-12 4Z"/>
+    </g>
+  </defs>
+  <path fill="url(#rc-water)" d="M0 0h960v480H0z"/>
+  <path fill="#B6C5C8" opacity=".16" d="M0 94 182 58l252 16 205-44L960 48v48l-259-15-309 34L99 103 0 129Z"/>
+  <path fill="#122A37" opacity=".23" d="m0 174 198-49 165 12-158 39L0 211Zm312 49 232-49 221-27 195-44v41l-201 34-211 20ZM0 336l212-50 153-7-146 43L0 365Zm592 41 166-38 202-29v73l-184-13-120 32Z"/>
+  <path fill="#8FA7B3" opacity=".13" d="m45 240 188-28 117-4-100 18Zm374-103 129-26 109-3-89 15Zm116 182 136-32 200-13-114 22Zm-366 87 163-34 62 3-108 23Z"/>
+  <path fill="none" stroke="#B3CBCB" stroke-opacity=".28" stroke-linecap="round" d="m94 112 36-5m22-3 13-2m114-12 51-4m104 44 36-6m334-29 52-8m-24 142 50-9m-76 14 12-2m-695 40 46-8m120 47 57-10m17-3 12-2m190 102 42-8m213 10 43-8m-25-170 38-6m-490-36 34-6"/>
+  <path fill="#90A9B3" d="M0 0h315l-26 13-66 2-34 17-70 10-52 27L0 82Zm555 0h405v87l-44-12-38-27-77-9-43-22-88 6-66-8Z"/>
+  <path fill="#637C89" d="M0 0h227l-39 17-53 8-20 15-34 2-24 20L0 73Zm746 0h214v75l-32-12-20-20-40-2-44-19-43-3Z"/>
+  <path fill="#344C5A" d="M0 0h149l-21 17-55 9-19 22-27 2L0 64Zm826 0h134v61l-25-10-12-17-53-7Z"/>
+  <path fill="#526A76" d="m0 0 87 0-14 26-32-7L0 35Zm870 27 40-27 13 34Z"/>
+  <path fill="#789C9E" d="m0 398 29 6 19 19 28 1 16 16 40 8 18 16 34 3 16 13H0Zm960-24-40 14-14 15-29 5-13 20-38 12-20 19-47 12-14 9h215Z"/>
+  <path fill="#253A46" d="M0 407l28 4 15 19 31 1 15 17 38 7 18 15 38 10H0Zm960-25-36 11-11 16-31 6-13 19-41 12-19 19-50 15h201Z"/>
+  <path fill="#425965" d="m0 407 28 4 15 19-27 4Zm43 23 31 1 15 17-20 12Zm26 30 58-5 18 15-26 10Zm891-78-36 11-11 16 27 7 20-13Zm-78 33 31-6-19 33-25-8Zm-54 31 41-12-14 30-46 1Z"/>
+  <path fill="#182B35" d="m0 449 16-15 27-4 26 30-17 20H0Zm894-7 46-26 20 8v56h-85Z"/>
+  <path fill="none" stroke="#B7CDCA" stroke-width="2" opacity=".65" d="m0 400 29 6 12 12m14 7 20 2 11 11m21 7 24 5 12 10m817-84-36 12-12 11m-15 6-19 5-10 15m-13 7-28 10-14 12"/>
+  <path fill="#486B60" d="m27 423 10 1 7 12-10-5-10 2Zm85 40 8-5 13 7-13-2-6 7Zm783-48 12-8 12 1-13 5-6 10Z"/>
+  <path fill="none" stroke="#AB8464" stroke-width="3" d="m57 451 17 7m839-19 13-8"/>
+  <g id="reef-left" transform="translate(240 170)"><use href="#rc-basalt"/></g>
+  <g id="reef-middle" transform="translate(480 170)" visibility="hidden"><use href="#rc-basalt" transform="scale(-1 .94)"/></g>
+  <g id="reef-right" transform="translate(720 170)"><use href="#rc-basalt" transform="rotate(13) scale(.94 1.04)"/></g>
+  <g id="marker-pair" transform="translate(480 170)">
+    <path fill="#A6C6C3" opacity=".52" d="m-94 14 12-4 14 3-11 5Zm164 0 12-4 14 3-11 5Z"/>
+    <path fill="#E0E3CB" d="M-85-15h6v28h-6zm164 0h6v28h-6z"/>
+    <path fill="#F0EBD5" d="m-82-27 9 11-9 4-9-4Zm164 0 9 11-9 4-9-4Z"/>
+    <path fill="#687D7A" d="m-82-27 9 11-9 4Zm164 0 9 11-9 4ZM-85 4h6v4h-6zm164 0h6v4h-6z"/>
+  </g>
+  <g id="flow-arrows" transform="translate(480 260)">
+    <g transform="scale(1.22 1.3)">
+    <path fill="#82cfc5" opacity=".84" d="M-109 10q43-34 104-26l64 7-11-11 40 18-40 15L60 2-7-9q-53-8-102 19Z"/>
+    <path fill="#9bdace" opacity=".88" d="M-77 14q41-21 81-9l25 5-8-8 28 14-30 8 9-8-26-6q-39-11-79 4Z"/>
+    <path fill="#68aaa7" opacity=".85" d="M-44-22q28-12 62-5l31 5-12-9 31 13-34 6 13-6-29-5q-33-7-62 1Z"/>
+    </g>
+  </g>
+  <path fill="none" stroke="#8FB0B4" stroke-width="2" opacity=".35" d="m214 398 16-5 28-1m196 6 16-5 28-1m196 6 16-5 28-1"/>
+  <path id="lane-ticks" d="M222 440l18-5 18 5m204 0 18-5 18 5m204 0 18-5 18 5" fill="none" stroke="#aec9c3" stroke-width="5" stroke-linecap="round" opacity=".67"/>
+  <g id="rc-dock">
+    <path fill="#203541" opacity=".64" d="m662 43 74-12 29 13-60 29-38-4Z"/>
+    <path stroke="#26353A" stroke-width="6" d="M669 43v21m64-25v20"/>
+    <path fill="#544945" d="m658 35 68-18 21 17-74 20-15-9Z"/>
+    <path fill="#A0927F" d="m658 35 68-18 21 17-74 14Z"/>
+    <path fill="none" stroke="#605C53" stroke-width="1.4" d="m666 33 16 13m-5-16 16 14m-5-17 16 15m-5-18 16 16m-5-19 16 16m-5-19 16 17"/>
+    <path fill="#BBB09A" d="m666 42 5-1 3 3-5 2Zm64-8 5-1 3 3-5 2Z"/>
+    <path fill="none" stroke="#303C42" stroke-width="3" d="M717 29V9l23 5m-23 7 11-10"/>
+    <path fill="none" stroke="#303C42" d="M739 14v11l-3 2-2-2"/>
+    <path fill="#323437" d="m681 32 4-6h10l4 6-5 4h-8Zm5 3h2l-2 6h-2Zm8 0 3 4-2 1-3-5Z"/>
+  </g>
+  <g id="arrival-light" visibility="hidden">
+    <path fill="url(#rc-gold)" d="m671 60 13-4 12 3-7 5 10 5-17 7 21 6-27 9 9 9-33 9 12-17-9-7 17-9-11-6Z"/>
+    <path fill="#E98C4E" d="m682 30-1-8 5 2 5-13 2 9 4-2 1 9-5 6Z"/>
+    <path fill="#FFE0A0" d="m687 30-1-5 4-6 1 6 4-2-2 8Z"/>
+  </g>
+  <g id="ferry-token" transform="translate(480 360)">
+    <path fill="#83B6B3" opacity=".44" d="m-41 26 9 27-8 13 22-10 9 16L0 62l17 15 1-19 22 4-9-15 10-23-20 24-42 1Z"/>
+    <path fill="none" stroke="#BDDBD2" stroke-opacity=".72" stroke-width="2" d="m-43 21 6 21 10 11-8 8m70-35-5 17-10 10 8 10"/>
+    <path fill="#14242D" opacity=".64" d="m4-61 43 37 9 36-17 37-32 13-35-7-19-29 2-51Z"/>
+    <path fill="#2A2424" d="m0-69 35 32 14 32-5 29-16 27-28 9-28-9-16-27-5-29 14-32Z"/>
+    <path fill="#A17A56" d="m0-65 33 31 12 29-5 26-15 26-25 8-25-8-15-26-5-26 12-29Z"/>
+    <path fill="url(#rc-deck)" d="m0-55 27 24 11 26-5 25-13 22-20 7-20-7-13-22-5-25 11-26Z"/>
+    <path fill="none" stroke="#2D2826" stroke-opacity=".66" d="M0-53v100m-10-94v92m20-92v92m-20-68h-19m39 0h19m-49-14v77m40-77v77m-30-5h-17m37 0h17m-56-44v38m58-38v38"/>
+    <path fill="none" stroke="#CFAB7B" stroke-opacity=".76" stroke-width="2" d="m0-64-32 30-12 29 5 25 15 25m57-77 11 27-5 25-14 25M-21 47l21 7 21-7"/>
+    <path fill="#322A28" d="m-25-9 47-1 8 24-7 15-44 1-8-15Z"/>
+    <path fill="#7C5036" d="m-22-12 40-1 7 7v23l-42 4-7-7Z"/>
+    <path fill="#BB8957" d="m-22-12 40-1 7 7-42 3-7-4Z"/>
+    <path fill="#403730" d="m-15-12 5-.2 5 8v24l-5 1V-4Zm22-.8 5-.1 5 7.5v23l-5 .5V-5Z"/>
+    <path fill="#D2A879" d="m-16-1 5-.3v2l-5 .4Zm22-1 5-.4v2l-5 .5Z"/>
+    <path fill="#684332" d="m-24 25 17 1 3 5-2 11-15-2-5-6Zm31 1 16-2 4 4-3 11-17 3-2-5Z"/>
+    <path fill="#B88659" d="m-24 25 17 1 3 5-18-1-4-2Zm31 1 16-2 4 4-19 4-3-3Z"/>
+    <path fill="#3D3430" d="m-18 25 4 .4 3 5-2 11-4-.5 2-10Zm31 0 4-.5 3 5-2 11-4 1 2-11Z"/>
+    <path fill="#1A2A31" d="m-11-34 8-9 10 1 6 10 3 12-11 7-20-5Z"/>
+    <path fill="#566B6A" d="m-11-34 8-9 10 1-3 13-9 10-10 1Z"/>
+    <path fill="#33464B" d="m4-29 3-13 6 10 3 12-11 7-10-6Z"/>
+    <path fill="#16242B" d="m-6-40 1-8 6-4 7 4 1 7-6 6Z"/>
+    <path fill="#927861" d="m-2-46 4-3 4 3-1 5-4 1Z"/>
+    <path fill="#583A30" d="m-6-58 3-6h6l3 6-2 8h-8Z"/>
+    <path fill="#BC774C" d="m-5-58 3-3h4l3 3-2 6h-6Z"/>
+    <path fill="#FFE0A0" d="M-2-58h4v4h-4z"/>
+  </g>
+</svg>
+<p id="pilot-readout"><span id="reef-progress"></span> <span id="reef-course"></span></p>
+<output aria-live="polite"></output>
+<nav aria-label="操作"></nav>
+<a id="return-ballast" href="ballast.html" hidden>返回第三關〈壓艙〉</a>
+</main>
+<script src="controls.js"></script>
+<script src="reef.js"></script>
+</body></html>

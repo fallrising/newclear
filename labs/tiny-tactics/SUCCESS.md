@@ -5,14 +5,14 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: bb245ea8b75f4b53bc5596bd5fcf227331e806cf
+source_commit: d4f79a24644a167e875282464097e7175b33fe83
 ---
 
 # Tiny Tactics 成功契約
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。每回合結算可查雙方戰報。
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。每回合結算可查雙方戰報。另有獨立首戰練習，可反覆測試站位與護符的影響。
 
 ## 驗收條件
 
@@ -36,6 +36,8 @@ source_commit: bb245ea8b75f4b53bc5596bd5fcf227331e806cf
 | AC-16 | Given 玩家從正常入口開局，When 在備戰區或場上指派裝備，Then 標記與能力可見，復員與重開正確。 | passed | [配戴畫面](docs/playtest/gear.png)與[試玩紀錄](docs/playtest/playthrough.json)。Chrome 經選單轉交、收回與三合一，第四回合滿血復位，重開後清空。 |
 | AC-17 | Given 雙方同時出手，When 回合結束，Then 個別有效輸出和敵方實際扣血守恆，機動戰保留開場格，備戰棋子不入表。 | passed | [規則測試](tests/rules.test.mjs)覆蓋同刻互殺、整數餘數分配、反轉出手順序、零 tick 空陣、二星裝備與重新計算。 |
 | AC-18 | Given 一般或最終回合結算，When 玩家開啟戰報，Then 可查雙方輸出、承傷與剩餘生命，下一回合及重開清除。 | passed | [戰報畫面](docs/playtest/recap.png)與[雙模式瀏覽器紀錄](docs/playtest/playthrough.json)。C2 衛士在經典戰承傷 25、剩 5 生命，機動戰承傷 30 後陣亡。 |
+| AC-19 | Given 首輪原始商店，When 比較可負擔的單位與陣形，Then 以正式指令可重現兩個僅改一個決策就翻盤的固定練習。 | passed | [實際開局列舉](scripts/openings.mjs)與[規則測試](tests/rules.test.mjs)檢查兩種模式、購買順序、護符與空陣。兩道練習按原陣皆敗，單次交換或護符轉交後皆勝。 |
+| AC-20 | Given 瀏覽器入口，When 玩家進入練習、調整後重試並返回，Then 可辨認目標和戰果，返回新戰役時資源及陣容重設。 | passed | [練習畫面](docs/playtest/drill.png)、[雙題瀏覽器結果](docs/playtest/playthrough.json)。重試能讀到上次承傷，回到戰役恢復 6 金、10 生命。 |
 
 ## 現況與缺口
 

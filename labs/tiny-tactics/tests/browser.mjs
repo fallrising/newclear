@@ -58,6 +58,51 @@ try {
   assert.ok(await recapOpen.isHidden());
   const refresh=button('刷新商店 · 2 金');
   assert.ok(await refresh.isDisabled());
+  receipt.drills=[];
+  for (const [name,adjust,gold] of [
+    ['誰來守前排？',async()=>{
+      await page.getByRole('button',{name:/^A2 我方 岩盾衛士/}).click();
+      await page.getByRole('button',{name:/^C2 我方 風羽斥候/}).click();
+    },'1'],
+    ['護符該給誰？',async()=>{
+      const holder=page.getByRole('combobox',{name:'持有者'});
+      assert.match(await holder.locator('option:checked').innerText(),/A2.*星火術士/);
+      await holder.selectOption({label:'C2 · 風羽斥候'});
+    },'0']
+  ]) {
+    await button('首戰排陣練習').press('Enter');
+    await button(name).click();
+    assert.equal(await page.locator('#stage').innerText(),name);
+    assert.ok(await page.locator('#shop').isHidden());
+    assert.ok(await page.getByRole('combobox',{name:'戰鬥規則'}).isDisabled());
+    assert.ok(await page.locator('#drill-goal').isVisible());
+    assert.equal(await page.locator('#gold').textContent(),gold);
+    if (!receipt.drills.length) await capture('drill');
+    async function fight() {
+      await button('開始演練').click();
+      assert.ok(await button('回主畫面').isHidden());
+      await page.locator('#result').waitFor({timeout:70000});
+      return page.locator('#result strong').innerText();
+    }
+    const before=await fight();
+    assert.equal(before,'回合敗北');
+    await button('再練一次').click();
+    assert.match(await page.locator('#previous-result').innerText(),/上次演練：回合敗北[\s\S]+承傷 \d+，剩 0 生命/);
+    await adjust();
+    const after=await fight();
+    assert.equal(after,'回合勝利');
+    await button('查看戰報').click();
+    const report=await page.getByRole('dialog').getByRole('table').first().innerText();
+    await button('關閉戰報').click();
+    await button('回主畫面').click();
+    assert.equal(await page.locator('#gold').innerText(),'6');
+    assert.equal(await page.locator('#life').innerText(),'10');
+    assert.equal(await page.locator('#battle-mode').inputValue(),'classic');
+    assert.equal(await page.locator('.card[data-kind]').count(),3);
+    assert.ok(await page.locator('#drill-goal').isHidden());
+    assert.equal(await page.getByRole('button',{name:/我方 .*生命/}).count(),0);
+    receipt.drills.push({name,before,after,report});
+  }
   await button('新遊戲').click();
   await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
   await page.getByRole('button',{name:/招募星火術士/}).click();

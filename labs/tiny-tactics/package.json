@@ -8,6 +8,7 @@
     "start": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1",
     "test": "node --experimental-strip-types --test tests/rules.test.mjs tests/audio.test.mjs",
     "typecheck": "tsc --noEmit",
+    "balance:openings": "node --experimental-strip-types scripts/openings.mjs",
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": { "three": "0.187.0" },

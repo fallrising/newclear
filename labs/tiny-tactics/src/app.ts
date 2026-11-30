@@ -1,3 +1,4 @@
+import {DRILLS,beginDrill} from './drills.ts';
 import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
 import {createArena} from './arena.js';
@@ -24,6 +25,8 @@ el('refresh-cost').textContent=String(GAME.refreshCost);
 const kinds=Object.keys(UNITS) as Kind[];
 const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
 let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
+type DrillId = keyof typeof DRILLS;
+let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']='classic';
 type Focus = ReturnType<typeof openingFocus>;
 let focusId: number | null = null;
 let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
@@ -95,7 +98,7 @@ function board(focus: Focus = null) {
     btn.classList.toggle('opening-target', target);
     const marks = (f?.charm?' '+CHARM.name:'') + (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
     btn.setAttribute('aria-label',cellName(i)+' '+((f ? f.side==='ally' : i%6<3)?'我方':'敵軍')+(f?' '+unitName(f)+' '+f.hp+' 生命':' 空格')+marks);
-    btn.disabled=!started || (game.phase!=='prep' && !f);
+    btn.disabled=!started || (drill!==null && game.phase==='prep' && i%6<3 && (drill==='charm' || !f)) || (game.phase!=='prep' && !f);
     btn.innerHTML='<small>'+cellName(i)+'</small>'+(f?
       (!arena?'<b class="token">'+UNITS[f.kind].emblem+'</b>':'')+
       '<span class="hp '+(f.side==='enemy'?'enemy-hp':'')+'"><i style="width:'+100*f.hp/statsFor(f.kind,f.rank,f.charm).hp+'%"></i></span>':'');
@@ -128,7 +131,7 @@ function gear() {
   const options=game.roster.map(p=>new Option(cellName(p.cell)+' · '+unitName(p),String(p.id)));
   gearHolder.replaceChildren(new Option('未配戴（收回）',''),...options);
   gearHolder.value=holder ? String(holder.id) : '';
-  gearHolder.disabled=!started || game.phase!=='prep' || !options.length;
+  gearHolder.disabled=drill==='position' || !started || game.phase!=='prep' || !options.length;
 }
 gearHolder.onchange=()=>{
   const old=game.roster.find(p=>p.charm);
@@ -246,7 +249,11 @@ function report(focus: Focus = null) {
   if (game.result) {
     const {outcome,lost,ending}=game.result;
     const title=ending==='victory'?'戰役勝利':ending==='defeat'?'戰役失敗':names[outcome];
-    panel.innerHTML='<small>第 '+game.round+' 回合 · '+(ending?names[outcome]:'戰鬥結算')+'</small><strong>'+title+'</strong><p>生命 '+(lost?'−'+lost:'±0')+' → '+game.life+'　金幣 +5 → '+game.gold+'</p>';
+    if (drill && game.battle) {
+      panel.innerHTML='<small>演練結果</small><strong>'+names[outcome]+'</strong><p>交戰 '+(game.battle.tick*GAME.tickMs/1000).toFixed(1)+' 秒</p>';
+    } else {
+      panel.innerHTML='<small>第 '+game.round+' 回合 · '+(ending?names[outcome]:'戰鬥結算')+'</small><strong>'+title+'</strong><p>生命 '+(lost?'−'+lost:'±0')+' → '+game.life+'　金幣 +5 → '+game.gold+'</p>';
+    }
   }
   const detail=el('info');
   if (log.length) {
@@ -274,7 +281,11 @@ function report(focus: Focus = null) {
 }
 function render() {
   modeSelect.value=game.mode;
-  modeSelect.disabled=game.round!==1 || game.phase!=='prep';
+  document.body.classList.toggle('practicing',drill!==null);
+  el('drills-open').hidden=started;
+  el('drills-leave').hidden=drill===null || game.phase==='battle';
+  el('drill-goal').hidden=drill===null;
+  modeSelect.disabled=drill!==null || game.round!==1 || game.phase!=='prep';
   el('life').textContent=String(game.life);el('gold').textContent=String(game.gold);
   el('round-label').textContent='戰役　/　回合 '+String(game.round).padStart(2,'0')+' — 05';
   el('stage').textContent=ROUNDS[game.round-1].name;
@@ -284,6 +295,17 @@ function render() {
   el('restart').hidden=!(game.result && !game.result.ending);
   action.disabled=game.phase==='battle';
   action.textContent=!started?'新遊戲':game.phase==='prep'?'開始戰鬥':game.phase==='battle'?'戰鬥中…':game.result?.ending?'再玩一局':'下一回合';
+  if (drill) {
+    const lesson=DRILLS[drill];
+    el('round-label').textContent='首戰排陣練習 · 機動戰';
+    el('stage').textContent=lesson.title;
+    el('goal-copy').textContent=lesson.goal;
+    el('previous-result').hidden=!previousResult;
+    el('previous-result').textContent=previousResult;
+    el('restart').hidden=true;
+    action.textContent=game.phase==='result'?'再練一次':game.phase==='prep'?'開始演練':'演練中…';
+    if (!message) el('hint').textContent=game.phase==='prep'?'準備好就開始演練。':game.phase==='result'?'打開戰報比較兩軍表現，或重試原陣。':'雙方正在交戰。';
+  }
   const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId,game.mode) : null;
   board(focus);shopAndBench();gear();report(focus);
 }
@@ -315,6 +337,38 @@ function restartGame() {
   started=true;
   render();
 }
+const drillDialog=el<HTMLDialogElement>('drills');
+el('drills-open').onclick=()=>drillDialog.showModal();
+el('drills-close').onclick=()=>drillDialog.close();
+function startDrill(id:DrillId) {
+  clearRoundUI();
+  drill=id;
+  started=true;
+  game=beginDrill(DRILLS[id]);
+  render();
+  action.focus();
+}
+for (const id of Object.keys(DRILLS) as DrillId[]) {
+  const choice=document.createElement('button');
+  choice.className='quiet';
+  choice.textContent=DRILLS[id].title;
+  choice.onclick=()=>{
+    lobbyMode=game.mode;
+    previousResult='';
+    drillDialog.close();
+    startDrill(id);
+  };
+  el('drill-choices').append(choice);
+}
+el('drills-leave').onclick=()=>{
+  clearRoundUI();
+  drill=null;
+  previousResult='';
+  game=newGame(0,lobbyMode);
+  started=false;
+  render();
+  el('drills-open').focus();
+};
 modeSelect.onchange=()=>{
   dispatch({type:'mode',mode:modeSelect.value==='maneuver'?'maneuver':'classic'});
   message='';
@@ -332,6 +386,13 @@ refresh.onclick=event=>{
   render();
 };
 action.onclick=()=>{
+  if (drill && game.result) {
+    const lastTeam=roundReport(game).filter(f=>f.side==='ally');
+    const lines=lastTeam.map(f=>unitName(f)+'：承傷 '+f.damageTaken+'，剩 '+f.remainingHp+' 生命');
+    previousResult=['上次演練：'+names[game.result.outcome],...lines].join('\n');
+    startDrill(drill);
+    return;
+  }
   if(!started || game.result?.ending) {
     restartGame();
     return;

@@ -5,14 +5,14 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: 9933fff40c6d8690735c968c020f2933d885a680
+source_commit: bb245ea8b75f4b53bc5596bd5fcf227331e806cf
 ---
 
 # Tiny Tactics 成功契約
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。本輪增加一件可在準備期轉交或收回的苔晶護符。
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。每回合結算可查雙方戰報。
 
 ## 驗收條件
 
@@ -34,6 +34,8 @@ source_commit: 9933fff40c6d8690735c968c020f2933d885a680
 | AC-14 | Given 真實桌面入口，When 玩家切換聲音、換回合與重開，Then 有聲與靜音可量測，音訊不可用也能遊玩。 | passed | [Chrome 試玩紀錄](docs/playtest/playthrough.json)記錄音訊峰值、靜音與重開均無新聲源、機動戰途中靜音，以及音訊啟動失敗仍可結算。實體喇叭音量與辨識度待真人試聽。 |
 | AC-15 | Given 每局一枚護符，When 配戴、轉交、升星或進入戰鬥，Then 裝備唯一且保留，加成在升星後套用，鎖定期拒絕更動。 | passed | [規則測試](tests/rules.test.mjs)驗證唯一持有者、轉交收回、鎖定、替代合成素材繼承，兩種模式均以 96 生命、9 傷害實戰。 |
 | AC-16 | Given 玩家從正常入口開局，When 在備戰區或場上指派裝備，Then 標記與能力可見，復員與重開正確。 | passed | [配戴畫面](docs/playtest/gear.png)與[試玩紀錄](docs/playtest/playthrough.json)。Chrome 經選單轉交、收回與三合一，第四回合滿血復位，重開後清空。 |
+| AC-17 | Given 雙方同時出手，When 回合結束，Then 個別有效輸出和敵方實際扣血守恆，機動戰保留開場格，備戰棋子不入表。 | passed | [規則測試](tests/rules.test.mjs)覆蓋同刻互殺、整數餘數分配、反轉出手順序、零 tick 空陣、二星裝備與重新計算。 |
+| AC-18 | Given 一般或最終回合結算，When 玩家開啟戰報，Then 可查雙方輸出、承傷與剩餘生命，下一回合及重開清除。 | passed | [戰報畫面](docs/playtest/recap.png)與[雙模式瀏覽器紀錄](docs/playtest/playthrough.json)。C2 衛士在經典戰承傷 25、剩 5 生命，機動戰承傷 30 後陣亡。 |
 
 ## 現況與缺口
 

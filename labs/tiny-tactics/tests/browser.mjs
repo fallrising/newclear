@@ -37,6 +37,25 @@ try {
     await page.getByRole('button',{name:new RegExp('^'+cell+' 我方 空格')}).click();
   };
   const capture=async(name)=>page.screenshot({path:'evidence/'+name+'.png',fullPage:true});
+  const recapOpen=button('查看戰報');
+  const recap=page.getByRole('dialog',{name:/回合戰報/});
+  async function inspectRecap(round, expectedGuard, screenshot=false) {
+    await recapOpen.press('Enter');
+    await recap.waitFor();
+    assert.equal(await recap.getByRole('heading').innerText(),'第 '+round+' 回合戰報');
+    const tables=await recap.getByRole('table').allInnerTexts();
+    assert.equal(tables.length,2);
+    if (expectedGuard) {
+      const row=recap.getByRole('row',{name:/C2 岩盾衛士/});
+      assert.deepEqual(await row.getByRole('cell').allTextContents(),expectedGuard);
+      assert.match(tables[0],/我方 · 有效輸出 43/);
+    }
+    if (screenshot) await capture('recap');
+    await page.keyboard.press('Escape');
+    assert.ok(await recapOpen.evaluate(el=>el===document.activeElement));
+    return tables;
+  }
+  assert.ok(await recapOpen.isHidden());
   const refresh=button('刷新商店 · 2 金');
   assert.ok(await refresh.isDisabled());
   await button('新遊戲').click();
@@ -87,7 +106,9 @@ try {
       await saveCombatAudio(page);
       receipt.audio={...audio};
       await capture('result');
+      receipt.recap={classic:await inspectRecap(1,['16','25','5/30'],true)};
     }
+    if(round===5) await inspectRecap(5);
     if(round===2) {
       assert.equal(await page.evaluate(()=>audioProbe.lengths.length),mutedCount);
       await sound.click();
@@ -98,12 +119,18 @@ try {
       await visible('音效：關');
       mutedCount=await page.evaluate(()=>audioProbe.lengths.length);
     }
-    if(round<5) await button('下一回合').click();
+    if(round<5) {
+      await button('下一回合').click();
+      assert.ok(await recapOpen.isHidden());
+      assert.equal(await page.locator('#recap-sides tr').count(),0);
+    }
   }
   assert.match(receipt.rounds[4].result,/戰役勝利/);
   assert.equal(await page.evaluate(()=>audioProbe.lengths.at(-1)),400);
   const beforeRestart=await page.evaluate(()=>audioProbe.lengths.length);
   await capture('ending');await button('再玩一局').click();
+  assert.ok(await recapOpen.isHidden());
+  assert.equal(await page.locator('#recap-sides tr').count(),0);
   // Observe the fresh game across more than the longest opening cooldown.
   await page.waitForTimeout(1600);
   assert.equal(await page.evaluate(()=>audioProbe.lengths.length),beforeRestart);
@@ -120,6 +147,9 @@ try {
   await button('開始戰鬥').click();
   await page.locator('#result').waitFor();
   assert.equal(await page.locator('#life').innerText(),'8');
+  const empty=await inspectRecap(1);
+  assert.match(empty[0],/未部署單位/);
+  assert.match(empty[1],/敵軍 · 有效輸出 0/);
   assert.equal(await page.evaluate(()=>audioProbe.lengths.at(-1)),420);
   await button('重新開局').click();
   receipt.roundRestart={
@@ -217,6 +247,7 @@ try {
     receipt.maneuver.rounds.push(await page.locator('#result').innerText());
     if (round===1) {
       assert.equal(await page.evaluate(()=>audioProbe.lengths.length),mutedInBattle);
+      receipt.recap.maneuver=await inspectRecap(1,['16','30','陣亡 0/30']);
       receipt.audio.mutedInBattle=true;
       await sound.click();
       await visible('音效：開');

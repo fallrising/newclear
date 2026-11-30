@@ -2,7 +2,7 @@ import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
 import {createArena} from './arena.js';
 import {CHARM,GAME,PROMOTION,ROUNDS,UNITS,statsFor,type Kind} from './config.ts';
-import {allies,apply,enemies,newGame,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
+import {allies,apply,enemies,newGame,roundReport,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
 const soundButton=el<HTMLButtonElement>('sound');
@@ -202,7 +202,46 @@ function shopAndBench() {
     b.onclick=()=>pickCell(-i);bench.append(b);
   }
 }
+const recap=el<HTMLDialogElement>('recap');
+el('recap-open').onclick=()=>{
+  if (!game.battle || !game.result) return;
+  const seconds=(game.battle.tick*GAME.tickMs/1000).toFixed(1);
+  el('recap-title').textContent='第 '+game.round+' 回合戰報';
+  el('recap-summary').textContent=names[game.result.outcome]+' · '+seconds+' 秒';
+  const rows=roundReport(game);
+  const tables=['ally','enemy'].map(side=>{
+    const units=rows.filter(unit=>unit.side===side);
+    const table=document.createElement('table');
+    table.dataset.side=side;
+    table.createCaption().textContent=(side==='ally'?'我方':'敵軍')+' · 有效輸出 '+units.reduce((sum,unit)=>sum+unit.damageDealt,0);
+    const head=table.createTHead().insertRow();
+    for (const title of ['開場格 · 棋子','有效輸出','承傷','剩餘生命']) {
+      const th=document.createElement('th');
+      th.scope='col';th.textContent=title;head.append(th);
+    }
+    const body=table.createTBody();
+    for (const unit of units) {
+      const row=body.insertRow();
+      const name=document.createElement('th');
+      name.scope='row';
+      name.textContent=cellName(unit.cell)+' '+unitName(unit)+(unit.charm?' · 晶':'');
+      row.append(name);
+      for (const value of [unit.damageDealt,unit.damageTaken]) row.insertCell().textContent=String(value);
+      const health=row.insertCell();
+      health.textContent=(unit.remainingHp===0?'陣亡 ':'')+unit.remainingHp+'/'+unit.hp;
+    }
+    if (!units.length) {
+      const cell=body.insertRow().insertCell();
+      cell.colSpan=4;cell.textContent='未部署單位';
+    }
+    return table;
+  });
+  el('recap-sides').replaceChildren(...tables);
+  recap.showModal();
+};
+el('recap-close').onclick=()=>recap.close();
 function report(focus: Focus = null) {
+  el('recap-open').hidden=!game.result;
   const panel=el('result');panel.hidden=!game.result;
   if (game.result) {
     const {outcome,lost,ending}=game.result;
@@ -260,6 +299,9 @@ function hits(attacks:Hit[],fighters:Fighter[]) {
 }
 function stop() {window.clearInterval(timer);timer=undefined;}
 function clearRoundUI() {
+  el('recap-sides').replaceChildren();
+  el('recap-summary').textContent='';
+  el('recap-title').textContent='回合戰報';
   audio.stop();stop();selection=null;focusId=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
 }
 function dispatch(cmd:Command) {

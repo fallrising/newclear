@@ -2,7 +2,7 @@ import {distance, nextApproachCell} from './movement.ts';
 import { GAME, PROMOTION, ROUNDS, UNITS, statsFor, type Kind, type Rank } from './config.ts';
 
 export type Piece = { id:number; kind:Kind; cell:number; rank?:Rank; charm?:true };
-export type Fighter = Piece & { side:'ally'|'enemy'; hp:number };
+export type Fighter = Piece & { side:'ally'|'enemy'; hp:number; damageDealt?:number };
 export type Hit = { from:number; to:number; damage:number };
 export type BattleMode = 'classic'|'maneuver';
 export type Outcome = 'win'|'loss'|'draw';
@@ -78,10 +78,26 @@ export function openingFocus(fighters: readonly Fighter[], id: number, mode:Batt
     .sort((a, b) => a.cell - b.cell);
   return {unit, target, threats};
 }
+// Apportion the target's remaining HP among simultaneous attackers.
+function creditDamage(hits:Hit[], hp:number) {
+  const total=hits.reduce((sum, hit)=>sum+hit.damage,0);
+  if (total<=hp) return hits;
+  let remaining=hp;
+  const shares=hits.map(hit=>{
+    const weighted=hp*hit.damage;
+    const damage=Math.floor(weighted/total);
+    remaining-=damage;
+    return {from:hit.from,damage,remainder:weighted%total};
+  });
+  shares.sort((a,b)=>b.remainder-a.remainder || a.from-b.from);
+  for (let i=0;i<remaining;i++) shares[i].damage++;
+  return shares;
+}
+
 export function step(b:Battle, mode:BattleMode='classic'):Battle {
   const tick=b.tick+1;
   const hits:Hit[]=[];
-  const damage=new Map<number,number>();
+  const incoming=new Map<number,Hit[]>();
   const occupied=occupiedCells(b.fighters,mode);
   const moveTick=mode==='maneuver' && tick%GAME.moveInterval===0;
   const proposals:{unit:Fighter; cell:number}[]=[];
@@ -94,9 +110,24 @@ export function step(b:Battle, mode:BattleMode='classic'):Battle {
     if (order.next!==f.cell) {
       if (moveTick) proposals.push({unit:f,cell:order.next});
     } else if (attackTick) {
-      hits.push({from:f.id,to:order.target.id,damage:stats.damage});
-      damage.set(order.target.id,(damage.get(order.target.id)??0)+stats.damage);
+      const hit={from:f.id,to:order.target.id,damage:stats.damage};
+      hits.push(hit);
+      const group=incoming.get(hit.to);
+      if (group) group.push(hit);
+      else incoming.set(hit.to,[hit]);
     }
+  }
+  const damage=new Map<number,number>();
+  const dealt=new Map<number,number>();
+  for (const target of b.fighters) {
+    const group=incoming.get(target.id);
+    if (!group) continue;
+    let lost=0;
+    for (const share of creditDamage(group,target.hp)) {
+      dealt.set(share.from,share.damage);
+      lost+=share.damage;
+    }
+    damage.set(target.id,lost);
   }
   const claimed=new Set<number>();
   const destinations=new Map<number,number>();
@@ -108,7 +139,15 @@ export function step(b:Battle, mode:BattleMode='classic'):Battle {
     moves.push({id:unit.id,from:unit.cell,to:cell});
   }
   return {tick,hits,moves,fighters:b.fighters.map(f=>({...f,cell:destinations.get(f.id)??f.cell,
-    hp:Math.max(0,f.hp-(damage.get(f.id)??0))}))};
+    damageDealt:(f.damageDealt??0)+(dealt.get(f.id)??0),hp:f.hp-(damage.get(f.id)??0)}))};
+}
+export function roundReport(g:Game) {
+  if (!g.result || !g.battle) return [];
+  const final=new Map(g.battle.fighters.map(f=>[f.id,f]));
+  return [...allies(g),...enemies(g.round)].sort((a,b)=>a.cell-b.cell).map(start=>{
+    const end=final.get(start.id)!;
+    return {...start, damageDealt:end.damageDealt??0, damageTaken:start.hp-end.hp, remainingHp:end.hp};
+  });
 }
 function battleState(g:Game,battle:Battle):Game {
   const result=outcome(battle);

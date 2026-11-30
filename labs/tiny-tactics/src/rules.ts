@@ -41,6 +41,22 @@ export function outcome(b:Battle):Outcome|null {
 function distance(a:number,b:number) {
   return Math.abs(a%6-b%6)+Math.abs(Math.floor(a/6)-Math.floor(b/6));
 }
+function targetOf(unit: Fighter, fighters: readonly Fighter[]): Fighter | undefined {
+  if (unit.hp <= 0 || unit.cell < 0) return undefined;
+  const targets = fighters.filter(other => other.side !== unit.side && other.hp > 0 && other.cell >= 0);
+  targets.sort((a, b) => distance(unit.cell, a.cell) - distance(unit.cell, b.cell) || a.id - b.id);
+  return targets[0];
+}
+
+export function openingFocus(fighters: readonly Fighter[], id: number) {
+  const unit = fighters.find(f => f.id === id);
+  if (!unit || unit.side !== 'ally' || unit.cell < 0 || unit.hp <= 0) return null;
+  const target = targetOf(unit, fighters);
+  const threats = fighters
+    .filter(f => f.side === 'enemy' && targetOf(f, fighters)?.id === unit.id)
+    .sort((a, b) => a.cell - b.cell);
+  return {unit, target, threats};
+}
 export function step(b:Battle):Battle {
   const tick=b.tick+1;
   const hits:Hit[]=[];
@@ -48,9 +64,7 @@ export function step(b:Battle):Battle {
   for (const f of b.fighters) {
     const stats=UNITS[f.kind];
     if (f.hp<=0 || tick%stats.interval!==0) continue;
-    const targets=b.fighters.filter(t=>t.side!==f.side && t.hp>0);
-    targets.sort((a,c)=>distance(f.cell,a.cell)-distance(f.cell,c.cell) || a.id-c.id);
-    const target=targets[0];
+    const target=targetOf(f, b.fighters);
     if (!target) continue;
     hits.push({from:f.id,to:target.id,damage:stats.damage});
     damage.set(target.id,(damage.get(target.id)??0)+stats.damage);

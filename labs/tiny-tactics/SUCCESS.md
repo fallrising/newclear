@@ -5,7 +5,7 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-11-30
-source_commit: 9ac901fe776a909d15bc7c772878eeee5cf7d17d
+source_commit: 686c30589c796efb3f950178bae59d6622d5fe13
 ---
 
 # Tiny Tactics 成功契約
@@ -22,8 +22,12 @@ source_commit: 9ac901fe776a909d15bc7c772878eeee5cf7d17d
 | AC-02 | Given 固定初態、seed 與操作，When 以不同畫面節奏推進戰鬥，Then 同 tick 同時結算，產生相同事件與勝敗，前後排會影響受擊 | passed | [規則測試](tests/rules.test.mjs)核對距離、同距 ID、同步全滅、超時與完整事件重播。首戰衛士 C2／斥候 A2 獲勝，對調後平手。 |
 | AC-03 | Given 回合結束或生命歸零，When 結算後繼續或重開，Then 正確獎懲、復員，一般與最終回合結算均可從初始狀態再玩 | passed | [逐回合紀錄](docs/playtest/playthrough.json)記錄五回合與兩種重開入口；規則測試覆蓋首回合及第五回合歸零、回合收入與滿血復員。 |
 | AC-04 | Given 正常入口與本機角色包，When 在瀏覽器試玩至整局結束並模擬素材失敗，Then 正式角色及替代棋子皆可辨認，有三階段截圖與操作紀錄 | passed | [準備](docs/playtest/prepare.png)、[戰鬥](docs/playtest/battle.png)、[結算](docs/playtest/result.png)。[首版畫面與素材驗收](https://github.com/fallrising/newclear/actions/runs/46412717363)逐一測試 GLB 與貼圖中斷。 |
+| AC-05 | Given 已部署單位，When 查看開場目標與來襲敵人，Then 預覽沿用實戰距離與 ID 判定，調位後依新陣形更新。 | passed | [規則測試](tests/rules.test.mjs)用五回合各三種陣形逐 tick 對照首次陣亡前的攻擊，另測同距、無目標與備戰。 |
+| AC-06 | Given 準備階段，When 選擇或取消棋子、開始戰鬥與重開，Then 棋盤與文字可辨認標記，離開預覽即清除。 | passed | [本機準備畫面](docs/playtest/formation.png)與[瀏覽器回歸](tests/browser.mjs)驗證互瞄、調位、鍵盤交換、取消、開戰清除及平面替代。 |
 
 ## 現況與缺口
+
+本機桌面 Chrome 158.0.8127.88 在 headless 模式完成五回合、兩種重新開局與模型／貼圖失敗回歸。選取 C2 衛士時，實線指向 D1，D1、F2 以虛線標出來襲。交換到 A2 後來襲來源歸零。獨立 WebGL 2 建立測試通過；遊戲回歸採 SwiftShader。
 
 [一般回合重開與完整回歸](https://github.com/fallrising/newclear/actions/runs/46413590081)已通過。首回合留一名衛士在備戰區，以空陣敗北後按「重新開局」，恢復 10 生命、6 金、三張招募卡、空備戰與準備階段。先在[單角色切片](https://github.com/fallrising/newclear/actions/runs/46411373424)驗證模型、商店肖像與棋格控制，再用桌面 Chrome 158（1366 × 900、WebGL 軟體繪圖）走完五回合。首戰花 5 金招募兩人，後續沿用同一陣容，最終 2 生命、26 金；重開時 10 生命、6 金、部署與備戰皆空。角色與貼圖從遊戲本機 HTTP 服務載入。不同裝置效能、真人對陣容選擇與難度曲線的評價尚待實測。
 

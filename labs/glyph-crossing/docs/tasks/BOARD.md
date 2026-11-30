@@ -48,7 +48,17 @@
 
 [設計 PR #1125](https://github.com/fallrising/newclear/pull/1125) 已合併，遠端提案與審查修訂版一致。
 
-## T-0005　中央橋板材質試用
+## T-0005　第二關開場美術試作
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 產出可編輯原畫、渲染預覽及作者分工 | 第二關引航燈美術試作 | done | 2026-11-30T14:50:13Z | 2026-11-30T14:59:17Z | 2026-11-30T14:59:17Z |
+
+[Neon 合作概念圖與分工](../ferry-lights.md#開場美術試作)。已核對 SVG 可解析、960 × 540 PNG 可渲染，以及船位、兩排浮標、塔火與未點亮的兩座岸燈。此圖供美術方向 review。
+
+[美術 PR #1129](https://github.com/fallrising/newclear/pull/1129) 在[主線索引修復 #1130](https://github.com/fallrising/newclear/pull/1130) 後通過 CI 並合併。已逐檔比對 main 上的 PNG、SVG 與本機原稿，兩者均一致。玩家能否從構圖認出北泊位，仍待試玩。
+
+## T-0006　中央橋板材質試用
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|

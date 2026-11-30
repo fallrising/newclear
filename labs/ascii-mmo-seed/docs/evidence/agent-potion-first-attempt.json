@@ -1,0 +1,71 @@
+{
+  "at": "2026-11-30T16:06:28.629Z",
+  "scout": "pi/deepseek/deepseek-flash",
+  "gatherer": "pi/opencode-go/glm-5.3-flash",
+  "turns": [
+    {
+      "tiles": [
+        "✿ 6,6 herb-1",
+        "♣ 10,7 tree-1",
+        "s 20,7 slime-2 hp:3",
+        "✿ 14,8 herb-2",
+        "@ 4,9 p1/Adventurer A p2/Adventurer B",
+        "▲ 7,9 campfire",
+        "s 14,9 slime-1 hp:3",
+        "◆ 18,10 stone-1",
+        "♣ 12,11 tree-2"
+      ],
+      "plan": [
+        "east",
+        "east",
+        "north",
+        "north",
+        "herb-1"
+      ],
+      "actions": [
+        {
+          "action": "east",
+          "rev": 4,
+          "x": 5,
+          "y": 9,
+          "herb": 0
+        },
+        {
+          "action": "east",
+          "rev": 5,
+          "x": 6,
+          "y": 9,
+          "herb": 0
+        },
+        {
+          "action": "north",
+          "rev": 6,
+          "x": 6,
+          "y": 8,
+          "herb": 0
+        },
+        {
+          "action": "north",
+          "rev": 7,
+          "x": 6,
+          "y": 7,
+          "herb": 0
+        },
+        {
+          "action": "herb-1",
+          "rev": 8,
+          "x": 6,
+          "y": 7,
+          "herb": 1
+        }
+      ]
+    }
+  ],
+  "pass": false,
+  "chat": "p1: herb-1",
+  "failure": {
+    "stage": "decode:invalid-action",
+    "name": "Error",
+    "code": null
+  }
+}

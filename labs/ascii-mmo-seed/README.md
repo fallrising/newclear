@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 雙人合作製藥：從指定目標到成品
+
+在下述 headless 環境用 `node scripts/agent-relay.mjs --potion` 選跑（需 build，會呼叫付費模型）。沿用同一局與兩個獨立 browser contexts：B 採集並交付，之後由 A 看格子 tooltip 和面板上的 HP／背包，規劃攻擊、回營火和製作。模型只點一般遊戲控制，不取得測試端的驗收 snapshot，不使用固定路線。製作者最多 8 輪、每輪最多 8 個動作。
+
+[第一次](docs/evidence/agent-potion-first-attempt.json) 採集者給出不在白名單的動作。現改成整份計畫不執行，在原輪數上限內重新觀察。[完成紀錄](docs/evidence/agent-potion.json)：A 擊倒一隻 slime、消耗收到的藥草及凝膠，製出一瓶藥水；A/B 快照在 rev 32 完全一致。這驗證指定分工能走到成品，不評估真人是否喜歡玩法。
+
 ### 雙人交付藥草
 
 採集者可以在同格或四鄰選擇同房隊友，交付一份藥草。`giveHerb` 只接收 `targetId`；兩份背包與 command receipt 在同一筆 SQLite transaction 提交。不做通用交易、市集或任意數量轉帳。

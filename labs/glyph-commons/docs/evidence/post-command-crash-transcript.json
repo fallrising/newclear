@@ -1,0 +1,59 @@
+{
+  "project": "labs/glyph-commons",
+  "case": "AC-2 post-command commit crash before ack/broadcast",
+  "date": "2026-11-30",
+  "secrets": "joinId and token values redacted; synthetic actor labels only",
+  "failpoint": {
+    "name": "GLYPH_FAIL_AFTER_CMD_ID",
+    "value": "crash-build",
+    "control": "server environment variable, off by default, not client controlled",
+    "placement": "after db.apply commits and before ack or snapshot broadcast"
+  },
+  "pre_crash_snapshot": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 9,
+    "players": [
+      { "id": "p1", "x": 1, "y": 2, "wood": 0 },
+      { "id": "p2", "x": 3, "y": 3, "wood": 1 }
+    ],
+    "tree": "stump",
+    "bridge": "broken",
+    "beacon": "off"
+  },
+  "crashing_command": {
+    "client": "p2",
+    "send": { "v": 1, "type": "cmd", "id": "crash-build", "kind": "build", "args": {} },
+    "observed": {
+      "process": "terminated by SIGKILL",
+      "wsCloseCode": 1006,
+      "ackReceived": false,
+      "fixedBridgeSnapshotReceived": false
+    }
+  },
+  "post_restart_resume_snapshot": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 10,
+    "players": [
+      { "id": "p1", "x": 1, "y": 2, "wood": 0 },
+      { "id": "p2", "x": 3, "y": 3, "wood": 0 }
+    ],
+    "tree": "stump",
+    "bridge": "fixed",
+    "beacon": "off"
+  },
+  "replay": {
+    "send": { "v": 1, "type": "cmd", "id": "crash-build", "kind": "build", "args": {} },
+    "receive": { "v": 1, "type": "ack", "id": "crash-build", "rev": 10 },
+    "assertion": "same id and payload returned the original result, did not deduct a second wood and did not increase rev"
+  },
+  "conflict": {
+    "send": { "v": 1, "type": "cmd", "id": "crash-build", "kind": "move", "args": { "dir": "W" } },
+    "receive": { "v": 1, "type": "reject", "id": "crash-build", "reason": "ID_CONFLICT" }
+  },
+  "related_coverage": {
+    "give_crash": "test 'AC-2 crash after give commit conserves wood on replay' asserts p1 wood 0, p2 wood 1 and total wood 1 after restart/replay",
+    "automated_test_file": "test/ws-e2e.test.ts"
+  }
+}

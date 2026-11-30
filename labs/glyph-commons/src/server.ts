@@ -16,6 +16,7 @@ const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? '127.0.0.1';
 const RESET_KEY = process.env.GLYPH_RESET_KEY ?? 'local-reset';
 const FAILPOINT_AFTER_JOIN = 'after_join_commit_before_welcome';
+const FAIL_AFTER_CMD_ID = process.env.GLYPH_FAIL_AFTER_CMD_ID;
 
 if (HOST !== '127.0.0.1' && HOST !== '::1' && HOST !== 'localhost') {
   throw new Error('glyph-commons refuses non-loopback HOST; use 127.0.0.1, ::1, or localhost');
@@ -81,6 +82,10 @@ function handleCommand(ws: WebSocket, msg: CommandMessage): void {
   if (!session) return send(ws, reject(msg.id, 'INVALID_TOKEN'));
   if (!validCommandId(msg.id)) return send(ws, reject(msg.id, 'BAD_REQUEST'));
   const result = db.apply(session.room, session.actorId, msg);
+  if (FAIL_AFTER_CMD_ID === msg.id && result.ok && !result.duplicate) {
+    process.kill(process.pid, 'SIGKILL');
+    return;
+  }
   if (!result.ok) return send(ws, reject(msg.id, result.reason ?? 'BAD_REQUEST'));
   send(ws, { v: 1, type: 'ack', id: msg.id, rev: result.rev ?? result.snapshot?.rev ?? 0 });
   if (result.snapshot && !result.duplicate) broadcastSnapshot(session.room, result.snapshot);

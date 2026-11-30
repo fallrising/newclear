@@ -1,6 +1,6 @@
-import { GAME, ROUNDS, UNITS, type Kind } from './config.ts';
+import { GAME, PROMOTION, ROUNDS, UNITS, statsFor, type Kind, type Rank } from './config.ts';
 
-export type Piece = { id:number; kind:Kind; cell:number };
+export type Piece = { id:number; kind:Kind; cell:number; rank?:Rank };
 export type Fighter = Piece & { side:'ally'|'enemy'; hp:number };
 export type Hit = { from:number; to:number; damage:number };
 export type Outcome = 'win'|'loss'|'draw';
@@ -12,7 +12,7 @@ export type Game = {
 };
 export type Command = {type:'buy'; slot:number}|{type:'place'; id:number; cell:number}|
   {type:'fight'}|{type:'tick'}|{type:'next'};
-export type Change = { state:Game; error?:string };
+export type Change = { state:Game; error?:string; promoted?: Piece };
 function shop(round:number, seed:number) {
   const row = ROUNDS[round-1].shop;
   return row.map((_, i) => row[(i + (seed >>> 0) % row.length) % row.length]);
@@ -25,7 +25,7 @@ export function enemies(round:number):Fighter[] {
   return ROUNDS[round-1].enemies.map(([kind,cell],i)=>({id:100+i,kind,cell,side:'enemy',hp:UNITS[kind].hp}));
 }
 export function allies(g:Game):Fighter[] {
-  return g.roster.filter(p=>p.cell>=0).map(p=>({...p,side:'ally',hp:UNITS[p.kind].hp}));
+  return g.roster.filter(p=>p.cell>=0).map(p=>({...p,side:'ally',hp:statsFor(p.kind, p.rank).hp}));
 }
 function allyCell(n:number) {
   return Number.isInteger(n) && n>=-GAME.bench && n<18 && (n<0 || n%6<3);
@@ -62,7 +62,7 @@ export function step(b:Battle):Battle {
   const hits:Hit[]=[];
   const damage=new Map<number,number>();
   for (const f of b.fighters) {
-    const stats=UNITS[f.kind];
+    const stats=statsFor(f.kind, f.rank);
     if (f.hp<=0 || tick%stats.interval!==0) continue;
     const target=targetOf(f, b.fighters);
     if (!target) continue;
@@ -79,6 +79,25 @@ function battleState(g:Game,battle:Battle):Game {
   const ending=life===0?'defeat':g.round===GAME.rounds?'victory':null;
   return {...g,phase:'result',battle,gold:g.gold+GAME.income,life,result:{outcome:result,lost:g.life-life,ending}};
 }
+// Board cells in row order, followed by bench slots from left to right.
+function formationOrder(piece: Piece) {
+  return piece.cell >= 0 ? piece.cell : 18 + (-piece.cell - 1);
+}
+export function oneStarCopies(roster: Piece[], kind: Kind) {
+  return roster.filter(piece => piece.kind === kind && (piece.rank ?? 1) === 1);
+}
+function recruit(roster: Piece[], fresh: Piece): {roster: Piece[]; promoted?: Piece} {
+  const next = [...roster, fresh];
+  const copies = oneStarCopies(next, fresh.kind);
+  if (copies.length < PROMOTION.copies) return {roster: next};
+  const [anchor, second, third] = copies.sort((a,b) => formationOrder(a) - formationOrder(b));
+  const promoted: Piece = {...anchor, rank: 2};
+  return {
+    promoted,
+    roster: next.filter(p => p.id !== second.id && p.id !== third.id)
+      .map(p => p.id === anchor.id ? promoted : p)
+  };
+}
 export function apply(g:Game, cmd:Command):Change {
   const reject=(error:string)=>({state:g,error});
   switch (cmd.type) {
@@ -90,8 +109,9 @@ export function apply(g:Game, cmd:Command):Change {
       if (g.gold<price) return reject('金幣不足，還差 '+(price-g.gold)+' 金。');
       const bench=Array.from({length:GAME.bench},(_,i)=>-1-i).find(cell=>!g.roster.some(p=>p.cell===cell));
       if (bench===undefined) return reject('備戰區已滿，請先部署單位。');
-      return {state:{...g,gold:g.gold-price,nextId:g.nextId+1,shop:g.shop.map((k,i)=>i===cmd.slot?null:k),
-        roster:[...g.roster,{id:g.nextId,kind,cell:bench}]}};
+      const purchase = recruit(g.roster, {id:g.nextId, kind, cell:bench});
+      return {promoted: purchase.promoted, state:{...g, gold:g.gold-price, nextId:g.nextId+1,
+        shop:g.shop.map((k,i)=>i===cmd.slot?null:k), roster:purchase.roster}};
     }
     case 'place': {
       if (g.phase!=='prep') return reject('部署已鎖定，請等下一回合。');

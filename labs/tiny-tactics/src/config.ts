@@ -5,6 +5,14 @@ export const UNITS = {
   scout: { name:'風羽斥候', role:'速攻', price:2, hp:13, damage:3, interval:6, emblem:'羽', color:'#5c936b', file:'character-female-b.glb' },
   spark: { name:'星火術士', role:'重擊', price:4, hp:15, damage:8, interval:13, emblem:'星', color:'#9b719f', file:'character-female-e.glb' }
 } as const;
+export type Rank = 1 | 2;
+export const PROMOTION = { copies: 3, hpMultiplier: 3, damageMultiplier: 2 } as const;
+export function statsFor(kind: Kind, rank: Rank = 1) {
+  const base = UNITS[kind];
+  if (rank === 1) return base;
+  return {...base, hp: base.hp * PROMOTION.hpMultiplier, damage: base.damage * PROMOTION.damageMultiplier};
+}
+
 type Round = { name:string; shop:Kind[]; enemies:[Kind, number][] };
 export const ROUNDS: Round[] = [
   {name:'苔岸前哨',shop:['guard','scout','spark'],enemies:[['guard',11],['scout',3]]},

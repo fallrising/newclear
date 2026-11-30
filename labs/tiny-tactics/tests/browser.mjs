@@ -90,6 +90,35 @@ try {
     phase:await page.locator('#phase').innerText(),summary:await page.locator('#result').isVisible()
   };
   assert.deepEqual(receipt.roundRestart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,phase:'準備部署',summary:false});
+  // Build a two-star guard from three normal shops, keeping the first two on the bench.
+  const buyGuard=page.getByRole('button',{name:/^招募岩盾衛士/});
+  for (let i=0;i<2;i++) {
+    await buyGuard.click();
+    await button('開始戰鬥').click();
+    await button('下一回合').click();
+  }
+  await page.getByRole('button',{name:'備戰格 2 岩盾衛士',exact:true}).click();
+  await page.getByRole('button',{name:/^C2 我方 空格/}).click();
+  assert.match(await buyGuard.innerText(),/買入升二星.*90 生命.*8 傷害/);
+  await buyGuard.click();
+  await visible('三合一！C2 的岩盾衛士已升為二星。');
+  const veteran=page.getByRole('button',{name:/^C2 我方 二星岩盾衛士 90 生命/});
+  await veteran.waitFor();
+  await veteran.click();
+  assert.match(await page.locator('#info').innerText(),/90 生命，單次 8 傷害/);
+  assert.equal(await page.locator('#bench-count').innerText(),'0 / 6 格');
+  assert.equal(await page.locator('#gold').innerText(),'7');
+  await capture('promotion');
+  await button('開始戰鬥').click();
+  await page.locator('#result').waitFor({timeout:70000});
+  await button('下一回合').click();
+  await veteran.waitFor();
+  receipt.promotion={cell:'C2',rank:2,hp:90,damage:8,goldAfterPurchase:7,recoveredRound:4};
+  await button('開始戰鬥').click();
+  await page.locator('#result').waitFor({timeout:70000});
+  await button('重新開局').click();
+  assert.equal(await page.locator('.rank-mark').count(),0);
+  assert.equal(await page.locator('#gold').innerText(),'6');
   assert.deepEqual(errors,[]);
   assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
   for(const file of ['character-male-a.glb','Textures/colormap.png']) {

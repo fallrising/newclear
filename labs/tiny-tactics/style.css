@@ -685,3 +685,21 @@ dialog::backdrop {
   border-top: 1px solid var(--line);
   font-weight: 650;
 }
+
+.rank-mark {
+  position: absolute;
+  top: 3%;
+  left: 4%;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #263f36;
+  color: #fff1bc;
+  font: 700 12px/1.3 sans-serif;
+  pointer-events: none;
+}
+.rank-offer {
+  display: block;
+  color: #4e6246;
+  font-size: 12px;
+  font-weight: 700;
+}

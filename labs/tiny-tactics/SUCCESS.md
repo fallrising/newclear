@@ -2,7 +2,7 @@
 project: labs/tiny-tactics
 purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
 kind: lab
-mainline: complete
+mainline: incomplete
 usable_tag: none
 reviewed: 2026-11-30
 source_commit: 686c30589c796efb3f950178bae59d6622d5fe13
@@ -12,7 +12,7 @@ source_commit: 686c30589c796efb3f950178bae59d6622d5fe13
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。合成、刷新、尋路、裝備及連線屬後續里程碑。
+單人五回合，三種兵種與固定敵陣。P1 首項為同兵種一星三合一；刷新、射程、移動尋路、音效及後續裝備與連線仍待開發。
 
 ## 驗收條件
 
@@ -24,6 +24,8 @@ source_commit: 686c30589c796efb3f950178bae59d6622d5fe13
 | AC-04 | Given 正常入口與本機角色包，When 在瀏覽器試玩至整局結束並模擬素材失敗，Then 正式角色及替代棋子皆可辨認，有三階段截圖與操作紀錄 | passed | [準備](docs/playtest/prepare.png)、[戰鬥](docs/playtest/battle.png)、[結算](docs/playtest/result.png)。[首版畫面與素材驗收](https://github.com/fallrising/newclear/actions/runs/46412717363)逐一測試 GLB 與貼圖中斷。 |
 | AC-05 | Given 已部署單位，When 查看開場目標與來襲敵人，Then 預覽沿用實戰距離與 ID 判定，調位後依新陣形更新。 | passed | [規則測試](tests/rules.test.mjs)用五回合各三種陣形逐 tick 對照首次陣亡前的攻擊，另測同距、無目標與備戰。 |
 | AC-06 | Given 準備階段，When 選擇或取消棋子、開始戰鬥與重開，Then 棋盤與文字可辨認標記，離開預覽即清除。 | passed | [本機準備畫面](docs/playtest/formation.png)與[瀏覽器回歸](tests/browser.mjs)驗證互瞄、調位、鍵盤交換、取消、開戰清除及平面替代。 |
+| AC-07 | Given 準備期擁有兩枚同兵種一星，When 成功招募第三枚，Then 恰好三合一、二星封頂並套用升級能力，非法購買維持原狀。 | pending | 待規則測試 |
+| AC-08 | Given 正常五回合商店，When 從畫面招募並使棋子升星，Then 可辨認招募預告、位置、星等與能力，次回合與重新開局狀態正確。 | pending | 待瀏覽器驗收 |
 
 ## 現況與缺口
 

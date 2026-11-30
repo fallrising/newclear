@@ -117,6 +117,7 @@ export function createArena(host, onResize) {
         scene.add(mesh);pieces.set(f.id,mesh);
       }
       mesh.position.copy(position(f.cell));mesh.userData.ring.visible=f.id===selected;
+      mesh.scale.setScalar(f.rank===2 ? 1.08 : 1);
     }
     draw();
   }

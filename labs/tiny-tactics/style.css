@@ -730,3 +730,41 @@ dialog::backdrop {
 .gear label { display:grid; gap:3px; }
 .charm-icon { width:17px; height:22px; background:linear-gradient(65deg,#477956 50%,#a1c696 50%); clip-path:polygon(50% 0,100% 36%,73% 83%,50% 100%,0 45%); }
 .charm-mark { position:absolute; top:5%; right:5%; border:1px solid #e8e8c9; border-radius:4px; padding:1px 4px; color:#fffbe6; background:#416b50; font:700 11px/1.35 sans-serif; pointer-events:none; }
+
+#recap {
+  width: min(32rem, 94vw);
+  max-width: 94vw;
+  max-height: 88vh;
+  padding: clamp(14px, 3vw, 26px);
+  overflow-y: auto;
+}
+.recap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recap-head h2 { margin: 0; }
+#recap-summary { margin: 4px 0 18px; color: var(--muted); }
+#recap table {
+  margin-bottom: 18px;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(.8rem, 2.9vw, .95rem);
+}
+#recap caption {
+  padding: 6px 10px;
+  border-inline-start: 4px solid var(--green);
+  background: #e1ebdc;
+  text-align: left;
+  font-weight: 700;
+}
+#recap [data-side="enemy"] caption { border-color: var(--red); background: #f2e3da; }
+#recap th, #recap td {
+  padding: 6px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+#recap th:first-child, #recap td:first-child { text-align: left; }
+#recap thead, #recap small { color: var(--muted); }

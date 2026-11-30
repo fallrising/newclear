@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {distance,nextApproachCell} from '../src/movement.ts';
 import {GAME,UNITS} from '../src/config.ts';
-import {apply, newGame, step, outcome, openingFocus} from '../src/rules.ts';
+import {apply, newGame, step, outcome, roundReport, openingFocus} from '../src/rules.ts';
 
 function act(state,command) {
   const next=apply(state,command);
@@ -333,4 +333,57 @@ test('in the first maneuver round a C2 scout can turn a loss into a win with the
     return finish(act(equipped,{type:'fight'})).result.outcome;
   });
   assert.deepEqual(outcomes,['loss','loss','win']);
+});
+
+test('simultaneous lethal hits apportion actual HP by remainder and then attacker ID',()=>{
+  const fighters=[
+    {id:3,side:'ally',kind:'guard',hp:1,cell:1},
+    {id:2,side:'ally',kind:'scout',hp:1,cell:2},
+    {id:1,side:'ally',kind:'guard',hp:1,cell:8},
+    {id:100,side:'enemy',kind:'guard',hp:4,cell:3}
+  ];
+  // 4 HP split across nominal hits of 4, 3 and 4 gives 1, 1 and 2.
+  for (const order of [fighters,[...fighters].reverse()]) {
+    const tick=step({tick:11,hits:[],moves:[],fighters:order});
+    const byId=new Map(tick.fighters.map(f=>[f.id,f]));
+    assert.deepEqual([1,2,3,100].map(id=>byId.get(id).damageDealt),[2,1,1,1]);
+    assert.equal(byId.get(100).hp,0);
+    assert.equal(byId.get(2).hp,0);
+    assert.ok(fighters.every(f=>f.damageDealt===undefined));
+  }
+});
+
+test('round report balances both sides, preserves opening squares, clears between battles',()=>{
+  for (const mode of ['classic','maneuver']) {
+    const prep={...opening(),mode};
+    prep.roster[0]={...prep.roster[0],rank:2,charm:true};
+    prep.roster.push({id:3,kind:'spark',cell:-1});
+    const started=act(prep,{type:'fight'});
+    assert.deepEqual(roundReport(started),[]);
+    const done=finish(started);
+    const rows=roundReport(done);
+    assert.equal(rows.length,4);
+    const guard=rows.find(f=>f.id===1);
+    assert.equal(guard.cell,8);
+    assert.equal(guard.hp,96);
+    assert.deepEqual(done.roster,prep.roster);
+    for (const side of ['ally','enemy']) {
+      const total=(rows,key)=>rows.reduce((sum,r)=>sum+r[key],0);
+      assert.equal(total(rows.filter(r=>r.side===side),'damageDealt'),total(rows.filter(r=>r.side!==side),'damageTaken'));
+    }
+    assert.ok(rows.every(r=>r.damageTaken+r.remainingHp===r.hp));
+    const next=act(done,{type:'next'});
+    assert.deepEqual(roundReport(next),[]);
+    assert.ok(act(next,{type:'fight'}).battle.fighters.every(f=>!f.damageDealt));
+  }
+});
+
+test('empty deployment settles at tick zero with full enemy HP and no damage',()=>{
+  const done=act(newGame(),{type:'fight'});
+  assert.equal(done.battle.tick,0);
+  assert.ok(roundReport(done).length>0);
+  for (const row of roundReport(done)) {
+    assert.equal(row.side,'enemy');
+    assert.deepEqual([row.damageDealt,row.damageTaken,row.remainingHp],[0,0,row.hp]);
+  }
 });

@@ -46,7 +46,10 @@
   window.addEventListener('keydown',event=>{
     if(event.ctrlKey || event.metaKey || event.altKey)return;
     const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(Object.hasOwn(crossingButtons,key)){event.preventDefault();act(key);}
+    if(!Object.hasOwn(crossingButtons,key))return;
+    event.preventDefault();
+    if(event.repeat && (key==='e' || key==='r'))return;
+    act(key);
   });
   act('r');
 })();

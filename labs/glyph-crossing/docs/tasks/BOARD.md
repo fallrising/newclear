@@ -131,3 +131,11 @@
 [產品與美術決策、實拍及瀏覽器驗收](../../SUCCESS.md#操作列互動與方向名稱)
 
 [程式與驗證 PR #1155](https://github.com/fallrising/newclear/pull/1155) 已合併。3D 保留情境動詞，2D 使用固定動詞，兩個入口共用方向名稱。
+
+## T-0014　長按鍵盤互動
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 保留採木、鋪板成功訊息，驗證 R 重玩與方向鍵連走 | AC-2 | in_progress | 2026-11-30T16:00:00Z | — | 2026-11-30T16:01:32Z |
+
+[長按驗證](../../experiments/verify-held-keys.mjs)在基線重現第二個 E keydown 蓋掉採木訊息；修正後 Chromium 159 長按 E/R、重新按下與方向鍵連走通過。

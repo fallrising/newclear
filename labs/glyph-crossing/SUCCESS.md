@@ -114,3 +114,7 @@ Opus 5.5 與 Neon 決定產品和美術方向。第一關增設一座低於旅�
 **驗證。** Chromium 158 以實際按鍵與點擊，在 3D、2D 兩個入口分別完成採木、鋪橋、過關與重置。六個按鈕均可循序 Tab 聚焦，Enter 和空白鍵各只觸發一次；兩個入口在 320 × 700 視窗內均可見六個按鈕。使用 Chromium 無障礙樹按名稱找到每顆按鈕。真人讀屏與初見試玩待驗。
 
 從倉庫根目錄執行 `npm ci --prefix labs/glyph-optics`，設定 CHROME 為 Chromium 執行檔，再執行 `node labs/glyph-crossing/experiments/verify-controls.cjs`。設定 HUD_SHOT 為 PNG 路徑可重拍操作列。
+
+## 第一關長按互動鍵
+
+方向鍵可長按連走。E 採木、鋪板與 R 重玩每次按下只執行一次。驗證持續按 E 時成功訊息仍可讀、放開再按可取得新提示，並驗證按住 R 後移動不會被自動重設。

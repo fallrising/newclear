@@ -1,0 +1,61 @@
+{
+  "browser": "158.0.8127.36",
+  "assets": [
+    "character-male-a.glb",
+    "character-female-b.glb",
+    "character-female-e.glb",
+    "Textures/colormap.png"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "result": "第 1 回合 · 戰鬥結算\n回合勝利\n\n生命 ±0 → 10　金幣 +5 → 6",
+      "life": 10,
+      "gold": 6
+    },
+    {
+      "round": 2,
+      "result": "第 2 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 11",
+      "life": 8,
+      "gold": 11
+    },
+    {
+      "round": 3,
+      "result": "第 3 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 6　金幣 +5 → 16",
+      "life": 6,
+      "gold": 16
+    },
+    {
+      "round": 4,
+      "result": "第 4 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 4　金幣 +5 → 21",
+      "life": 4,
+      "gold": 21
+    },
+    {
+      "round": 5,
+      "result": "第 5 回合 · 回合敗北\n戰役勝利\n\n生命 −2 → 2　金幣 +5 → 26",
+      "life": 2,
+      "gold": 26
+    }
+  ],
+  "restart": {
+    "gold": "6",
+    "life": "10",
+    "reserve": "0 / 6 格",
+    "shop": 3,
+    "deployed": 0,
+    "round": "戰役　/　回合 01 — 05",
+    "phase": "準備部署",
+    "combatLog": 0
+  },
+  "fallback": [
+    {
+      "file": "character-male-a.glb",
+      "result": "第 1 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 8"
+    },
+    {
+      "file": "Textures/colormap.png",
+      "result": "第 1 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 8"
+    }
+  ]
+}

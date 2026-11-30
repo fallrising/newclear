@@ -107,6 +107,18 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
   };
 }
 
+// A welcome establishes a single authoritative socket per actor in this process.
+// Remove old bindings synchronously before handling any new status query.
+function bindActor(ws: WebSocket, session: {room:string;actorId:string}, clients: Map<WebSocket,{room:string;actorId:string}>): void {
+  for (const [other,prior] of clients) {
+    if (other !== ws && prior.room === session.room && prior.actorId === session.actorId) {
+      clients.delete(other);
+      other.terminate();
+    }
+  }
+  clients.set(ws,session);
+}
+
 function handleJoin(
   ws: WebSocket,
   msg: ClientMessage & { type: 'join' },
@@ -114,7 +126,7 @@ function handleJoin(
   clients: Map<WebSocket, { room: string; actorId: string }>,
 ): void {
   const joined = db.join(msg.room, msg.joinId, msg.name);
-  clients.set(ws, { room: joined.room, actorId: joined.actorId });
+  bindActor(ws, { room: joined.room, actorId: joined.actorId },clients);
   send(ws, { v: 1, type: 'welcome', selfActorId: joined.actorId, token: joined.token, snapshot: joined.snapshot });
   if (joined.newSeat) broadcastSnapshot(joined.room, joined.snapshot, clients);
 }
@@ -126,7 +138,7 @@ function handleResume(
   clients: Map<WebSocket, { room: string; actorId: string }>,
 ): void {
   const joined = db.resume(msg.token);
-  clients.set(ws, { room: joined.room, actorId: joined.actorId });
+  bindActor(ws, { room: joined.room, actorId: joined.actorId },clients);
   send(ws, { v: 1, type: 'welcome', selfActorId: joined.actorId, token: joined.token, snapshot: joined.snapshot });
 }
 

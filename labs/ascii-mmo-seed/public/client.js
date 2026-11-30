@@ -7,6 +7,8 @@ const state = {
   joinId: localStorage.getItem(`ascii-mmo:${role}:joinId`) || crypto.randomUUID() + '-' + crypto.randomUUID(),
   seq: Number(localStorage.getItem(`ascii-mmo:${role}:seq`) || '1'),
   pending: loadPending(),
+  unknown: new Set(),
+  querying: new Set(),
   snapshot: null,
 };
 localStorage.setItem(`ascii-mmo:${role}:joinId`, state.joinId);
@@ -18,6 +20,8 @@ function log(line) {
 }
 function connect(useResume = false) {
   if (useResume && !state.token) return;
+  if (!useResume && state.pending.size && !confirm('重新 Join 會捨棄本機待確認紀錄，不會撤銷已提交的操作。要查回執請用 Resume。')) return;
+  state.unknown.clear(); state.querying.clear();
   if (state.ws) state.ws.close();
   state.self = null;
   state.snapshot = null;
@@ -45,23 +49,31 @@ function sendRaw(obj) { state.ws?.send(JSON.stringify(obj)); }
 function handle(msg, resumed) {
   log(`<= ${redact(JSON.stringify(msg))}`);
   if (msg.type === 'welcome') {
+    if (!resumed) { state.pending.clear(); savePending(); }
     state.self = msg.selfActorId;
     state.token = msg.token;
     localStorage.setItem(`ascii-mmo:${role}:token`, state.token);
     state.snapshot = msg.snapshot;
     if (resumed) for (const command of state.pending.values()) {
-      if (command.kind === 'giveHerb') sendRaw({v:1,type:'checkDelivery',command});
+      if (command.kind === 'giveHerb') {
+        state.querying.add(command.id);
+        sendRaw({v:1,type:'checkDelivery',command});
+      }
     }
   } else if (msg.type === 'snapshot') {
     if (!state.snapshot || msg.rev >= state.snapshot.rev) state.snapshot = msg;
   } else if (msg.type === 'deliveryUnknown') {
-    $('receipt').textContent = '未找到這筆交付的回執；未自動重送。';
+    if (!state.querying.delete(msg.id) || state.pending.get(msg.id)?.kind !== 'giveHerb') return;
+    state.unknown.add(msg.id);
+    $('receipt').textContent = '未找到交付回執；尚未重送。';
   } else if (msg.type === 'ack') {
+    state.querying.delete(msg.id); state.unknown.delete(msg.id);
     const original = state.pending.get(msg.id);
     if (original?.kind === 'giveHerb') $('receipt').textContent = `已確認：${original.args.targetId} 已收到 1 份藥草（rev ${msg.rev}）。`;
     state.pending.delete(msg.id);
     savePending();
   } else if (msg.type === 'reject') {
+    state.querying.delete(msg.id); state.unknown.delete(msg.id);
     if (state.pending.get(msg.id)?.kind === 'giveHerb') $('receipt').textContent = `交付未確認：${msg.reason}`;
     if (msg.reason !== 'INVALID_TOKEN') state.pending.delete(msg.id);
     savePending();
@@ -70,6 +82,7 @@ function handle(msg, resumed) {
 }
 function cmd(kind, args = {}) {
   if (!state.self || state.ws?.readyState !== WebSocket.OPEN) return;
+  if (kind === 'giveHerb' && [...state.pending.values()].some(msg=>msg.kind===kind)) return;
   const id = `${role}-${Date.now().toString(36)}-${state.seq++}`;
   localStorage.setItem(`ascii-mmo:${role}:seq`, String(state.seq));
   const msg = { v: 1, type: 'cmd', id, kind, args };
@@ -92,7 +105,7 @@ function loadPending() {
   }
 }
 function resendFirst() {
-  const first = state.pending.values().next().value;
+  const first = [...state.pending.values()].find(msg => msg.kind !== 'giveHerb');
   if (!first) return log('no pending command');
   log(`=> resend ${JSON.stringify(first)}`);
   sendRaw(first);
@@ -106,6 +119,11 @@ async function resetRoom() {
 function render() {
   const online = Boolean(state.self && state.ws?.readyState === WebSocket.OPEN);
   $('controls').disabled = !online;
+  const id = [...state.unknown].find(key => state.pending.has(key));
+  const packet = state.pending.get(id);
+  $('pouch').hidden = !online || !packet;
+  if (packet) $('pouchLabel').textContent = `[!] 待確認交付 #${id} → ${packet.args.targetId} · 藥草 ×1`;
+  $('resend').disabled = ![...state.pending.values()].some(msg => msg.kind !== 'giveHerb');
   $('disconnect').disabled = !online;
   $('resume').disabled = !state.token || online;
   $('status').textContent = `${online ? '已連線' : '未連線（登入或 Resume 後可操作）'} role=${role} self=${state.self || '-'} ws=${state.ws?.readyState ?? '-'} token=${state.token ? '(saved)' : '-'} pending=${state.pending.size}`;
@@ -122,7 +140,7 @@ function render() {
   const nearby = (snap?.players || []).filter(p => self && p.id !== self.id && adjacentOrSame(p,self));
   recipient.replaceChildren(...nearby.map(p => new Option(`${p.id} ${p.name}`, p.id)));
   if (nearby.some(p => p.id === selected)) recipient.value = selected;
-  setActionState('giveHerb', Boolean(self?.inventory.herb && nearby.length && state.ws?.readyState === WebSocket.OPEN), '需要藥草且附近有隊友');
+  setActionState('giveHerb', Boolean(![...state.pending.values()].some(msg=>msg.kind==='giveHerb') && self?.inventory.herb && nearby.length && state.ws?.readyState === WebSocket.OPEN), '需要藥草且附近有隊友');
   renderGrid(snap);
   renderControls(snap);
 }
@@ -258,5 +276,22 @@ $('say').onclick = () => {
 };
 $('sayText').onkeydown = (ev) => { if (ev.key === 'Enter') $('say').click(); };
 $('target').onchange = () => renderControls(state.snapshot);
+function resolveDelivery(retry) {
+  if (!state.self || state.ws?.readyState !== WebSocket.OPEN) return;
+  const id = [...state.unknown].find(key => state.pending.has(key));
+  const original = state.pending.get(id);
+  if (original?.kind !== 'giveHerb') return;
+  state.unknown.delete(id);
+  if (retry) {
+    $('receipt').textContent = '已重試原交付，等待確認。';
+    sendRaw(original);
+  } else {
+    state.pending.delete(id); savePending();
+    $('receipt').textContent = '已捨棄本機待確認紀錄；本次未重送，不會撤銷已提交的操作。';
+  }
+  render();
+}
+$('retryDelivery').onclick = () => resolveDelivery(true);
+$('discardDelivery').onclick = () => resolveDelivery(false);
 $('resend').onclick = resendFirst;
 render();

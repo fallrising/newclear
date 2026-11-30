@@ -11,6 +11,8 @@ import {decodePlan} from './forage-plan.mjs';
 
 const exec = promisify(execFile);
 const dir = await mkdtemp(join(tmpdir(),'seed-relay-'));
+import {resolveMissing} from './missing-delivery.mjs';
+const missing = process.argv.includes('--missing');
 const lostAck = process.argv.includes('--lost-ack');
 const server = await startServer({disconnectAfterDeliveryCommit:lostAck, host:'127.0.0.1', port:0, dbPath:':memory:'});
 let report = {at:new Date().toISOString(), scout:'pi/deepseek/deepseek-flash', gatherer:'pi/opencode-go/glm-5.3-flash', turns:[], pass:false};
@@ -33,7 +35,7 @@ const second = process.argv.includes('--second');
 const drink = second || process.argv.includes('--drink');
 const rejoin = process.argv.includes('--rejoin');
 const potion = rejoin || drink || process.argv.includes('--potion');
-const handoff = lostAck || potion || process.argv.includes('--handoff');
+const handoff = missing || lostAck || potion || process.argv.includes('--handoff');
 const deliveryActions = new Set(['north','south','east','west','giveHerb']);
 const rounds = [];
 const snapshot = page => page.$eval('#snapshot',el=>JSON.parse(el.textContent));
@@ -146,7 +148,8 @@ async function expedition(a,b){
       if(action.startsWith('herb-')){await b.select('#target',action);button='gather'}
       if(await b.$eval('#'+button,el=>el.disabled)){turn.actions.push({action,disabled:true});break}
       const prev=(await snapshot(b)).rev;
-      await b.click('#'+button);
+      if (missing && action==='giveHerb') report.choices=await resolveMissing(a,b,snapshot);
+      else await b.click('#'+button);
       if (lostAck && action==='giveHerb') {
         stage='delivery-ack-lost';
         await b.waitForFunction(()=>document.querySelector('#status').textContent.includes('ws=3') && document.querySelector('#status').textContent.includes('pending=1'));
@@ -211,7 +214,7 @@ try {
 } catch(e){report.pass=false;report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL(lostAck?'../docs/evidence/agent-lost-ack.json':rejoin?'../docs/evidence/agent-rejoin.json':second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(new URL(missing?'../docs/evidence/agent-missing.json':lostAck?'../docs/evidence/agent-lost-ack.json':rejoin?'../docs/evidence/agent-rejoin.json':second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

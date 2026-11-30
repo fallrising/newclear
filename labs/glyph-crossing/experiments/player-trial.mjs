@@ -4,14 +4,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const [provider, model, arm, output] = process.argv.slice(2);
+const [provider, model, arm, output, profile] = process.argv.slice(2);
+const validProfile = process.argv.length === 6 ||
+  (process.argv.length === 7 && profile === 'visual-cues' && arm === 'pixels');
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/;
 if (!idPattern.test(provider ?? '') || !idPattern.test(model ?? '') ||
-    !['hud', 'pixels'].includes(arm) || !output || process.argv.length !== 6) {
-  throw new Error('Usage: node player-trial.mjs PROVIDER MODEL hud|pixels NEW_OUTPUT.json');
+    !['hud', 'pixels'].includes(arm) || !output || !validProfile) {
+  throw new Error('Usage: node player-trial.mjs PROVIDER MODEL hud|pixels NEW_OUTPUT.json [visual-cues]');
 }
 const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'e', 'r'];
-const budget = { observations: 12, keysPerBatch: 4, seconds: 180 };
+const budget = { observations: 12, keysPerBatch: 4, seconds: profile ? 240 : 180 };
 const task = 'Play a game and reach the beacon on the eastern bank. Choose the next 1 to 4 keys from ' +
   keys.join(', ') + '. Arrows move, e interacts, r restarts. Reply only with a JSON array of key strings.';
 
@@ -19,7 +21,22 @@ const report = {
   provider, model, arm, seed: 7, budget, outcome: 'running', observations: 0,
   keypresses: 0, failedInteractions: 0, solved: false, steps: []
 };
+if (profile) {
+  report.profile = profile;
+  report.formatCorrections = [];
+}
+function parseKeys(reply) {
+  let actions;
+  try { actions = JSON.parse(reply); } catch { return null; }
+  return Array.isArray(actions) && actions.length > 0 && actions.length <= budget.keysPerBatch &&
+    actions.every(key => keys.includes(key)) ? actions : null;
+}
 const evidence = await open(output, 'wx');
+async function checkpoint() {
+  const bytes = Buffer.from(JSON.stringify(report, null, 2) + '\n');
+  await evidence.write(bytes, 0, bytes.length, 0);
+  await evidence.truncate(bytes.length);
+}
 const started = Date.now();
 let cwd, pi, browser, timer;
 class TrialError extends Error {}
@@ -124,11 +141,17 @@ async function run() {
       command.images = [{ type: 'image', mimeType: 'image/jpeg', data: bytes.toString('base64') }];
     }
     report.observations++;
-    const reply = await request(reader, command);
-    let actions;
-    try { actions = JSON.parse(reply); } catch { actions = null; }
-    if (!Array.isArray(actions) || !actions.length || actions.length > budget.keysPerBatch ||
-        !actions.every(key => keys.includes(key))) {
+    if (profile) {
+      await checkpoint();
+      console.log('Observation', round, 'executed keys', report.keypresses);
+    }
+    let actions = parseKeys(await request(reader, command));
+    if (!actions && profile && !report.formatCorrections.length) {
+      report.formatCorrections.push(round);
+      actions = parseKeys(await request(reader, {type:'prompt', message:
+        'No keys were executed. Return only a JSON array containing 1 to 4 allowed key strings.'}));
+    }
+    if (!actions) {
       report.outcome = 'invalid_action';
       return;
     }
@@ -170,7 +193,7 @@ try {
   await browser?.close().catch(() => {});
   if (cwd) await rm(cwd, { recursive: true, force: true });
   report.elapsedMs = Date.now() - started;
-  try { await evidence.writeFile(JSON.stringify(report, null, 2) + '\n'); }
+  try { await checkpoint(); }
   finally { await evidence.close(); }
 }
 console.log(report.outcome, report.observations, report.keypresses);

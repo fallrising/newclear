@@ -195,6 +195,22 @@ function makeCrossing(canvas, options, materialFactory) {
   rod(crown,[-.08,1.12,0],[.09,1.69,.02],.097,.037,0xbfa984);
   for(const [x,y,z,dx,dy,dz] of [[-.055,.86,0,-.42,1.21,.06],[-.42,1.21,.06,-.48,1.52,.01],[-.08,1.12,0,.32,1.39,-.06],[.32,1.39,-.06,.49,1.59,-.1],[.08,1.59,0,-.13,1.82,0]])
     rod(crown,[x,y,z],[dx,dy,dz],.055,.014,0xb19b79);
+  // The forester's painted axe identifies the harvestable snag from the trail.
+  // Parent the plaque to the trunk so felling and reset follow the same scene state.
+  const plaque=group(.13,.86,.16,crown);
+  plaque.rotation.y=.17;
+  box(0,0,0,.66,.65,.055,0xa3744b,plaque);
+  box(0,0,.031,.59,.58,.015,0x284d4b,plaque);
+  const emblem=group(0,0,.052,plaque);
+  emblem.rotation.z=.52;
+  box(0,-.035,0,.054,.45,.018,0xf0bb79,emblem);
+  const blade=[
+    [.067,.194,0],[.067,.112,0],[-.072,.088,0],
+    [.067,.194,0],[-.072,.088,0],[-.15,.042,0],
+    [.067,.194,0],[-.15,.042,0],[-.19,.12,0],
+    [.067,.194,0],[-.19,.12,0],[-.18,.222,0],
+  ];
+  facets(blade,Array(4).fill(0xece3bd),emblem);
   // Masonry abutments and two broken approaches frame the actual empty span.
   const span=group(4,0,3);
   function plank(parent,x,y,w){

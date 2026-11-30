@@ -20,3 +20,10 @@ body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),
 @media(prefers-reduced-motion:reduce){#voyage{transition:none}}
 
 #boat{transition:transform .35s ease} @media(prefers-reduced-motion:reduce){#boat{transition:none}}
+
+.ferryman{display:grid}
+.ferryman>span{grid-area:1/1;visibility:hidden}
+.ferryman[data-story='waiting'] .story-waiting,
+.ferryman[data-story='docking'] .story-docking,
+.ferryman[data-story='docked'] .story-docked{visibility:visible}
+@media(max-width:24rem){.harbour output{min-height:calc(2lh + 1.2em)}}

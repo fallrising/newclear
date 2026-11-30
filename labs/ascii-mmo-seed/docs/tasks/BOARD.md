@@ -1,3 +1,7 @@
+## 營火補給（完成）
+
+範圍：用既有石材與藥水做一次非戰鬥遠征，不增 NPC、貨幣或石材重生。驗收：模型經瀏覽器自行選路採石並返回營火換藥；拒絕不扣料、重送不重付。見 [實測](../evidence/agent-supply-deepseek.json) 和 `test/world.test.ts`、`test/ws-e2e.test.ts`。
+
 ## T-0001：研究與設計閉環
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |

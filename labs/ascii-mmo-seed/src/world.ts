@@ -108,6 +108,13 @@ export function applyCommand(world: MutableWorld, actorId: string, cmd: CommandM
       herb.state = 'available'; slime.state = 'alive'; slime.hp = 3;
       return bump(world);
     }
+    case 'exchangeStone': {
+      if (manhattan(actor, CAMPFIRE) > 1) return { ok: false, reason: 'NOT_ADJACENT' };
+      if (actor.inventory.stone < 1) return { ok: false, reason: 'NO_ITEM' };
+      actor.inventory.stone--;
+      actor.inventory.potion++;
+      return bump(world);
+    }
     case 'drinkPotion': {
       if (actor.inventory.potion < 1) return { ok: false, reason: 'NO_ITEM' };
       if (actor.hp >= MAX_HP) return { ok: false, reason: 'FULL_HP' };

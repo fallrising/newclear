@@ -137,7 +137,7 @@ function render() {
   const recipient = $('recipient');
   const selected = recipient.value;
   const self = currentPlayer(snap);
-  $('pack').textContent = self ? `HP ${self.hp} · 藥草 ${self.inventory.herb} · 凝膠 ${self.inventory.slimeGel} · 藥水 ${self.inventory.potion}` : '尚未加入';
+  $('pack').textContent = self ? `HP ${self.hp} · 藥草 ${self.inventory.herb} · 石材 ${self.inventory.stone} · 凝膠 ${self.inventory.slimeGel} · 藥水 ${self.inventory.potion}` : '尚未加入';
   const nearby = (snap?.players || []).filter(p => self && p.id !== self.id && adjacentOrSame(p,self));
   recipient.replaceChildren(...nearby.map(p => new Option(`${p.id} ${p.name}`, p.id)));
   if (nearby.some(p => p.id === selected)) recipient.value = selected;
@@ -237,6 +237,7 @@ function renderControls(snap) {
   const den = snap?.monsters.find(m => m.id === 'slime-1');
   setActionState('rest', Boolean(self?.hp > 0 && adjacentOrSame(self,{x:7,y:9}) && patch?.state === 'depleted' && den?.state === 'dead' && !snap.players.some(p=>(p.x===patch.x && p.y===patch.y)||(p.x===den.x && p.y===den.y)) && state.ws?.readyState === WebSocket.OPEN), '在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人');
   setActionState('drinkPotion', Boolean(self && self.hp > 0 && self.hp < 10 && self.inventory.potion > 0 && state.ws?.readyState === WebSocket.OPEN), '受傷時喝一瓶，回復最多 3 HP');
+  setActionState('exchangeStone', Boolean(self?.hp > 0 && self.inventory.stone > 0 && adjacentOrSame(self,{x:7,y:9})), '帶一份石材到營火旁換一瓶藥水');
   setActionState('craft', Boolean(self && adjacentOrSame(self, { x: 7, y: 9 }) && self.inventory.herb > 0 && self.inventory.slimeGel > 0), '靠近營火且需要 herb + slime gel');
 }
 function targetObject(snap, id) {
@@ -271,6 +272,7 @@ $('attack').onclick = () => cmd('attack', { targetId: $('target').value });
 $('giveHerb').onclick = () => cmd('giveHerb', { targetId: $('recipient').value });
 $('rest').onclick = () => cmd('rest', {});
 $('drinkPotion').onclick = () => cmd('drinkPotion', {});
+$('exchangeStone').onclick = () => cmd('exchangeStone');
 $('craft').onclick = () => cmd('craft', { recipe: 'potion' });
 $('say').onclick = () => {
   const text = $('sayText').value;

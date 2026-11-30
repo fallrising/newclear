@@ -26,6 +26,21 @@ test('rest requires the fire, both exhausted nodes, and vacant respawn tiles', (
   for(const node of [herb,slime]){other.x=node.x;other.y=node.y;rejected('BLOCKED')}
 });
 
+test('camp supply exchanges exactly one carried stone, without consuming crafting ingredients', () => {
+  const world=initialWorld(); addPlayer(world,'p1');
+  const actor=world.players[0]; actor.inventory.stone=2;
+  const trade=()=>applyCommand(world,'p1',cmd('s','exchangeStone'));
+  const reject=(reason:string)=>{const before=snapshotOf(world); assert.deepEqual(trade(),{ok:false,reason}); assert.deepEqual(snapshotOf(world),before)};
+  reject('NOT_ADJACENT');
+  actor.x=CAMPFIRE.x-1; actor.y=CAMPFIRE.y-1; reject('NOT_ADJACENT');
+  actor.y=CAMPFIRE.y; actor.hp=0; reject('DEAD');
+  actor.hp=4; actor.inventory.herb=1; actor.inventory.slimeGel=2; actor.inventory.potion=3;
+  const rev=world.rev; assert.ok(trade().ok); assert.equal(world.rev,rev+1);
+  assert.deepEqual(actor.inventory,{wood:0,stone:1,herb:1,slimeGel:2,potion:4}); assert.equal(actor.hp,4);
+  assert.ok(trade().ok); assert.equal(actor.inventory.stone,0);
+  reject('NO_ITEM');
+});
+
 test('drink uses exactly one potion, heals at most three, and never revives', () => {
   const world = initialWorld();
   addPlayer(world, 'p1');

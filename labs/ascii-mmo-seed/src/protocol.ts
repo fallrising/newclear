@@ -2,7 +2,7 @@ export const PROTOCOL_VERSION = 1 as const;
 
 export type Direction = 'N' | 'S' | 'E' | 'W';
 
-export type CommandKind = 'move' | 'gather' | 'attack' | 'craft' | 'giveHerb' | 'drinkPotion' | 'rest' | 'say';
+export type CommandKind = 'move' | 'gather' | 'attack' | 'craft' | 'giveHerb' | 'exchangeStone' | 'drinkPotion' | 'rest' | 'say';
 
 export type ErrorCode =
   | 'BAD_REQUEST'

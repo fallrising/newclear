@@ -10,5 +10,7 @@ try {
  await page.locator('#hud').click({force:true});await page.clock.runFor(64);
  await page.waitForFunction(()=>!!document.pointerLockElement);
  await page.keyboard.down('KeyA');await page.clock.runFor(1600);await page.keyboard.up('KeyA');
- await mkdir('evidence',{recursive:true});await page.screenshot({path:'evidence/left-step.png'});
+ const forward=process.argv.includes('--forward');
+ if(forward){await page.keyboard.down('KeyW');await page.clock.runFor(5500);await page.keyboard.up('KeyW');}
+ await mkdir('evidence',{recursive:true});await page.screenshot({path:`evidence/${forward?'forward-step':'left-step'}.png`});
 }finally{await browser?.close();await server.close();}

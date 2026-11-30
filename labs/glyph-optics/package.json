@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node verify.mjs",
-    "bench": "node verify.mjs --bench"
+    "bench": "node verify.mjs --bench",
+    "bench:gpu": "node verify.mjs --bench --hardware"
   },
   "dependencies": {
     "three": "0.170.0"

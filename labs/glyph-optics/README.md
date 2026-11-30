@@ -50,7 +50,7 @@ kit.dispose(); // 可重複呼叫；宿主釋放自己的 geometry 與 target
 CHROME_BIN=/path/to/chrome npm test
 CHROME_BIN=/path/to/chrome npm run bench
 # 有顯示器的桌機，使用實體 GPU
-HEADED=1 CHROME_BIN=/path/to/chrome npm run bench
+CHROME_BIN=/path/to/chrome npm run bench:gpu
 # headless 軟渲染
 SWIFTSHADER=1 CHROME_BIN=/path/to/chrome npm run bench
 ```
@@ -70,6 +70,17 @@ SWIFTSHADER=1 CHROME_BIN=/path/to/chrome npm run bench
 A 採用時應核對 mesh 尺寸與 UV 展開。樹冠和橋板都固定為 16×16 格；在同一鏡位，樹冠上的字會較大。
 
 兩模式共用 seed、遮罩與光照方程。螢幕路徑先畫常規幾何，再於 9px 螢幕格取九點平均，依當前字型的實測筆畫面積選字。水的暖色反射採用波面法線、燈光和視角的一次高光計算。此 fixture 只有一處暖光，先保留解析近似，未加入額外的鏡像反射 pass。半解析模式用於螢幕比較路徑的場景 target；ID 維持完整 framebuffer 解析度。
+
+## 實體 GPU 自動驗收
+
+在有 GPU 的桌面工作階段執行以下命令（Node 24）。Windows 可自動找到已安裝的 Chrome 或 Edge，其他安裝位置可用 CHROME_BIN 指定。腳本自行啟動 Vite、開啟瀏覽器、固定鏡位軌跡、收集兩組樣本，再關閉測試視窗。
+
+```sh
+npm ci
+npm run bench:gpu
+```
+
+硬體模式先從實際 WebGL2 context 讀取 renderer。辨識到軟渲染或無法確認硬體名稱時會在採樣前退出。完成後將硬體名稱、瀏覽器版本、幀間隔 p50/p95、draw calls 與 instances 存入 `evidence/benchmark-gpu.json`。任一模式 p95 超過 33 ms 會保留報告並以非零狀態結束。無顯示桌面但可使用實體 GPU 的 runner 可執行 `npm run bench:gpu -- --headless`，結果另存 `evidence/benchmark-gpu-headless.json`。
 
 ## 授權
 

@@ -1,7 +1,31 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
 import puppeteer from "puppeteer-core";
 import { createServer } from "vite";
+
+const hardware = process.argv.includes("--hardware");
+const headless = hardware
+  ? process.argv.includes("--headless")
+  : !process.env.HEADED;
+let executablePath = process.env.CHROME_BIN;
+if (hardware && !executablePath && process.platform === "win32") {
+  // Fresh Windows guests often have Edge as their only Chromium browser.
+  for (const root of [
+    process.env.ProgramFiles,
+    process.env["ProgramFiles(x86)"],
+    process.env.LOCALAPPDATA,
+  ].filter(Boolean)) {
+    executablePath = [
+      "Google/Chrome/Application/chrome.exe",
+      "Microsoft/Edge/Application/msedge.exe",
+    ]
+      .map((relative) => join(root, relative))
+      .find((path) => existsSync(path));
+    if (executablePath) break;
+  }
+}
 
 const server = await createServer({
   server: { host: "127.0.0.1", port: 0 },
@@ -11,9 +35,9 @@ let browser;
 try {
   await server.listen();
   browser = await puppeteer.launch({
-    headless: !process.env.HEADED,
-    executablePath: process.env.CHROME_BIN,
-    channel: process.env.CHROME_BIN ? undefined : "chrome",
+    headless,
+    executablePath,
+    channel: executablePath ? undefined : "chrome",
     args: process.env.SWIFTSHADER
       ? [
           "--use-gl=angle",
@@ -47,6 +71,20 @@ try {
         ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
         : gl.getParameter(gl.RENDERER);
     });
+    const software =
+      /swiftshader|llvmpipe|softpipe|software|microsoft basic render|warp rasterizer/i.test(
+        gpu,
+      );
+    if (hardware) {
+      assert(
+        !software &&
+          /AMD|Radeon|NVIDIA|GeForce|Intel|Apple (?:M\d|GPU)|Adreno|Mali|Arc\(TM\)/i.test(
+            gpu,
+          ),
+        "Hardware renderer not confirmed: " + gpu,
+      );
+      console.log("Confirmed WebGL2 hardware renderer:", gpu);
+    }
     const groups = [];
     for (const mode of ["local", "screen"]) {
       groups.push(
@@ -68,6 +106,8 @@ try {
             requestAnimationFrame(sample);
           });
           intervals.sort((a, b) => a - b);
+          if (!intervals.length)
+            throw new Error("No frame intervals in sampling window");
           const percentile = (p) =>
             intervals[Math.ceil(intervals.length * p) - 1];
           let instances = 0;
@@ -88,9 +128,9 @@ try {
     }
     const report = {
       gpu,
-      software: /swiftshader|llvmpipe|software/i.test(gpu),
+      software,
       browser: await browser.version(),
-      headless: !process.env.HEADED,
+      headless,
       screenRenderScale: 0.5,
       width: 1280,
       height: 720,
@@ -99,11 +139,18 @@ try {
       sampleSeconds: 30,
       groups,
     };
+    assert.deepEqual(errors, []);
     await writeFile(
-      "evidence/benchmark.json",
+      hardware
+        ? headless
+          ? "evidence/benchmark-gpu-headless.json"
+          : "evidence/benchmark-gpu.json"
+        : "evidence/benchmark.json",
       JSON.stringify(report, null, 2) + "\n",
     );
     console.log(report);
+    if (hardware && groups.some((group) => !group.within33ms))
+      process.exitCode = 1;
   } else {
     await page.select("aside > select", "screen");
     await page.click("input[type=checkbox]");

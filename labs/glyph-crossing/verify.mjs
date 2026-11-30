@@ -41,8 +41,18 @@ try {
   // Under the fixed visual clock, reset restores the tree and its harvest marker.
   assert((await page.screenshot()).equals(await readFile(dir+'start.png')), 'reset must restore the opening frame');
   await keys('ArrowRight','ArrowRight','ArrowRight');await expect(/不能通行.*3,3/);
+  // Compare the post top with identical camera, player position and facing.
+  const hammerClip={x:567,y:310,width:25,height:14};
+  await keys('ArrowDown','ArrowUp');await expect(/3,3.*木材 0.*中斷/);
+  const emptyPost=await page.screenshot({clip:hammerClip});
   await keys('ArrowLeft','ArrowUp','e');await expect(/2,2.*木材 1/);
   assert.deepEqual(errors,[]);
+  // Reproduce the one-cell overshoot, then return north and repair.
+  await keys('ArrowRight','ArrowDown','ArrowDown','e');await expect(/無法施工.*3,4.*木材 1.*中斷/);
+  await capture('site-adjacent');
+  await keys('ArrowUp');await expect(/3,3.*木材 1.*中斷/);await capture('site-ready');
+  assert(!(await page.screenshot({clip:hammerClip})).equals(emptyPost),'the hammer must appear above the post');
+  await keys('e');await expect(/3,3.*木材 0.*已修/);
   const video=page.video();
   await context.close();
   await rename(await video.path(),dir+'playthrough.webm');

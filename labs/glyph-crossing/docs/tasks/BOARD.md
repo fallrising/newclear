@@ -13,3 +13,5 @@
 代理試玩的第一輪設計回顧已收錄[空手採木與帶木施工的互動回饋](../../evidence/interaction-feedback/README.md)，含原始片段、修改決策及重跑方式。
 
 [枯樹採木線索的純畫面對照](../../evidence/visual-cues/README.md)記錄兩個模型各兩局的基線、單一場景改動與重測。真人驗收仍延期。
+
+[施工格實測](../../evidence/bridge-site/README.md)與 [Opus 5.5 的美術、劇本、代碼評審](../../evidence/bridge-site/opus-review.md)已登錄，供後續第一關設計回顧。

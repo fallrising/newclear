@@ -1,0 +1,135 @@
+{
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "arm": "pixels",
+  "seed": 7,
+  "budget": {
+    "observations": 12,
+    "keysPerBatch": 4,
+    "seconds": 240
+  },
+  "outcome": "solved",
+  "observations": 4,
+  "keypresses": 14,
+  "failedInteractions": 1,
+  "solved": true,
+  "steps": [
+    {
+      "round": 1,
+      "proposed": [
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "e"
+      ],
+      "executed": [
+        {
+          "key": "ArrowRight",
+          "status": "　座標 2,3　木材 0　橋 中斷"
+        },
+        {
+          "key": "ArrowUp",
+          "status": "　座標 2,2　木材 0　橋 中斷"
+        },
+        {
+          "key": "ArrowUp",
+          "status": "在枯樹旁按 E 採木。　座標 2,2　木材 0　橋 中斷"
+        },
+        {
+          "key": "e",
+          "status": "取得枯木。　座標 2,2　木材 1　橋 中斷"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "proposed": [
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "e"
+      ],
+      "executed": [
+        {
+          "key": "ArrowDown",
+          "status": "　座標 2,3　木材 1　橋 中斷"
+        },
+        {
+          "key": "ArrowDown",
+          "status": "　座標 2,4　木材 1　橋 中斷"
+        },
+        {
+          "key": "ArrowRight",
+          "status": "　座標 3,4　木材 1　橋 中斷"
+        },
+        {
+          "key": "e",
+          "status": "這裡無法施工。西岸橋頭在你的北方，到橋頭按 E 鋪板。　座標 3,4　木材 1　橋 中斷"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "proposed": [
+        "ArrowUp",
+        "e"
+      ],
+      "executed": [
+        {
+          "key": "ArrowUp",
+          "status": "　座標 3,3　木材 1　橋 中斷"
+        },
+        {
+          "key": "e",
+          "status": "橋板已鋪好。　座標 3,3　木材 0　橋 已修"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "proposed": [
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight"
+      ],
+      "executed": [
+        {
+          "key": "ArrowRight",
+          "status": "　座標 4,3　木材 0　橋 已修"
+        },
+        {
+          "key": "ArrowRight",
+          "status": "　座標 5,3　木材 0　橋 已修"
+        },
+        {
+          "key": "ArrowRight",
+          "status": "　座標 6,3　木材 0　橋 已修"
+        },
+        {
+          "key": "ArrowRight",
+          "status": "第一關完成：燈火重現。　座標 7,3　木材 0　橋 已修"
+        }
+      ]
+    }
+  ],
+  "profile": "visual-cues",
+  "formatCorrections": [
+    3
+  ],
+  "actual": {
+    "provider": "openai",
+    "id": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "input": [
+      "text",
+      "image"
+    ],
+    "thinking": "low"
+  },
+  "observationType": "image",
+  "browser": "153.0.8010.12",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "initial": "前往東岸燈塔。　座標 1,3　木材 0　橋 中斷",
+  "elapsedMs": 47378
+}

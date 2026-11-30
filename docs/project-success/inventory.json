@@ -44,6 +44,11 @@
       "source_commit": "64c8ad59620e9068f0beede99365b7d656f00825"
     },
     {
+      "path": "labs/ascii-mmo-seed",
+      "last_source_update": "2026-11-30T14:54:25Z",
+      "source_commit": "f2376b1700240e490ad1491b7001b360652f0175"
+    },
+    {
       "path": "labs/aweshore",
       "last_source_update": "2026-09-27T14:43:37+00:00",
       "source_commit": "60cd7e582474823c91f3af9916ba2d720a4cbae6"

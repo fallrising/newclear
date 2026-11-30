@@ -195,3 +195,7 @@ in a new private runner-temporary directory. Permissions
 are `contents: read`, checkout does not persist credentials, and the job has a
 five-minute timeout. It does not build upstream, run Redis/Mithril, connect SSH,
 use credentials, change VPS state, publish an image or perform deployment.
+
+## Tiny Tactics
+
+The path-scoped `tiny-tactics-ci.yml` checks the TypeScript build and deterministic battle rules on Node 24, then runs the five-round desktop journey in Chrome against a loopback Python server. The job retains screenshots and the playthrough receipt, including restart and missing-asset cases.

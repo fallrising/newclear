@@ -27,3 +27,117 @@
 [角色局部放大對照（左空手、右背料）](../../evidence/3d/wood-comparison.png)由同一對採木影格等比例裁切、放大兩倍。
 
 [實作 PR #1116](https://github.com/fallrising/newclear/pull/1116) 已合併。核對遠端版本 `89bb2a687d96044b8594d527063bfc15f3f7124f` 的元件內容與測試分支相同。三項規則測試、Chromium 鍵盤通關與持木重置、索引及 GitHub validate 均通過。真人辨識度待驗。
+
+## T-0003　第一關背料版限時試玩
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 重播基線、四局純畫面試玩、Opus 範圍審查及交接 | AC-2；AC-3/4 延期 | done | 2026-11-30T11:38:00Z | 2026-11-30T11:44:54Z | 2026-11-30T11:44:54Z |
+
+[背料版限時交接紀錄](../../evidence/timber-trials/README.md)
+
+[試玩與交接 PR #1119](https://github.com/fallrising/newclear/pull/1119) 已合併，遠端元件與驗證版本一致。四局按預算收尾，保留背料，第一關自動調整結束。
+
+## T-0004　第二關引航燈紙上設計
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 一頁草圖走查選對與選錯修正兩條路徑 | 第二關紙上提案 | done | 2026-11-30T12:03:00Z | 2026-11-30T12:04:28Z | 2026-11-30T12:04:28Z |
+
+[第二關提案與開場草圖](../ferry-lights.md)。Claude Code Opus 5.5 讀圖後，從塔腳往北一步點燈成功；先南一步選錯，再北行兩步也能靠岸。它指出「走到燈旁」與「燈在格內」可能差一步。定稿統一為站上燈格按 E，並寫明塔腳按 E 的結果。兩條路徑依定稿核對一致。此為紙上走查；第一關 AC-3/4 仍待真人驗收。
+
+[設計 PR #1125](https://github.com/fallrising/newclear/pull/1125) 已合併，遠端提案與審查修訂版一致。
+
+## T-0005　第二關開場美術試作
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 產出可編輯原畫、渲染預覽及作者分工 | 第二關引航燈美術試作 | done | 2026-11-30T14:50:13Z | 2026-11-30T14:59:17Z | 2026-11-30T14:59:17Z |
+
+[Neon 合作概念圖與分工](../ferry-lights.md#開場美術試作)。已核對 SVG 可解析、960 × 540 PNG 可渲染，以及船位、兩排浮標、塔火與未點亮的兩座岸燈。此圖供美術方向 review。
+
+[美術 PR #1129](https://github.com/fallrising/newclear/pull/1129) 在[主線索引修復 #1130](https://github.com/fallrising/newclear/pull/1130) 後通過 CI 並合併。已逐檔比對 main 上的 PNG、SVG 與本機原稿，兩者均一致。玩家能否從構圖認出北泊位，仍待試玩。
+
+## T-0006　中央橋板材質試用
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 同鏡位比較一塊橋板、驗證通關與重置 | AC-1/2，AC-4 試拍 | done | 2026-11-30T12:02:50Z | 2026-11-30T15:09:06Z | 2026-11-30T15:09:06Z |
+
+[固定鏡位實拍](../../evidence/plank-trial/comparison.png)及[逐像素比對](../../evidence/plank-trial/result.json)已完成。試用入口使用 plank=glyph。
+
+## T-0007　航標燈照亮石墩
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 固定鏡位重播點塔與重置，檢視航標燈落在石墩上的縮圖 | AC-2，AC-4 試拍 | done | 2026-11-30T14:59:00Z | 2026-11-30T15:11:04Z | 2026-11-30T15:11:04Z |
+
+[原版與候選畫面](../../evidence/beacon-light/README.md)
+
+[橋板試用 #1127](https://github.com/fallrising/newclear/pull/1127) 與[航標燈 #1134](https://github.com/fallrising/newclear/pull/1134) 已合併；整合版兩組鍵盤與畫面驗收結果一致。
+
+## T-0008　引航燈靜圖盲測
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 兩個代理各讀一次無標註開場圖 | 引航燈靜圖盲測 | done | 2026-11-30T15:08:27Z | 2026-11-30T15:11:58Z | 2026-11-30T15:11:58Z |
+
+[兩份原答、選燈依據與決定](../../evidence/ferry-light-reading/README.md)。[PR #1136](https://github.com/fallrising/newclear/pull/1136) 合併後已核對遠端證據。
+
+## T-0009　北水道浮標 A/B
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 固定原圖，只移動北側三枚浮標，兩個模型各盲讀 A、B 一次 | 第二關靜圖 | done | 2026-11-30T15:16:41Z | 2026-11-30T15:23:46Z | 2026-11-30T15:23:46Z |
+
+[PR #1141](https://github.com/fallrising/newclear/pull/1141) 已合併。兩個模型在 A、B 均選對北側碼頭，保留原版 A。[比較圖與四份盲測記錄](../../evidence/north-buoy-ab/README.md)
+
+## T-0010　第一關岸邊繫纜樁
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 製作一座靜態繫纜樁，檢查開場縮圖及鍵盤通關、重置 | AC-1/2，AC-4 試拍 | done | 2026-11-30T15:37:00Z | 2026-11-30T15:47:07Z | 2026-11-30T15:47:07Z |
+
+[兩版實拍與判讀](../../evidence/mooring/README.md)。Opus 與 Neon 決定保留原版西岸。
+
+[里程碑 PR #1146](https://github.com/fallrising/newclear/pull/1146) 已合併。
+
+## T-0011　WebGL 恢復後續玩
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 持木時中斷繪圖，恢復後續玩、修橋點塔並重置 | AC-1/2 | done | 2026-11-30T15:48:18Z | 2026-11-30T15:50:39Z | 2026-11-30T15:50:39Z |
+
+依[Opus 的審查紀錄](../../evidence/bridge-site/opus-review.md)處理 WebGL 恢復。從元件目錄執行 `node experiments/verify-context.mjs`（與 verify.mjs 共用 Playwright、CHROME 設定）。Chromium 159.0.8154.6 在兩種 HUD 模式各中斷與恢復兩次；中斷期間按 R 和方向鍵均保有木料與位置，恢復後固定時間影格逐位元相同，並能修橋、到塔、重置。三項規則測試通過。此測試由 WebGL 擴充觸發中斷。
+
+[修正 PR #1149](https://github.com/fallrising/newclear/pull/1149) 通過 CI 並已合併。主線程式及瀏覽器測試與核對版本一致。
+
+## T-0012　3D 操作列顯示可執行的動作
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 對齊 E 按鈕與可採木、可鋪板條件 | AC-2 | done | 2026-11-30T15:55:34Z | 2026-11-30T15:57:03Z | 2026-11-30T15:57:03Z |
+
+3D 操作列沿用規則判斷來標示動作。從元件目錄執行 `node experiments/verify-action-button.mjs`；Chromium 159.0.8154.6 以鍵盤移動及畫面按鈕確認空手提示、採木、錯格提示、鋪板、重置。三項既有規則測試通過。
+
+[里程碑 PR #1152](https://github.com/fallrising/newclear/pull/1152) 收錄產品決策、程式變更與逐項瀏覽器結果。CI 通過後合併，已核對主線程式與測試。
+
+## T-0013　操作列互動與方向名稱
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 3D 與 2D 操作列明確標示 E 及方向按鈕，重播鍵盤及按鈕路徑 | AC-1/2，操作列 | done | 2026-11-30T15:53:43Z | 2026-11-30T16:01:36Z | 2026-11-30T16:01:36Z |
+
+[產品與美術決策、實拍及瀏覽器驗收](../../SUCCESS.md#操作列互動與方向名稱)
+
+[程式與驗證 PR #1155](https://github.com/fallrising/newclear/pull/1155) 已合併。3D 保留情境動詞，2D 使用固定動詞，兩個入口共用方向名稱。
+
+## T-0014　長按鍵盤互動
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 保留採木、鋪板成功訊息，驗證 R 重玩與方向鍵連走 | AC-2 | done | 2026-11-30T16:00:00Z | 2026-11-30T16:04:16Z | 2026-11-30T16:04:16Z |
+
+[長按驗證](../../experiments/verify-held-keys.mjs)在基線重現第二個 E keydown 蓋掉採木訊息；修正後 Chromium 159 長按 E/R、重新按下與方向鍵連走通過。
+
+[里程碑 PR #1157](https://github.com/fallrising/newclear/pull/1157) 記錄產品決策、程式變更及修正前後驗證。CI 通過後合併，已核對主線程式與測試。

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASCII MMO Seed Panel A</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-role="a">
+  <h1>ASCII MMO Seed 測試面板 A</h1>
+  <p class="small">Local-only browser glyph RPG seed。開 Panel B 測同房多人同步。</p>
+  <div class="topbar">
+    Room <input id="room" value="default" />
+    Name <input id="name" value="Adventurer A" />
+    JoinId <code id="joinId"></code>
+    Reset key <input id="resetKey" type="password" placeholder="local-reset" />
+  </div>
+  <div class="topbar">
+    <button id="join">Join</button><button id="resume">Resume</button><button id="reset">Reset room</button>
+  </div>
+  <div id="status"></div>
+  <main>
+    <section>
+      <h2>World</h2>
+      <div id="objectives" class="objectives"></div>
+      <div id="grid" aria-label="ASCII MMO Seed 32 by 18 world"></div>
+      <p>@ 自己　&amp; 隊友　|　✿ 藥草　♣ 樹木　◆ 岩石　|　s 史萊姆　▲ 營火</p>
+      <h2>隊伍通訊</h2><pre id="chat" aria-live="polite"></pre>
+      <h2>Controls</h2>
+      <div class="controls">
+        <button id="north">N</button><button id="south">S</button><button id="west">W</button><button id="east">E</button>
+        <select id="target"></select>
+        <button id="gather">Gather</button><button id="attack">Attack</button>
+        <select id="recipient" aria-label="收件隊友"></select><button id="giveHerb">交付 1 藥草</button>
+        <button id="craft">Craft potion</button>
+        <input id="sayText" placeholder="say..." maxlength="120" /><button id="say">Say</button>
+        <button id="resend">Resend first pending</button>
+      </div>
+    </section>
+    <section>
+      <h2>Snapshot</h2><pre id="snapshot"></pre>
+      <h2>Log</h2><pre id="log"></pre>
+    </section>
+  </main>
+  <script type="module" src="/client.js"></script>
+</body>
+</html>

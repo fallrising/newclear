@@ -1,0 +1,124 @@
+# ASCII MMO Seed：browser glyph RPG 研究與設計
+
+[成功契約](SUCCESS.md) · [設計圖](SDD.md) · [研究整理](docs/research.md) · [任務板](docs/tasks/BOARD.md)
+
+本 lab 先把「browser 或 terminal 裡，用 ASCII / glyph / text-mode 呈現一個多人持久 RPG 世界」收斂為一個 local-only 的 browser glyph RPG seed。第一階段只做研究與設計文件，不宣稱已交付完整 MMO、公開服務或多人 3D。
+
+## 目標
+
+建立一個可後續 prototype 的最小方向：
+
+- browser 裡的 ASCII/glyph tile persistent RPG world。
+- 2–8 人的小地圖共同世界。
+- 採集、打怪、聊天、背包、營火 craft potion。
+- SQLite 持久化、token resume、command idempotency、重啟恢復。
+- 只綁 loopback/local-only；不 public deploy。
+
+## 建議技術棧
+
+沿用 `labs/glyph-commons/` 已驗證的路線，但本 lab 目前只記錄設計：
+
+```text
+Node.js 24 LTS
+TypeScript
+ws
+SQLite via node:sqlite；若後續證明需要，再評估 better-sqlite3
+browser frontend
+CSS/DOM glyph grid first；Canvas renderer later if needed
+```
+
+## 最小 playable loop 草案
+
+1. 玩家 join，出生在村口。
+2. 看到其他玩家與小地圖。
+3. 採草藥、木材或石材。
+4. 攻擊 slime，取得 slime gel。
+5. 回營火 craft potion。
+6. say 聊天留下短訊息。
+7. 重啟 server 後角色、背包與世界仍保持。
+
+## 非目標
+
+- 不做完整 MMO infra。
+- 不做 public service 或外網部署。
+- 不做 3D engine 或 asset-heavy game。
+- 不接 A runtime 入口。
+- 不搬入 OpenMMO / Zircon 外部程式碼或素材。
+- 不移動 `usable/glyph-commons/v0.1.0`。
+
+## 目前實作
+
+已開始第一個 prototype slice：
+
+- `src/protocol.ts`：版本化 command/snapshot 與 world state 型別。
+- `src/world.ts`：純世界規則，含 join/spawn、move、gather、attack slime、craft potion、say。
+- `src/db.ts`：SQLite transaction layer，含 room 初始化、joinId hash、token resume、command idempotency、world persistence。
+- `src/server.ts`：loopback-only HTTP + WebSocket server，含 join/resume/cmd/snapshot、admin snapshot/reset、static browser panel serving。
+- `public/panel-a.html`、`public/panel-b.html`、`public/client.js`、`public/style.css`：樸素 browser glyph panel，可 join/resume、移動、採集、攻擊 slime、craft potion、聊天。
+- `scripts/browser-two-context.mjs`：headless Chrome 兩 browser context evidence，保存 transcript 摘要與截圖。
+- `test/world.test.ts`：6 個 Node test 覆蓋 deterministic snapshot、blocked/out-of-range、resource one-shot gather、slime kill/drop、campfire potion crafting、chat normalization/history。
+- `test/db.test.ts`：4 個 SQLite tests 覆蓋 stable joinId、8-seat room cap、command replay/ID_CONFLICT、file DB restart recovery。
+- `test/ws-e2e.test.ts`：6 個 WS/HTTP tests 覆蓋 join broadcast、resume/replay、unauthenticated reject、bad version、static panel assets、admin reset/snapshot、non-loopback host refusal。
+
+執行：
+
+```bash
+cd labs/ascii-mmo-seed
+npm install
+npm run build
+npm test
+```
+
+目前已在本機 Node v24.22.3 LTS 跑通 `npm install && npm run build && npm test`，共 16 tests pass；並跑通 `npm run evidence:browser` 產生兩 browser context evidence。
+
+## 下一步
+
+啟動本機 panel：
+
+```bash
+cd labs/ascii-mmo-seed
+PATH=/Users/ckc/.nvm/versions/node/v24.22.3/bin:$PATH npm start
+```
+
+開啟：
+
+- http://127.0.0.1:8788/panel-a.html
+- http://127.0.0.1:8788/panel-b.html
+
+Browser evidence：
+
+- `docs/evidence/browser-two-context.json`
+- `docs/screenshots/01-two-joined-panel-a.png`
+- `docs/screenshots/02-two-joined-panel-b.png`
+- `docs/screenshots/03-potion-crafted-panel-a.png`
+- `docs/screenshots/04-potion-crafted-panel-b.png`
+
+Recovery evidence：
+
+- `docs/evidence/recovery-transcript.json`
+
+`recovery-transcript` 會用 `ASCII_MMO_FAIL_AFTER_CMD_ID` 在 DB command commit 後、ack/broadcast 前 `SIGKILL` server；重啟後用 token resume，重送同一 command 回原 ack/rev，同 id 不同 payload 回 `ID_CONFLICT`，snapshot rev 不增加。
+
+本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
+
+### 雙人交付藥草
+
+採集者可以在同格或四鄰選擇同房隊友，交付一份藥草。`giveHerb` 只接收 `targetId`；兩份背包與 command receipt 在同一筆 SQLite transaction 提交。不做通用交易、市集或任意數量轉帳。
+
+選跑 `node scripts/agent-relay.mjs --handoff`（環境與費用同下段）：B 採集後由模型自行走回 A 旁並點交付。[初次嘗試](docs/evidence/agent-handoff-first-attempt.json) 因模型輸出不是合法 JSON 而停止；[重跑紀錄](docs/evidence/agent-handoff.json) 雙端在 `rev=13` 一致，A/B 藥草數為 1/0。瀏覽器驗收到交付為止；另由 `test/handoff.test.ts` 驗證重開 SQLite 後重送不重複結算、拒絕無效交付，以及 A 用收到的藥草和自己的 slime gel 製藥。
+
+### 雙 agent 同房：偵察與採集
+
+產品決策：先讓玩家看得到隊友的訊息，不新增職業或擴地圖。兩個面板從 server snapshot 以純文字呈現隊伍通訊，不必翻 debug log。開發期只用 agent 試玩。
+
+選跑（會呼叫模型）：在本 lab 用 Node 24 執行 `npm ci && npm run build && node scripts/agent-relay.mjs`。需本機 Chrome（可設 `CHROME_PATH`），以及已登入 DeepSeek 和 OpenCode Go provider 的 `pi`。程式開臨時 loopback server、in-memory SQLite 和兩個隔離 browser contexts。A 選一株藥草並透過 Say 發出 ID；B 從自己的畫面讀通訊和 tile tooltips 來選操作。最多 5 輪，每輪最多 8 個動作，不指定路線。
+
+驗收：B 實際採到一份草藥、A 指定的節點耗盡、雙端完整 snapshot 一致。[本次結果](docs/evidence/agent-relay.json)：`p1: herb-1`，B 一輪採到，最終 `rev=8`。這驗證了指定分工能透過面板跑通，不證明玩家會自發合作；真人試玩留到開發結束後。
+
+### Agent 採藥試玩（選跑，會呼叫付費模型）
+
+用 Node 24 先 `npm ci && npm run build`。安裝 Chrome（非 macOS 預設位置請設 `CHROME_PATH`），登入要使用的 CLI 後執行 `node scripts/agent-forage.mjs openai deepseek go cursor grok`，也可只指定其中一員。每位玩家有獨立房間和 browser context，只收到畫面上的字元地圖及目標選單，不傳 token、原始碼或 admin snapshot。模型每輪最多提出 8 個白名單操作，由瀏覽器點擊；3 輪截止。不使用固定通關路線。
+
+[五人試玩紀錄](docs/evidence/agent-forage.json) 只在全員執行時覆寫；子集另寫 `agent-forage-<ids>.json`（例如 [Go 單獨重跑](docs/evidence/agent-forage-go.json)）。報告，包含觀察、計畫、實際操作及背包變化；未全數達標時 exit 1。這是對可見文字 UI 的單人採集試驗，不測像素辨識、雙人合作或真人樂趣。
+
+Go 除錯：`node scripts/agent-forage.mjs go` 使用 `pi --provider opencode-go --model glm-5.3-flash`。先看 `reports[0].result` 和 `failure.stage`：`cli` 表示啟動、退出或逾時；`decode` 記錄 JSON 語法、陣列長度或非法動作位置；`browser-action` 則查看已驗證的 `turns[].plan` 與實際 `actions`。只記 stdout/stderr 長度，不提交原始文字。舊紀錄沒有保留解碼錯誤，無法反推當次回覆。

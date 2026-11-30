@@ -1,0 +1,46 @@
+---
+project: labs/tiny-tactics
+purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
+kind: lab
+mainline: complete
+usable_tag: none
+reviewed: 2026-11-30
+source_commit: 64e96e3210597fb16428ec23cab82472a3106c32
+---
+
+# Tiny Tactics 成功契約
+
+## 主線與範圍
+
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。本輪增加可選的機動戰，含射程與格上尋路。音效及後續裝備與連線仍待開發。
+
+## 驗收條件
+
+| AC | Given / When / Then | 狀態 | 證據 |
+| --- | --- | --- | --- |
+| AC-01 | Given 三格商店及六格備戰區，When 購買或調位，Then 購買與部署可用，拒絕原因明確且陣容、商店與金幣守恆 | passed | [購買、拒絕與交換測試](tests/rules.test.mjs)；Chrome 的金幣不足與部署檢查通過。 |
+| AC-02 | Given 固定初態、seed 與操作，When 以不同畫面節奏推進戰鬥，Then 同 tick 同時結算，產生相同事件與勝敗，前後排會影響受擊 | passed | [規則測試](tests/rules.test.mjs)核對距離、同距 ID、同步全滅、超時與完整事件重播。首戰衛士 C2／斥候 A2 獲勝，對調後平手。 |
+| AC-03 | Given 回合結束或生命歸零，When 結算後繼續或重開，Then 正確獎懲、復員，一般與最終回合結算均可從初始狀態再玩 | passed | [逐回合紀錄](docs/playtest/playthrough.json)記錄五回合與兩種重開入口；規則測試覆蓋首回合及第五回合歸零、回合收入與滿血復員。 |
+| AC-04 | Given 正常入口與本機角色包，When 在瀏覽器試玩至整局結束並模擬素材失敗，Then 正式角色及替代棋子皆可辨認，有三階段截圖與操作紀錄 | passed | [準備](docs/playtest/prepare.png)、[戰鬥](docs/playtest/battle.png)、[結算](docs/playtest/result.png)。[首版畫面與素材驗收](https://github.com/fallrising/newclear/actions/runs/46412717363)逐一測試 GLB 與貼圖中斷。 |
+| AC-05 | Given 已部署單位，When 查看開場目標與來襲敵人，Then 預覽沿用實戰距離與 ID 判定，調位後依新陣形更新。 | passed | [規則測試](tests/rules.test.mjs)用五回合各三種陣形逐 tick 對照首次陣亡前的攻擊，另測同距、無目標與備戰。 |
+| AC-06 | Given 準備階段，When 選擇或取消棋子、開始戰鬥與重開，Then 棋盤與文字可辨認標記，離開預覽即清除。 | passed | [本機準備畫面](docs/playtest/formation.png)與[瀏覽器回歸](tests/browser.mjs)驗證互瞄、調位、鍵盤交換、取消、開戰清除及平面替代。 |
+| AC-07 | Given 準備期擁有兩枚同兵種一星，When 成功招募第三枚，Then 恰好三合一、二星封頂並套用升級能力，非法購買維持原狀。 | passed | [規則測試](tests/rules.test.mjs)覆蓋棋盤／備戰取位、封頂、原子拒買、三兵種升級 HP／傷害、復員與其餘棋子守恆。 |
+| AC-08 | Given 正常五回合商店，When 從畫面招募並使棋子升星，Then 可辨認招募預告、位置、星等與能力，次回合與重新開局狀態正確。 | passed | [第三回合的二星衛士](docs/playtest/promotion.png)與[試玩腳本](tests/browser.mjs)。依前三輪商店招募，在 C2 升為 90 生命、8 傷害，第四回合回滿，重開清除。 |
+| AC-09 | Given 準備期的商店，When 玩家花 2 金刷新，Then 重抽三格，允許重複，同種子與操作可重播，拒絕不扣款，次回合免費補貨。 | passed | [規則測試](tests/rules.test.mjs)驗證補滿售出格、重複卡、跨回合重設、拒絕時狀態守恆與重播。 |
+| AC-10 | Given 玩家持有兩枚一星，When 透過刷新招募第三枚，Then 成功升星、費用與餘額可見，開戰鎖定，再開局可重播。 | passed | [刷新後的商店](docs/playtest/reroll.png)及[試玩紀錄](docs/playtest/playthrough.json)。第二回合刷新後剩 3 金，招募第三名衛士後升二星、餘額 0 金。另驗雙擊只扣一次。 |
+| AC-11 | Given 雙方有不同射程與佔格，When 機動戰推進，Then 依穩定規則移動、入射程才攻擊，重播一致且永久陣容保留。 | passed | [規則測試](tests/rules.test.mjs)覆蓋三種射程、繞路、封路、爭格、同 tick 擊殺與不同畫面節奏重播。衛士 C2／斥候 A2 首戰獲勝，對調落敗。 |
+| AC-12 | Given 玩家在第一回合選擇機動戰，When 通過正常入口部署與開戰，Then 可看見射程、走位與交戰位置，結算後回到部署格。 | passed | [移動與交戰畫面](docs/playtest/maneuver.png)、[逐回合紀錄](docs/playtest/playthrough.json)。兩種模式均完成五回合，機動戰衛士由 C2 走至 C1，下一回合在 C2 滿血復位。 |
+
+## 現況與缺口
+
+本機桌面 Chrome 158.0.8127.88 在 headless 模式完成五回合、兩種重新開局與模型／貼圖失敗回歸。選取 C2 衛士時，實線指向 D1，D1、F2 以虛線標出來襲。交換到 A2 後來襲來源歸零。獨立 WebGL 2 建立測試通過；遊戲回歸採 SwiftShader。
+
+[一般回合重開與完整回歸](https://github.com/fallrising/newclear/actions/runs/46413590081)已通過。首回合留一名衛士在備戰區，以空陣敗北後按「重新開局」，恢復 10 生命、6 金、三張招募卡、空備戰與準備階段。先在[單角色切片](https://github.com/fallrising/newclear/actions/runs/46411373424)驗證模型、商店肖像與棋格控制，再用桌面 Chrome 158（1366 × 900、WebGL 軟體繪圖）走完五回合。首戰花 5 金招募兩人，後續沿用同一陣容，最終 2 生命、26 金；重開時 10 生命、6 金、部署與備戰皆空。角色與貼圖從遊戲本機 HTTP 服務載入。不同裝置效能、真人對陣容選擇與難度曲線的評價尚待實測。
+
+## 啟動與驗證
+
+見 [README](README.md)。
+
+## 可用版本
+
+尚無 usable tag。

@@ -1,0 +1,233 @@
+const $ = (id) => document.getElementById(id);
+const role = document.body.dataset.role || 'a';
+const state = {
+  ws: null,
+  self: null,
+  token: localStorage.getItem(`ascii-mmo:${role}:token`) || '',
+  joinId: localStorage.getItem(`ascii-mmo:${role}:joinId`) || crypto.randomUUID() + '-' + crypto.randomUUID(),
+  seq: Number(localStorage.getItem(`ascii-mmo:${role}:seq`) || '1'),
+  pending: loadPending(),
+  snapshot: null,
+};
+localStorage.setItem(`ascii-mmo:${role}:joinId`, state.joinId);
+
+function room() { return $('room').value || 'default'; }
+function name() { return $('name').value || `Adventurer ${role.toUpperCase()}`; }
+function log(line) {
+  $('log').textContent = `${new Date().toLocaleTimeString()} ${line}\n` + $('log').textContent.slice(0, 8000);
+}
+function connect(useResume = false) {
+  if (state.ws) state.ws.close();
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  state.ws = ws;
+  ws.onopen = () => {
+    log('ws open');
+    if (useResume && state.token) sendRaw({ v: 1, type: 'resume', token: state.token });
+    else sendRaw({ v: 1, type: 'join', room: room(), joinId: state.joinId, name: name() });
+  };
+  ws.onclose = (ev) => {
+    log(`ws close ${ev.code} ${ev.reason || ''}`);
+    if (ev.code === 4001) { state.pending.clear(); savePending(); state.token = ''; }
+    render();
+  };
+  ws.onerror = () => log('ws error');
+  ws.onmessage = (ev) => handle(JSON.parse(ev.data));
+  render();
+}
+function sendRaw(obj) { state.ws?.send(JSON.stringify(obj)); }
+function handle(msg) {
+  log(`<= ${redact(JSON.stringify(msg))}`);
+  if (msg.type === 'welcome') {
+    state.self = msg.selfActorId;
+    state.token = msg.token;
+    localStorage.setItem(`ascii-mmo:${role}:token`, state.token);
+    state.snapshot = msg.snapshot;
+  } else if (msg.type === 'snapshot') {
+    if (!state.snapshot || msg.rev >= state.snapshot.rev) state.snapshot = msg;
+  } else if (msg.type === 'ack') {
+    state.pending.delete(msg.id);
+    savePending();
+  } else if (msg.type === 'reject') {
+    if (msg.reason !== 'INVALID_TOKEN') state.pending.delete(msg.id);
+    savePending();
+  }
+  render();
+}
+function cmd(kind, args = {}) {
+  const id = `${role}-${Date.now().toString(36)}-${state.seq++}`;
+  localStorage.setItem(`ascii-mmo:${role}:seq`, String(state.seq));
+  const msg = { v: 1, type: 'cmd', id, kind, args };
+  state.pending.set(id, msg);
+  savePending();
+  log(`=> ${JSON.stringify(msg)}`);
+  sendRaw(msg);
+  render();
+}
+function savePending() {
+  localStorage.setItem(`ascii-mmo:${role}:pending`, JSON.stringify([...state.pending.values()]));
+}
+function loadPending() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(`ascii-mmo:${role}:pending`) || '[]');
+    return new Map(rows.map((msg) => [msg.id, msg]));
+  } catch {
+    return new Map();
+  }
+}
+function resendFirst() {
+  const first = state.pending.values().next().value;
+  if (!first) return log('no pending command');
+  log(`=> resend ${JSON.stringify(first)}`);
+  sendRaw(first);
+}
+async function resetRoom() {
+  const key = $('resetKey').value || prompt('reset key', 'local-reset') || '';
+  $('resetKey').value = key;
+  const res = await fetch(`/admin/reset?room=${encodeURIComponent(room())}`, { method: 'POST', headers: { 'x-reset-key': key } });
+  log(`reset ${res.status}: ${await res.text()}`);
+}
+function render() {
+  $('status').textContent = `role=${role} self=${state.self || '-'} ws=${state.ws?.readyState ?? '-'} token=${state.token ? '(saved)' : '-'} pending=${state.pending.size}`;
+  $('joinId').textContent = state.joinId.slice(0, 8) + '…';
+  const snap = state.snapshot;
+  $('snapshot').textContent = snap ? JSON.stringify(snap, null, 2) : '(no snapshot)';
+  renderObjectives(snap);
+  renderTargets(snap);
+  $('chat').textContent = snap?.chat.map(line => `${line.actorId}: ${line.text}`).join('\n') || '尚無訊息';
+  const recipient = $('recipient');
+  const selected = recipient.value;
+  const self = currentPlayer(snap);
+  const nearby = (snap?.players || []).filter(p => self && p.id !== self.id && adjacentOrSame(p,self));
+  recipient.replaceChildren(...nearby.map(p => new Option(`${p.id} ${p.name}`, p.id)));
+  if (nearby.some(p => p.id === selected)) recipient.value = selected;
+  setActionState('giveHerb', Boolean(self?.inventory.herb && nearby.length && state.ws?.readyState === WebSocket.OPEN), '需要藥草且附近有隊友');
+  renderGrid(snap);
+  renderControls(snap);
+}
+function renderObjectives(snap) {
+  const self = currentPlayer(snap);
+  $('objectives').innerHTML = [
+    objective('@', Boolean(self), 'Join', self ? `${self.id} ${self.name}` : 'Join the room'),
+    objective('♣', Boolean(self?.inventory?.herb), 'Herb', self?.inventory?.herb ? `herb ${self.inventory.herb}` : 'Gather herb'),
+    objective('s', Boolean(self?.inventory?.slimeGel), 'Slime gel', self?.inventory?.slimeGel ? `gel ${self.inventory.slimeGel}` : 'Defeat slime'),
+    objective('!', Boolean(self?.inventory?.potion), 'Potion', self?.inventory?.potion ? `potion ${self.inventory.potion}` : 'Craft at campfire'),
+  ].join('');
+}
+function objective(icon, done, label, title) {
+  return `<span class="objective ${done ? 'done' : ''}" title="${escapeHtml(title)}"><span class="glyph">${escapeHtml(icon)}</span><b>${escapeHtml(label)}</b></span>`;
+}
+function renderTargets(snap) {
+  const select = $('target');
+  const selected = select.value;
+  const self = currentPlayer(snap);
+  const options = [];
+  for (const node of snap?.resources || []) {
+    if (node.state === 'available') options.push({ id: node.id, label: `${resourceGlyph(node.kind)} ${node.id}${self && adjacent(self, node) ? ' *' : ''}` });
+  }
+  for (const monster of snap?.monsters || []) {
+    if (monster.state === 'alive') options.push({ id: monster.id, label: `s ${monster.id} hp:${monster.hp}${self && adjacentOrSame(self, monster) ? ' *' : ''}` });
+  }
+  select.innerHTML = options.map((option) => `<option value="${escapeHtml(option.id)}">${escapeHtml(option.label)}</option>`).join('');
+  if (options.some((option) => option.id === selected)) select.value = selected;
+}
+function renderGrid(snap) {
+  const grid = $('grid');
+  grid.innerHTML = '';
+  const width = snap?.width || 32;
+  const height = snap?.height || 18;
+  grid.style.gridTemplateColumns = `repeat(${width}, minmax(18px, 1fr))`;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const cell = document.createElement('div');
+    cell.className = `cell ${terrainClass(x, y)}`;
+    cell.title = `${x},${y}`;
+    cell.textContent = terrainGlyph(x, y);
+
+    const resource = snap?.resources?.find((node) => node.x === x && node.y === y && node.state === 'available');
+    if (resource) {
+      cell.classList.add('resource');
+      cell.textContent = resourceGlyph(resource.kind);
+      cell.title += ` ${resource.id}`;
+    }
+    const monster = snap?.monsters?.find((candidate) => candidate.x === x && candidate.y === y && candidate.state === 'alive');
+    if (monster) {
+      cell.classList.add('monster');
+      cell.textContent = 's';
+      cell.title += ` ${monster.id} hp:${monster.hp}`;
+    }
+    const here = snap?.players?.filter((player) => player.x === x && player.y === y) || [];
+    if (here.length) {
+      cell.classList.add('hasPlayer');
+      cell.textContent = here.some((player) => player.id === state.self) ? '@' : '&';
+      cell.title += ` ${here.map((player) => `${player.id}/${player.name}`).join(' ')}`;
+    }
+    if (x === 7 && y === 9) {
+      cell.classList.add('campfire');
+      if (!here.length) cell.textContent = '▲';
+      cell.title += ' campfire';
+    }
+    grid.appendChild(cell);
+  }
+}
+function terrainClass(x, y) {
+  if (x === 16 && y >= 2 && y <= 15 && y !== 9) return 'water';
+  if (x === 7 && y === 9) return 'campfire';
+  if (x === 4 && y === 9) return 'village';
+  return 'grass';
+}
+function terrainGlyph(x, y) {
+  if (x === 16 && y >= 2 && y <= 15 && y !== 9) return '~';
+  if (x === 7 && y === 9) return '▲';
+  if (x === 4 && y === 9) return '⌂';
+  return '.';
+}
+function resourceGlyph(kind) {
+  if (kind === 'tree') return '♣';
+  if (kind === 'stone') return '◆';
+  return '✿';
+}
+function renderControls(snap) {
+  const self = currentPlayer(snap);
+  const target = targetObject(snap, $('target').value);
+  setActionState('gather', Boolean(self && target?.type === 'resource' && target.value.state === 'available' && adjacent(self, target.value)), '選擇鄰接可採集資源');
+  setActionState('attack', Boolean(self && target?.type === 'monster' && target.value.state === 'alive' && adjacentOrSame(self, target.value)), '選擇鄰接 slime');
+  setActionState('craft', Boolean(self && adjacentOrSame(self, { x: 7, y: 9 }) && self.inventory.herb > 0 && self.inventory.slimeGel > 0), '靠近營火且需要 herb + slime gel');
+}
+function targetObject(snap, id) {
+  const resource = snap?.resources?.find((node) => node.id === id);
+  if (resource) return { type: 'resource', value: resource };
+  const monster = snap?.monsters?.find((node) => node.id === id);
+  if (monster) return { type: 'monster', value: monster };
+  return null;
+}
+function setActionState(id, enabled, reason) {
+  const button = $(id);
+  if (!button) return;
+  button.disabled = !enabled;
+  button.title = enabled ? '' : reason;
+}
+function currentPlayer(snap) { return snap?.players?.find((player) => player.id === state.self); }
+function adjacent(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1; }
+function adjacentOrSame(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= 1; }
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function redact(s) { return s.replace(/"token":"[^"]+"/g, '"token":"(redacted)"'); }
+
+$('join').onclick = () => connect(false);
+$('resume').onclick = () => connect(true);
+$('reset').onclick = resetRoom;
+$('north').onclick = () => cmd('move', { dir: 'N' });
+$('south').onclick = () => cmd('move', { dir: 'S' });
+$('east').onclick = () => cmd('move', { dir: 'E' });
+$('west').onclick = () => cmd('move', { dir: 'W' });
+$('gather').onclick = () => cmd('gather', { targetId: $('target').value });
+$('attack').onclick = () => cmd('attack', { targetId: $('target').value });
+$('giveHerb').onclick = () => cmd('giveHerb', { targetId: $('recipient').value });
+$('craft').onclick = () => cmd('craft', { recipe: 'potion' });
+$('say').onclick = () => {
+  const text = $('sayText').value;
+  if (text.trim()) cmd('say', { text });
+  $('sayText').value = '';
+};
+$('sayText').onkeydown = (ev) => { if (ev.key === 'Enter') $('say').click(); };
+$('target').onchange = () => renderControls(state.snapshot);
+$('resend').onclick = resendFirst;
+render();

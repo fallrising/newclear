@@ -1,0 +1,36 @@
+{
+  "gpu": "ANGLE (AMD, AMD Radeon 780M Graphics (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "headless": true,
+  "width": 1280,
+  "height": 720,
+  "dpr": 1,
+  "screenRenderScale": 0.5,
+  "warmupSeconds": 5,
+  "sampleSeconds": 30,
+  "groups": [
+    {
+      "mode": "local",
+      "samples": 1468,
+      "p50": 20.39999999999418,
+      "p95": 21.80000000000109,
+      "within33ms": true,
+      "calls": 38,
+      "instances": 0
+    },
+    {
+      "mode": "screen",
+      "samples": 1467,
+      "p50": 20.400000000001455,
+      "p95": 21.80000000000291,
+      "within33ms": true,
+      "calls": 39,
+      "instances": 0
+    }
+  ],
+  "source": "99e5e7cd6d861f950c59c55686d1a4a2edada675",
+  "edgeVersion": "158.0.4370.45",
+  "driverVersion": "32.0.31041.1004",
+  "method": "Offline Vite build with the frame sampling callback from verify.mjs; Windows user session, headless Edge."
+}

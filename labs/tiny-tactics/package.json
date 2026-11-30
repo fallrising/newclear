@@ -1,0 +1,15 @@
+{
+  "name": "tiny-tactics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.ts --bundle --format=iife --outfile=dist/game.js",
+    "start": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "node --experimental-strip-types --test tests/rules.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2", "playwright-core": "1.65.1", "typescript": "5.9.3" }
+}

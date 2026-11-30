@@ -1,0 +1,33 @@
+diff --git a/labs/glyph-crossing/scene.js b/labs/glyph-crossing/scene.js
+index cb54242f..ad05d0ec 100644
+--- a/labs/glyph-crossing/scene.js
++++ b/labs/glyph-crossing/scene.js
+@@ -213,0 +214,28 @@ function makeCrossing(canvas, options, materialFactory) {
++  // Low T-headed cedar mooring bollard just outside the deck lip, anchored on a low dock footing.
++  const bollard=group(3.38,0,3.9,fixed);
++  // The stone footing projects east over the water so the post reads as a dock marker.
++  box(.17,-.17,0,.98,.18,.68,0x536160,bollard);
++  box(.17,-.04,0,.94,.08,.62,0x898578,bollard);
++  for(const z of [-.22,.22])box(.42,-.27,z,.58,.09,.10,0x45382f,bollard);
++  // Broad, pale cedar post with a reinforced foot and a clear T-shaped head.
++  column(.09,.18,0,.082,.112,.34,7,0xa7a292,bollard);
++  column(.09,.055,0,.148,.16,.07,7,0x827f75,bollard);
++  box(.09,.36,0,1.04,.095,.23,0xb9b3a5,bollard);
++  box(.09,.407,0,.98,.02,.21,0xc9c3b3,bollard);
++  for(const dx of [-.52,.52])box(.09+dx,.36,0,.045,.10,.245,0xa49d8d,bollard);
++  // Thick hemp wraps sit below the head and remain on the solid footing.
++  const hemp=0xcbb78e;
++  for(const [y,r] of [[.252,.132],[.278,.128],[.304,.124]]){
++    const band=mesh(new THREE.TorusGeometry(r,.019,6,16),hemp,.09,y,0,bollard);
++    band.rotation.x=Math.PI/2;
++  }
++  for(const [x,z,r] of [[.43,.14,.115],[.43,.14,.098]]){
++    const coil=mesh(new THREE.TorusGeometry(r,.018,5,14),hemp,x,.035,z,bollard);
++    coil.rotation.x=Math.PI/2;
++  }
++  // The loose tail rests on the dock, then visibly droops over its east edge.
++  rod(bollard,[.50,.045,.12],[.64,.018,.12],.019,.015,hemp,5);
++  rod(bollard,[.64,.018,.12],[.73,-.01,.12],.018,.014,hemp,5);
++  rod(bollard,[.73,-.01,.12],[.78,-.11,.12],.017,.013,hemp,5);
++  rod(bollard,[.78,-.11,.12],[.79,-.18,.12],.016,.012,hemp,5);
++

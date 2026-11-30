@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createInterface} from 'node:readline';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+
+const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
+let browser;
+const receipt={browser:'',assets:[],rounds:[],restart:null,roundRestart:null,fallback:[]};
+try {
+  const lines=createInterface({input:server.stdout});
+  const [ready]=await Promise.race([once(lines,'line'),once(server,'exit').then(()=>{throw Error('Could not start game server')})]);
+  const port=ready.match(/ port (\d+) /)?.[1];
+  assert.ok(port,'Read ephemeral test server port');
+  const origin='http://127.0.0.1:'+port;
+  browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  receipt.browser=browser.version();
+  const page=await browser.newPage({viewport:{width:1366,height:900},locale:'zh-TW'});
+  const errors=[], requests=new Map();
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('response',r=>requests.set(r.url(),r.status()));
+  await mkdir('evidence',{recursive:true});
+  await page.goto(origin);
+  await page.locator('.card img').nth(2).waitFor();
+  assert.equal(await page.locator('#asset-warning').textContent(),'');
+  for (const file of ['character-male-a.glb','character-female-b.glb','character-female-e.glb','Textures/colormap.png']) {
+    assert.equal(requests.get(origin+'/assets/'+file),200);receipt.assets.push(file);
+  }
+  const button=(name)=>page.getByRole('button',{name,exact:true});
+  const visible=async(text)=>page.getByText(text,{exact:true}).first().waitFor();
+  const deploy=async(name,cell)=>{
+    await page.getByRole('button',{name:new RegExp('^招募'+name)}).click();
+    await page.getByRole('button',{name:new RegExp('^備戰格 [0-9]+ '+name)}).click();
+    await page.getByRole('button',{name:new RegExp('^'+cell+' 我方 空格')}).click();
+  };
+  const capture=async(name)=>page.screenshot({path:'evidence/'+name+'.png',fullPage:true});
+  const refresh=button('刷新商店 · 2 金');
+  assert.ok(await refresh.isDisabled());
+  await button('新遊戲').click();
+  await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
+  await page.getByRole('button',{name:/招募星火術士/}).click();
+  await visible('金幣不足，還差 3 金。');
+  assert.equal(await page.locator('#gold').innerText(),'1');
+  await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  const c2=page.getByRole('button',{name:/^C2 我方 岩盾衛士/});
+  const a2=page.getByRole('button',{name:/^A2 我方/});
+  const summary=page.locator('#opening-summary');
+  assert.match(await summary.innerText(),/C2 岩盾衛士.*◎ D1.*◇ D1、F2/);
+  assert.equal(await page.getByRole('button',{name:/開場目標.*來襲來源/}).count(),1);
+  await capture('prepare');
+  await a2.click();
+  assert.match(await summary.innerText(),/A2 岩盾衛士.*◎ D1.*◇ 無/);
+  await a2.press('Enter');
+  await page.getByRole('button',{name:/^C2 我方 風羽斥候/}).press('Enter');
+  assert.match(await summary.innerText(),/◇ D1、F2/);
+  await c2.click();
+  await c2.click();
+  assert.equal(await summary.isVisible(),false);
+  await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  for(let round=1;round<=5;round++) {
+    await button('開始戰鬥').click();
+    if(round===1) {
+      await visible('交戰紀錄');
+      assert.ok(await refresh.isDisabled());
+      assert.equal(await summary.isVisible(),false);
+      assert.equal(await page.locator('.intent-mark').count(),0);
+      assert.equal(await page.locator('#shop button:enabled,#bench button:enabled').count(),0);
+      await page.locator('.cell.hit').first().waitFor();await capture('battle');
+    }
+    await page.locator('#result').waitFor({timeout:70000});
+    const result=await page.locator('#result').innerText();
+    receipt.rounds.push({round,result,life:Number(await page.locator('#life').innerText()),gold:Number(await page.locator('#gold').innerText())});
+    if(round===1) {
+      assert.match(result,/回合勝利/);assert.equal(receipt.rounds[0].life,10);assert.equal(receipt.rounds[0].gold,6);
+      await capture('result');
+    }
+    if(round<5) await button('下一回合').click();
+  }
+  assert.match(receipt.rounds[4].result,/戰役勝利/);
+  await capture('ending');await button('再玩一局').click();
+  // Observe the fresh game across more than the longest opening cooldown.
+  await page.waitForTimeout(1600);
+  receipt.restart={gold:await page.locator('#gold').innerText(),life:await page.locator('#life').innerText(),
+    reserve:await page.locator('#bench-count').innerText(),shop:await page.locator('.card[data-kind]').count(),
+    deployed:await page.getByRole('button',{name:/我方 .*生命/}).count(),round:await page.locator('#round-label').innerText(),
+    phase:await page.locator('#phase').innerText(),combatLog:await page.getByText('交戰紀錄',{exact:true}).count()};
+  assert.deepEqual(receipt.restart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,deployed:0,round:'戰役　/　回合 01 — 05',phase:'準備部署',combatLog:0});
+  await page.getByRole('button',{name:/招募岩盾衛士/}).click();
+  await button('開始戰鬥').click();
+  await page.locator('#result').waitFor();
+  assert.equal(await page.locator('#life').innerText(),'8');
+  await button('重新開局').click();
+  receipt.roundRestart={
+    gold:await page.locator('#gold').innerText(),life:await page.locator('#life').innerText(),
+    reserve:await page.locator('#bench-count').innerText(),shop:await page.locator('.card[data-kind]').count(),
+    phase:await page.locator('#phase').innerText(),summary:await page.locator('#result').isVisible()
+  };
+  assert.deepEqual(receipt.roundRestart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,phase:'準備部署',summary:false});
+  // Build a two-star guard from three normal shops, keeping the first two on the bench.
+  const buyGuard=page.getByRole('button',{name:/^招募岩盾衛士/});
+  for (let i=0;i<2;i++) {
+    await buyGuard.click();
+    await button('開始戰鬥').click();
+    await button('下一回合').click();
+  }
+  await page.getByRole('button',{name:'備戰格 2 岩盾衛士',exact:true}).click();
+  await page.getByRole('button',{name:/^C2 我方 空格/}).click();
+  assert.match(await buyGuard.innerText(),/買入升二星.*90 生命.*8 傷害/);
+  await buyGuard.click();
+  await visible('三合一！C2 的岩盾衛士已升為二星。');
+  const veteran=page.getByRole('button',{name:/^C2 我方 二星岩盾衛士 90 生命/});
+  await veteran.waitFor();
+  await veteran.click();
+  assert.match(await page.locator('#info').innerText(),/90 生命，單次 8 傷害/);
+  assert.equal(await page.locator('#bench-count').innerText(),'0 / 6 格');
+  assert.equal(await page.locator('#gold').innerText(),'7');
+  await capture('promotion');
+  await button('開始戰鬥').click();
+  await page.locator('#result').waitFor({timeout:70000});
+  await button('下一回合').click();
+  await veteran.waitFor();
+  receipt.promotion={cell:'C2',rank:2,hp:90,damage:8,goldAfterPurchase:7,recoveredRound:4};
+  await button('開始戰鬥').click();
+  await page.locator('#result').waitFor({timeout:70000});
+  await button('重新開局').click();
+  assert.equal(await page.locator('.rank-mark').count(),0);
+  assert.equal(await page.locator('#gold').innerText(),'6');
+  // Two regular guards plus one from a paid refresh can merge in round two.
+  await buyGuard.click();
+  await button('開始戰鬥').click();
+  assert.ok(await refresh.isDisabled());
+  await button('下一回合').click();
+  await buyGuard.click();
+  const offers=()=>page.locator('#shop .card').evaluateAll(cards=>cards.map(card=>card.dataset.kind ?? null));
+  const before=await offers();
+  await refresh.press('Enter');
+  await visible('已花 2 金刷新三張招募卡，剩餘 3 金。');
+  const after=await offers();
+  assert.deepEqual(before,['spark','scout',null]);
+  assert.deepEqual(after,['spark','guard','spark']);
+  assert.match(await buyGuard.innerText(),/買入升二星/);
+  await capture('reroll');
+  await buyGuard.click();
+  await button('備戰格 1 二星岩盾衛士').waitFor();
+  const sold=await offers();
+  await visible('刷新尚差 2 金');
+  await refresh.click();
+  await visible('無法刷新，還差 2 金。');
+  assert.deepEqual(await offers(),sold);
+  assert.equal(await page.locator('#gold').innerText(),'0');
+  receipt.refresh={round:2,before,after,goldAfterMerge:0,bench:await page.locator('#bench-count').innerText()};
+  await button('開始戰鬥').click();
+  await button('重新開局').click();
+  assert.equal(await page.locator('#gold').innerText(),'6');
+  assert.equal(await page.locator('#bench-count').innerText(),'0 / 6 格');
+  await refresh.dblclick();
+  assert.equal(await page.locator('#gold').innerText(),'4');
+  assert.deepEqual(await offers(),['spark','scout','scout']);
+  // Start a fresh campaign from the settlement screen and select maneuver rules.
+  await button('開始戰鬥').click();
+  await button('重新開局').click();
+  const mode=page.getByRole('combobox',{name:'戰鬥規則'});
+  await mode.selectOption({label:'機動戰'});
+  assert.match(await page.locator('.card').first().innerText(),/射程 1/);
+  await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
+  await c2.click();
+  assert.match(await summary.innerText(),/距離 2 格，將移動接敵/);
+  receipt.maneuver={rounds:[]};
+  for(let round=1;round<=5;round++) {
+    await button('開始戰鬥').click();
+    assert.ok(await mode.isDisabled());
+    if (round===1) {
+      const moved=page.getByRole('button',{name:/^C1 我方 岩盾衛士 .*生命/});
+      await moved.waitFor();
+      assert.equal(await moved.locator('.side-mark').innerText(),'我');
+      await capture('maneuver');
+      receipt.maneuver.firstMove={unit:'岩盾衛士',from:'C2',to:'C1'};
+    }
+    await page.locator('#result').waitFor({timeout:70000});
+    receipt.maneuver.rounds.push(await page.locator('#result').innerText());
+    if (round<5) {
+      await button('下一回合').click();
+      await page.getByRole('button',{name:/^C2 我方 岩盾衛士 30 生命/}).waitFor();
+      await page.getByRole('button',{name:/^A2 我方 風羽斥候 13 生命/}).waitFor();
+      assert.ok(await mode.isDisabled());
+    }
+  }
+  assert.match(receipt.maneuver.rounds[4],/戰役勝利/);
+  await button('再玩一局').click();
+  assert.ok(await mode.isEnabled());
+  assert.equal(await mode.inputValue(),'maneuver');
+  assert.equal(await page.locator('#gold').innerText(),'6');
+  assert.equal(await page.getByRole('button',{name:/我方 .*生命/}).count(),0);
+  await mode.selectOption({label:'經典陣地戰'});
+  assert.deepEqual(errors,[]);
+  assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
+  for(const file of ['character-male-a.glb','Textures/colormap.png']) {
+    const fail=await browser.newPage();await fail.route('**/assets/'+file,route=>route.abort());
+    await fail.goto(origin);
+    await fail.locator('#asset-warning').getByText(/角色素材載入失敗/).waitFor();
+    await fail.getByRole('button',{name:'新遊戲',exact:true}).click();
+    await fail.getByRole('button',{name:/招募岩盾衛士/}).click();
+    await fail.getByRole('button',{name:/備戰格 1 岩盾衛士/}).click();
+    await fail.getByRole('button',{name:/^C2 我方 空格/}).click();
+    await fail.getByRole('button',{name:/^C2 我方 岩盾衛士 30 生命/}).waitFor();
+    await fail.getByRole('button',{name:'開始戰鬥',exact:true}).click();
+    await fail.locator('#result').waitFor({timeout:70000});
+    receipt.fallback.push({file,result:await fail.locator('#result').innerText()});await fail.close();
+  }
+  const flat=await browser.newPage();
+  await flat.addInitScript(() => {
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args) {
+      return type.startsWith('webgl') ? null : original.call(this,type,...args);
+    };
+  });
+  await flat.goto(origin);
+  await flat.locator('.flat').waitFor();
+  await flat.getByRole('button',{name:'新遊戲',exact:true}).click();
+  await flat.getByRole('button',{name:/招募岩盾衛士/}).click();
+  await flat.getByRole('button',{name:/備戰格 1 岩盾衛士/}).click();
+  await flat.getByRole('button',{name:/^C2 我方 空格/}).click();
+  assert.match(await flat.locator('#opening-summary').innerText(),/◇ D1、F2/);
+  assert.equal(await flat.locator('.intent-mark').count(),2);
+  await flat.close();
+  await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
+  console.log(JSON.stringify(receipt));
+} finally {await browser?.close();server.kill();}

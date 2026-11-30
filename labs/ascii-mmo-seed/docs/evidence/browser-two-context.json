@@ -1,0 +1,214 @@
+{
+  "project": "labs/ascii-mmo-seed",
+  "date": "2026-11-30",
+  "case": "two real browser contexts complete glyph RPG seed loop",
+  "room": "browser",
+  "pass": true,
+  "afterA": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 27,
+    "width": 32,
+    "height": 18,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Evidence A",
+        "x": 8,
+        "y": 9,
+        "hp": 9,
+        "inventory": {
+          "wood": 0,
+          "stone": 0,
+          "herb": 0,
+          "slimeGel": 0,
+          "potion": 1
+        }
+      },
+      {
+        "id": "p2",
+        "name": "Evidence B",
+        "x": 4,
+        "y": 9,
+        "hp": 10,
+        "inventory": {
+          "wood": 0,
+          "stone": 0,
+          "herb": 0,
+          "slimeGel": 0,
+          "potion": 0
+        }
+      }
+    ],
+    "resources": [
+      {
+        "id": "herb-1",
+        "kind": "herb",
+        "x": 6,
+        "y": 6,
+        "state": "depleted"
+      },
+      {
+        "id": "herb-2",
+        "kind": "herb",
+        "x": 14,
+        "y": 8,
+        "state": "available"
+      },
+      {
+        "id": "stone-1",
+        "kind": "stone",
+        "x": 18,
+        "y": 10,
+        "state": "available"
+      },
+      {
+        "id": "tree-1",
+        "kind": "tree",
+        "x": 10,
+        "y": 7,
+        "state": "available"
+      },
+      {
+        "id": "tree-2",
+        "kind": "tree",
+        "x": 12,
+        "y": 11,
+        "state": "available"
+      }
+    ],
+    "monsters": [
+      {
+        "id": "slime-1",
+        "kind": "slime",
+        "x": 14,
+        "y": 9,
+        "hp": 0,
+        "state": "dead"
+      },
+      {
+        "id": "slime-2",
+        "kind": "slime",
+        "x": 20,
+        "y": 7,
+        "hp": 3,
+        "state": "alive"
+      }
+    ],
+    "chat": [
+      {
+        "seq": 1,
+        "actorId": "p1",
+        "text": "browser evidence potion crafted"
+      }
+    ]
+  },
+  "afterB": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 27,
+    "width": 32,
+    "height": 18,
+    "players": [
+      {
+        "id": "p1",
+        "name": "Evidence A",
+        "x": 8,
+        "y": 9,
+        "hp": 9,
+        "inventory": {
+          "wood": 0,
+          "stone": 0,
+          "herb": 0,
+          "slimeGel": 0,
+          "potion": 1
+        }
+      },
+      {
+        "id": "p2",
+        "name": "Evidence B",
+        "x": 4,
+        "y": 9,
+        "hp": 10,
+        "inventory": {
+          "wood": 0,
+          "stone": 0,
+          "herb": 0,
+          "slimeGel": 0,
+          "potion": 0
+        }
+      }
+    ],
+    "resources": [
+      {
+        "id": "herb-1",
+        "kind": "herb",
+        "x": 6,
+        "y": 6,
+        "state": "depleted"
+      },
+      {
+        "id": "herb-2",
+        "kind": "herb",
+        "x": 14,
+        "y": 8,
+        "state": "available"
+      },
+      {
+        "id": "stone-1",
+        "kind": "stone",
+        "x": 18,
+        "y": 10,
+        "state": "available"
+      },
+      {
+        "id": "tree-1",
+        "kind": "tree",
+        "x": 10,
+        "y": 7,
+        "state": "available"
+      },
+      {
+        "id": "tree-2",
+        "kind": "tree",
+        "x": 12,
+        "y": 11,
+        "state": "available"
+      }
+    ],
+    "monsters": [
+      {
+        "id": "slime-1",
+        "kind": "slime",
+        "x": 14,
+        "y": 9,
+        "hp": 0,
+        "state": "dead"
+      },
+      {
+        "id": "slime-2",
+        "kind": "slime",
+        "x": 20,
+        "y": 7,
+        "hp": 3,
+        "state": "alive"
+      }
+    ],
+    "chat": [
+      {
+        "seq": 1,
+        "actorId": "p1",
+        "text": "browser evidence potion crafted"
+      }
+    ]
+  },
+  "screenshots": [
+    "docs/screenshots/01-two-joined-panel-a.png",
+    "docs/screenshots/02-two-joined-panel-b.png",
+    "docs/screenshots/03-potion-crafted-panel-a.png",
+    "docs/screenshots/04-potion-crafted-panel-b.png"
+  ],
+  "notes": "Headless Chrome via DevTools Protocol. Raw token/joinId values are not recorded; panel logs redact tokens.",
+  "logAExcerpt": "10:53:23 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":27,\"width\":32,\"height\":18,\"players\":[{\"id\":\"p1\",\"name\":\"Evidence A\",\"x\":8,\"y\":9,\"hp\":9,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":1}},{\"id\":\"p2\",\"name\":\"Evidence B\",\"x\":4,\"y\":9,\"hp\":10,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":0}}],\"resources\":[{\"id\":\"herb-1\",\"kind\":\"herb\",\"x\":6,\"y\":6,\"state\":\"depleted\"},{\"id\":\"herb-2\",\"kind\":\"herb\",\"x\":14,\"y\":8,\"state\":\"available\"},{\"id\":\"stone-1\",\"kind\":\"stone\",\"x\":18,\"y\":10,\"state\":\"available\"},{\"id\":\"tree-1\",\"kind\":\"tree\",\"x\":10,\"y\":7,\"state\":\"available\"},{\"id\":\"tree-2\",\"kind\":\"tree\",\"x\":12,\"y\":11,\"state\":\"available\"}],\"monsters\":[{\"id\":\"slime-1\",\"kind\":\"slime\",\"x\":14,\"y\":9,\"hp\":0,\"state\":\"dead\"},{\"id\":\"slime-2\",\"kind\":\"slime\",\"x\":20,\"y\":7,\"hp\":3,\"state\":\"alive\"}],\"chat\":[{\"seq\":1,\"actorId\":\"p1\",\"text\":\"browser evidence potion crafted\"}]}\n10:53:23 PM <= {\"v\":1,\"type\":\"ack\",\"id\":\"a-mx3e1cxt-25\",\"rev\":27}\n10:53:23 PM => {\"v\":1,\"type\":\"cmd\",\"id\":\"a-mx3e1cxt-25\",\"kind\":\"say\",\"args\":{\"text\":\"browser evidence potion crafted\"}}\n10:53:23 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":26,\"width\":32,\"height\":18,\"players\":[{\"id\":\"p1\",\"name\":\"Evidence A\",\"x\":8,\"y\":9,\"hp\":9,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":1}},{\"id\":\"p2\",\"name\":\"Evidence B\",\"x\":4,\"y\":9,\"hp\":10,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":0}}],\"resources\":[{\"id\":\"herb-1\",\"kind\":\"herb\",\"x\":6,\"y\":6,\"state\":\"depleted\"},{\"id\":\"herb-2\",\"kind\":\"herb\",\"x\":14,\"y\":8,\"state\":\"available\"},{\"id\":\"stone-1\",\"kind\":\"stone\",\"x\":18,\"y\":10,\"state\":\"available\"},{\"id\":\"tree-1\",\"ki",
+  "logBExcerpt": "10:53:23 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":27,\"width\":32,\"height\":18,\"players\":[{\"id\":\"p1\",\"name\":\"Evidence A\",\"x\":8,\"y\":9,\"hp\":9,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":1}},{\"id\":\"p2\",\"name\":\"Evidence B\",\"x\":4,\"y\":9,\"hp\":10,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":0}}],\"resources\":[{\"id\":\"herb-1\",\"kind\":\"herb\",\"x\":6,\"y\":6,\"state\":\"depleted\"},{\"id\":\"herb-2\",\"kind\":\"herb\",\"x\":14,\"y\":8,\"state\":\"available\"},{\"id\":\"stone-1\",\"kind\":\"stone\",\"x\":18,\"y\":10,\"state\":\"available\"},{\"id\":\"tree-1\",\"kind\":\"tree\",\"x\":10,\"y\":7,\"state\":\"available\"},{\"id\":\"tree-2\",\"kind\":\"tree\",\"x\":12,\"y\":11,\"state\":\"available\"}],\"monsters\":[{\"id\":\"slime-1\",\"kind\":\"slime\",\"x\":14,\"y\":9,\"hp\":0,\"state\":\"dead\"},{\"id\":\"slime-2\",\"kind\":\"slime\",\"x\":20,\"y\":7,\"hp\":3,\"state\":\"alive\"}],\"chat\":[{\"seq\":1,\"actorId\":\"p1\",\"text\":\"browser evidence potion crafted\"}]}\n10:53:23 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":26,\"width\":32,\"height\":18,\"players\":[{\"id\":\"p1\",\"name\":\"Evidence A\",\"x\":8,\"y\":9,\"hp\":9,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":1}},{\"id\":\"p2\",\"name\":\"Evidence B\",\"x\":4,\"y\":9,\"hp\":10,\"inventory\":{\"wood\":0,\"stone\":0,\"herb\":0,\"slimeGel\":0,\"potion\":0}}],\"resources\":[{\"id\":\"herb-1\",\"kind\":\"herb\",\"x\":6,\"y\":6,\"state\":\"depleted\"},{\"id\":\"herb-2\",\"kind\":\"herb\",\"x\":14,\"y\":8,\"state\":\"available\"},{\"id\":\"stone-1\",\"kind\":\"stone\",\"x\":18,\"y\":10,\"state\":\"available\"},{\"id\":\"tree-1\",\"kind\":\"tree\",\"x\":10,\"y\":7,\"state\":\"available\"},{\"id\":\"tree-2\",\"kind\":\"tree\",\"x\":12,\"y\":11,\"state\":\"available\"}],\"monsters\":[{\"id\":\"slime-1\",\"kind\":\"slime\",\"x\":14,\"y\":9,\"hp\":0,\"state\":\"dead"
+}

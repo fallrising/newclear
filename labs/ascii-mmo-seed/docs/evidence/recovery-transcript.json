@@ -1,0 +1,386 @@
+{
+  "project": "labs/ascii-mmo-seed",
+  "date": "2026-11-30",
+  "case": "server crash after command commit before ack, restart resume and replay",
+  "room": "recovery",
+  "pass": true,
+  "dbPath": "(temp-file-db)",
+  "transcript": [
+    {
+      "t": 1,
+      "event": "join",
+      "actorId": "p1",
+      "snapshot": {
+        "v": 1,
+        "type": "snapshot",
+        "rev": 1,
+        "width": 32,
+        "height": 18,
+        "players": [
+          {
+            "id": "p1",
+            "name": "Recovery",
+            "x": 4,
+            "y": 9,
+            "hp": 10,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "herb": 0,
+              "slimeGel": 0,
+              "potion": 0
+            }
+          }
+        ],
+        "resources": [
+          {
+            "id": "herb-1",
+            "kind": "herb",
+            "x": 6,
+            "y": 6,
+            "state": "available"
+          },
+          {
+            "id": "herb-2",
+            "kind": "herb",
+            "x": 14,
+            "y": 8,
+            "state": "available"
+          },
+          {
+            "id": "stone-1",
+            "kind": "stone",
+            "x": 18,
+            "y": 10,
+            "state": "available"
+          },
+          {
+            "id": "tree-1",
+            "kind": "tree",
+            "x": 10,
+            "y": 7,
+            "state": "available"
+          },
+          {
+            "id": "tree-2",
+            "kind": "tree",
+            "x": 12,
+            "y": 11,
+            "state": "available"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "slime-1",
+            "kind": "slime",
+            "x": 14,
+            "y": 9,
+            "hp": 3,
+            "state": "alive"
+          },
+          {
+            "id": "slime-2",
+            "kind": "slime",
+            "x": 20,
+            "y": 7,
+            "hp": 3,
+            "state": "alive"
+          }
+        ],
+        "chat": []
+      },
+      "token": "(redacted)"
+    },
+    {
+      "t": 2,
+      "event": "send-command-before-crash",
+      "command": {
+        "id": "crash-move-1",
+        "kind": "move",
+        "args": {
+          "dir": "N"
+        }
+      }
+    },
+    {
+      "t": 3,
+      "event": "server-crashed-after-command-commit-before-ack",
+      "exit": {
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "t": 4,
+      "event": "resume-after-restart",
+      "actorId": "p1",
+      "snapshot": {
+        "v": 1,
+        "type": "snapshot",
+        "rev": 2,
+        "width": 32,
+        "height": 18,
+        "players": [
+          {
+            "id": "p1",
+            "name": "Recovery",
+            "x": 4,
+            "y": 8,
+            "hp": 10,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "herb": 0,
+              "slimeGel": 0,
+              "potion": 0
+            }
+          }
+        ],
+        "resources": [
+          {
+            "id": "herb-1",
+            "kind": "herb",
+            "x": 6,
+            "y": 6,
+            "state": "available"
+          },
+          {
+            "id": "herb-2",
+            "kind": "herb",
+            "x": 14,
+            "y": 8,
+            "state": "available"
+          },
+          {
+            "id": "stone-1",
+            "kind": "stone",
+            "x": 18,
+            "y": 10,
+            "state": "available"
+          },
+          {
+            "id": "tree-1",
+            "kind": "tree",
+            "x": 10,
+            "y": 7,
+            "state": "available"
+          },
+          {
+            "id": "tree-2",
+            "kind": "tree",
+            "x": 12,
+            "y": 11,
+            "state": "available"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "slime-1",
+            "kind": "slime",
+            "x": 14,
+            "y": 9,
+            "hp": 3,
+            "state": "alive"
+          },
+          {
+            "id": "slime-2",
+            "kind": "slime",
+            "x": 20,
+            "y": 7,
+            "hp": 3,
+            "state": "alive"
+          }
+        ],
+        "chat": []
+      },
+      "token": "(rotated-redacted)"
+    },
+    {
+      "t": 5,
+      "event": "replay-same-command",
+      "response": {
+        "v": 1,
+        "type": "ack",
+        "id": "crash-move-1",
+        "rev": 2
+      }
+    },
+    {
+      "t": 6,
+      "event": "snapshot-after-replay",
+      "snapshot": {
+        "v": 1,
+        "type": "snapshot",
+        "rev": 2,
+        "width": 32,
+        "height": 18,
+        "players": [
+          {
+            "id": "p1",
+            "name": "Recovery",
+            "x": 4,
+            "y": 8,
+            "hp": 10,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "herb": 0,
+              "slimeGel": 0,
+              "potion": 0
+            }
+          }
+        ],
+        "resources": [
+          {
+            "id": "herb-1",
+            "kind": "herb",
+            "x": 6,
+            "y": 6,
+            "state": "available"
+          },
+          {
+            "id": "herb-2",
+            "kind": "herb",
+            "x": 14,
+            "y": 8,
+            "state": "available"
+          },
+          {
+            "id": "stone-1",
+            "kind": "stone",
+            "x": 18,
+            "y": 10,
+            "state": "available"
+          },
+          {
+            "id": "tree-1",
+            "kind": "tree",
+            "x": 10,
+            "y": 7,
+            "state": "available"
+          },
+          {
+            "id": "tree-2",
+            "kind": "tree",
+            "x": 12,
+            "y": 11,
+            "state": "available"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "slime-1",
+            "kind": "slime",
+            "x": 14,
+            "y": 9,
+            "hp": 3,
+            "state": "alive"
+          },
+          {
+            "id": "slime-2",
+            "kind": "slime",
+            "x": 20,
+            "y": 7,
+            "hp": 3,
+            "state": "alive"
+          }
+        ],
+        "chat": []
+      }
+    },
+    {
+      "t": 7,
+      "event": "same-id-different-payload",
+      "response": {
+        "v": 1,
+        "type": "reject",
+        "id": "crash-move-1",
+        "reason": "ID_CONFLICT"
+      }
+    },
+    {
+      "t": 8,
+      "event": "snapshot-after-conflict",
+      "snapshot": {
+        "v": 1,
+        "type": "snapshot",
+        "rev": 2,
+        "width": 32,
+        "height": 18,
+        "players": [
+          {
+            "id": "p1",
+            "name": "Recovery",
+            "x": 4,
+            "y": 8,
+            "hp": 10,
+            "inventory": {
+              "wood": 0,
+              "stone": 0,
+              "herb": 0,
+              "slimeGel": 0,
+              "potion": 0
+            }
+          }
+        ],
+        "resources": [
+          {
+            "id": "herb-1",
+            "kind": "herb",
+            "x": 6,
+            "y": 6,
+            "state": "available"
+          },
+          {
+            "id": "herb-2",
+            "kind": "herb",
+            "x": 14,
+            "y": 8,
+            "state": "available"
+          },
+          {
+            "id": "stone-1",
+            "kind": "stone",
+            "x": 18,
+            "y": 10,
+            "state": "available"
+          },
+          {
+            "id": "tree-1",
+            "kind": "tree",
+            "x": 10,
+            "y": 7,
+            "state": "available"
+          },
+          {
+            "id": "tree-2",
+            "kind": "tree",
+            "x": 12,
+            "y": 11,
+            "state": "available"
+          }
+        ],
+        "monsters": [
+          {
+            "id": "slime-1",
+            "kind": "slime",
+            "x": 14,
+            "y": 9,
+            "hp": 3,
+            "state": "alive"
+          },
+          {
+            "id": "slime-2",
+            "kind": "slime",
+            "x": 20,
+            "y": 7,
+            "hp": 3,
+            "state": "alive"
+          }
+        ],
+        "chat": []
+      }
+    }
+  ],
+  "notes": "Server 1 uses ASCII_MMO_FAIL_AFTER_CMD_ID to SIGKILL after DB commit and before ack/broadcast. Raw token/joinId values are not recorded."
+}

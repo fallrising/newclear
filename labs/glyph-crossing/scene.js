@@ -213,9 +213,17 @@ function makeCrossing(canvas, options, materialFactory) {
   facets(blade,Array(4).fill(0xece3bd),emblem);
   // Masonry abutments and two broken approaches frame the actual empty span.
   const span=group(4,0,3);
-  function plank(parent,x,y,w){
-    box(x,y,0,w,.09,.72,choose([0xa57b55,0xb2875d,0x936847]),parent);
-    print(parent,grain,x,y+.047,0,w*.88,.63);
+  const plankKit=options.plankKitFactory?.({THREE,seed:options.seed});
+  function plank(parent,x,y,w,glyphTop=false){
+    const timber=box(x,y,0,w,.09,.72,choose([0xa57b55,0xb2875d,0x936847]),parent);
+    if(glyphTop && plankKit){
+      // BoxGeometry group 2 is the +Y face. Its UV chart spans [0,1] once.
+      const faces=Array(6).fill(timber.material);
+      faces[2]=plankKit.makeSurface('wood');
+      timber.material=faces;
+    } else {
+      print(parent,grain,x,y+.047,0,w*.88,.63);
+    }
   }
   for(const x of [3.31,4.69]){
     const end=group(x,0,3,fixed);
@@ -230,7 +238,7 @@ function makeCrossing(canvas, options, materialFactory) {
   const deckBoards=[];
   for(let i=0;i<8;i++){
     const board=group((i-3.5)*.133,0,0,span);
-    plank(board,0,.092,.127);
+    plank(board,0,.092,.127,i===3);
     deckBoards.push(board);
   }
 
@@ -288,7 +296,12 @@ function makeCrossing(canvas, options, materialFactory) {
   const reflection=group(4.09,-.505,2.03);
   const amber=glyphTexture('~ ≈ ~','#f8af59');
   for(let i=0;i<48;i++)print(reflection,amber,(random()-.5)*.64,0,(random()-.5)*1.8,.34+random()*.43,.19);
-  const beacon=new THREE.PointLight(0xffaa47,7,4);beacon.position.copy(fire.position);beacon.position.y+=.13;scene.add(beacon);
+  const beacon=new THREE.PointLight(0xffaa47,22,2.5);
+  beacon.position.copy(fire.position);
+  beacon.position.y-=.18;
+  // Bias the lantern spill toward the approach so it grazes the front masonry.
+  beacon.position.z+=.85;
+  scene.add(beacon);
   function halo(parent,x,y,z,size,strength){
     const tile=document.createElement('canvas');tile.width=tile.height=64;
     const ctx=tile.getContext('2d'), gradient=ctx.createRadialGradient(32,32,0,32,32,32);
@@ -358,9 +371,18 @@ function makeCrossing(canvas, options, materialFactory) {
     crown.visible=!state.cut;span.visible=state.bridge;
     fire.visible=beacon.visible=state.won;previous=state;
   }
+  const plankLight=plankKit && {position:new THREE.Vector3(),color:lamp.color,intensity:lamp.intensity};
+  if(plankKit) window.addEventListener('pagehide',event=>{
+    if(!event.persisted) plankKit.dispose();
+  });
   function render(now){
     if(renderer.getContext().isContextLost())return;
     const t=options.time ?? now/1000;
+    if(plankKit){
+      lamp.getWorldPosition(plankLight.position);
+      plankKit.setWarmLight(plankLight);
+      plankKit.setTime(t);
+    }
     ripples.position.z=3+.023*Math.sin(t*1.7);
     fire.scale.y=1+.08*Math.sin(t*5.6);
     reflection.visible=Boolean(previous?.won && now-wonAt>=450);
@@ -372,8 +394,8 @@ function makeCrossing(canvas, options, materialFactory) {
         board.rotation.z=-.47*(1-progress);
       }
     }
-    renderer.render(scene,camera);requestAnimationFrame(render);
+    renderer.render(scene,camera);
   }
-  requestAnimationFrame(render);
+  renderer.setAnimationLoop(render);
   return {update};
 }

@@ -111,3 +111,11 @@
 依[Opus 的審查紀錄](../../evidence/bridge-site/opus-review.md)處理 WebGL 恢復。從元件目錄執行 `node experiments/verify-context.mjs`（與 verify.mjs 共用 Playwright、CHROME 設定）。Chromium 159.0.8154.6 在兩種 HUD 模式各中斷與恢復兩次；中斷期間按 R 和方向鍵均保有木料與位置，恢復後固定時間影格逐位元相同，並能修橋、到塔、重置。三項規則測試通過。此測試由 WebGL 擴充觸發中斷。
 
 [修正 PR #1149](https://github.com/fallrising/newclear/pull/1149) 通過 CI 並已合併。主線程式及瀏覽器測試與核對版本一致。
+
+## T-0012　操作列互動與方向名稱
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 3D 與 2D 操作列明確標示 E 及方向按鈕，重播鍵盤及按鈕路徑 | AC-1/2，操作列 | in_progress | 2026-11-30T15:53:43Z | — | 2026-11-30T15:58:00Z |
+
+[產品與美術決策、實拍及瀏覽器驗收](../../SUCCESS.md#操作列互動與方向名稱)

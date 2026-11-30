@@ -33,20 +33,17 @@
   if(info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))
     document.querySelector('#software').hidden=false;
   let state=newCrossing();
-  const buttons={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',e:'施工 E',r:'重玩 R'};
   function act(key){
     if(!available)return;
     state=reduceCrossing(state,key);
     view.update(state);
     document.querySelector('output').textContent=state.message+'　座標 '+state.x+','+state.y+'　木材 '+state.wood+'　橋 '+(state.bridge?'已修':'中斷');
   }
-  for(const [key,label] of Object.entries(buttons)){
-    const button=document.createElement('button');button.textContent=label;button.onclick=()=>act(key);document.querySelector('nav').append(button);
-  }
+  mountCrossingControls(document.querySelector('nav'),act);
   window.addEventListener('keydown',event=>{
     if(event.ctrlKey || event.metaKey || event.altKey)return;
     const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(Object.hasOwn(buttons,key)){event.preventDefault();act(key);}
+    if(Object.hasOwn(crossingButtons,key)){event.preventDefault();act(key);}
   });
   act('r');
 })();

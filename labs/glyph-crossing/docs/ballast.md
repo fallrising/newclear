@@ -7,3 +7,5 @@ agy 1.5.20 透過 Gemini 4 Neon High 提出的美術方向是「冷霧鐵木天�
 [裝貨開場](../evidence/voyage/loading.png) · [平衡離岸](../evidence/voyage/departure.png) · [第二關接駁畫面](../evidence/voyage/docked.png)
 
 三箱上船後若失衡，吃水較深的一側出現水花，狀態列同步指出偏重艙位。最後放下的箱子會滑回碼頭，即使它放在較輕的一側。[左艙三份、右艙一份的實機畫面](../evidence/voyage/port-heavy.png)
+
+艙位與手持物旁會顯示當前吃水，依留在船上的貨箱判斷。搬起箱子、放下或偏載退箱後，都可比對文字與船身的白色水線。[窄螢幕實拍](../evidence/voyage/draft-mobile.png)

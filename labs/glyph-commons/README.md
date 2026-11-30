@@ -20,7 +20,7 @@ GLYPH_RESET_KEY=local-reset npm start
 
 預設資料庫是 `labs/glyph-commons/glyph.sqlite`。`HOST` 只能是 `127.0.0.1`、`::1` 或 `localhost`。
 
-> `package.json` 鎖 `node >=24`，用 Node LTS 的 `node:sqlite`。目前本機 Node v23.11 可用 `--experimental-sqlite` 跑通，但交付目標是 LTS。
+> `package.json` 鎖 `node >=24`，用 Node LTS 的 `node:sqlite`。已在 Node v24.22.3 LTS 跑通 `npm ci && npm run build && npm test`，見 `docs/evidence/node24-lts.json`。
 
 ## 協定摘要
 
@@ -91,3 +91,5 @@ SQLite 使用 WAL；服務執行中只複製 `glyph.sqlite` 可能漏掉已提�
 - Post-command crash transcript：`docs/evidence/post-command-crash-transcript.json`。
 - AC-3 封包、回放與 snapshot 對照：`docs/packets-and-replay.md`。
 - 可執行回放 fixture：`docs/replay/ac1-two-player.json`。
+- Node 24 LTS qualification：`docs/evidence/node24-lts.json`。
+- 可用版本資格：`../../docs/project-success/qualifications/glyph-commons.md`。

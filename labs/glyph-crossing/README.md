@@ -2,6 +2,8 @@
 
 直接用桌面 Chrome 開啟 [index.html](index.html)。方向鍵移動，E 互動，R 重玩。畫面下方也有操作按鈕。瀏覽器無法建立 WebGL2 時，入口會顯示 [Canvas 2D 對照版](reference-2d.html)連結。遊戲資產隨專案提供，可離線遊玩。 勾選操作列下方的「霧鐘」後，到塔點燈時會響一聲。[試聽通關鐘聲](evidence/harbor-bell/victory.webm)
 
+點塔後可接續第二關[引航燈](harbour.html)，再登船挑戰第三關[壓艙](ballast.html)。新關卡使用可離線開啟的 SVG 場景，支援鍵盤與畫面按鈕。[第三關設計與實拍](docs/ballast.md)
+
 [設計](SDD.md) · [驗收狀態](SUCCESS.md) · [三階段實拍與重拍方法](evidence/3d/README.md)
 
 [三模型代理試玩方法與決策](experiments/README.md) · [逐局結果與設計回顧線索](evidence/player-matrix/README.md)

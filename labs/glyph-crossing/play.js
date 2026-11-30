@@ -40,6 +40,7 @@
     const wasWon=state.won;
     state=reduceCrossing(state,key);
     view.update(state);
+    document.querySelector('#next-chapter').hidden=!state.won;
     if(key==='r')bell.stop();
     else if(!wasWon && state.won)bell.ring();
     if(canHarvestWood(state)) interactButton.textContent='採木 E';

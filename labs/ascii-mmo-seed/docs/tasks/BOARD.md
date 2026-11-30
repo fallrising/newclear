@@ -1,6 +1,28 @@
+# ASCII MMO Seed：從可玩原型到結案
+
+**終點**：本機、可持久化的小型合作 RPG，不是公開營運的 MMO。[工程契約](../../SUCCESS.md) AC-01～08 已通過 8/8；這不是「完整遊戲 100%」，不代表好玩或具 usable 資格。以下以可驗證結果盤點，不用功能數推算工期。
+
+| 已完成 | 可查證的結果 |
+|---|---|
+| 研究、設計與本機邊界 | SDD、8 席同房、32×18 地圖、兩面板；非 loopback 拒絕 |
+| 權威世界與復原 | SQLite 持久化、token Resume、命令去重；[提交後 crash](../evidence/recovery-transcript.json) |
+| 合作玩法 | 聊天、採草交付、打怪、製藥、喝藥；[兩次遠征不重設房間](../evidence/agent-second.json) |
+| 交付與重連 | [回隊](../evidence/agent-rejoin.json)、[遺失回執](../evidence/agent-lost-ack.json)、[未送達可重試或捨棄](../evidence/agent-missing.json) |
+| 非戰鬥補給 | 方位、採石返營換藥；[實際模型完成](../evidence/agent-supply-deepseek.json)（早於回營標記） |
+| 試玩與證據 | 範圍受限的模型操作、腳本回歸、成功與失敗分存；[新 provider 雙人接力](../evidence/agent-relay-2026-11-30T17-59-02.854Z.json) |
+| 面板降噪 | 技術快照／日誌預設收合，操作拒絕仍可見；[雙面板鍵盤開關與接力](../evidence/agent-relay-2026-11-30T18-04-15.291Z.json) |
+
+### 剩餘任務（建議順序，不擴世界）
+
+- [ ] **P1 回營實測**：固定只做「已採石」的起始條件，另行記錄模型決定的返程；以新 Flash 在真面板走到營火並換藥為成功。不可把腳本代走當作成功；CLI 再逾時須區分推理與介面問題。
+- [ ] **P2 初次入隊**：用低提示的雙 agent 新房試玩找第一個卡點；觀察能否自行辨識隊友、首次行動與分工，不提示固定步序。決定只修哪一個提示或控制項。
+- [ ] **P3 工程結案**：乾淨環境重跑 Node 24 build/tests、雙瀏覽器與 crash/recovery；校對 README、證據、secret 與已知限制，完成下方 task 13 的結案判斷。
+- [ ] **開發結束後才做**：依[十分鐘真人盲測](../product-review.md)記錄協作、續玩意願與停測條件；不能由 agent 操作成功代答。
+- [ ] **條件式資格決定**：owner 如要求可用版，另 PR 做 qualification，通過才標 seed 的 tag；否則明確以 prototype 結案。不要移動 glyph-commons tag。
+
 ## 回營方位（功能與瀏覽器回歸完成）
 
-切換顯示不改選取、不推進 rev、不發送封包；採石後來回切換仍可返營換藥。見 [scripted replay](../evidence/scripted-home-replay.json)。獨立 live 模型返營驗收未完成，三次 CLI 逾時皆保留。
+切換顯示不改選取、不推進 rev、不發送封包；採石後來回切換仍可返營換藥。見 [scripted replay](../evidence/scripted-home-replay.json)。獨立 live 模型返營驗收未完成，舊 DeepSeek／Cursor 三次與新 Flash 一次 CLI 逾時皆保留。
 
 ## 營火補給（完成）
 
@@ -16,7 +38,7 @@
 | 4 | 建立 `SDD.md`，定義 local-only policy、protocol sketch、persistence、session/token、world model 與 AC | AC-DOC-02 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
 | 5 | 建立 `SUCCESS.md`，使用 project-success 風格標明 usable_tag none 與 runtime 缺口 | AC-DOC-03 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
 
-## T-0002：後續 prototype（尚未開始）
+## T-0002：prototype（實作完成，待 closeout）
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|

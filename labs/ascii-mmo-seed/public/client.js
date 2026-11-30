@@ -77,6 +77,7 @@ function handle(msg, resumed) {
   } else if (msg.type === 'reject') {
     state.querying.delete(msg.id); state.unknown.delete(msg.id);
     if (state.pending.get(msg.id)?.kind === 'giveHerb') $('receipt').textContent = `交付未確認：${msg.reason}`;
+    else $('receipt').textContent = `操作未完成：${msg.reason === 'BLOCKED' ? '前方無法通行' : msg.reason}`;
     if (msg.reason !== 'INVALID_TOKEN') state.pending.delete(msg.id);
     savePending();
   }

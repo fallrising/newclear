@@ -1,5 +1,5 @@
 export type Kind = 'guard' | 'scout' | 'spark';
-export const GAME = { rounds: 5, life: 10, gold: 6, income: 5, loss: 2, draw: 1, bench: 6, tickMs: 100, limit: 600 };
+export const GAME = { rounds: 5, life: 10, gold: 6, income: 5, refreshCost: 2, loss: 2, draw: 1, bench: 6, tickMs: 100, limit: 600 };
 export const UNITS = {
   guard: { name:'岩盾衛士', role:'前排', price:3, hp:30, damage:4, interval:12, emblem:'盾', color:'#b78444', file:'character-male-a.glb' },
   scout: { name:'風羽斥候', role:'速攻', price:2, hp:13, damage:3, interval:6, emblem:'羽', color:'#5c936b', file:'character-female-b.glb' },

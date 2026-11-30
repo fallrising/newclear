@@ -703,3 +703,13 @@ dialog::backdrop {
   font-size: 12px;
   font-weight: 700;
 }
+
+#refresh {
+  min-height: 44px;
+}
+#refresh-shortfall {
+  margin: -2px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}

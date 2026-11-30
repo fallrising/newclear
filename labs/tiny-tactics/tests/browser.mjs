@@ -31,6 +31,8 @@ try {
     await page.getByRole('button',{name:new RegExp('^'+cell+' 我方 空格')}).click();
   };
   const capture=async(name)=>page.screenshot({path:'evidence/'+name+'.png',fullPage:true});
+  const refresh=button('刷新商店 · 2 金');
+  assert.ok(await refresh.isDisabled());
   await button('新遊戲').click();
   await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
   await page.getByRole('button',{name:/招募星火術士/}).click();
@@ -56,6 +58,7 @@ try {
     await button('開始戰鬥').click();
     if(round===1) {
       await visible('交戰紀錄');
+      assert.ok(await refresh.isDisabled());
       assert.equal(await summary.isVisible(),false);
       assert.equal(await page.locator('.intent-mark').count(),0);
       assert.equal(await page.locator('#shop button:enabled,#bench button:enabled').count(),0);
@@ -119,6 +122,37 @@ try {
   await button('重新開局').click();
   assert.equal(await page.locator('.rank-mark').count(),0);
   assert.equal(await page.locator('#gold').innerText(),'6');
+  // Two regular guards plus one from a paid refresh can merge in round two.
+  await buyGuard.click();
+  await button('開始戰鬥').click();
+  assert.ok(await refresh.isDisabled());
+  await button('下一回合').click();
+  await buyGuard.click();
+  const offers=()=>page.locator('#shop .card').evaluateAll(cards=>cards.map(card=>card.dataset.kind ?? null));
+  const before=await offers();
+  await refresh.press('Enter');
+  await visible('已花 2 金刷新三張招募卡，剩餘 3 金。');
+  const after=await offers();
+  assert.deepEqual(before,['spark','scout',null]);
+  assert.deepEqual(after,['spark','guard','spark']);
+  assert.match(await buyGuard.innerText(),/買入升二星/);
+  await capture('reroll');
+  await buyGuard.click();
+  await button('備戰格 1 二星岩盾衛士').waitFor();
+  const sold=await offers();
+  await visible('刷新尚差 2 金');
+  await refresh.click();
+  await visible('無法刷新，還差 2 金。');
+  assert.deepEqual(await offers(),sold);
+  assert.equal(await page.locator('#gold').innerText(),'0');
+  receipt.refresh={round:2,before,after,goldAfterMerge:0,bench:await page.locator('#bench-count').innerText()};
+  await button('開始戰鬥').click();
+  await button('重新開局').click();
+  assert.equal(await page.locator('#gold').innerText(),'6');
+  assert.equal(await page.locator('#bench-count').innerText(),'0 / 6 格');
+  await refresh.dblclick();
+  assert.equal(await page.locator('#gold').innerText(),'4');
+  assert.deepEqual(await offers(),['spark','scout','scout']);
   assert.deepEqual(errors,[]);
   assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
   for(const file of ['character-male-a.glb','Textures/colormap.png']) {

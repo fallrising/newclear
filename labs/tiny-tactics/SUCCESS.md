@@ -2,7 +2,7 @@
 project: labs/tiny-tactics
 purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
 kind: lab
-mainline: complete
+mainline: incomplete
 usable_tag: none
 reviewed: 2026-11-30
 source_commit: f1bd8c72fdcf08aa7d21b769c10588121a428f07
@@ -12,7 +12,7 @@ source_commit: f1bd8c72fdcf08aa7d21b769c10588121a428f07
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。P1 首項為同兵種一星三合一；刷新、射程、移動尋路、音效及後續裝備與連線仍待開發。
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。射程、移動尋路、音效及後續裝備與連線仍待開發。
 
 ## 驗收條件
 
@@ -26,6 +26,8 @@ source_commit: f1bd8c72fdcf08aa7d21b769c10588121a428f07
 | AC-06 | Given 準備階段，When 選擇或取消棋子、開始戰鬥與重開，Then 棋盤與文字可辨認標記，離開預覽即清除。 | passed | [本機準備畫面](docs/playtest/formation.png)與[瀏覽器回歸](tests/browser.mjs)驗證互瞄、調位、鍵盤交換、取消、開戰清除及平面替代。 |
 | AC-07 | Given 準備期擁有兩枚同兵種一星，When 成功招募第三枚，Then 恰好三合一、二星封頂並套用升級能力，非法購買維持原狀。 | passed | [規則測試](tests/rules.test.mjs)覆蓋棋盤／備戰取位、封頂、原子拒買、三兵種升級 HP／傷害、復員與其餘棋子守恆。 |
 | AC-08 | Given 正常五回合商店，When 從畫面招募並使棋子升星，Then 可辨認招募預告、位置、星等與能力，次回合與重新開局狀態正確。 | passed | [第三回合的二星衛士](docs/playtest/promotion.png)與[試玩腳本](tests/browser.mjs)。依前三輪商店招募，在 C2 升為 90 生命、8 傷害，第四回合回滿，重開清除。 |
+| AC-09 | Given 準備期的商店，When 玩家花 2 金刷新，Then 重抽三格，允許重複，同種子與操作可重播，拒絕不扣款，次回合免費補貨。 | pending | 規則回歸待驗。 |
+| AC-10 | Given 玩家持有兩枚一星，When 透過刷新招募第三枚，Then 成功升星、費用與餘額可見，開戰鎖定，再開局可重播。 | pending | 正常入口 Chrome 試玩待驗。 |
 
 ## 現況與缺口
 

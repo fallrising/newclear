@@ -4,6 +4,9 @@ import {allies,apply,enemies,newGame,openingFocus,oneStarCopies,type Piece,type 
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
 const action=el<HTMLButtonElement>('action');
+const refresh=el<HTMLButtonElement>('refresh');
+refresh.textContent='刷新商店 · '+GAME.refreshCost+' 金';
+el('refresh-cost').textContent=String(GAME.refreshCost);
 const kinds=Object.keys(UNITS) as Kind[];
 const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
 let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'>|null=null;
@@ -85,6 +88,10 @@ function board(focus: Focus = null) {
 }
 function shopAndBench() {
   const prep=started && game.phase==='prep';
+  refresh.disabled=!prep;
+  const shortfall=el('refresh-shortfall');
+  shortfall.hidden=!prep || game.gold>=GAME.refreshCost;
+  shortfall.textContent=shortfall.hidden ? '' : '刷新尚差 '+(GAME.refreshCost-game.gold)+' 金';
   const shop=el('shop');shop.replaceChildren();
   game.shop.forEach((kind,slot)=>{
     const b=document.createElement('button');b.className='card';b.disabled=!prep || !kind;
@@ -199,6 +206,16 @@ function restartGame() {
   render();
 }
 el('restart').onclick=restartGame;
+refresh.onkeydown=event=>{
+  if (event.repeat && (event.key==='Enter' || event.key===' ')) event.preventDefault();
+};
+refresh.onclick=event=>{
+  if (event.detail>1) return;
+  const next=apply(game,{type:'refresh'});
+  game=next.state;
+  message=next.error ?? '已花 '+GAME.refreshCost+' 金刷新三張招募卡，剩餘 '+game.gold+' 金。';
+  render();
+};
 action.onclick=()=>{
   if(!started || game.result?.ending) {
     restartGame();

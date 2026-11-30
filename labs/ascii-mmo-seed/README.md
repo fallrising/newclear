@@ -101,6 +101,10 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 初次入隊（P2 探索）
+
+`node scripts/first-party.mjs`：build 後 opt-in，Chrome 兩 context 於全新本機房間，兩席同 provider `opencode-go`、模型分別 DeepSeek V4.1 Flash / GLM 5.3 Flash。腳本 Join、輪流傳遞可見面板文字及允許的控制項語法；不分派採草或戰鬥角色。模型決定移動、發話、選目標與互動，每輪最多 6 個操作，兩席合計最多 8 輪。`turn-limit` 是有界觀察結束，不是達成目標；`potion` 也只表示有人取得藥水，不表示兩人都貢獻。新版本以相同 cmd ID 的 ack/reject 核對行動。三次結果與第一個卡點見[任務板](docs/tasks/BOARD.md)。
+
 ### 只驗證返程（P1）
 
 Node 24 build 後執行 `node scripts/agent-forage.mjs --return deepseek`（本機 Chrome、opt-in 推理）。腳本用按鈕走完去程、採石、開啟回營方位，在 `(18,11)` 交棒；模型只能移動或換藥。抵達時中止未執行的批次，重新呈現 `◆1 → ✚1［以石換藥］` 和背包，讓模型再決定。每次最多七回合。首次[兩回合返程](docs/evidence/agent-return-deepseek-2026-11-30T18-09-44.868Z.json)在同一批次換藥，不能證明模型看到抵達提示；審查後的[四回合試玩](docs/evidence/agent-return-deepseek-2026-11-30T18-11-15.669Z.json)獨立記錄抵達畫面與換藥決策。這是有指定目標的操作證據，不是羅盤改善成功率的對照實驗。

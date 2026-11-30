@@ -1,0 +1,290 @@
+{
+  "provider": "opencode-go",
+  "models": [
+    "deepseek-v4.1-flash",
+    "glm-5.3-flash"
+  ],
+  "goal": "Together make one potion",
+  "turns": [
+    {
+      "actor": "p1",
+      "view": {
+        "tiles": [
+          "✿ 6,6 herb-1",
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "@ 4,9 p1/Adventurer A p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己　& 隊友　|　✿ 藥草　♣ 樹木　◆ 岩石　|　s 史萊姆　▲ 營火（不可踏入，在旁邊互動）",
+        "selected": "herb-1",
+        "feedback": "",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "尚無訊息",
+        "compass": "[採集] herb-1 | 東 2 · 北 3 | 格距 5",
+        "targets": [
+          "herb-1",
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "say:I'll gather herb-1; you get slime gel, then meet at campfire.",
+          "result": "ack",
+          "type": "ack",
+          "rev": 3
+        },
+        {
+          "a": "east",
+          "result": "ack",
+          "type": "ack",
+          "rev": 4
+        },
+        {
+          "a": "east",
+          "result": "ack",
+          "type": "ack",
+          "rev": 5
+        },
+        {
+          "a": "north",
+          "result": "ack",
+          "type": "ack",
+          "rev": 6
+        },
+        {
+          "a": "north",
+          "result": "ack",
+          "type": "ack",
+          "rev": 7
+        },
+        {
+          "a": "gather",
+          "result": "ack",
+          "type": "ack",
+          "rev": 8
+        }
+      ],
+      "plan": [
+        "say:I'll gather herb-1; you get slime gel, then meet at campfire.",
+        "east",
+        "east",
+        "north",
+        "north",
+        "gather"
+      ]
+    },
+    {
+      "actor": "p2",
+      "view": {
+        "tiles": [
+          "& 6,7 p1/Adventurer A",
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "@ 4,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己　& 隊友　|　✿ 藥草　♣ 樹木　◆ 岩石　|　s 史萊姆　▲ 營火（不可踏入，在旁邊互動）",
+        "selected": "herb-2",
+        "feedback": "",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p1: I'll gather herb-1; you get slime gel, then meet at campfire.",
+        "compass": "[採集] herb-2 | 東 10 · 北 1 | 格距 11",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ]
+        ]
+      },
+      "actions": []
+    }
+  ],
+  "final": {
+    "rev": 8,
+    "players": [
+      {
+        "id": "p1",
+        "x": 6,
+        "y": 7,
+        "inventory": {
+          "wood": 0,
+          "stone": 0,
+          "herb": 1,
+          "slimeGel": 0,
+          "potion": 0
+        }
+      },
+      {
+        "id": "p2",
+        "x": 4,
+        "y": 9,
+        "inventory": {
+          "wood": 0,
+          "stone": 0,
+          "herb": 0,
+          "slimeGel": 0,
+          "potion": 0
+        }
+      }
+    ]
+  },
+  "result": "interrupted",
+  "failure": {
+    "stage": "decode",
+    "name": "Error",
+    "turn": 2,
+    "timeout": false
+  }
+}

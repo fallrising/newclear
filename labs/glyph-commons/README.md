@@ -65,7 +65,7 @@ npm test
 1. 兩 actor 採集/交付/修橋/到塔，snapshot rev、背包、橋、beacon 一致。
 2. join commit 後 welcome 遺失等價重試、同 command id 重送、同 id 改 payload 拒絕。
 3. 檔案 DB 重啟後 token resume 與 command idempotency。
-4. 無效 token 與第五席拒絕。
+4. WS failpoint、重啟 resume、相同 id 重送、同 id 改 payload、無效 token 與第五席拒絕。
 
 ## 管理 HTTP
 
@@ -73,3 +73,9 @@ npm test
 
 - `POST /admin/reset?room=default`，header `x-reset-key: $GLYPH_RESET_KEY`，重置房間並關閉該房現有 WS。
 - `GET /admin/snapshot?room=default`，只讀 snapshot，供測試記錄。
+
+## 證據
+
+- AC-1 headless browser 截圖：`docs/screenshots/`。
+- AC-2 WS transcript：`docs/evidence/ac2-ws-transcript.json`。
+- AC-3 封包、回放與 snapshot 對照：`docs/packets-and-replay.md`。

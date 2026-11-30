@@ -44,6 +44,26 @@ try {
   const video=page.video();
   await context.close();
   await rename(await video.path(),dir+'playthrough.webm');
+  // Replay the two missed interactions with the normal player-facing HUD visible.
+  const hudPage=await browser.newPage({viewport});
+  hudPage.on('pageerror',e=>errors.push(e.message));
+  hudPage.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await hudPage.goto(new URL('index.html',import.meta.url).href);
+  const status=hudPage.locator('output');
+  assert(await status.isVisible());
+  const hudKeys=async(...seq)=>{for(const k of seq)await hudPage.keyboard.press(k);};
+  await hudKeys('ArrowUp','ArrowLeft','e');
+  assert.match(await status.innerText(),/枯樹按 E 採木.*0,2.*木材 0/);
+  await hudKeys('ArrowRight','ArrowRight','e','ArrowRight','e');
+  assert.match(await status.innerText(),/橋頭在你的南方.*3,2.*木材 1.*中斷/);
+  await hudKeys('ArrowDown','e');
+  assert.match(await status.innerText(),/橋板已鋪好.*3,3.*木材 0.*已修/);
+  await hudKeys('e');
+  assert.match(await status.innerText(),/橋已修好.*東岸燈塔/);
+  await hudKeys('r','ArrowRight','ArrowRight','e');
+  assert.match(await status.innerText(),/枯樹按 E 採木.*3,3.*木材 0.*中斷/);
+  await hudPage.close();
+  assert.deepEqual(errors,[]);
   const hash=createHash('sha256');
   for(const name of ['index.html','vendor/three-r170.js','scene.js','rules.js','play.js'])
     hash.update(await readFile(new URL(name,import.meta.url)));

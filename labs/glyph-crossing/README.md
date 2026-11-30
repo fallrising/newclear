@@ -14,6 +14,8 @@
 
 [西岸施工格實測](evidence/bridge-site/README.md) · [Opus 5.5 美術、劇本與代碼點評](evidence/bridge-site/opus-review.md)
 
+[霧港後半航程、逐關入口與實拍](docs/fog-harbour.md)
+
 ## 一塊橋板的木紋試用
 
 用桌面 Chrome 開啟[試用版](index.html?plank=glyph)，採木並修好橋後看從西岸數第四塊橋板。直接開啟原入口即可對照。兩版都能從本機檔案離線遊玩。

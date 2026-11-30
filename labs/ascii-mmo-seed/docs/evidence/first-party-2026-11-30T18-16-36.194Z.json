@@ -1,0 +1,984 @@
+{
+  "provider": "opencode-go",
+  "models": [
+    "deepseek-v4.1-flash",
+    "glm-5.3-flash"
+  ],
+  "goal": "Together make one potion",
+  "turns": [
+    {
+      "actor": "p1",
+      "view": {
+        "tiles": [
+          "✿ 6,6 herb-1",
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "@ 4,9 p1/Adventurer A p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "尚無訊息",
+        "compass": "[採集] herb-1 | 東 2 · 北 3 | 格距 5",
+        "targets": [
+          "herb-1",
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "east",
+          "rev": 3,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 4,
+          "result": "committed"
+        },
+        {
+          "a": "north",
+          "rev": 5,
+          "result": "committed"
+        },
+        {
+          "a": "north",
+          "rev": 6,
+          "result": "committed"
+        },
+        {
+          "a": "select:herb-1"
+        },
+        {
+          "a": "gather",
+          "rev": 7,
+          "result": "committed"
+        }
+      ]
+    },
+    {
+      "actor": "p2",
+      "view": {
+        "tiles": [
+          "& 6,7 p1/Adventurer A",
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "@ 4,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "尚無訊息",
+        "compass": "[採集] herb-2 | 東 10 · 北 1 | 格距 11",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "say:p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合",
+          "rev": 8,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 9,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 10,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 10,
+          "result": "not-advanced"
+        }
+      ]
+    },
+    {
+      "actor": "p1",
+      "view": {
+        "tiles": [
+          "@ 6,7 p1/Adventurer A",
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "⌂ 4,9",
+          "& 6,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 1 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p2: p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合",
+        "compass": "[採集] herb-2 | 東 8 · 南 1 | 格距 9",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "say:收到，我去打 slime-1 取凝膠，營火會合",
+          "rev": 11,
+          "result": "committed"
+        },
+        {
+          "a": "south",
+          "rev": 12,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 13,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 14,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 15,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 16,
+          "result": "committed"
+        }
+      ]
+    },
+    {
+      "actor": "p2",
+      "view": {
+        "tiles": [
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "& 10,8 p1/Adventurer A",
+          "✿ 14,8 herb-2",
+          "⌂ 4,9",
+          "@ 6,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p2: p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合\np1: 收到，我去打 slime-1 取凝膠，營火會合",
+        "compass": "[採集] herb-2 | 東 8 · 北 1 | 格距 9",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "east",
+          "rev": 16,
+          "result": "not-advanced"
+        }
+      ]
+    },
+    {
+      "actor": "p1",
+      "view": {
+        "tiles": [
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "@ 10,8 p1/Adventurer A",
+          "✿ 14,8 herb-2",
+          "⌂ 4,9",
+          "& 6,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "s 14,9 slime-1 hp:3",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 1 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p2: p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合\np1: 收到，我去打 slime-1 取凝膠，營火會合",
+        "compass": "[採集] herb-2 | 東 4 | 格距 4",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "east",
+          "rev": 17,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 18,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 19,
+          "result": "committed"
+        },
+        {
+          "a": "south",
+          "rev": 20,
+          "result": "committed"
+        },
+        {
+          "a": "select:slime-1"
+        },
+        {
+          "a": "attack",
+          "rev": 21,
+          "result": "committed"
+        }
+      ]
+    },
+    {
+      "actor": "p2",
+      "view": {
+        "tiles": [
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "⌂ 4,9",
+          "@ 6,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "& 13,9 p1/Adventurer A",
+          "s 14,9 slime-1 hp:1",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p2: p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合\np1: 收到，我去打 slime-1 取凝膠，營火會合",
+        "compass": "[採集] herb-2 | 東 8 · 北 1 | 格距 9",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "east",
+          "rev": 21,
+          "result": "not-advanced"
+        }
+      ]
+    },
+    {
+      "actor": "p1",
+      "view": {
+        "tiles": [
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "⌂ 4,9",
+          "& 6,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "@ 13,9 p1/Adventurer A",
+          "s 14,9 slime-1 hp:1",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 9 · 藥草 1 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p2: p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合\np1: 收到，我去打 slime-1 取凝膠，營火會合",
+        "compass": "[戰鬥] slime-1 | 東 1 | 格距 1 | 可攻擊",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-1",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "enabled",
+            ""
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "disabled",
+            "在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人"
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "attack",
+          "rev": 22,
+          "result": "committed"
+        },
+        {
+          "a": "say:擊殺 slime-1 取凝膠，稍後營火會合",
+          "rev": 23,
+          "result": "committed"
+        }
+      ]
+    },
+    {
+      "actor": "p2",
+      "view": {
+        "tiles": [
+          "♣ 10,7 tree-1",
+          "s 20,7 slime-2 hp:3",
+          "✿ 14,8 herb-2",
+          "⌂ 4,9",
+          "@ 6,9 p2/Adventurer B",
+          "▲ 7,9 campfire",
+          "& 13,9 p1/Adventurer A",
+          "◆ 18,10 stone-1",
+          "♣ 12,11 tree-2"
+        ],
+        "legend": "@ 自己 & 隊友",
+        "pack": "HP 10 · 藥草 0 · 石材 0 · 凝膠 0 · 藥水 0",
+        "chat": "p2: p2 請打 slime-1 取凝膠，我去採 herb-2， campfire 集合\np1: 收到，我去打 slime-1 取凝膠，營火會合\np1: 擊殺 slime-1 取凝膠，稍後營火會合",
+        "compass": "[採集] herb-2 | 東 8 · 北 1 | 格距 9",
+        "targets": [
+          "herb-2",
+          "stone-1",
+          "tree-1",
+          "tree-2",
+          "slime-2"
+        ],
+        "buttons": [
+          [
+            "north",
+            "N",
+            "enabled",
+            ""
+          ],
+          [
+            "south",
+            "S",
+            "enabled",
+            ""
+          ],
+          [
+            "west",
+            "W",
+            "enabled",
+            ""
+          ],
+          [
+            "east",
+            "E",
+            "enabled",
+            ""
+          ],
+          [
+            "gather",
+            "Gather",
+            "disabled",
+            "選擇鄰接可採集資源"
+          ],
+          [
+            "attack",
+            "Attack",
+            "disabled",
+            "選擇鄰接 slime"
+          ],
+          [
+            "giveHerb",
+            "交付 1 藥草",
+            "disabled",
+            "需要藥草且附近有隊友"
+          ],
+          [
+            "rest",
+            "營火休整（再生 herb-1 / slime-1）",
+            "enabled",
+            ""
+          ],
+          [
+            "exchangeStone",
+            "[營火補給] 以石換藥 · ◆ 石材 1 → ✚ 藥水 1",
+            "disabled",
+            "帶一份石材到營火旁換一瓶藥水"
+          ],
+          [
+            "craft",
+            "Craft potion",
+            "disabled",
+            "靠近營火且需要 herb + slime gel"
+          ],
+          [
+            "drinkPotion",
+            "喝藥（+3 HP）",
+            "disabled",
+            "受傷時喝一瓶，回復最多 3 HP"
+          ],
+          [
+            "say",
+            "Say",
+            "enabled",
+            ""
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "a": "say:p2 往 herb-2 採藥，順路留意 slime-2，營火會合",
+          "rev": 24,
+          "result": "committed"
+        },
+        {
+          "a": "east",
+          "rev": 24,
+          "result": "not-advanced"
+        }
+      ]
+    }
+  ],
+  "result": "turn-limit"
+}

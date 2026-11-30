@@ -154,5 +154,12 @@
     "hp": 96,
     "damage": 9,
     "recoveredRound": 4
+  },
+  "ridge": {
+    "opening": [
+      "D3 岩盾衛士",
+      "E3 星火術士"
+    ],
+    "next": "冰鏡臺地"
   }
 }

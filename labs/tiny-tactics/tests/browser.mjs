@@ -58,6 +58,11 @@ try {
   assert.ok(await recapOpen.isHidden());
   const refresh=button('刷新商店 · 2 金');
   assert.ok(await refresh.isDisabled());
+  const route=page.getByRole('combobox',{name:'戰役路線'});
+  assert.equal(await route.inputValue(),'shore');
+  await route.selectOption('ridge');
+  await page.getByRole('heading',{name:'雪松哨口'}).waitFor();
+  await page.getByRole('button',{name:/^E3 敵軍 星火術士/}).waitFor();
   receipt.drills=[];
   for (const [name,adjust,gold] of [
     ['誰來守前排？',async()=>{
@@ -77,6 +82,8 @@ try {
     assert.ok(await page.getByRole('combobox',{name:'戰鬥規則'}).isDisabled());
     assert.ok(await page.locator('#drill-goal').isVisible());
     assert.equal(await page.locator('#gold').textContent(),gold);
+    assert.ok(await route.isDisabled());
+    assert.equal(await route.inputValue(),'shore');
     if (!receipt.drills.length) await capture('drill');
     async function fight() {
       await button('開始演練').click();
@@ -101,10 +108,18 @@ try {
     assert.equal(await page.locator('.card[data-kind]').count(),3);
     assert.ok(await page.locator('#drill-goal').isHidden());
     assert.equal(await page.getByRole('button',{name:/我方 .*生命/}).count(),0);
+    assert.equal(await route.inputValue(),'ridge');
     receipt.drills.push({name,before,after,report});
   }
+  await route.selectOption('shore');
   await button('新遊戲').click();
   await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
+  await route.selectOption('ridge');
+  await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  assert.match(await page.locator('#opening-summary').innerText(),/◎ D3/);
+  assert.equal(await page.locator('#gold').innerText(),'1');
+  await route.selectOption('shore');
+  assert.ok(await page.locator('#opening-summary').isHidden());
   await page.getByRole('button',{name:/招募星火術士/}).click();
   await visible('金幣不足，還差 3 金。');
   assert.equal(await page.locator('#gold').innerText(),'1');
@@ -153,6 +168,7 @@ try {
       await capture('result');
       receipt.recap={classic:await inspectRecap(1,['16','25','5/30'],true)};
     }
+    assert.ok(await route.isDisabled());
     if(round===5) await inspectRecap(5);
     if(round===2) {
       assert.equal(await page.evaluate(()=>audioProbe.lengths.length),mutedCount);
@@ -362,6 +378,18 @@ try {
   assert.ok(await holder.isDisabled());
   assert.equal(await holder.inputValue(),'');
   assert.equal(await page.locator('.charm-mark').count(),0);
+  await route.selectOption('ridge');
+  await deploy('岩盾衛士','C3');
+  await button('開始戰鬥').click();
+  assert.ok(await route.isDisabled());
+  await button('查看戰報').click();
+  const ridgeEnemies=await recap.locator('table[data-side="enemy"] tbody th').allTextContents();
+  assert.deepEqual(ridgeEnemies,['D3 岩盾衛士','E3 星火術士']);
+  await button('關閉戰報').click();
+  await button('下一回合').click();
+  assert.ok(await route.isDisabled());
+  await page.getByRole('heading',{name:'冰鏡臺地'}).waitFor();
+  receipt.ridge={opening:ridgeEnemies,next:await page.locator('#stage').innerText()};
   assert.deepEqual(errors,[]);
   assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
   for(const file of ['character-male-a.glb','Textures/colormap.png']) {

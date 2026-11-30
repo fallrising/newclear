@@ -1,5 +1,5 @@
 import {distance, nextApproachCell} from './movement.ts';
-import { GAME, PROMOTION, ROUNDS, UNITS, statsFor, type Kind, type Rank } from './config.ts';
+import { GAME, PROMOTION, ROUNDS, UNITS, stageFor, statsFor, type Route, type Kind, type Rank } from './config.ts';
 
 export type Piece = { id:number; kind:Kind; cell:number; rank?:Rank; charm?:true };
 export type Fighter = Piece & { side:'ally'|'enemy'; hp:number; damageDealt?:number };
@@ -11,12 +11,12 @@ export type Battle = { moves:Move[]; tick:number; fighters:Fighter[]; hits:Hit[]
 export type RoundRecord = {round:number; outcome:Outcome; deployed:number; spent:number; gold:number; life:number};
 export type Game = {
   history:RoundRecord[];
-  phase:'prep'|'battle'|'result'; mode:BattleMode; seed:number; round:number; life:number; gold:number;
+  phase:'prep'|'battle'|'result'; mode:BattleMode; route:Route; seed:number; round:number; life:number; gold:number;
   nextId:number; refreshes:number; shop:(Kind|null)[]; roster:Piece[]; battle:Battle|null;
   result:{outcome:Outcome; lost:number; ending:'victory'|'defeat'|null}|null;
 };
 export type Command = {type:'buy'; slot:number}|{type:'place'; id:number; cell:number}|
-  {type:'charm'; id:number|null}|{type:'mode'; mode:BattleMode}|{type:'refresh'}|{type:'fight'}|{type:'tick'}|{type:'next'};
+  {type:'charm'; id:number|null}|{type:'mode'; mode:BattleMode}|{type:'route'; route:Route}|{type:'refresh'}|{type:'fight'}|{type:'tick'}|{type:'next'};
 export type Change = { state:Game; error?:string; promoted?: Piece };
 function shop(round:number, seed:number) {
   const row = ROUNDS[round-1].shop;
@@ -34,12 +34,12 @@ function refreshedShop(round:number, seed:number, refreshes:number):Kind[] {
     return pool[Math.floor(fraction * pool.length)];
   });
 }
-export function newGame(seed=0, mode:BattleMode='classic'):Game {
-  return {history:[],phase:'prep',mode,seed,round:1,life:GAME.life,gold:GAME.gold,nextId:1,refreshes:0,
+export function newGame(seed=0, mode:BattleMode='classic', route:Route='shore'):Game {
+  return {history:[],phase:'prep',mode,route,seed,round:1,life:GAME.life,gold:GAME.gold,nextId:1,refreshes:0,
     shop:shop(1,seed),roster:[],battle:null,result:null};
 }
-export function enemies(round:number):Fighter[] {
-  return ROUNDS[round-1].enemies.map(([kind,cell],i)=>({id:100+i,kind,cell,side:'enemy',hp:UNITS[kind].hp}));
+export function enemies(round:number,route:Route='shore'):Fighter[] {
+  return stageFor(round,route).enemies.map(([kind,cell],i)=>({id:100+i,kind,cell,side:'enemy',hp:UNITS[kind].hp}));
 }
 export function allies(g:Game):Fighter[] {
   return g.roster.filter(p=>p.cell>=0).map(p=>({...p,side:'ally',hp:statsFor(p.kind,p.rank,p.charm).hp}));
@@ -146,7 +146,7 @@ export function step(b:Battle, mode:BattleMode='classic'):Battle {
 export function roundReport(g:Game) {
   if (!g.result || !g.battle) return [];
   const final=new Map(g.battle.fighters.map(f=>[f.id,f]));
-  return [...allies(g),...enemies(g.round)].sort((a,b)=>a.cell-b.cell).map(start=>{
+  return [...allies(g),...enemies(g.round,g.route)].sort((a,b)=>a.cell-b.cell).map(start=>{
     const end=final.get(start.id)!;
     return {...start, damageDealt:end.damageDealt??0, damageTaken:start.hp-end.hp, remainingHp:end.hp};
   });
@@ -203,6 +203,9 @@ export function apply(g:Game, cmd:Command):Change {
       if (g.phase!=='prep') return reject('裝備已鎖定，請等下一回合。');
       if (cmd.id!==null && !g.roster.some(p=>p.id===cmd.id)) return reject('請選擇我方已招募的單位。');
       return {state:{...g,roster:assignCharm(g.roster,cmd.id)}};
+    case 'route':
+      if (g.phase!=='prep' || g.round!==1) return reject('首戰開始後，戰役路線已鎖定。');
+      return {state:{...g,route:cmd.route}};
     case 'mode':
       if (g.phase!=='prep' || g.round!==1) return reject('首戰開始後，戰鬥規則已鎖定。');
       return {state:{...g,mode:cmd.mode}};
@@ -233,7 +236,7 @@ export function apply(g:Game, cmd:Command):Change {
     }
     case 'fight':
       if (g.phase!=='prep') return reject('本回合已開始。');
-      return {state:battleState(g,{tick:0,hits:[],moves:[],fighters:[...allies(g),...enemies(g.round)]})};
+      return {state:battleState(g,{tick:0,hits:[],moves:[],fighters:[...allies(g),...enemies(g.round,g.route)]})};
     case 'tick':
       if (g.phase!=='battle' || !g.battle) return reject('戰鬥已停止。');
       return {state:battleState(g,step(g.battle,g.mode))};

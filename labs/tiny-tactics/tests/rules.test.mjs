@@ -4,8 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {distance,nextApproachCell} from '../src/movement.ts';
-import {GAME,UNITS} from '../src/config.ts';
-import {apply, newGame, step, outcome, roundReport, openingFocus} from '../src/rules.ts';
+import {GAME,UNITS,stageFor} from '../src/config.ts';
+import {apply, newGame, step, outcome, enemies, roundReport, openingFocus} from '../src/rules.ts';
 
 function act(state,command) {
   const next=apply(state,command);
@@ -100,7 +100,7 @@ test('elimination is immediate including on round five, settlement pays once',()
   }
   const end=act({...newGame(),round:5,life:3},{type:'fight'});
   assert.deepEqual([end.life,end.result.ending],[1,'victory']);
-  assert.deepEqual(newGame(),{history:[],phase:'prep',mode:'classic',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
+  assert.deepEqual(newGame(),{history:[],phase:'prep',mode:'classic',route:'shore',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
 });
 test('opening alternatives are affordable and exchanging front and back changes round outcome',()=>{
   const g=newGame();
@@ -435,4 +435,41 @@ test('the campaign ledger includes recruiting and rerolls and appends once per s
   assert.deepEqual(next.history,[first,{round:2,outcome:'loss',deployed:0,spent:0,gold:11,life:6}]);
   assert.deepEqual(game.history,[first]);
   assert.deepEqual(newGame().history,[]);
+});
+
+test('routes preserve the shop and roster, then lock at first combat',()=>{
+  const original=act(newGame(17,'maneuver'),{type:'buy',slot:0});
+  const ridge=act(original,{type:'route',route:'ridge'});
+  assert.deepEqual({...ridge,route:'shore'},original);
+  assert.deepEqual(act(ridge,{type:'refresh'}).shop,act(original,{type:'refresh'}).shop);
+  const deployed=act(ridge,{type:'place',id:1,cell:8});
+  const fight=act(deployed,{type:'fight'});
+  reject(fight,{type:'route',route:'shore'},/鎖定/);
+  const settled=finish(fight);
+  reject(settled,{type:'route',route:'shore'},/鎖定/);
+  const second=act(settled,{type:'next'});
+  reject(second,{type:'route',route:'shore'},/鎖定/);
+  assert.equal(second.route,'ridge');
+  assert.deepEqual(second.shop,act(act(original,{type:'fight'}),{type:'next'}).shop);
+});
+
+test('all ridge stages preview, fight and report the same original squares in both modes',()=>{
+  for (const mode of ['classic','maneuver']) {
+    let g=newGame(0,mode,'ridge');
+    g=act(g,{type:'buy',slot:0});g=act(g,{type:'place',id:1,cell:8});
+    for(let round=1;round<=GAME.rounds;round++) {
+      const stage=stageFor(round,'ridge');
+      const expected=enemies(round,'ridge');
+      assert.notDeepEqual(stage.enemies,stageFor(round,'shore').enemies);
+      assert.equal(new Set(expected.map(e=>e.cell)).size,round+1);
+      assert.ok(expected.every(e=>e.cell>=0 && e.cell<18 && e.cell%6>=3));
+      g=act(g,{type:'fight'});
+      assert.deepEqual(g.battle.fighters.filter(f=>f.side==='enemy'),expected);
+      g=finish(g);
+      const report=roundReport(g).filter(f=>f.side==='enemy').sort((a,b)=>a.id-b.id);
+      assert.deepEqual(report.map(f=>[f.kind,f.cell]),stage.enemies);
+      if(round<GAME.rounds)g=act(g,{type:'next'});
+    }
+    assert.equal(g.history.length,5);
+  }
 });

@@ -17,6 +17,8 @@ function* arrangements(pool,count) {
   yield* visit();
 }
 
+const route=process.argv[2] ?? 'shore';
+if (!['shore','ridge'].includes(route)) throw Error('Choose shore or ridge');
 const shop=newGame().shop;
 const cells=Array.from({length:18},(_,i)=>i).filter(cell=>cell%6<3);
 const rows=[];
@@ -28,7 +30,7 @@ for (const mode of ['classic','maneuver']) {
       for (const squares of arrangements(cells,size)) {
         const formation=team.map((kind,i)=>[kind,squares[i]]);
         for (const holder of [undefined,...team]) {
-          let game=apply(makeOpening(mode,formation,holder),{type:'fight'}).state;
+          let game=apply(makeOpening(mode,formation,holder,route),{type:'fight'}).state;
           while (game.phase==='battle') game=apply(game,{type:'tick'}).state;
           counts[game.result.outcome]++;
         }

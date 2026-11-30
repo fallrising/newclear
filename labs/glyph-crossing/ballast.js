@@ -14,6 +14,16 @@ function loadDifference(){
   const weight=stack=>stack.reduce((sum,n)=>sum+n,0);
   return weight(stacks[1])-weight(stacks[2]);
 }
+function boxName(weight){
+  return weight===2?'大箱':'小箱';
+}
+function actionLabel(){
+  if(phase==='slipping')return '退箱中';
+  if(phase==='sailed')return '已出航';
+  if(hand)return '放下'+boxName(hand)+' E';
+  const top=stacks[place].at(-1);
+  return top?'搬起'+boxName(top)+' E':'查看貨位 E';
+}
 function render(){
   const difference=loadDifference();
   const tilt=difference*3.75;
@@ -62,8 +72,10 @@ function render(){
   get('splash-left').setAttribute('visibility',phase==='slipping' && difference<0?'visible':'hidden');
   get('wake').setAttribute('visibility',phase==='sailed'?'visible':'hidden');
   get('replay').hidden=phase!=='sailed';
+  actionButton.textContent=actionLabel();
+  actionButton.disabled=phase!=='loading';
   const draft=difference===0?'兩側吃水齊平':difference>0?'右艙吃水較深':'左艙吃水較深';
-  get('location').textContent=names[place]+' · '+(hand?'手持'+(hand===2?'大箱':'小箱'):'空手')+' ｜ '+draft;
+  get('location').textContent=names[place]+' · '+(hand?'手持'+boxName(hand):'空手')+' ｜ '+draft;
 }
 function landBox(){
   slide=null;
@@ -81,7 +93,7 @@ function act(key){
   }else if(key==='e'){
     if(!hand){
       hand=stacks[place].pop()||0;
-      output.textContent=hand?'搬起'+(hand===2?'大箱。':'小箱。'):'這裡還沒有貨箱。';
+      output.textContent=hand?'搬起'+boxName(hand)+'。':'這裡還沒有貨箱。';
     }else{
       stacks[place].push(hand);hand=0;output.textContent='放下貨箱。觀察船舷的吃水線。';
       if(stacks[0].length===0 && stacks[1].length+stacks[2].length===3){
@@ -97,5 +109,5 @@ function act(key){
   }else return;
   render();
 }
-mountCrossingControls(document.querySelector('nav'),act);
+const actionButton=mountCrossingControls(document.querySelector('nav'),act);
 bindCrossingKeyboard(act);reset();

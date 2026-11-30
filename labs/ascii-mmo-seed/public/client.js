@@ -1,4 +1,4 @@
-import { compass } from './compass.js';
+import { camp, compass } from './compass.js';
 const $ = (id) => document.getElementById(id);
 const role = document.body.dataset.role || 'a';
 const state = {
@@ -7,6 +7,7 @@ const state = {
   token: localStorage.getItem(`ascii-mmo:${role}:token`) || '',
   joinId: localStorage.getItem(`ascii-mmo:${role}:joinId`) || crypto.randomUUID() + '-' + crypto.randomUUID(),
   seq: Number(localStorage.getItem(`ascii-mmo:${role}:seq`) || '1'),
+  homeBearing: false,
   pending: loadPending(),
   unknown: new Set(),
   querying: new Set(),
@@ -229,16 +230,18 @@ function resourceGlyph(kind) {
 function renderControls(snap) {
   const self = currentPlayer(snap);
   const target = targetObject(snap, $('target').value);
-  const bearing = compass(self,target);
+  $('homeBearing').disabled = !self;
+  $('homeBearing').setAttribute('aria-pressed', String(state.homeBearing));
+  const bearing = compass(self,target,state.homeBearing);
   if ($('compass').textContent !== bearing) $('compass').textContent = bearing;
   setActionState('gather', Boolean(self && self.hp > 0 && target?.type === 'resource' && target.value.state === 'available' && adjacent(self, target.value)), '選擇鄰接可採集資源');
   setActionState('attack', Boolean(self && self.hp > 0 && target?.type === 'monster' && target.value.state === 'alive' && adjacentOrSame(self, target.value)), '選擇鄰接 slime');
   const patch = snap?.resources.find(n => n.id === 'herb-1');
   const den = snap?.monsters.find(m => m.id === 'slime-1');
-  setActionState('rest', Boolean(self?.hp > 0 && adjacentOrSame(self,{x:7,y:9}) && patch?.state === 'depleted' && den?.state === 'dead' && !snap.players.some(p=>(p.x===patch.x && p.y===patch.y)||(p.x===den.x && p.y===den.y)) && state.ws?.readyState === WebSocket.OPEN), '在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人');
+  setActionState('rest', Boolean(self?.hp > 0 && adjacentOrSame(self,camp) && patch?.state === 'depleted' && den?.state === 'dead' && !snap.players.some(p=>(p.x===patch.x && p.y===patch.y)||(p.x===den.x && p.y===den.y)) && state.ws?.readyState === WebSocket.OPEN), '在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人');
   setActionState('drinkPotion', Boolean(self && self.hp > 0 && self.hp < 10 && self.inventory.potion > 0 && state.ws?.readyState === WebSocket.OPEN), '受傷時喝一瓶，回復最多 3 HP');
-  setActionState('exchangeStone', Boolean(self?.hp > 0 && self.inventory.stone > 0 && adjacentOrSame(self,{x:7,y:9})), '帶一份石材到營火旁換一瓶藥水');
-  setActionState('craft', Boolean(self && adjacentOrSame(self, { x: 7, y: 9 }) && self.inventory.herb > 0 && self.inventory.slimeGel > 0), '靠近營火且需要 herb + slime gel');
+  setActionState('exchangeStone', Boolean(self?.hp > 0 && self.inventory.stone > 0 && adjacentOrSame(self,camp)), '帶一份石材到營火旁換一瓶藥水');
+  setActionState('craft', Boolean(self && adjacentOrSame(self, camp) && self.inventory.herb > 0 && self.inventory.slimeGel > 0), '靠近營火且需要 herb + slime gel');
 }
 function targetObject(snap, id) {
   const resource = snap?.resources?.find((node) => node.id === id);
@@ -280,6 +283,7 @@ $('say').onclick = () => {
   $('sayText').value = '';
 };
 $('sayText').onkeydown = (ev) => { if (ev.key === 'Enter') $('say').click(); };
+$('homeBearing').onclick = () => { state.homeBearing = !state.homeBearing; renderControls(state.snapshot); };
 $('target').onchange = () => renderControls(state.snapshot);
 function resolveDelivery(retry) {
   if (!state.self || state.ws?.readyState !== WebSocket.OPEN) return;

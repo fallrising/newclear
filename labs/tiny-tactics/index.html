@@ -1,2 +1,32 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>Tiny Tactics</title>
-<body><h1>Tiny Tactics</h1><article><img alt="衛士"><b>衛士 · 3 金</b></article><button>選取棋格</button><output></output><script src="./dist/game.js"></script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#203c35"><title>Tiny Tactics · 微型戰棋</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="mast"><div class="shell mastin">
+  <div class="brand"><span class="mark" aria-hidden="true">♜</span><div><strong>Tiny Tactics</strong><small>微型戰棋</small></div></div>
+  <div class="route"><span>戰役進度</span><ol id="rounds" aria-label="回合進度"></ol></div>
+  <div class="resources"><div><small>生命</small><b><i class="heart">♥</i> <span id="life">10</span></b></div><div><small>金幣</small><b><i class="coin"></i> <span id="gold">6</span></b></div></div>
+</div></header>
+<main class="shell">
+  <div class="heading"><div><span id="round-label" class="kicker"></span><h1 id="stage"></h1></div><button id="rules-open" class="quiet">ⓘ　遊戲規則</button></div>
+  <div class="layout">
+    <section class="fieldpanel">
+      <div class="fieldtop"><span><i class="flag ally"></i>我方陣地</span><strong id="phase"></strong><span>敵方陣地<i class="flag enemy"></i></span></div>
+      <div id="field"><div id="terrain"></div><div id="cells"></div><div id="board-mark">N ↑</div><div id="result" hidden aria-live="polite"></div></div>
+      <div class="fieldfoot"><span id="hint" role="status"></span><button class="primary" id="action"></button></div>
+      <div class="reserve"><div class="sectionhead"><h2>備戰區</h2><span id="bench-count"></span></div><div id="bench"></div></div>
+    </section>
+    <aside><div class="shophead"><div class="awning" aria-hidden="true"></div><div class="sectionhead"><h2>招募商店</h2><span>每回合補貨</span></div></div>
+      <div id="shop"></div>
+      <section class="brief"><h2 id="info-title">戰術情報</h2><div id="info"></div></section>
+    </aside>
+  </div>
+  <p id="asset-warning" role="status"></p>
+</main>
+<dialog id="rules"><h2>遊戲規則</h2><p>你有 10 點生命與 6 枚金幣。守過第五回合且生命仍大於零，即可守住堡壘。</p><p>點招募卡購買單位。點備戰格或我方棋子，再點棋格即可移動，已有單位的兩格會交換。</p><p>戰鬥開始後雙方原地攻擊最近敵人。同距離優先攻擊編號較小者，同時出手可同歸於盡。60 秒未分出勝負即平手。</p><p>每回合收入 5 金。敗北扣 2 點生命，平手扣 1 點。陣亡單位下回合回到原位。</p><button id="rules-close" class="primary">返回棋盤</button></dialog>
+<script src="./dist/game.js"></script>
+</body></html>

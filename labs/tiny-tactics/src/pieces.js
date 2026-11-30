@@ -10,7 +10,11 @@ export function light(scene) {
 }
 
 export async function loadFigure(file) {
-  const model = await new GLTFLoader().loadAsync('./assets/' + file);
+  let missing;
+  const manager = new T.LoadingManager();
+  manager.onError = url => { missing = url; };
+  const model = await new GLTFLoader(manager).loadAsync('./assets/' + file);
+  if (missing) throw Error('素材遺失 ' + missing);
   const bounds = new T.Box3().setFromObject(model.scene);
   const size = bounds.getSize(new T.Vector3());
   const center = bounds.getCenter(new T.Vector3());

@@ -1,21 +1,84 @@
-import { chromium } from 'playwright-core';
-import { mkdir } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-const server = spawn('python3',['-u','-m','http.server','4173','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+
+const origin='http://127.0.0.1:4173';
+const server=spawn('python3',['-u','-m','http.server','4173','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
 let browser;
+const receipt={browser:'',assets:[],rounds:[],restart:null,fallback:[]};
 try {
-  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Server failed')})]);
-  browser = await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const page = await browser.newPage({viewport:{width:1440,height:960}});
-  await page.goto('http://127.0.0.1:4173/');
-  await page.locator('img[src^="data:image/png"]').waitFor();
-  await page.getByRole('button',{name:'選取棋格'}).click();
-  await page.getByText('已選取棋格').waitFor();
+  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Could not start game server')})]);
+  browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  receipt.browser=browser.version();
+  const page=await browser.newPage({viewport:{width:1366,height:900},locale:'zh-TW'});
+  const errors=[], requests=new Map();
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('response',r=>requests.set(r.url(),r.status()));
   await mkdir('evidence',{recursive:true});
-  await page.screenshot({path:'evidence/first-piece.png'});
-  console.log('Mini Characters GLB, texture, portrait and selectable tile rendered in Chrome',browser.version());
-} finally {
-  await browser?.close();
-  server.kill();
-}
+  await page.goto(origin);
+  await page.locator('.card img').nth(2).waitFor();
+  assert.equal(await page.locator('#asset-warning').textContent(),'');
+  for (const file of ['character-male-a.glb','character-female-b.glb','character-female-e.glb','Textures/colormap.png']) {
+    assert.equal(requests.get(origin+'/assets/'+file),200);receipt.assets.push(file);
+  }
+  const button=(name)=>page.getByRole('button',{name,exact:true});
+  const visible=async(text)=>page.getByText(text,{exact:true}).first().waitFor();
+  const deploy=async(name,cell)=>{
+    await page.getByRole('button',{name:new RegExp('^招募'+name)}).click();
+    await page.getByRole('button',{name:new RegExp('^備戰格 [0-9]+ '+name)}).click();
+    await page.getByRole('button',{name:new RegExp('^'+cell+' 我方 空格')}).click();
+  };
+  const capture=async(name)=>page.screenshot({path:'evidence/'+name+'.png',fullPage:true});
+  await button('新遊戲').click();
+  await deploy('岩盾衛士','C2');await deploy('風羽斥候','A2');
+  await page.getByRole('button',{name:/招募星火術士/}).click();
+  await visible('金幣不足，還差 3 金。');
+  assert.equal(await page.locator('#gold').innerText(),'1');
+  await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  await capture('prepare');
+  await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  for(let round=1;round<=5;round++) {
+    await button('開始戰鬥').click();
+    if(round===1) {
+      await visible('交戰紀錄');
+      assert.equal(await page.locator('#shop button:enabled,#bench button:enabled').count(),0);
+      await page.locator('.cell.hit').first().waitFor();await capture('battle');
+    }
+    await page.locator('#result').waitFor({timeout:70000});
+    const result=await page.locator('#result').innerText();
+    receipt.rounds.push({round,result,life:Number(await page.locator('#life').innerText()),gold:Number(await page.locator('#gold').innerText())});
+    if(round===1) {
+      assert.match(result,/回合勝利/);assert.equal(receipt.rounds[0].life,10);assert.equal(receipt.rounds[0].gold,6);
+      await capture('result');
+    }
+    if(round<5) await button('下一回合').click();
+  }
+  assert.match(receipt.rounds[4].result,/戰役勝利/);
+  await capture('ending');await button('再玩一局').click();
+  // Observe the fresh game across more than the longest opening cooldown.
+  await page.waitForTimeout(1600);
+  receipt.restart={gold:await page.locator('#gold').innerText(),life:await page.locator('#life').innerText(),
+    reserve:await page.locator('#bench-count').innerText(),shop:await page.locator('.card[data-kind]').count(),
+    deployed:await page.getByRole('button',{name:/我方 .*生命/}).count(),round:await page.locator('#round-label').innerText(),
+    phase:await page.locator('#phase').innerText(),combatLog:await page.getByText('交戰紀錄',{exact:true}).count()};
+  assert.deepEqual(receipt.restart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,deployed:0,round:'戰役　/　回合 01 — 05',phase:'準備部署',combatLog:0});
+  assert.deepEqual(errors,[]);
+  assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
+  for(const file of ['character-male-a.glb','Textures/colormap.png']) {
+    const fail=await browser.newPage();await fail.route('**/assets/'+file,route=>route.abort());
+    await fail.goto(origin);
+    await fail.locator('#asset-warning').getByText(/角色素材載入失敗/).waitFor();
+    await fail.getByRole('button',{name:'新遊戲',exact:true}).click();
+    await fail.getByRole('button',{name:/招募岩盾衛士/}).click();
+    await fail.getByRole('button',{name:/備戰格 1 岩盾衛士/}).click();
+    await fail.getByRole('button',{name:/^C2 我方 空格/}).click();
+    await fail.getByRole('button',{name:/^C2 我方 岩盾衛士 30 生命/}).waitFor();
+    await fail.getByRole('button',{name:'開始戰鬥',exact:true}).click();
+    await fail.locator('#result').waitFor({timeout:70000});
+    receipt.fallback.push({file,result:await fail.locator('#result').innerText()});await fail.close();
+  }
+  await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
+  console.log(JSON.stringify(receipt));
+} finally {await browser?.close();server.kill();}

@@ -1,0 +1,125 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {GAME,UNITS} from '../src/config.ts';
+import {apply, newGame, step, outcome} from '../src/rules.ts';
+
+function act(state,command) {
+  const next=apply(state,command);
+  assert.equal(next.error,undefined);
+  return next.state;
+}
+function reject(state,command,message) {
+  const before=structuredClone(state);
+  const next=apply(state,command);
+  assert.match(next.error,message);
+  assert.deepEqual(next.state,before);
+  assert.deepEqual(state,before);
+}
+function opening(front=8, back=6, seed=0) {
+  let g=newGame(seed);
+  for (const [id,kind,cell] of [[1,'guard',front],[2,'scout',back]]) {
+    g=act(g,{type:'buy',slot:g.shop.indexOf(kind)});
+    g=act(g,{type:'place',id,cell});
+  }
+  return g;
+}
+function finish(g) {
+  while(g.phase==='battle') g=act(g,{type:'tick'});
+  return g;
+}
+
+test('a legal purchase spends once, consumes the card and fills the first empty bench slot',()=>{
+  const g=newGame(), paid=act(g,{type:'buy',slot:0});
+  assert.equal(g.gold,6);
+  assert.equal(paid.gold,3);
+  assert.deepEqual(paid.shop,[null,'scout','spark']);
+  assert.deepEqual(paid.roster,[{id:1,cell:-1,kind:'guard'}]);
+  reject(paid,{type:'buy',slot:0},/售出/);
+  reject(paid,{type:'buy',slot:2},/還差 1/);
+});
+test('full bench rejects purchase atomically even with enough gold',()=>{
+  const g=newGame();
+  g.roster=Array.from({length:6},(_,i)=>({kind:'guard',id:i+1,cell:-(i+1)}));
+  reject(g,{type:'buy',slot:0},/備戰區已滿/);
+});
+test('deployment rejects invalid cells and unknown IDs, and swaps board or bench units',()=>{
+  const g=opening();
+  for (const cell of [-7,1.5,3,18,NaN]) reject(g,{type:'place',cell,id:1},/棋格/);
+  reject(g,{type:'place',cell:1,id:99},/棋格/);
+  let next=act(g,{type:'place',cell:6,id:1});
+  assert.deepEqual(next.roster.map(p=>p.cell),[6,8]);
+  next=act(next,{type:'place',cell:-3,id:1});
+  assert.equal(next.roster[0].cell,-3);
+});
+test('a running battle locks shop and positions, defeated fighters return at full health',()=>{
+  const g=opening(6,8), live=act(g,{type:'fight'});
+  reject(live,{type:'buy',slot:2},/鎖定/);
+  reject(live,{type:'place',id:1,cell:0},/鎖定/);
+  reject(live,{type:'next'},/無法/);
+  const done=finish(live);
+  assert.ok(done.battle.fighters.some(f=>f.side==='ally' && !f.hp));
+  assert.deepEqual(done.roster,g.roster);
+  const next=act(done,{type:'next'});
+  assert.equal(next.battle,null);
+  assert.ok(act(next,{type:'fight'}).battle.fighters.every(f=>f.hp===UNITS[f.kind].hp));
+});
+const fighter=(id,side,cell,hp=3)=>({id,side,cell,kind:'scout',hp});
+test('both lethal attacks on a single tick resolve before deaths',()=>{
+  const b=step({tick:5,hits:[],fighters:[fighter(1,'ally',2),fighter(100,'enemy',3)]});
+  assert.equal(b.hits.length,2);
+  assert.deepEqual(b.fighters.map(f=>f.hp),[0,0]);
+  assert.equal(outcome(b),'draw');
+});
+test('Manhattan distance and stable IDs resolve ties independently of array order',()=>{
+  const b={tick:5,hits:[],fighters:[fighter(1,'ally',8),fighter(102,'enemy',15),fighter(101,'enemy',3),fighter(100,'enemy',17)]};
+  assert.equal(step(b).hits[0].to,101);
+});
+test('empty sides, timeout, and decisive last tick have explicit outcomes',()=>{
+  const source=newGame();
+  const battle={tick:0,hits:[],fighters:[]};
+  assert.equal(outcome(battle),'draw');
+  assert.equal(outcome({...battle,fighters:[fighter(1,'ally',2)]}),'win');
+  assert.equal(act(source,{type:'fight'}).result.outcome,'loss');
+  const fighters=[fighter(1,'ally',2,100),fighter(100,'enemy',3,100)];
+  const live={...source,phase:'battle',battle:{tick:599,hits:[],fighters}};
+  const draw=act(live,{type:'tick'});
+  assert.equal(draw.battle.tick,GAME.limit);
+  assert.deepEqual([draw.result.outcome,draw.life,draw.gold],['draw',9,11]);
+  assert.equal(outcome({tick:600,hits:[],fighters:[fighters[0]]}),'win');
+});
+test('elimination is immediate including on round five, settlement pays once',()=>{
+  for (const round of [1,5]) {
+    const end=act({...newGame(),round,life:2},{type:'fight'});
+    assert.deepEqual([end.life,end.gold,end.result.ending],[0,11,'defeat']);
+    reject(end,{type:'next'},/無法/);
+    reject(end,{type:'tick'},/停止/);
+  }
+  const end=act({...newGame(),round:5,life:3},{type:'fight'});
+  assert.deepEqual([end.life,end.result.ending],[1,'victory']);
+  assert.deepEqual(newGame(),{phase:'prep',seed:0,round:1,life:10,gold:6,nextId:1,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
+});
+test('opening alternatives are affordable and exchanging front and back changes round outcome',()=>{
+  const g=newGame();
+  const magic=act(act(g,{type:'buy',slot:2}),{type:'buy',slot:1});
+  assert.equal(magic.gold,0);
+  const front=finish(act(opening(),{type:'fight'}));
+  const back=finish(act(opening(6,8),{type:'fight'}));
+  assert.deepEqual([front.result.outcome,front.life,front.gold],['win',10,6]);
+  assert.equal(back.result.outcome,'draw');
+});
+test('replay retains the full hit and HP sequence across different frame schedules',()=>{
+  function replay(frameTimes) {
+    let g=act(opening(8,6,7),{type:'fight'}),elapsed=0,i=0;
+    const events=[];
+    while(g.phase==='battle') {
+      elapsed+=frameTimes[i++%frameTimes.length];
+      while(elapsed>=GAME.tickMs && g.phase==='battle') {
+        elapsed-=GAME.tickMs;
+        g=act(g,{type:'tick'});
+        events.push(g.battle);
+      }
+    }
+    return {events,state:g};
+  }
+  assert.deepEqual(replay([8,8,17]),replay([17,380,40]));
+});

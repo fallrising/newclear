@@ -1,26 +1,179 @@
-import * as T from 'three';
-import { light, loadFigure, instance, portrait } from './pieces.js';
+import {createArena} from './arena.js';
+import {GAME,ROUNDS,UNITS,type Kind} from './config.ts';
+import {allies,apply,enemies,newGame,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
-async function start() {
-  const renderer = new T.WebGLRenderer({ antialias:true, alpha:true });
-  const template = await loadFigure('character-male-a.glb');
-  document.querySelector('img')!.src = portrait(renderer, template);
-  document.body.append(renderer.domElement);
-  renderer.setSize(320, 280);
-  const scene = new T.Scene();
-  light(scene);
-  scene.add(instance(template));
-  const tile = new T.Mesh(new T.BoxGeometry(1.2,0.12,1.2), new T.MeshStandardMaterial({color:0x79aa91}));
-  tile.position.y=-0.06;
-  scene.add(tile);
-  const camera = new T.OrthographicCamera(-1,1,0.875,-0.875,0.1,10);
-  camera.position.set(1.2,1.8,2.2);
-  camera.lookAt(0,0.4,0);
-  renderer.render(scene,camera);
-  document.querySelector('button')!.onclick = () => {
-    tile.material.color.setHex(0xfbbf59);
-    renderer.render(scene,camera);
-    document.querySelector('output')!.textContent='已選取棋格';
-  };
+function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
+const action=el<HTMLButtonElement>('action');
+const kinds=Object.keys(UNITS) as Kind[];
+const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
+let game:Game=newGame(), started=false, selection:number|null=null, inspected:Kind|null=null;
+let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
+let arena:ReturnType<typeof createArena>|null=null;
+const cells:HTMLButtonElement[]=[];
+let portraits:Partial<Record<Kind,string>>={};
+const cellName=(cell:number)=>cell<0?'備戰格 '+(-cell):String.fromCharCode(65+cell%6)+(Math.floor(cell/6)+1);
+function units() {
+  return game.battle?.fighters??[...allies(game),...enemies(game.round)];
 }
-void start();
+function icon(kind:Kind, cls='') {
+  const url=portraits[kind];
+  return url?'<img class="'+cls+'" alt="" src="'+url+'">':'<span class="'+cls+'">'+UNITS[kind].emblem+'</span>';
+}
+function pickCell(cell:number) {
+  if (!started) return;
+  if (cell>=0 && cell%6>=3) {
+    const enemy=units().find(p=>p.cell===cell);
+    if (enemy) inspected=enemy.kind;
+    message=enemy?'敵軍 '+UNITS[enemy.kind].name+'，位於 '+cellName(cell)+'。':'這是敵軍陣地，無法部署。';
+  } else if (game.phase==='prep') {
+    const occupant=game.roster.find(p=>p.cell===cell);
+    if (selection!==null) {
+      if (occupant?.id===selection) {selection=null;message='已取消選取。';}
+      else {
+        const next=apply(game,{type:'place',id:selection,cell});
+        if (next.error) message=next.error;
+        else {game=next.state;selection=null;message='已調整陣容。';}
+      }
+    } else if (occupant) {
+      selection=occupant.id;inspected=occupant.kind;message='已選取'+UNITS[occupant.kind].name+'，點目的格部署或交換。';
+    } else message='先點選備戰區或棋盤上的我方單位。';
+  }
+  render();
+}
+function layoutCells() {
+  for(let cell=0;cell<cells.length;cell++) {
+    const p=arena?.point(cell)??{left:9+cell%6*16.4,top:18+Math.floor(cell/6)*31,width:15.5,height:29};
+    Object.assign(cells[cell].style,{left:p.left+'%',top:p.top+'%',width:p.width+'%',height:p.height+'%'});
+  }
+}
+for(let cell=0;cell<18;cell++) {
+  const btn=document.createElement('button');btn.className='cell';btn.dataset.cell=String(cell);
+  btn.onclick=()=>pickCell(cell);cells.push(btn);el('cells').append(btn);
+}
+function board() {
+  const fighters=units();
+  arena?.sync(fighters,selection);
+  for(const [i,btn] of cells.entries()) {
+    const f=fighters.find(v=>v.cell===i && v.hp>0);
+    const damaged=f && lastDamage.has(f.id) && performance.now()-lastStrike<480;
+    btn.className='cell'+(f?.id===selection?' selected':'')+(damaged?' hit':'');
+    btn.dataset.damage=damaged?'−'+lastDamage.get(f!.id):'';
+    btn.setAttribute('aria-label',cellName(i)+' '+(i%6<3?'我方':'敵軍')+(f?' '+UNITS[f.kind].name+' '+f.hp+' 生命':' 空格'));
+    btn.disabled=!started || (game.phase!=='prep' && i%6<3);
+    btn.innerHTML='<small>'+cellName(i)+'</small>'+(f?
+      (!arena?'<b class="token">'+UNITS[f.kind].emblem+'</b>':'')+
+      '<span class="hp '+(f.side==='enemy'?'enemy-hp':'')+'"><i style="width:'+100*f.hp/UNITS[f.kind].hp+'%"></i></span>':'');
+  }
+}
+function shopAndBench() {
+  const prep=started && game.phase==='prep';
+  const shop=el('shop');shop.replaceChildren();
+  game.shop.forEach((kind,slot)=>{
+    const b=document.createElement('button');b.className='card';b.disabled=!prep || !kind;
+    if (kind) {
+      const u=UNITS[kind];b.dataset.kind=kind;b.setAttribute('aria-label','招募'+u.name+'，'+u.price+' 金');
+      b.innerHTML='<span class="pic">'+icon(kind)+'</span><span><small class="role">'+u.role+'</small><b class="cardname">'+u.name+'</b><small class="stats">'+u.hp+' 生命 · '+u.damage+' 傷害</small></span><b class="cost">'+u.price+' 金</b>';
+      b.onclick=()=>{
+        const next=apply(game,{type:'buy',slot});
+        message=next.error??('已招募'+u.name+'。點備戰格，再點我方棋格。');
+        if (!next.error) {game=next.state;selection=null;}
+        inspected=kind;render();
+      };
+    } else {b.classList.add('sold');b.textContent='已招募';}
+    shop.append(b);
+  });
+  const bench=el('bench');bench.replaceChildren();
+  el('bench-count').textContent=game.roster.filter(p=>p.cell<0).length+' / '+GAME.bench+' 格';
+  for(let i=1;i<=GAME.bench;i++) {
+    const p=game.roster.find(u=>u.cell===-i);
+    const b=document.createElement('button');b.className='benchslot '+(p?'':'empty')+(p?.id===selection?' selected':'');
+    b.setAttribute('aria-label','備戰格 '+i+' '+(p?UNITS[p.kind].name:'空格'));b.disabled=!prep;
+    b.innerHTML=p?icon(p.kind)+'<span>'+UNITS[p.kind].name+'</span>':'＋';
+    b.onclick=()=>pickCell(-i);bench.append(b);
+  }
+}
+function report() {
+  const panel=el('result');panel.hidden=!game.result;
+  if (game.result) {
+    const {outcome,lost,ending}=game.result;
+    const title=ending==='victory'?'戰役勝利':ending==='defeat'?'戰役失敗':names[outcome];
+    panel.innerHTML='<small>第 '+game.round+' 回合 · '+(ending?names[outcome]:'戰鬥結算')+'</small><strong>'+title+'</strong><p>生命 '+(lost?'−'+lost:'±0')+' → '+game.life+'　金幣 +5 → '+game.gold+'</p>';
+  }
+  const detail=el('info');
+  if (log.length) {
+    el('info-title').textContent='交戰紀錄';
+    detail.innerHTML=log.map(line=>'<p>'+line+'</p>').join('');
+  } else if(inspected) {
+    const u=UNITS[inspected];el('info-title').textContent=u.name+' · '+u.role;
+    detail.textContent=u.hp+' 生命，單次 '+u.damage+' 傷害，每 '+(u.interval*GAME.tickMs/1000).toFixed(1)+' 秒出手。';
+  } else {
+    el('info-title').textContent='戰術情報';
+    detail.textContent='雙方會集火最近的敵人。將衛士部署在靠近敵陣的一側，可以保護生命較低的斥候與術士。';
+  }
+}
+function render() {
+  el('life').textContent=String(game.life);el('gold').textContent=String(game.gold);
+  el('round-label').textContent='戰役　/　回合 '+String(game.round).padStart(2,'0')+' — 05';
+  el('stage').textContent=ROUNDS[game.round-1].name;
+  el('rounds').innerHTML=ROUNDS.map((_,i)=>'<li class="'+(i+1===game.round?'now':i+1<game.round?'past':'')+'">'+(i+1)+'</li>').join('');
+  el('phase').textContent=!started?'戰役待命':game.phase==='prep'?'準備部署':game.phase==='battle'?'交戰中':'戰鬥結束';
+  el('hint').textContent=message||(!started?'守住五回合，保住最後一點生命。':game.phase==='prep'?'招募夥伴，選取單位後點我方棋格。':game.phase==='battle'?'部署已鎖定，雙方自動攻擊。':'本回合已結算。');
+  action.disabled=game.phase==='battle';
+  action.textContent=!started?'新遊戲':game.phase==='prep'?'開始戰鬥':game.phase==='battle'?'戰鬥中…':game.result?.ending?'再玩一局':'下一回合';
+  board();shopAndBench();report();
+}
+function hits(attacks:Hit[],fighters:Fighter[]) {
+  if (!attacks.length) return;
+  lastDamage.clear();lastStrike=performance.now();arena?.hits(attacks,fighters);
+  for(const h of attacks) {
+    const src=fighters.find(f=>f.id===h.from)!, dst=fighters.find(f=>f.id===h.to)!;
+    lastDamage.set(dst.id,(lastDamage.get(dst.id)??0)+h.damage);
+    log.push((src.side==='ally'?'我':'敵')+' '+cellName(src.cell)+' '+UNITS[src.kind].name+' → '+cellName(dst.cell)+' '+UNITS[dst.kind].name+' <b class="strike">−'+h.damage+'</b>');
+  }
+  log=log.slice(-3);
+}
+function stop() {window.clearInterval(timer);timer=undefined;}
+function clearRoundUI() {
+  stop();selection=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
+}
+function dispatch(cmd:Command) {
+  const next=apply(game,cmd);
+  if(next.error){message=next.error;return;}
+  game=next.state;
+}
+action.onclick=()=>{
+  if(!started || game.result?.ending) {
+    clearRoundUI();game=newGame();started=true;
+  } else if(game.phase==='result') {
+    clearRoundUI();dispatch({type:'next'});
+  } else if(game.phase==='prep') {
+    clearRoundUI();dispatch({type:'fight'});
+    if(game.battle && !game.result) {
+      let deadline=performance.now()+GAME.tickMs;
+      timer=window.setInterval(()=>{
+        const now=performance.now();
+        while(now>=deadline && game.phase==='battle') {
+          deadline+=GAME.tickMs;dispatch({type:'tick'});
+          hits(game.battle!.hits,game.battle!.fighters);
+        }
+        if(game.phase==='result'){stop();render();}
+        else {board();report();}
+      },GAME.tickMs);
+    }
+  }
+  render();
+};
+el('rules-open').onclick=()=>el<HTMLDialogElement>('rules').showModal();
+el('rules-close').onclick=()=>el<HTMLDialogElement>('rules').close();
+async function init() {
+  try {
+    arena=createArena(el('terrain'),layoutCells);
+    await arena.load();portraits=arena.portraits;
+    if(arena.missing.length) el('asset-warning').textContent='角色素材載入失敗，已用替代棋子顯示：'+arena.missing.join('、')+'。';
+  } catch {
+    arena=null;el('terrain').replaceChildren();el('field').classList.add('flat');
+    el('asset-warning').textContent='目前無法顯示 3D 場景，已改用平面棋盤與替代棋子。';
+  }
+  layoutCells();render();
+}
+render();void init();

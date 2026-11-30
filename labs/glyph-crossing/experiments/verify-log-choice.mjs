@@ -31,14 +31,17 @@ try {
     for(const cutOff of [7,8,9]){
       for(const key of routes.ferry.slice(0,cutOff)) await tap(key);
       await tap('ArrowLeft');
-      if(cutOff===7) await status(page,/按 ↑.*3,4.*木材 0.*中斷/);
+      if(cutOff===7){
+        await page.getByRole('button',{name:'問船夫 E'}).tap();
+        await status(page,/按 ↑.*3,4.*木材 0.*中斷/);
+      }
       if(cutOff===8) await status(page,/按 →.*4,3.*木材 0.*中斷/);
       if(cutOff===9) await status(page,/不能通行.*5,2.*木材 0.*中斷/);
       await tap('r');
       await status(page,/1,3.*木材 0.*中斷/);
     }
     for(const key of routes.ferry) await tap(key);
-    await status(page,/第一關完成.*7,3.*中斷/);
+    await status(page,/第一關完成.*魚印.*7,3.*中斷/);
     await tap('e');
     await page.waitForURL('**/harbour.html');
     await context.close();
@@ -53,17 +56,23 @@ try {
     assert.equal(await page.locator('#fallback').isVisible(),false);
     assert.equal(await page.locator('footer').isVisible(),false);
     const gl=await page.locator('canvas').evaluate(canvas=>canvas.getContext('webgl2').getParameter(0x1F02));
-    if(destination) await page.waitForTimeout(900);
+    // Pace the live input against the clock. Each input and screenshot also
+    // consumes time on software WebGL, so avoid accumulating those delays.
+    const start=performance.now();
+    const waitUntil=async seconds=>{
+      const remaining=start+seconds*1000-performance.now();
+      if(destination && remaining>0) await page.waitForTimeout(remaining);
+    };
     for(const [i,key] of keys.entries()){
+      await waitUntil(.8+13*i/(keys.length-1));
       await page.keyboard.press(key);
-      if(destination){
-        await page.waitForTimeout(name==='bridge' ? 1450 : 1250);
-        if((name==='bridge' && i===6) || (name==='ferry' && i===7))
-          await page.screenshot({path:join(destination,name+'.png')});
+      if(destination && ((name==='bridge' && i===6) || (name==='ferry' && i===7))){
+        await page.waitForTimeout(850);
+        await page.screenshot({path:join(destination,name+'.png')});
       }
     }
     await status(page,new RegExp('第一關完成.*7,3.*'+(name==='bridge'?'已修':'中斷')));
-    if(destination) await page.waitForTimeout(1900);
+    await waitUntil(16.5);
     const video=page.video();
     await context.close();
     if(destination) await rename(await video.path(),join(destination,name+'.webm'));

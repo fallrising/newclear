@@ -2,6 +2,7 @@ const crossingButtons={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:
 const crossingDirectionLabels={ArrowLeft:'向左移動',ArrowUp:'向上移動',ArrowDown:'向下移動',ArrowRight:'向右移動'};
 function crossingAction(s){
   if(s.won) return '前往碼頭 E';
+  if(s.ferry==='aboard' || s.ferry==='underBridge') return '問船夫 E';
   if(canHarvestWood(s)) return '採木 E';
   if(canRepairBridge(s)) return '鋪板 E';
   if(canFreeFerry(s)) return '遞篙上船 E';

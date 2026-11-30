@@ -24,9 +24,14 @@ function draw(){
     if(j===3&&i===4)ink(bridge?'≡≡≡':'›  ‹',u,v+4,'#e3b37b');
     if(i===2&&j===1){ink(cut?'_':'Y',u,v,'#dcb686',27);if(!cut)ink('╲│╱',u,v-17,'#eecc8a');}
     if(i===7&&j===3){ink('║',u,v,'#f3e1b6',24);ink('✦',u,v-22,won?'#fff89e':'#ddaa69',28);}
-    const boatCell=ferry==='landed' ? i===5&&j===2 : ferry==='underBridge' ? i===4&&j===3 : i===3&&j===4;
-    if(boatCell) ink('╲▰╱',u,v+12,'#72d5cb',22);
-    if(i===x&&j===y)ink('@',u,v-2,'#fff8c4',25);
+    const afloat=ferry==='aboard'||ferry==='underBridge';
+    const boatRow=ferry==='landed' ? 2 : ferry==='underBridge' ? 3 : 4;
+    if(i===4 && j===boatRow){
+      ink('╲▰╱',u,v+8,'#72d5cb',22);
+      if(ferry==='underBridge') ink('魚',u+28,v-7,'#e5bd75',13);
+      if(afloat) ink('@',u,v-4,'#fff8c4',22);
+    }
+    if(!afloat && i===x && j===y) ink('@',u,v-2,'#fff8c4',25);
   }
 }
 const interactButton=mountCrossingControls(document.querySelector('nav'),act);

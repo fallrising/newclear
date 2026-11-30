@@ -258,7 +258,7 @@ function makeCrossing(canvas, options, materialFactory) {
   // The punt works lengthwise in a narrow cut. Its pale gunwales outline the hull
   // against the water, even when both occupants are down in the bridge shadow.
   const punt=group(0,0,0), hullInk=0x294746, gunwale=0xe0b478;
-  const ribs=[[-.78,.045,.30],[-.50,.245,.21],[.38,.26,.20],[.68,.17,.24]];
+  const ribs=[[-.93,.035,.43],[-.59,.19,.28],[-.29,.245,.21],[.35,.265,.20],[.69,.195,.28],[.77,.12,.32]];
   for(let i=1;i<ribs.length;i++){
     const [za,wa,ya]=ribs[i-1], [zb,wb,yb]=ribs[i];
     for(const side of [-1,1]){
@@ -266,14 +266,15 @@ function makeCrossing(canvas, options, materialFactory) {
       const c=[side*wa*.67,.02,za], d=[side*wb*.67,.02,zb];
       facets([a,b,c,c,b,d],[hullInk,0x35615c],punt);
       rod(punt,a,b,.026,.026,gunwale);
+      rod(punt,[side*wa*.89,ya*.65,za],[side*wb*.89,yb*.65,zb],.017,.017,0x829e99);
     }
   }
   for(const [z,width,y] of [ribs[0],ribs[ribs.length-1]])
     box(0,y/2,z,width*1.94,y,.05,hullInk,punt);
-  for(const z of [-.36,-.17,.02,.21,.40])
+  for(const z of [-.53,-.35,-.17,.01,.19,.37,.55])
     box(0,.085,z,.35,.052,.18,0x8c644b,punt);
   box(0,.18,.38,.48,.045,.13,gunwale,punt);
-  const boatman=group(-.12,.16,-.32,punt);
+  const boatman=group(-.11,.16,-.26,punt);
   boatman.rotation.z=.19;
   column(0,.20,0,.115,.17,.36,7,0x48625f,boatman);
   column(0,.44,0,.088,.085,.14,7,0xb07950,boatman);
@@ -281,8 +282,8 @@ function makeCrossing(canvas, options, materialFactory) {
   rod(boatman,[-.10,.33,.02],[-.20,.41,.13],.05,.037,0x516f65);
   // A pale-wrapped end identifies the log once it becomes the ferryman's pole.
   const pushPole=group(-.18,.54,-.17,punt);
-  rod(pushPole,[0,-.69,0],[0,.65,0],.033,.045,0xd1a369);
-  box(0,.53,0,.094,.12,.084,0xd3cba4,pushPole);
+  rod(pushPole,[0,-.69,0],[0,.65,0],.033,.040,0x986842);
+  box(0,.53,0,.094,.12,.084,0xc1aa7d,pushPole);
   const beckonArm=group(.10,.34,0,boatman);
   rod(beckonArm,[0,0,0],[.09,.125,.02],.046,.043,0x516f65);
   rod(beckonArm,[.09,.125,.02],[.13,.205,.06],.043,.032,0xbd8659);
@@ -294,7 +295,7 @@ function makeCrossing(canvas, options, materialFactory) {
     [0,.64,0],[.23,.51,.045],[.34,.42,.02],
     [0,.64,0],[.34,.42,.02],[0,.44,0]],Array(3).fill(0xc9a36a),slip);
   box(.115,.54,.035,.075,.05,.024,0x304d49,slip).rotation.z=.22;
-  box(0,.238,-.74,.073,.04,.05,gunwale,punt);
+  box(0,.35,-.89,.073,.04,.05,gunwale,punt);
   // A forked snag catches the listing bow. Two sets of wet steps trace
   // the change in height between the board cells and the waterline.
   rod(fixed,[3.49,-.53,3.54],[3.77,-.32,3.80],.062,.044,0x50433b);
@@ -308,10 +309,10 @@ function makeCrossing(canvas, options, materialFactory) {
   // The old ferry seal is fastened below the east abutment's walking surface.
   // From the channel its copper fish, tide notches and warm lamp face the
   // approaching punt. From above the stone lip hides the top of the recess.
-  const seal=group(4.34,-.23,3.80,fixed);
+  const seal=group(4.37,-.23,4.12,fixed);
   seal.scale.setScalar(1.42);
   seal.rotation.y=-.32;
-  rod(fixed,[4.49,-.12,3.4],[4.36,-.13,3.77],.038,.033,0x64574a);
+  rod(fixed,[4.49,-.12,3.4],[4.39,-.13,4.09],.038,.033,0x64574a);
   box(0,.01,0,.4,.32,.045,0x293d40,seal);
   box(0,.19,.015,.47,.045,.09,0x718382,seal);
   box(0,-.17,.012,.42,.032,.072,0x817c68,seal);
@@ -322,9 +323,9 @@ function makeCrossing(canvas, options, materialFactory) {
   for(const [i,width] of [.076,.05,.077].entries())
     box(.126,-.08+i*.067,.035,width,.012,.012,0xc0ad81,seal);
   const riverLight=new THREE.PointLight(0xffad59,.48,1.1);
-  riverLight.position.set(4.32,-.035,4.0);
+  riverLight.position.set(4.35,-.035,4.32);
   scene.add(riverLight);
-  const sealLamp=group(4.53,-.01,3.91);
+  const sealLamp=group(4.56,-.01,4.23);
   column(0,0,0,.037,.043,.09,6,0xffd58f,sealLamp).material=new THREE.MeshBasicMaterial({color:0xffe6a3});
   box(0,.056,0,.112,.028,.11,0x354849,sealLamp);
   box(0,-.052,0,.096,.018,.09,0x4a4b41,sealLamp);
@@ -337,11 +338,11 @@ function makeCrossing(canvas, options, materialFactory) {
   const course=[
     {x:3.88,z:4.19,yaw:.33,list:-.20},
     {x:4.00,z:4.26,yaw:-.09,list:0},
-    {x:4.02,z:3.00,yaw:-.11,list:0},
+    {x:4.05,z:2.88,yaw:.52,list:0},
     {x:4.21,z:2.00,yaw:-.20,list:0}
   ];
   const shoreEye=camera.position.clone(), shoreAim=new THREE.Vector3(4,.1,3);
-  const waterEye=new THREE.Vector3(2.56,1.24,7.55), waterAim=new THREE.Vector3(4.14,-.04,3.12);
+  const waterEye=new THREE.Vector3(2.36,2.50,6.92), waterAim=new THREE.Vector3(4.10,-.04,3.04);
   const cameraAim=new THREE.Vector3();
   let ferryProgress=0, ferryFrame, cameraFocus=0;
   function showFerry(now,t,reduced){
@@ -368,14 +369,15 @@ function makeCrossing(canvas, options, materialFactory) {
       camera.zoom=1+2.35*focus;
       camera.updateProjectionMatrix();
       cameraFocus=focus;
-      lamp.intensity=2.7-1.42*focus;
+      lamp.intensity=2.7-2.42*focus;
     }
     riverLight.visible=sealLamp.visible=stop>=2;
+    player.scale.setScalar(1.18-.16*focus);
     if(stop===0)return;
     const riding=stop<3 || ferryProgress<3;
     if(riding){
       // Keep the passenger on the same tilting hull as the ferryman.
-      player.position.set(.08,.13,.24);
+      player.position.set(.05,.13,.21);
       punt.localToWorld(player.position);
       player.rotation.y=punt.rotation.y+Math.PI;
       if(ferryProgress>2.66){

@@ -12,7 +12,7 @@ function canFreeFerry(s){
   return s.wood > 0 && s.ferry === 'trapped' && s.x === 3 && s.y === 4;
 }
 function ferryHint(stage){
-  return stage==='aboard' ? '船頭已轉正。按 ↑ 撐進橋影。' : '橋下透出天光。按 → 撐向東岸。';
+  return stage==='aboard' ? '船頭已轉正。按 ↑ 撐進橋影。' : '老渡口的魚印露出水面。按 → 撐向東岸。';
 }
 function reduceCrossing(s,key){
   if(key==='r') return newCrossing();
@@ -45,5 +45,7 @@ function reduceCrossing(s,key){
   const won=x===7 && y===3;
   if(s.wood && x===3 && y===4) return {...s,x,y,message:'船夫伸手等篙。按 E 把木頭遞給他，一起撐渡。'};
   if(s.wood && x===3 && y===3) return {...s,x,y,message:'按 E 鋪橋。橋南一步，船夫也在等這根木頭。'};
-  return {...s,x,y,won,message:won?'第一關完成：燈火重現。':''};
+  let message='';
+  if(won) message=s.ferry==='landed' ? '第一關完成：塔火照亮船夫帶你認過的魚印。' : '第一關完成：燈火重現，橋板上也映出了光。';
+  return {...s,x,y,won,message};
 }

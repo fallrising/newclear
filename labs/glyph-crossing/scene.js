@@ -354,6 +354,8 @@ function makeCrossing(canvas, options, materialFactory) {
   }
   batch(fixed);
   let previous, wonAt=0, builtAt=0;
+  const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let wasReduced=false, lastPhase, frozenPhase, clockOffset=0;
   function update(state){
     const now=performance.now();
     if(state.won && !previous?.won)wonAt=now;
@@ -377,7 +379,16 @@ function makeCrossing(canvas, options, materialFactory) {
   });
   function render(now){
     if(renderer.getContext().isContextLost())return;
-    const t=options.time ?? now/1000;
+    const reduced=motionPreference.matches;
+    if(reduced){
+      if(!wasReduced)frozenPhase=lastPhase ?? now/1000+clockOffset;
+      // A settled effect stays complete when full motion resumes.
+      if(previous?.won)wonAt=-Infinity;
+      if(previous?.bridge)builtAt=-Infinity;
+    }else if(wasReduced){
+      clockOffset=frozenPhase-now/1000;
+    }
+    const t=options.time ?? (reduced ? frozenPhase : now/1000+clockOffset);
     if(plankKit){
       lamp.getWorldPosition(plankLight.position);
       plankKit.setWarmLight(plankLight);
@@ -394,6 +405,8 @@ function makeCrossing(canvas, options, materialFactory) {
         board.rotation.z=-.47*(1-progress);
       }
     }
+    lastPhase=t;
+    wasReduced=reduced;
     renderer.render(scene,camera);
   }
   renderer.setAnimationLoop(render);

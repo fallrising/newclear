@@ -18,6 +18,7 @@ source_commit: 2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45
 |---|---|---|---|
 | AC-1 | Given 同一枯木 When 兩人採集 Then 只產一份木材 | pending | 尚待實作及 runtime 驗證。 |
 | AC-2 | Given 已提交命令 When 重啟重連重送 Then actor 不變且不再結算 | pending | 尚待實作及 runtime 驗證。 |
+| AC-3 | Given 協定與示例 When 兩人通關 Then 留存可回放事件及畫面狀態映射 | pending | 尚無實作或回放 |
 
 ## 現況與缺口
 

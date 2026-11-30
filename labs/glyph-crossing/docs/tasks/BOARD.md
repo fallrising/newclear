@@ -256,9 +256,11 @@
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| 1 | 退箱動畫末幀對齊碼頭貨箱 | 退箱靠岸落點 | in_progress | 2026-11-30T17:05:35Z | — | 2026-11-30T17:11:06Z |
+| 1 | 退箱動畫末幀對齊碼頭貨箱 | 退箱靠岸落點 | done | 2026-11-30T17:05:35Z | 2026-11-30T17:15:44Z | 2026-11-30T17:15:44Z |
 
 [三關瀏覽器測試](../../experiments/verify-voyage.mjs)取退箱末幀與到岸後的兩個箱角，逐座標比對，容許誤差小於一個 CSS 像素。
+
+[里程碑 PR #1203](https://github.com/fallrising/newclear/pull/1203) 已合併，已核對主線程式與[起滑實拍](../../evidence/voyage/slip-start.png)。
 
 ## T-0027　第二關登船操作
 

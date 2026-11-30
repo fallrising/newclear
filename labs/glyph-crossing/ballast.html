@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>壓艙 · 霧渡口</title><link rel="stylesheet" href="voyage.css"><body class="ballast"><main>
+<header><small>霧渡口 ／ 第三關</small><h1>壓艙</h1></header>
+<p>潮水漲了。一只雙箍大箱抵兩只小箱。船夫指向船首和船尾的白線：「兩頭吃水一樣深，就能開船。」</p>
+<svg class="stage" viewBox="0 0 960 440" role="img" aria-label="右側碼頭、船上兩艙與船舷吃水刻度">
+<defs>
+ <linearGradient id="fog" x2=".17" y2="1"><stop stop-color="#657b86"/><stop offset="1" stop-color="#c3c9bd"/></linearGradient>
+ <linearGradient id="water" x2=".18" y2="1"><stop stop-color="#5a747e"/><stop offset="1" stop-color="#263d49"/></linearGradient>
+ <pattern id="ripple" width="88" height="23" patternUnits="userSpaceOnUse"><path d="M4 9h19m8 0h5m14 11h23" stroke="#b5c4bf" opacity=".22"/></pattern>
+ <g id="large"><path d="M-19 0v-38l8 -6h80v38l-8 6z" fill="#7c3d2c" stroke="#44352b" stroke-width="2"/><path d="M-19 -38h80l8 -6h-80z" fill="#b46c49"/><path d="M0 -39v39m40 -39v39" stroke="#313d3f" stroke-width="8"/><path d="M-15 -19h12m10 0h27m11 0h14" stroke="#ab6846"/></g>
+ <g id="small"><path d="M0 0v-29l6 -5h34v29l-6 5z" fill="#c79b6b" stroke="#564735" stroke-width="2"/><path d="M0 -29h34l6 -5H6z" fill="#dfbc90"/><path d="M17 -30v30" stroke="#475152" stroke-width="6"/></g>
+ <g id="draft"><path d="M0 0h18m-18 -8h10m-10 16h10" stroke="#efebe2" stroke-width="3"/><path d="M0 -16h18" stroke="#dd745d" stroke-width="4"/></g>
+</defs>
+<rect width="960" height="440" fill="url(#fog)"/>
+<path d="M0 186l92 -43 63 18 108 -61 70 34 79 -26 104 52 109 -38 124 47 91 -45 120 44v40H0z" fill="#657d85" opacity=".43"/>
+<path d="M79 187l8 -70h22l6 70m-37 -71l20 -18 19 18z" fill="#5c7076" opacity=".54"/>
+<rect y="199" width="960" height="241" fill="url(#water)"/><rect y="201" width="960" height="239" fill="url(#ripple)"/>
+<g id="voyage"><g id="boat">
+ <path d="M118 273l69 14h447l46 -13 -25 64 -84 18H240l-76 -23z" fill="#36505b" stroke="#1e343e" stroke-width="4"/>
+ <path d="M121 274l65 8h450l44 -10 -4 13 -43 12H187l-58 -13z" fill="#a38061"/>
+ <path d="M175 320q196 33 464 4" fill="none" stroke="#233843" stroke-width="3" stroke-dasharray="3 11"/>
+ <use href="#draft" x="187" y="326"/><use href="#draft" x="615" y="326"/>
+ <path d="M384 281l7 -52h36l8 52z" fill="#283e45"/><path d="M389 229l2 -35h13v35" fill="#795f52"/>
+ <path d="M421 230v-58h12m-7 1v11" fill="none" stroke="#4d4c42" stroke-width="4"/>
+ <path id="signal" d="M420 183h13l-2 15h-9z" fill="#dcaf70"/>
+ <path d="M419 300v31l-4 8 5 4 5 -4 -6 -8" stroke="#cba779" fill="#b08452"/>
+ <g id="cargo"></g><g id="aboard"></g>
+</g><g id="wake" visibility="hidden" fill="#efebe2"><path d="M684 328q42 5 68 0 -34 12 -74 6z"/><g opacity=".8"><circle cx="395" cy="180" r="9"/><circle cx="412" cy="164" r="14"/><circle cx="438" cy="148" r="19"/></g></g></g>
+<path d="M697 283l48 -16h215v85l-155 21 -106 -40z" fill="#586772"/><path d="M692 282l53 -17h215v22l-156 26z" fill="#a18e77"/>
+<path d="M646 288l77 -19 27 7 -80 22z" fill="#ad8f65" stroke="#655745"/>
+<g id="dock-cargo"></g><g id="ashore"><g id="crew">
+ <path d="M-9 271l2 -42 11 -5 12 44 -12 8z" fill="#b76b53"/><circle cy="222" r="6" fill="#cca485"/><path d="M-8 222l4 -10h10l4 10z" fill="#563f3b"/><g id="held"></g>
+</g></g>
+<path d="M14 326h691" stroke="#b4c9c8" opacity=".44" stroke-dasharray="25 8 6 7"/>
+<g id="splash" visibility="hidden" fill="#e0e6db"><path d="M161 342l-19 -22 18 11 -3 -18 14 27zm486 1l17 -26 -2 15 16 -5 -21 18z"/></g>
+</svg>
+<p id="location"></p><output aria-live="polite"></output><nav aria-label="操作"></nav>
+<a href="harbour.html" id="replay" hidden>返回引航燈</a></main>
+<script src="controls.js"></script><script src="ballast.js"></script></html>

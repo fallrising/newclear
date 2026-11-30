@@ -47,6 +47,7 @@
     launch.setAttribute('transform', `translate(${won ? 761 : aboard ? 480 : 190} ${surface(level)})`);
     arrival.setAttribute('visibility', won ? 'visible' : 'hidden');
     onward.hidden = !won;
+    document.querySelector('#next-chapter').hidden = !won;
 
     left.disabled = won || station === 0;
     right.disabled = won || station === 2;

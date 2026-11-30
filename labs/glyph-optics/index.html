@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Glyph optics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #162831;
+      color: #ecdfbf;
+      font: 16px system-ui;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    aside {
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      padding: 0.85rem;
+      background: #14262ce8;
+      border: 1px solid #688081;
+      border-radius: 6px;
+    }
+    fieldset {
+      margin: 0.5rem 0 0;
+      border: 0;
+      padding: 0;
+    }
+    legend {
+      float: left;
+      margin-right: 0.6rem;
+    }
+    h1 {
+      font-size: 1.05rem;
+      margin: 0 0 0.5rem;
+    }
+    label,
+    button {
+      margin-right: 0.55rem;
+    }
+    button,
+    select {
+      font: inherit;
+    }
+    #error {
+      position: absolute;
+      top: 35%;
+    }</style
+  ><canvas></canvas>
+  <aside>
+    <h1>Glyph optics</h1>
+    <select aria-label="Rendering path">
+      <option value="local">Object space</option>
+      <option value="screen">Screen space</option>
+    </select>
+    <label><input type="checkbox" checked />Scar</label><button>Play</button
+    ><label>Orbit <input type="range" min="0" max="360" value="0" /></label>
+    <fieldset>
+      <legend>Local glyphs</legend>
+      <label><input type="checkbox" data-kind="wood" checked />Wood</label
+      ><label><input type="checkbox" data-kind="water" checked />Water</label
+      ><label><input type="checkbox" data-kind="ember" checked />Ember</label>
+    </fieldset>
+    <label
+      >Focus
+      <select id="focus">
+        <option value="scene">Scene</option>
+        <option>wood</option>
+        <option>water</option>
+        <option>ember</option>
+      </select></label
+    ><label
+      >Zoom <input id="zoom" type="range" min="1" max="8" step=".25" value="1"
+    /></label>
+  </aside>
+  <p id="error" role="alert"></p>
+  <script type="module" src="./demo.js"></script>
+</html>

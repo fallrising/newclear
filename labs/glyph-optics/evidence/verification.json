@@ -1,0 +1,606 @@
+{
+  "result": [
+    {
+      "angle": 0,
+      "time": 0,
+      "marks": [
+        {
+          "name": "bridge",
+          "id": 120,
+          "removed": false,
+          "count": 42,
+          "coverage": 0.921363639928619,
+          "changed": 0,
+          "visibleAfterCut": 42,
+          "error": 0.2587225955798759
+        },
+        {
+          "name": "bridge",
+          "id": 138,
+          "removed": false,
+          "count": 42,
+          "coverage": 0.921363639928614,
+          "changed": 0,
+          "visibleAfterCut": 42,
+          "error": 0.3052755265443391
+        },
+        {
+          "name": "bridge",
+          "id": 121,
+          "removed": true,
+          "count": 48,
+          "coverage": 1.052987017061279,
+          "changed": 48,
+          "visibleAfterCut": 0,
+          "error": 0.2569916219993382
+        },
+        {
+          "name": "bridge",
+          "id": 137,
+          "removed": true,
+          "count": 48,
+          "coverage": 1.0529870170612754,
+          "changed": 48,
+          "visibleAfterCut": 0,
+          "error": 0.30085719768970587
+        },
+        {
+          "name": "actor",
+          "id": 120,
+          "removed": false,
+          "count": 18,
+          "coverage": 0.8882711358256066,
+          "changed": 0,
+          "visibleAfterCut": 18,
+          "error": 0.2987298533642271
+        },
+        {
+          "name": "actor",
+          "id": 138,
+          "removed": false,
+          "count": 24,
+          "coverage": 1.1843616622332889,
+          "changed": 0,
+          "visibleAfterCut": 24,
+          "error": 0.09355553565066385
+        },
+        {
+          "name": "actor",
+          "id": 121,
+          "removed": true,
+          "count": 18,
+          "coverage": 0.8882712466749585,
+          "changed": 18,
+          "visibleAfterCut": 0,
+          "error": 0.15028693547578822
+        },
+        {
+          "name": "actor",
+          "id": 137,
+          "removed": true,
+          "count": 24,
+          "coverage": 1.1843616103639936,
+          "changed": 24,
+          "visibleAfterCut": 0,
+          "error": 0.13518357881371446
+        },
+        {
+          "name": "tree",
+          "id": 99,
+          "removed": true,
+          "count": 801,
+          "coverage": 0.9767498452470973,
+          "changed": 801,
+          "visibleAfterCut": 0,
+          "error": 0.10221096738328145
+        },
+        {
+          "name": "tree",
+          "id": 100,
+          "removed": false,
+          "count": 463,
+          "coverage": 1.0432234097817532,
+          "changed": 0,
+          "visibleAfterCut": 463,
+          "error": 0.1105072468724977
+        }
+      ],
+      "visibleInk": {
+        "hat": 223,
+        "ember": 96
+      }
+    },
+    {
+      "angle": 45,
+      "time": 0,
+      "marks": [
+        {
+          "name": "bridge",
+          "id": 120,
+          "removed": false,
+          "count": 45,
+          "coverage": 0.987175328494945,
+          "changed": 0,
+          "visibleAfterCut": 45,
+          "error": 0.1318012759303185
+        },
+        {
+          "name": "bridge",
+          "id": 138,
+          "removed": false,
+          "count": 45,
+          "coverage": 0.9871753284949468,
+          "changed": 0,
+          "visibleAfterCut": 45,
+          "error": 0.050261034087724796
+        },
+        {
+          "name": "bridge",
+          "id": 121,
+          "removed": true,
+          "count": 45,
+          "coverage": 0.987175328494945,
+          "changed": 45,
+          "visibleAfterCut": 0,
+          "error": 0.04584531721326272
+        },
+        {
+          "name": "bridge",
+          "id": 137,
+          "removed": true,
+          "count": 46,
+          "coverage": 1.0091125580170583,
+          "changed": 46,
+          "visibleAfterCut": 0,
+          "error": 0.10284491186119585
+        },
+        {
+          "name": "actor",
+          "id": 120,
+          "removed": false,
+          "count": 20,
+          "coverage": 0.9869679286951207,
+          "changed": 0,
+          "visibleAfterCut": 20,
+          "error": 0.06776412539519404
+        },
+        {
+          "name": "actor",
+          "id": 138,
+          "removed": false,
+          "count": 20,
+          "coverage": 0.9869680518610708,
+          "changed": 0,
+          "visibleAfterCut": 20,
+          "error": 0.08225931817951306
+        },
+        {
+          "name": "actor",
+          "id": 121,
+          "removed": true,
+          "count": 20,
+          "coverage": 0.9869680518610664,
+          "changed": 19,
+          "visibleAfterCut": 0,
+          "error": 0.17022814726930732
+        },
+        {
+          "name": "actor",
+          "id": 137,
+          "removed": true,
+          "count": 21,
+          "coverage": 1.0363164090684955,
+          "changed": 20,
+          "visibleAfterCut": 0,
+          "error": 0.06260737351402772
+        },
+        {
+          "name": "tree",
+          "id": 99,
+          "removed": true,
+          "count": 1147,
+          "coverage": 0.989006943785083,
+          "changed": 1147,
+          "visibleAfterCut": 0,
+          "error": 0.1698217488434292
+        },
+        {
+          "name": "tree",
+          "id": 100,
+          "removed": false,
+          "count": 1079,
+          "coverage": 1.0070292069185198,
+          "changed": 0,
+          "visibleAfterCut": 1079,
+          "error": 0.09219157682326588
+        }
+      ],
+      "visibleInk": {
+        "hat": 215,
+        "ember": 104
+      }
+    },
+    {
+      "angle": 90,
+      "time": 0,
+      "marks": [
+        {
+          "name": "bridge",
+          "id": 120,
+          "removed": false,
+          "count": 50,
+          "coverage": 1.0968614761055016,
+          "changed": 0,
+          "visibleAfterCut": 50,
+          "error": 0.2094613443895909
+        },
+        {
+          "name": "bridge",
+          "id": 138,
+          "removed": false,
+          "count": 50,
+          "coverage": 1.096861476105496,
+          "changed": 0,
+          "visibleAfterCut": 50,
+          "error": 0.33736645455787134
+        },
+        {
+          "name": "bridge",
+          "id": 121,
+          "removed": true,
+          "count": 40,
+          "coverage": 0.8774891808843966,
+          "changed": 40,
+          "visibleAfterCut": 0,
+          "error": 0.2123630176245933
+        },
+        {
+          "name": "bridge",
+          "id": 137,
+          "removed": true,
+          "count": 40,
+          "coverage": 0.8774891808843966,
+          "changed": 40,
+          "visibleAfterCut": 0,
+          "error": 0.33547735951828483
+        },
+        {
+          "name": "actor",
+          "id": 120,
+          "removed": false,
+          "count": 18,
+          "coverage": 0.8882711358256131,
+          "changed": 0,
+          "visibleAfterCut": 18,
+          "error": 0.4090227568927649
+        },
+        {
+          "name": "actor",
+          "id": 138,
+          "removed": false,
+          "count": 18,
+          "coverage": 0.8882712466749636,
+          "changed": 0,
+          "visibleAfterCut": 18,
+          "error": 0.2531482213371187
+        },
+        {
+          "name": "actor",
+          "id": 121,
+          "removed": true,
+          "count": 24,
+          "coverage": 1.1843616622332787,
+          "changed": 24,
+          "visibleAfterCut": 0,
+          "error": 0.3943944009093127
+        },
+        {
+          "name": "actor",
+          "id": 137,
+          "removed": true,
+          "count": 24,
+          "coverage": 1.1843616103639865,
+          "changed": 24,
+          "visibleAfterCut": 0,
+          "error": 0.2731496090021745
+        },
+        {
+          "name": "tree",
+          "id": 99,
+          "removed": true,
+          "count": 832,
+          "coverage": 1.0145520499076677,
+          "changed": 832,
+          "visibleAfterCut": 0,
+          "error": 0.2240836156251425
+        },
+        {
+          "name": "tree",
+          "id": 100,
+          "removed": false,
+          "count": 1051,
+          "coverage": 0.9808968215938461,
+          "changed": 0,
+          "visibleAfterCut": 1051,
+          "error": 0.08282959691552334
+        }
+      ],
+      "visibleInk": {
+        "hat": 215,
+        "ember": 127
+      }
+    },
+    {
+      "angle": 0,
+      "time": 0,
+      "marks": [
+        {
+          "name": "bridge",
+          "id": 120,
+          "removed": false,
+          "count": 42,
+          "coverage": 0.921363639928619,
+          "changed": 0,
+          "visibleAfterCut": 42,
+          "error": 0.2587225955798759
+        },
+        {
+          "name": "bridge",
+          "id": 138,
+          "removed": false,
+          "count": 42,
+          "coverage": 0.921363639928614,
+          "changed": 0,
+          "visibleAfterCut": 42,
+          "error": 0.3052755265443391
+        },
+        {
+          "name": "bridge",
+          "id": 121,
+          "removed": true,
+          "count": 48,
+          "coverage": 1.052987017061279,
+          "changed": 48,
+          "visibleAfterCut": 0,
+          "error": 0.2569916219993382
+        },
+        {
+          "name": "bridge",
+          "id": 137,
+          "removed": true,
+          "count": 48,
+          "coverage": 1.0529870170612754,
+          "changed": 48,
+          "visibleAfterCut": 0,
+          "error": 0.30085719768970587
+        },
+        {
+          "name": "actor",
+          "id": 120,
+          "removed": false,
+          "count": 18,
+          "coverage": 0.8882711358256066,
+          "changed": 0,
+          "visibleAfterCut": 18,
+          "error": 0.2987298533642271
+        },
+        {
+          "name": "actor",
+          "id": 138,
+          "removed": false,
+          "count": 24,
+          "coverage": 1.1843616622332889,
+          "changed": 0,
+          "visibleAfterCut": 24,
+          "error": 0.09355553565066385
+        },
+        {
+          "name": "actor",
+          "id": 121,
+          "removed": true,
+          "count": 18,
+          "coverage": 0.8882712466749585,
+          "changed": 18,
+          "visibleAfterCut": 0,
+          "error": 0.15028693547578822
+        },
+        {
+          "name": "actor",
+          "id": 137,
+          "removed": true,
+          "count": 24,
+          "coverage": 1.1843616103639936,
+          "changed": 24,
+          "visibleAfterCut": 0,
+          "error": 0.13518357881371446
+        },
+        {
+          "name": "tree",
+          "id": 99,
+          "removed": true,
+          "count": 801,
+          "coverage": 0.9767498452470973,
+          "changed": 801,
+          "visibleAfterCut": 0,
+          "error": 0.10221096738328145
+        },
+        {
+          "name": "tree",
+          "id": 100,
+          "removed": false,
+          "count": 463,
+          "coverage": 1.0432234097817532,
+          "changed": 0,
+          "visibleAfterCut": 463,
+          "error": 0.1105072468724977
+        }
+      ],
+      "visibleInk": {
+        "hat": 223,
+        "ember": 96
+      }
+    },
+    {
+      "angle": 0,
+      "time": 1.4,
+      "marks": [
+        {
+          "name": "bridge",
+          "id": 120,
+          "removed": false,
+          "count": 42,
+          "coverage": 0.921363639928619,
+          "changed": 0,
+          "visibleAfterCut": 42,
+          "error": 0.2587225955798759
+        },
+        {
+          "name": "bridge",
+          "id": 138,
+          "removed": false,
+          "count": 42,
+          "coverage": 0.921363639928614,
+          "changed": 0,
+          "visibleAfterCut": 42,
+          "error": 0.3052755265443391
+        },
+        {
+          "name": "bridge",
+          "id": 121,
+          "removed": true,
+          "count": 48,
+          "coverage": 1.052987017061279,
+          "changed": 48,
+          "visibleAfterCut": 0,
+          "error": 0.2569916219993382
+        },
+        {
+          "name": "bridge",
+          "id": 137,
+          "removed": true,
+          "count": 48,
+          "coverage": 1.0529870170612754,
+          "changed": 48,
+          "visibleAfterCut": 0,
+          "error": 0.30085719768970587
+        },
+        {
+          "name": "actor",
+          "id": 120,
+          "removed": false,
+          "count": 18,
+          "coverage": 0.8882711358256066,
+          "changed": 0,
+          "visibleAfterCut": 18,
+          "error": 0.24264389375900886
+        },
+        {
+          "name": "actor",
+          "id": 138,
+          "removed": false,
+          "count": 24,
+          "coverage": 1.1843616622332815,
+          "changed": 0,
+          "visibleAfterCut": 24,
+          "error": 0.13855571258355062
+        },
+        {
+          "name": "actor",
+          "id": 121,
+          "removed": true,
+          "count": 18,
+          "coverage": 0.888271246674953,
+          "changed": 17,
+          "visibleAfterCut": 0,
+          "error": 0.1123697849437618
+        },
+        {
+          "name": "actor",
+          "id": 137,
+          "removed": true,
+          "count": 24,
+          "coverage": 1.1843616103639971,
+          "changed": 24,
+          "visibleAfterCut": 0,
+          "error": 0.09118884566923352
+        },
+        {
+          "name": "tree",
+          "id": 99,
+          "removed": true,
+          "count": 801,
+          "coverage": 0.9767498452470973,
+          "changed": 801,
+          "visibleAfterCut": 0,
+          "error": 0.10221096738328145
+        },
+        {
+          "name": "tree",
+          "id": 100,
+          "removed": false,
+          "count": 463,
+          "coverage": 1.0432234097817532,
+          "changed": 0,
+          "visibleAfterCut": 463,
+          "error": 0.1105072468724977
+        }
+      ],
+      "visibleInk": {
+        "hat": 218,
+        "ember": 97
+      }
+    }
+  ],
+  "cycles": {
+    "base": {
+      "geometries": 40,
+      "textures": 43,
+      "programs": 6
+    },
+    "rounds": [
+      {
+        "allocated": {
+          "geometries": 41,
+          "textures": 47,
+          "programs": 7
+        },
+        "after": {
+          "geometries": 41,
+          "textures": 43,
+          "programs": 6
+        }
+      },
+      {
+        "allocated": {
+          "geometries": 41,
+          "textures": 47,
+          "programs": 7
+        },
+        "after": {
+          "geometries": 41,
+          "textures": 43,
+          "programs": 6
+        }
+      }
+    ],
+    "final": {
+      "geometries": 40,
+      "textures": 43,
+      "programs": 6
+    }
+  },
+  "toggles": {
+    "wood": {
+      "inside": 6696,
+      "outside": 0
+    },
+    "water": {
+      "inside": 40215,
+      "outside": 0
+    },
+    "ember": {
+      "inside": 177,
+      "outside": 0
+    }
+  }
+}

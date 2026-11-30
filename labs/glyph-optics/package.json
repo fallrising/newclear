@@ -1,0 +1,18 @@
+{
+  "name": "glyph-optics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node verify.mjs",
+    "bench": "node verify.mjs --bench"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.19.0",
+    "vite": "6.4.6"
+  }
+}

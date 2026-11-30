@@ -9,3 +9,9 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 在剖面的三段水道間操作入口閘、水輪和出口閘。進船時先對齊港口水面，關好入口後再升水，直到閘室與內河齊平。兩扇閘不能同時打開。Opus 推演出十步解，並指出船進閘後若再開入口，提示會把它寫成第二次進船；現在會告知船仍在閘室。
 
 [開啟〈潮閘〉](../lock.html) · [桌面開場](../evidence/passage/lock-desktop-start.png) · [窄螢幕通關](../evidence/passage/lock-mobile-win.png)
+
+## 第六關　霧鐘
+
+三座鐘分別刻著圓、方和三角，對岸的求援船將一段鐘訊亮成一列記號。玩家依序敲鐘，再走到右端轉報臺送出，三段皆正確時守鐘人派船接應。圖形和文字一直留在現場，靜音也能玩。採納 Opus 的短序列檢查：只要已敲的一記有錯，就直接指出位置；長按擦去鍵也只抹掉一記。
+
+[開啟〈霧鐘〉](../bells.html) · [桌面開場](../evidence/passage/bells-desktop-start.png) · [窄螢幕通關](../evidence/passage/bells-mobile-win.png)

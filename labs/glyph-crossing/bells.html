@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霧鐘 · 霧渡口</title>
+<link rel="stylesheet" href="voyage.css">
+<link rel="stylesheet" href="passage.css">
+<style>
+  .bells #readout{display:flex;flex-wrap:wrap;gap:.12em 1em}
+  .bells output{min-height:calc(2lh + 1.2em)}
+  .bells nav button:disabled{opacity:.55;cursor:default}
+  #bell-keeper{transition:transform .28s ease}
+  .bell-choice{transition:transform .24s ease}
+  @media(prefers-reduced-motion:reduce){
+    #bell-keeper,.bell-choice{transition:none}
+  }
+</style>
+<body class="bells passage"><main>
+<header><small>霧渡口 ／ 第六關</small><h1>霧鐘</h1></header>
+<p>潮閘後方，霧裡有船打出求援燈。左右走到相同記號的鐘，照順序敲，再到右端轉報。按 ↓ 可以擦掉最後一記。</p>
+<svg class="stage" id="scene" viewBox="0 0 960 480" role="img" aria-label="霧裡的求援船，岸邊的圓鐘、方鐘、三角鐘與轉報臺" xmlns="http://www.w3.org/2000/svg">
+  <image href="art/bells.svg" width="960" height="480"/>
+  <defs>
+    <linearGradient id="bell-oak" x2=".28" y2="1">
+      <stop stop-color="#857760"/><stop offset=".18" stop-color="#594D42"/><stop offset="1" stop-color="#2B2C31"/>
+    </linearGradient>
+    <linearGradient id="bell-metal" x2="1" y2=".21">
+      <stop stop-color="#6A5143"/><stop offset=".31" stop-color="#C59E67"/><stop offset=".61" stop-color="#A27A56"/><stop offset="1" stop-color="#5D4840"/>
+    </linearGradient>
+    <linearGradient id="bell-edge" x2=".05" y2="1">
+      <stop stop-color="#E9C587"/><stop offset=".37" stop-color="#A9764C"/><stop offset="1" stop-color="#634C3D"/>
+    </linearGradient>
+    <radialGradient id="bell-halo">
+      <stop stop-color="#F9D798" stop-opacity=".77"/><stop offset="1" stop-color="#F9B868" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bell-grain" width="173" height="26" patternUnits="userSpaceOnUse">
+      <path d="M0 1h173m-173 18 42-1 35 1 43-1 53 1" stroke="#212731" stroke-opacity=".58" stroke-width="2" fill="none"/>
+      <path d="M0 4h173m-151 6 36-1 29 1 21-1m22 13 13 1h23m-149-2 17 2 38-1" stroke="#E4C69B" stroke-opacity=".24" fill="none"/>
+      <path d="M38 0v5m94 16v5m-51-8 12-1 9 2" stroke="#211E24" stroke-opacity=".63" fill="none" stroke-width="2"/>
+    </pattern>
+    <g id="bell-hinge">
+      <path d="M-25 3h51v15H-25Z" fill="#343437" stroke="#181D24" stroke-width="2"/>
+      <path d="M-25 3h51M-19 8h4m31 0h4" stroke="#D3AC74" stroke-width="2"/>
+      <path d="M-9 17H9v22H-9z" fill="#AD9069" stroke="#362F32" stroke-width="3"/>
+      <path d="M-4 19v15m7-13v13" stroke="#E3BC83" stroke-width="2"/>
+    </g>
+    <g id="bell-nameplate">
+      <path d="M-69 0H69l7 7v25l-7 6H-69l-7-6V7Z" fill="#19242F" stroke="#B2A387" stroke-width="2"/>
+      <path d="M-66 5H66m-132 28H66" stroke="#B2A387" stroke-opacity=".42" stroke-width="2"/>
+      <path d="M-70 15v7m140-7v7" stroke="#ECBC7D" stroke-width="3"/>
+    </g>
+    <circle id="bell-glyph-round" r="13"/>
+    <path id="bell-glyph-square" d="M-12-12H12V12H-12Z"/>
+    <path id="bell-glyph-triangle" d="m0-14 14 26h-28Z"/>
+    <path id="bell-glyph-empty" d="M-9 0H9"/>
+    <g id="bell-peg">
+      <path d="m-11 0 4-9H7l4 9-4 9H-7Z" fill="#1C2027" stroke="#A69378" stroke-width="2"/>
+      <circle r="4" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <g id="bell-rescue" visibility="hidden">
+    <path d="M298 150 667 209 675 240 298 156Z" fill="#F7D999" opacity=".27"/>
+    <ellipse cx="298" cy="153" rx="57" ry="50" fill="url(#bell-halo)"/>
+    <ellipse cx="710" cy="222" rx="53" ry="39" fill="url(#bell-halo)" opacity=".72"/>
+    <path d="m652 223 42-7 66 8-29 12-56-1Zm40-7 7-14 21-1 14 17Z" fill="#27353D" stroke="#E7C496" stroke-width="2"/>
+    <path d="M696 215l5-8h14l4 10Zm9-14v-15h11v4l-6 2v8Z" fill="#FFF2BC"/>
+    <path d="m733 237 54-3-18 6 31 1m-83 3 39-2m-26 8 33-4" fill="none" stroke="#C9E1DE" stroke-width="2"/>
+  </g>
+
+  <g>
+    <path d="M614 151 584 114" stroke="#EAD6A2" stroke-dasharray="4 5" stroke-width="2" opacity=".82"/>
+    <path d="m448 47 13-11h373l16 9 4 65-10 10H464l-16-9Z" fill="#1C2A37" fill-opacity=".92" stroke="#B3A58A" stroke-width="2"/>
+    <path d="M462 43h367m-364 70h376" fill="none" stroke="#CBD6C6" stroke-opacity=".28" stroke-width="2"/>
+    <path d="M466 77h5m366 0h6M564 51v55" stroke="#DDB781" stroke-opacity=".69" stroke-width="2"/>
+    <text x="517" y="91" fill="#F7E5BC" font-family="system-ui,sans-serif" font-size="26" font-weight="680" text-anchor="middle">求援燈</text>
+    <g id="bell-call" stroke="#FFE4A5" stroke-width="4" stroke-linejoin="round" fill="none">
+      <use href="#bell-glyph-empty" transform="translate(602 78)"/>
+      <use href="#bell-glyph-empty" transform="translate(668 78)"/>
+      <use href="#bell-glyph-empty" transform="translate(734 78)"/>
+      <use href="#bell-glyph-empty" transform="translate(800 78)"/>
+    </g>
+  </g>
+
+  <path d="M43 419 82 390h794l54 27 30 63H0Z" fill="#222830" stroke="#354658" stroke-width="4"/>
+  <path d="M0 450 78 407h797l85 40v33H0Z" fill="url(#bell-oak)" stroke="#B5A184" stroke-opacity=".72" stroke-width="2"/>
+  <path d="M0 450 78 407h797l85 40v33H0Z" fill="url(#bell-grain)" opacity=".8"/>
+  <path d="m107 411-24 34m156-35-16 37m159-37-4 37m168-37 5 35m143-35 15 38m125-37 24 33" stroke="#282730" stroke-width="3"/>
+  <path d="M40 423h858" stroke="#8E8270" stroke-opacity=".52" stroke-width="2"/>
+
+  <path d="M52 241h567l17 11-2 24H55l-11-9Z" fill="url(#bell-oak)" stroke="#251F27" stroke-width="4"/>
+  <path d="M52 241h567l17 11-2 24H55l-11-9Z" fill="url(#bell-grain)"/>
+  <path d="M59 247h561m-563 21h567" stroke="#D4B287" stroke-opacity=".58" stroke-width="2"/>
+  <path d="M61 275h20v140H57Zm546 0h19l4 140h-20Z" fill="url(#bell-oak)" stroke="#292734" stroke-width="3"/>
+  <path d="m82 280 60 0-60 54v-13l41-35H82Zm467 0h58v41l-13-8-29-28h-20Z" fill="#74665A" stroke="#352B30" stroke-width="3"/>
+  <path d="M65 302v104m552-96v94m-530-81 37-36m440 1 28 25" stroke="#C9A882" stroke-opacity=".43" stroke-width="2"/>
+
+  <g transform="translate(153 259)">
+    <use href="#bell-hinge"/>
+    <g class="bell-choice" data-bell="round">
+      <path d="M-45 99c11-13 12-21 14-35 3-24 14-37 31-37s29 13 32 37c2 14 4 22 14 35Z" fill="url(#bell-metal)" stroke="#352D30" stroke-width="4"/>
+      <path d="M-28 68q3-24 16-31m27 0q13 8 17 30" stroke="#F0BE7F" stroke-opacity=".7" stroke-width="3" fill="none"/>
+      <path d="M-40 93q40-13 81 0M-37 87q36-12 75 0" fill="none" stroke="#7D5B48" stroke-width="3"/>
+      <path d="M-48 99q47-10 96 0v10q-47 10-96 0Z" fill="url(#bell-edge)" stroke="#59403A" stroke-width="3"/>
+      <path d="M-6 108H6v10l-6 5-6-5Z" fill="#CD9E67" stroke="#3B2E32" stroke-width="2"/>
+      <use href="#bell-glyph-round" y="66" fill="#5E443B" stroke="#F9D39A" stroke-width="3"/>
+    </g>
+  </g>
+  <g transform="translate(331 259)">
+    <use href="#bell-hinge"/>
+    <g class="bell-choice" data-bell="square">
+      <path d="M-31 31h62l12 69h-86Z" fill="url(#bell-metal)" stroke="#382E34" stroke-width="4"/>
+      <path d="M-27 34h54l2 9h-57Zm-5 51h66l1 7h-68Z" fill="#D9B17A" opacity=".7"/>
+      <path d="M-24 47-31 94m56-47 7 47" stroke="#EBC08B" stroke-opacity=".64" stroke-width="2"/>
+      <path d="M-46 98h92l3 13h-98Z" fill="url(#bell-edge)" stroke="#59403A" stroke-width="3"/>
+      <path d="M-6 108H6v10l-6 5-6-5Z" fill="#CD9E67" stroke="#3B2E32" stroke-width="2"/>
+      <use href="#bell-glyph-square" y="67" fill="#5E443B" stroke="#F9D39A" stroke-width="3"/>
+    </g>
+  </g>
+  <g transform="translate(509 259)">
+    <use href="#bell-hinge"/>
+    <g class="bell-choice" data-bell="triangle">
+      <path d="M0 27 47 99H-47Z" fill="url(#bell-metal)" stroke="#382E34" stroke-width="4"/>
+      <path d="M-5 37-40 92m45-55 35 55" stroke="#F2C98C" stroke-opacity=".69" stroke-width="2"/>
+      <path d="M-47 99H47l4 12H-51Z" fill="url(#bell-edge)" stroke="#59403A" stroke-width="3"/>
+      <path d="M-6 108H6v10l-6 5-6-5Z" fill="#CD9E67" stroke="#3B2E32" stroke-width="2"/>
+      <use href="#bell-glyph-triangle" y="72" fill="#684938" stroke="#FFDAA6" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g>
+    <path d="M641 407 650 315l18-25h182l17 25 8 92Z" fill="#53473C" stroke="#232730" stroke-width="4"/>
+    <path d="M650 315l18-25h182l17 25Z" fill="#8A6C53"/>
+    <path d="M650 316h217v91H642Z" fill="url(#bell-oak)"/>
+    <path d="M641 407 650 315l18-25h182l17 25 8 92Z" fill="url(#bell-grain)"/>
+    <path d="M661 334h194l5 56H653Z" fill="#2A3038" stroke="#C4A57A" stroke-width="2"/>
+    <path d="m666 341 183 1m-189 42 195-1" stroke="#E3C293" stroke-opacity=".26" stroke-width="2"/>
+    <g id="bell-sent"><use href="#bell-peg" x="721" y="308"/><use href="#bell-peg" x="759" y="308"/><use href="#bell-peg" x="797" y="308"/></g>
+    <g id="bell-log" stroke="#FFE4A5" stroke-width="4" stroke-linejoin="round" fill="none">
+      <use href="#bell-glyph-empty" transform="translate(690 362)"/>
+      <use href="#bell-glyph-empty" transform="translate(735 362)"/>
+      <use href="#bell-glyph-empty" transform="translate(780 362)"/>
+      <use href="#bell-glyph-empty" transform="translate(825 362)"/>
+    </g>
+  </g>
+
+  <g fill="#F3E4C5" font-family="system-ui,sans-serif" font-size="28" font-weight="650" text-anchor="middle">
+    <g transform="translate(153 439)"><use href="#bell-nameplate"/><text y="28">圓鐘</text></g>
+    <g transform="translate(331 439)"><use href="#bell-nameplate"/><text y="28">方鐘</text></g>
+    <g transform="translate(509 439)"><use href="#bell-nameplate"/><text y="28">三角鐘</text></g>
+    <g transform="translate(758 439)"><use href="#bell-nameplate"/><text y="28">轉報臺</text></g>
+  </g>
+  <g id="bell-keeper" transform="translate(153 0)">
+    <ellipse cy="426" rx="35" ry="8" fill="#181E27" opacity=".67"/>
+    <path d="m-38 422 38-11 38 11-38 12Z" fill="none" stroke="#FFD693" stroke-width="3"/>
+    <path d="M-12 415-8 392l-3-10 9-8 11 7 10 34-18 4Z" fill="#4B6568" stroke="#202832" stroke-width="3"/>
+    <path d="m-9 394 9-14 9 3 6 29-10 3Z" fill="#72867D"/>
+    <path d="m-6 386-7-7 5-12 11-3 10 8-1 10-10 5Z" fill="#2D404B"/>
+    <path d="m0 369 5-1 6 7-5 8-4 1 1-9Z" fill="#C5AE91"/>
+    <path d="M12 392h11v13H12Z" fill="#F8D586" stroke="#715339" stroke-width="2"/>
+    <path d="M14 392q3-10 7 0" fill="none" stroke="#B59363" stroke-width="2"/>
+  </g>
+</svg>
+<p id="readout"><span id="bell-phase"></span> <span id="bell-target"></span> <span id="bell-notes"></span></p>
+<output aria-live="polite" aria-atomic="true"></output>
+<nav aria-label="霧鐘操作"></nav>
+<a id="onward" href="lock.html" hidden>返回第五關〈潮閘〉</a>
+</main>
+<script src="controls.js"></script>
+<script src="bells.js"></script>
+</body></html>

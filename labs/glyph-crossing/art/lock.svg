@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-label="Tidal lock at a cold morning">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#132336"/>
+      <stop offset="32%" stop-color="#2c4863"/>
+      <stop offset="64%" stop-color="#628098"/>
+      <stop offset="86%" stop-color="#b4c0c6"/>
+      <stop offset="100%" stop-color="#e3d3bc"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#faeed6" stop-opacity="0.88"/>
+      <stop offset="42%" stop-color="#e4c9a6" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#6d899e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="headlandGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c5267"/>
+      <stop offset="100%" stop-color="#1f2e3d"/>
+    </linearGradient>
+    <linearGradient id="mistBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e6e0d4" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#e9dfd0" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#7c96a8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="basinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#536f83"/>
+      <stop offset="16%" stop-color="#324b5e"/>
+      <stop offset="40%" stop-color="#1e3141"/>
+      <stop offset="72%" stop-color="#152431"/>
+      <stop offset="100%" stop-color="#0f1a24"/>
+    </linearGradient>
+    <linearGradient id="waterSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eadbc5" stop-opacity="0.54"/>
+      <stop offset="48%" stop-color="#90aab9" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1e3141" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="channelShadow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#091118" stop-opacity="0.62"/>
+      <stop offset="18%" stop-color="#091118" stop-opacity="0"/>
+      <stop offset="82%" stop-color="#091118" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#091118" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="gatehouseWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#596875"/>
+      <stop offset="55%" stop-color="#394652"/>
+      <stop offset="100%" stop-color="#1e2730"/>
+    </linearGradient>
+    <linearGradient id="roofSlateGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#485b6d"/>
+      <stop offset="55%" stop-color="#253442"/>
+      <stop offset="100%" stop-color="#131c25"/>
+    </linearGradient>
+    <radialGradient id="lanternGrad" cx="50%" cy="55%" r="60%">
+      <stop offset="0%" stop-color="#fff4c4"/>
+      <stop offset="52%" stop-color="#f2b250"/>
+      <stop offset="100%" stop-color="#b85f1e"/>
+    </radialGradient>
+    <linearGradient id="wheelhouseWall" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4c5660"/>
+      <stop offset="55%" stop-color="#2c353f"/>
+      <stop offset="100%" stop-color="#171e26"/>
+    </linearGradient>
+    <linearGradient id="rustRoofGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bf5d34"/>
+      <stop offset="46%" stop-color="#87381d"/>
+      <stop offset="100%" stop-color="#471f14"/>
+    </linearGradient>
+    <linearGradient id="rustWheelGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d46f3d"/>
+      <stop offset="50%" stop-color="#8f3a1c"/>
+      <stop offset="100%" stop-color="#4a1d10"/>
+    </linearGradient>
+    <linearGradient id="ironGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6c7782"/>
+      <stop offset="50%" stop-color="#2b343d"/>
+      <stop offset="100%" stop-color="#12181f"/>
+    </linearGradient>
+    <linearGradient id="stoneCapGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c3d1da"/>
+      <stop offset="48%" stop-color="#7a8b98"/>
+      <stop offset="100%" stop-color="#3c4853"/>
+    </linearGradient>
+    <linearGradient id="stoneLeftGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#222b33"/>
+      <stop offset="42%" stop-color="#434f5b"/>
+      <stop offset="82%" stop-color="#62717e"/>
+      <stop offset="100%" stop-color="#2c3741"/>
+    </linearGradient>
+    <linearGradient id="stoneRightGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2c3741"/>
+      <stop offset="18%" stop-color="#62717e"/>
+      <stop offset="58%" stop-color="#414d58"/>
+      <stop offset="100%" stop-color="#202830"/>
+    </linearGradient>
+    <linearGradient id="culvertGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#080e14"/>
+      <stop offset="55%" stop-color="#15212c"/>
+      <stop offset="100%" stop-color="#0a1219"/>
+    </linearGradient>
+  </defs>
+
+  <g id="sky-and-horizon">
+    <rect x="0" y="0" width="960" height="232" fill="url(#skyGrad)"/>
+    <ellipse cx="476" cy="204" rx="290" ry="96" fill="url(#sunGlow)"/>
+    <path d="M0 44 C78 28 144 58 232 48 C306 40 354 14 446 28 C518 38 564 16 654 24 C746 32 820 12 960 32 L960 88 C886 72 812 94 724 84 C644 75 588 106 492 98 C406 90 340 112 248 96 C158 80 76 106 0 92 Z M168 124 C236 108 308 118 382 134 C448 148 538 120 622 136 C684 148 734 134 786 146 L744 160 C662 152 586 164 504 156 C416 148 332 162 246 150 Z" fill="#233a50" opacity="0.72"/>
+    <path d="M46 92 C122 86 184 98 256 96 C322 94 378 106 448 100 C514 94 586 108 662 94 C724 83 784 92 856 84 L824 96 C748 104 682 100 612 110 C534 120 458 108 382 114 C308 120 226 106 144 106 Z M254 152 C336 146 414 156 492 154 C568 152 634 162 710 154 L676 164 C596 170 518 164 438 166 C362 168 298 162 238 158 Z" fill="#e6d6bf" opacity="0.58"/>
+    <path d="M54 26 L168 20 M244 18 L342 14 M516 16 L628 22 M708 14 L842 18 M194 64 L318 68 M418 58 L544 64 M618 54 L736 58 M312 116 L432 112 M522 118 L636 114" fill="none" stroke="#c8d6df" stroke-width="2" stroke-linecap="round" stroke-dasharray="18 10 34 12" opacity="0.55"/>
+    <path d="M188 218 L216 196 L264 192 L316 182 L364 186 L402 198 L452 204 L518 204 L558 194 L594 190 L610 184 L613 166 L621 166 L624 184 L648 190 L692 184 L744 196 L782 218 Z" fill="url(#headlandGrad)" stroke="#131e29" stroke-width="1.6"/>
+  </g>
+
+  <g id="basin-and-lock-head">
+    <rect x="0" y="216" width="960" height="264" fill="url(#basinGrad)"/>
+    <path d="M352 218 L602 218 L664 298 C568 308 394 308 298 298 Z" fill="url(#waterSheen)"/>
+    <path d="M236 227 L334 227 M378 226 L568 226 M612 228 L722 228 M268 238 L398 238 M442 237 L532 237 M576 239 L694 239 M314 250 L448 250 M486 249 L626 249 M366 262 L496 262 M534 261 L596 261" fill="none" stroke="#dce4e8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="28 14 12 10" opacity="0.62"/>
+    <rect x="158" y="242" width="644" height="238" fill="url(#channelShadow)"/>
+    <path d="M168 198 C286 194 402 202 480 198 C566 194 684 202 792 198 L792 228 L168 228 Z" fill="url(#mistBand)"/>
+    <path d="M188 214 L772 214 L772 222 L188 222 Z M208 222 L472 222 L472 238 L208 234 Z M488 222 L752 222 L752 234 L488 238 Z M214 198 L746 198 L746 202 L214 202 Z M234 198 L234 214 M284 198 L284 214 M334 198 L334 214 M384 198 L384 214 M434 198 L434 214 M480 196 L480 238 M526 198 L526 214 M576 198 L576 214 M626 198 L626 214 M676 198 L676 214 M726 198 L726 214" fill="#17232e" stroke="#0d151d" stroke-width="1.8"/>
+    <path d="M216 197 L744 197 M212 223 L468 223 M492 223 L748 223" fill="none" stroke="#d9e4eb" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 16 20 12" opacity="0.72"/>
+  </g>
+
+  <g id="gatehouse-left">
+    <path d="M26 122 L210 122 L214 228 L20 228 Z" fill="url(#gatehouseWall)" stroke="#0e161e" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M10 126 L114 64 L228 126 L214 132 L114 80 L22 132 Z M52 54 L80 54 L82 96 L50 112 Z" fill="url(#roofSlateGrad)" stroke="#0d151d" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M64 52 C56 38 78 30 94 26 C112 22 126 14 152 18 C134 28 118 32 102 38 C86 44 76 48 72 54 Z" fill="#cfdbe2" opacity="0.48"/>
+    <path d="M114 66 L220 122 M96 78 L194 122 M72 94 L154 122 M54 55 L79 55" fill="none" stroke="#dbe5ec" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="22 8 14 6" opacity="0.78"/>
+    <path d="M126 142 L156 142 L156 176 L126 176 Z M168 142 L196 142 L196 176 L168 176 Z M98 92 L128 92 L128 114 L98 114 Z" fill="url(#lanternGrad)" stroke="#111922" stroke-width="2"/>
+    <path d="M52 228 L52 164 C52 150 90 150 90 164 L90 228 M71 154 L71 228 M141 142 L141 176 M126 159 L156 159 M182 142 L182 176 M168 159 L196 159 M113 92 L113 114 M26 138 L210 138 M26 196 L52 196 M90 196 L212 196 M36 152 L44 152 M36 172 L44 172 M104 152 L118 152 M104 172 L118 172" fill="none" stroke="#0d141c" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M0 224 L232 224 L224 242 L0 242 Z M202 224 L204 206 L218 206 L220 224 M199 206 L223 206" fill="url(#stoneCapGrad)" stroke="#0d151d" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+
+  <g id="wheelhouse-right">
+    <path d="M754 110 L948 110 L952 228 L750 228 Z" fill="url(#wheelhouseWall)" stroke="#0e161e" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M722 114 L848 48 L960 108 L954 118 L848 64 L732 120 Z M840 42 L858 42 L860 54 L838 54 Z" fill="url(#rustRoofGrad)" stroke="#0e141a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M744 106 L846 53 M768 108 L856 61 M794 110 L870 68 M822 110 L884 74 M850 64 L946 112 M872 68 L950 106" fill="none" stroke="#f0cbb2" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="18 7 12 6" opacity="0.72"/>
+    <path d="M768 120 L874 120 L874 222 L768 222 Z M892 138 L928 138 L928 178 L892 178 Z M874 120 L946 120 M874 198 L948 198" fill="#111921" stroke="#0b1117" stroke-width="2.2"/>
+    <path d="M838 116 L852 116 L852 298 L838 298 Z M792 158 L860 158 L860 172 L792 172 Z M830 148 L860 148 L860 182 L830 182 Z" fill="url(#ironGrad)" stroke="#0d141b" stroke-width="2"/>
+    <circle cx="788" cy="165" r="35" fill="none" stroke="url(#rustWheelGrad)" stroke-width="8.5"/>
+    <path d="M788 130 L788 200 M753 165 L823 165 M763 140 L813 190 M813 140 L763 190 M788 156 A9 9 0 1 0 788 174 A9 9 0 1 0 788 156 M754 148 L740 142 M788 126 A39 39 0 1 0 788 204 A39 39 0 1 0 788 126" fill="none" stroke="#180d0a" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M762 141 A35 35 0 0 1 811 139 M756 176 A35 35 0 0 1 756 154 M841 124 L841 218 M848 150 L848 178" fill="none" stroke="#f4d6be" stroke-width="2" stroke-linecap="round" stroke-dasharray="16 8 10 6" opacity="0.82"/>
+    <path d="M728 224 L960 224 L960 242 L736 242 Z M742 224 L744 206 L758 206 L760 224 M739 206 L763 206" fill="url(#stoneCapGrad)" stroke="#0d151d" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+
+  <g id="cutaway-masonry-walls">
+    <path d="M0 240 L188 240 L182 264 L168 268 L166 480 L0 480 Z" fill="url(#stoneLeftGrad)" stroke="#0c131a" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M18 416 L18 336 C18 294 124 294 124 336 L124 416 Z M108 326 L166 326 L166 398 L108 398 Z" fill="url(#culvertGrad)" stroke="#0b1117" stroke-width="2.6"/>
+    <path d="M0 272 L168 272 M0 304 L52 304 M98 304 L166 304 M0 338 L18 338 M124 338 L166 338 M0 374 L18 374 M124 374 L166 374 M0 416 L166 416 M0 448 L166 448 M48 240 L48 272 M112 240 L112 272 M152 240 L152 268 M78 272 L78 300 M136 272 L136 304 M36 416 L36 448 M96 416 L96 448 M142 416 L142 448 M64 448 L64 480 M122 448 L122 480 M24 334 C24 302 118 302 118 334 M12 336 C12 288 130 288 130 336" fill="none" stroke="#0d151d" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M6 275 L162 275 M164 268 L164 472 M22 330 C26 298 112 298 118 326 M8 419 L158 419 M12 451 L154 451" fill="none" stroke="#c3d4e0" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="24 10 14 8" opacity="0.65"/>
+
+    <path d="M772 240 L960 240 L960 480 L794 480 L792 268 L778 264 Z" fill="url(#stoneRightGrad)" stroke="#0c131a" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M836 416 L836 334 C836 292 942 292 942 334 L942 416 Z M794 326 L852 326 L852 398 L794 398 Z M834 242 L856 242 L856 334 L834 334 Z" fill="url(#culvertGrad)" stroke="#0b1117" stroke-width="2.6"/>
+    <path d="M792 272 L834 272 M856 272 L960 272 M794 304 L834 304 M910 304 L960 304 M794 338 L836 338 M942 338 L960 338 M794 374 L836 374 M942 374 L960 374 M794 416 L960 416 M794 448 L960 448 M808 240 L808 272 M888 240 L888 272 M934 240 L934 272 M824 272 L824 304 M918 272 L918 304 M822 416 L822 448 M880 416 L880 448 M932 416 L932 448 M850 448 L850 480 M906 448 L906 480 M842 334 C842 300 936 300 936 334 M830 336 C830 286 948 286 948 336" fill="none" stroke="#0d151d" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M798 275 L830 275 M862 275 L954 275 M796 268 L796 472 M844 326 C850 298 932 298 938 330 M802 419 L952 419 M806 451 L948 451" fill="none" stroke="#c8b9ac" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="24 10 14 8" opacity="0.62"/>
+    <path d="M166 244 L174 244 L174 338 L166 338 Z M786 244 L794 244 L794 338 L786 338 Z" fill="#182730" stroke="#0c141b" stroke-width="1.6"/>
+  </g>
+
+  <g id="seabirds-and-finishing">
+    <path d="M294 86 C306 72 324 70 338 82 C350 68 370 68 386 80 C368 78 354 84 338 92 C324 84 310 82 294 86 Z M418 54 C428 43 442 42 452 50 C462 40 478 40 490 50 C476 48 464 52 452 58 C442 52 430 50 418 54 Z M554 78 C568 62 590 60 606 74 C622 58 646 58 666 72 C644 70 626 76 606 86 C588 76 572 74 554 78 Z M488 118 C496 110 506 110 514 116 C522 108 534 108 542 116 C532 114 522 118 514 122 C506 118 498 116 488 118 Z M640 124 C648 116 658 116 666 122 C674 114 684 114 692 122 C682 120 674 124 666 128 C658 124 648 122 640 124 Z" fill="#13212e"/>
+    <path d="M304 80 C316 74 328 74 338 81 M344 78 C356 71 368 71 378 77 M566 72 C580 65 594 65 606 73 M614 70 C628 62 644 62 658 69" fill="none" stroke="#efe3cf" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>
+  </g>
+</svg>

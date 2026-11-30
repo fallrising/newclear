@@ -45,6 +45,7 @@ function reefRender() {
   reefLight.setAttribute('visibility', reefWon ? 'visible' : 'hidden');
   reefBoard.classList.toggle('landed', reefWon);
   reefReturn.hidden = !reefWon;
+  document.querySelector('#next-chapter').hidden = !reefWon;
   reefCrossButton.disabled = reefWon;
   reefCrossButton.textContent = reefWon ? '已靠岸' : '渡過 E';
   for (const button of reefHelm) button.disabled = reefWon;

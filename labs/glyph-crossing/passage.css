@@ -1,0 +1,26 @@
+/* The logbook frames each instrument without competing with its markings. */
+body {
+  min-height: 100vh;
+  background: linear-gradient(155deg, #1d3440 0%, #142632 42%, #101e29 80%);
+}
+main { max-width: 1032px; padding-block-end: 2rem; }
+header { flex-wrap: wrap; column-gap: 1.15rem; row-gap: 0; border-bottom: 1px solid #576969; }
+header small { color: #d3b88a; }
+h1 { color: #f8efd9; }
+svg.stage {
+  border-color: #70837d;
+  border-radius: 3px;
+  box-shadow: 0 .45rem 1.4rem #0a16234d;
+}
+#readout { color: #dcebe3; margin-bottom: 0; }
+output { color: #ffdda0; }
+nav { align-items: stretch; }
+nav button {
+  padding: .3rem .8rem;
+  background: linear-gradient(#36515b, #253d49);
+  border-color: #718889;
+}
+nav button:active { background: #425f67; }
+nav button:disabled { opacity: .58; cursor: default; }
+#next-chapter, #onward { padding: .45rem .25rem; margin-inline-end: 1.25rem; }
+#next-chapter { color: #ffda92; font-weight: 650; }

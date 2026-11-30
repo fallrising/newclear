@@ -63,6 +63,33 @@ function close(client: TestWs): void {
   client.ws.close();
 }
 
+test('WS supply run: settle at camp and return original ack on replay', async () => {
+  await withServer(async server=>{
+    const a=await openWs(server);
+    try {
+      send(a,{v:1,type:'join',room:'supply',joinId:'c'.repeat(32)});
+      await readUntil(a,'welcome');
+      let seq=0;
+      const action=async(kind:string,args:object={},id=`step-${++seq}`)=>{
+        send(a,{v:1,type:'cmd',id,kind,args});
+        const ack=await readUntil(a,'ack'); assert.equal(ack.type,'ack'); assert.equal(ack.id,id);
+        return ack;
+      };
+      const walk=async(route:string)=>{for(const dir of route) await action('move',{dir})};
+      // Southern river crossing, then the north neighbor of the return trail.
+      await walk('S'.repeat(7)+'E'.repeat(14)+'N'.repeat(5));
+      await action('gather',{targetId:'stone-1'});
+      await walk('S'.repeat(5)+'W'.repeat(8)+'N'.repeat(6)+'WWW');
+      const first=await action('exchangeStone',{},'trade');
+      const settled=server.db.snapshot('supply');
+      assert.equal(settled.rev,first.rev);
+      assert.deepEqual(settled.players[0].inventory,{wood:0,stone:0,herb:0,slimeGel:0,potion:1});
+      assert.deepEqual(await action('exchangeStone',{},'trade'),first);
+      assert.deepEqual(server.db.snapshot('supply'),settled);
+    } finally { close(a); }
+  });
+});
+
 test('WS join broadcasts snapshots and command ack/snapshot', async () => {
   await withServer(async (server) => {
     const a = await openWs(server);

@@ -17,9 +17,11 @@ const agents = {
   cursor: ['cursor-agent','-p','--mode','ask','--trust'],
   grok: ['grok','--tools','','--disable-web-search','-p'],
 };
-const stone = process.argv[2] === '--stone';
+const supply = process.argv[2] === '--supply';
+const stone = supply || process.argv[2] === '--stone';
 const ids = process.argv.slice(stone ? 3 : 2);
 const stoneActions = new Set(['north','south','west','east','stone-1']);
+if (supply) stoneActions.add('exchangeStone');
 if (!ids.length || ids.some(id => !Object.hasOwn(agents,id)) || new Set(ids).size !== ids.length) throw Error('Choose unique players: '+Object.keys(agents));
 const dir = await mkdtemp(join(tmpdir(),'forage-'));
 const server = await startServer({host:'127.0.0.1',port:0,dbPath:':memory:'});
@@ -36,11 +38,12 @@ async function trial(id) {
     await page.click('#join');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('self=p1'));
     if (stone) await page.select('#target','stone-1');
-    for(let turn=0;turn<(stone ? 6 : 3);turn++) {
+    for(let turn=0;turn<(supply ? 12 : stone ? 6 : 3);turn++) {
       stage = 'observe';
       const view = await page.evaluate(()=>({grid:Array.from({length:18},(_,y)=>Array.from(document.querySelectorAll('.cell')).slice(y*32,y*32+32).map(c=>c.textContent).join('')),targets:Array.from(document.querySelector('#target').options,o=>o.textContent)}));
       if (stone) view.compass=await page.$eval('#compass',el=>el.textContent);
-      const prompt = stone ? `Play the RPG; gather the selected stone-1 (◆) across the river. @ is you; each grid row runs west to east; north is up. ~, campfire and resource tiles are blocked. Use compass and grid, not a fixed route. The compass gives offsets not pathfinding. Gather from a cardinal neighbor. Output ONLY a JSON array of 1-8 strings from ${JSON.stringify([...stoneActions])}. stone-1 means click Gather. Visible panel: ${JSON.stringify(view)}` : `Play this grid RPG. Gather one herb. @ is you, ✿ herb, ▲ campfire and resource tiles block movement. Move cardinally, gather when adjacent. Top is north. Choose up to eight actions for this turn. Output ONLY a JSON array of strings from north,south,west,east,herb-1,herb-2 (herb ID clicks Gather). No tools. Visible board and target menu: ${JSON.stringify(view)}`;
+      if (supply) view.supplies=await page.evaluate(()=>({pack:document.querySelector('#pack').textContent,cache:document.querySelector('#exchangeStone').textContent,enabled:!document.querySelector('#exchangeStone').disabled}));
+      const prompt = stone ? `Play the RPG; ${supply ? 'obtain one stone-1 (◆), then return adjacent to ▲ campfire and click exchangeStone for a potion. Once carrying stone ignore the target compass and use the grid to find ▲.' : 'gather the selected stone-1 (◆) across the river.'} @ is you; each grid row runs west to east; north is up. ~, campfire and resource tiles are blocked. Use compass and grid, not a fixed route. The compass gives offsets not pathfinding. Gather from a cardinal neighbor. Output ONLY a JSON array of 1-8 strings from ${JSON.stringify([...stoneActions])}. stone-1 means click Gather. Visible panel: ${JSON.stringify(view)}` : `Play this grid RPG. Gather one herb. @ is you, ✿ herb, ▲ campfire and resource tiles block movement. Move cardinally, gather when adjacent. Top is north. Choose up to eight actions for this turn. Output ONLY a JSON array of strings from north,south,west,east,herb-1,herb-2 (herb ID clicks Gather). No tools. Visible board and target menu: ${JSON.stringify(view)}`;
       const entry = {view,actions:[]}; report.turns.push(entry);
       const [bin,...args]=agents[id];
       stage = 'cli';
@@ -70,7 +73,8 @@ async function trial(id) {
         },{timeout:4000},prev,priorLine);
         const snap=await page.$eval('#snapshot',el=>JSON.parse(el.textContent));
         const p=snap.players[0]; entry.actions.push({a,rev:snap.rev,x:p.x,y:p.y,herb:p.inventory.herb,...(stone ? {stone:p.inventory.stone} : {})});
-        if(stone && p.inventory.stone===1 && snap.resources.find(n=>n.id==='stone-1')?.state==='depleted'){report.result='gathered';return report}
+        if(supply && a==='exchangeStone' && snap.rev===prev+1 && p.inventory.stone===0 && p.inventory.potion===1 && snap.resources.find(n=>n.id==='stone-1')?.state==='depleted'){entry.actions.at(-1).potion=1;report.result='exchanged';return report}
+        if(stone && !supply && p.inventory.stone===1 && snap.resources.find(n=>n.id==='stone-1')?.state==='depleted'){report.result='gathered';return report}
         if(!stone && p.inventory.herb===1 && snap.resources.some(n=>n.kind==='herb'&&n.state==='depleted')){report.result='gathered';return report}
         if(snap.rev===prev) break;
       }
@@ -84,8 +88,8 @@ async function trial(id) {
 try{
   browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
   const reports=await Promise.all(ids.map(trial));
-  const filename = stone ? `agent-stone-${ids.join('-')}` : ids.length === Object.keys(agents).length ? 'agent-forage' : `agent-forage-${ids.join('-')}`;
+  const filename = supply ? `agent-supply-${ids.join('-')}` : stone ? `agent-stone-${ids.join('-')}` : ids.length === Object.keys(agents).length ? 'agent-forage' : `agent-forage-${ids.join('-')}`;
   await writeFile(new URL(`../docs/evidence/${filename}.json`,import.meta.url),JSON.stringify({at:new Date().toISOString(),reports},null,2)+'\n');
   console.table(reports.map(({id,result})=>({id,result})));
-  if(reports.some(r=>r.result!=='gathered'))process.exitCode=1;
+  if(reports.some(r=>r.result!==(supply?'exchanged':'gathered')))process.exitCode=1;
 }finally{await browser?.close();await server.close();await rm(dir,{recursive:true,force:true})}

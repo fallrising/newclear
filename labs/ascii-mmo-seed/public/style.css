@@ -1,4 +1,5 @@
 body { font-family: Inter, ui-rounded, system-ui, sans-serif; margin: 16px; background: #10140f; color: #d7f2c4; }
+#exchangeStone:not(:disabled) { background: #221d19; border-color: #f08a38; color: #58d6a3; }
 #compass { background: #111318; color: #fbbf24; border-inline-start: 3px solid #38bdf8; padding: .5rem; font: 1rem/1.4 monospace; }
 #pouch { background: #111315; color: #e8ecef; border: 1px dashed #ff7b72; padding: .65rem; font: 1rem/1.4 monospace; }
 #retryDelivery { color: #7ee787; background: #111315; }

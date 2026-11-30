@@ -3,7 +3,13 @@ const scene=new T.Scene(), cam=new T.PerspectiveCamera(70,1,.1,100), r=new T.Web
 document.body.append(r.domElement); scene.background=new T.Color(0x97aeb3);scene.add(new T.HemisphereLight(0xffeed8,0x606677,2));
 const walls=[];function box(x,z,w,d,h,color,solid=false){const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}));m.position.set(x,h/2,z);scene.add(m);if(solid)walls.push([x,z,w/2+.3,d/2+.3]);return m;}
 box(0,0,20,32,.1,0x727d80);for(const x of [-10,10])box(x,0,1,32,5,0x998877,true);for(const z of [-16,16])box(0,z,20,1,4,0xa99b88,true);box(0,0,9,14,4,0x8d8174,true);
-const item=box(0,-12,1,1,1,0xffaa00);box(6,12,2,2,.2,0x22ccaa);const keys=new Set(),hud=document.querySelector('#hud');let done=false;
+const item=box(0,-12,1,1,1,0xffaa00);box(6,12,2,2,.2,0x22ccaa);
+// Two-tone arcade threshold: decorative pieces never enter the collision list.
+box(4.65,12,.18,.24,2.85,0x354347);
+box(7.35,12,.18,.24,2.85,0xc2cebe);
+const exitCanopy=box(6,12,3.1,.92,.16,0x7bc6b7);
+exitCanopy.position.y=2.84;
+const keys=new Set(),hud=document.querySelector('#hud');let done=false;
 function reset(){cam.position.set(0,1.7,12);cam.rotation.set(0,0,0,'YXZ');item.visible=true;done=false;}reset();hud.onclick=()=>{if(done)reset();r.domElement.requestPointerLock()};onkeydown=e=>{if(!document.pointerLockElement)return;if(e.code==='Escape'){document.exitPointerLock();return;}keys.add(e.code)};onblur=()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()};onkeyup=e=>keys.delete(e.code);document.onpointerlockchange=()=>keys.clear();onmousemove=e=>{if(document.pointerLockElement){cam.rotation.y-=e.movementX*.002;cam.rotation.x=T.MathUtils.clamp(cam.rotation.x-e.movementY*.002,-1.4,1.4)}};
 // Read-only probe for deterministic browser regression tests; absent in production.
 if(import.meta.env.DEV && location.search==='?regression') Object.defineProperty(window,'walkPosition',{get:()=>({x:cam.position.x,z:cam.position.z})});

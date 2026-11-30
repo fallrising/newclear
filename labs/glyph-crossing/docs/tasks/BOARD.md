@@ -121,3 +121,11 @@
 3D 操作列沿用規則判斷來標示動作。從元件目錄執行 `node experiments/verify-action-button.mjs`；Chromium 159.0.8154.6 以鍵盤移動及畫面按鈕確認空手提示、採木、錯格提示、鋪板、重置。三項既有規則測試通過。
 
 [里程碑 PR #1152](https://github.com/fallrising/newclear/pull/1152) 收錄產品決策、程式變更與逐項瀏覽器結果。CI 通過後合併，已核對主線程式與測試。
+
+## T-0013　長按鍵盤互動
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 保留採木、鋪板成功訊息，驗證 R 重玩與方向鍵連走 | AC-2 | in_progress | 2026-11-30T16:00:00Z | — | 2026-11-30T16:01:32Z |
+
+[長按驗證](../../experiments/verify-held-keys.mjs)在基線重現第二個 E keydown 蓋掉採木訊息；修正後 Chromium 159 長按 E/R、重新按下與方向鍵連走通過。

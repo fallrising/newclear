@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吊橋 · 霧渡口</title>
+<link rel="stylesheet" href="voyage.css">
+<link rel="stylesheet" href="passage.css">
+<style>
+@media (max-width:36rem) {
+  #readout { min-height:2lh; }
+  output { min-height:calc(2lh + 1.2em); }
+}
+</style>
+<body class="passage crane"><main>
+<header><small>霧渡口 ／ 第七關</small><h1>吊橋</h1></header>
+<p>鐘聲引你抵達斷橋。秤桿兩臂等長，配重與橋板一樣重時才能起吊。用滑車對準金色虛線的目標槽，再降到橋面固定。</p>
+<svg class="stage" id="scene" viewBox="0 0 960 480" role="img" aria-label="斷橋、配重塔、吊起的橋板與橋面支架" xmlns="http://www.w3.org/2000/svg">
+  <image href="art/crane.svg" width="960" height="480"/>
+  <defs>
+    <linearGradient id="crane-water" x2="0" y2="1">
+      <stop stop-color="#101f2a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#142d34" stop-opacity=".85"/>
+    </linearGradient>
+    <linearGradient id="crane-lantern">
+      <stop stop-color="#f8c679" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#d58c43" stop-opacity="0"/>
+    </linearGradient>
+    <g id="crane-panel">
+      <path d="M-58 1 43-7l15 7-103 10Z" fill="#c19b69" stroke="#291f24" stroke-width="2"/>
+      <path d="M-58 1-45 10 58 0v13L-45 24l-13-9Z" fill="#78553f" stroke="#302a29" stroke-width="2"/>
+      <path d="M-45 13v8l101-11V2Z" fill="#926849"/>
+      <path d="M-46 5 49-4M-41 8 54-1M-33 14l22-2m24-2 19-2m8-1 10-1m-83 13 14-1m23-2 19-2" fill="none" stroke="#3b2b2b" stroke-width="1.4"/>
+      <path d="M-37 0-23-1l11 8v14l-13 1V9Zm70-5 12-1 11 6v14l-12 1V3Z" fill="#425052" stroke="#2b3439" stroke-width="1.3"/>
+      <path d="m-31 13 4-1m-4 6 4-1m75-11 4-1m-4 6 4-1" stroke="#d3bf91" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g id="crane-socket">
+      <path d="M-58 3 44-7l14 7-105 10Z" fill="#263741" stroke="#172831" stroke-width="2"/>
+      <path d="M-55 14-45 22 56 10M-41 19v13m86-21v12" fill="none" stroke="#6e7875" stroke-width="6"/>
+      <path d="M-50 13l7 5L53 8" fill="none" stroke="#ac9a7c" stroke-width="3"/>
+      <path d="M-48 38l96-10" fill="none" stroke="#638486" stroke-opacity=".6" stroke-width="2"/>
+    </g>
+    <g id="crane-weight">
+      <path d="M-23 0 18-3l11 8-44 4Z" fill="#ccb380" stroke="#392c26" stroke-width="2"/>
+      <path d="M-23 0-15 9l44-4v12l-44 5-8-9Z" fill="#88714f" stroke="#3b3029" stroke-width="2"/>
+      <path d="m-9 13 27-3" stroke="#dabc84" stroke-width="2"/>
+    </g>
+    <g id="crane-lamp">
+      <circle r="39" fill="url(#crane-lantern)" opacity=".42"/>
+      <path d="M-10-12-5-17H5l5 5-2 22-8 5-8-5Z" fill="#453e32" stroke="#af9763" stroke-width="1.8"/>
+      <path d="M-6-10H6L4 8H-4Z" fill="#f3bc75"/>
+      <path d="M-2-9H2L1 7h-2Z" fill="#ffe2a3"/>
+    </g>
+  </defs>
+  <path d="M0 263h960v217H0Z" fill="url(#crane-water)"/>
+  <path d="m258 377 74-8m33 13 41-4m-54 31 130-12m82-21 94-7m-126 43 114-9m-196 52 157-15m-299 1 37-3m336-8 92-10" fill="none" stroke="#89a2a3" stroke-width="2" opacity=".44" stroke-linecap="round"/>
+  <path d="m0 341 203-31 115 10 5 12-25 16-8 39-35 22-13 36-92 35H0Zm960-18-125-20-171-8-19 20 2 14 26 23 10 38 55 27 16 28 87 35h119Z" fill="#202c32" stroke="#15272b" stroke-width="4"/>
+  <path d="m0 351 202-29 107 7-20 23-58 12-16 29-78 20-30 38L0 473Zm960-19-120-17-176-8 9 20 29 9 31 40 77 19 29 39 121 8Z" fill="#415057"/>
+  <path d="m0 341 203-31 115 10-22 15-89-3L0 371Zm960-18-125-20-171-8-19 20 25 4 162 1 128 23Z" fill="#77817a"/>
+  <path d="m0 385 56-3 15 16 74-8 20-28 43-8m-121 74 34-32m47 2 53-18 17-28 51-9m-75 57-31 36-88 16m867-89-97-15-23-14-58 3-35-16-53-5m130 34 8 25 48 10 15 28m-111-6-30-45-72-19-19-27" fill="none" stroke="#233a40" stroke-width="4"/>
+  <path d="m13 366 48-7m57-4 19-4m57-15 52-1m18 39 16-8m438-31 48 4m79 7 28 12m39 18 26 4m-825 39 28-5m744-7 22 4" fill="none" stroke="#a9a38b" stroke-width="2" opacity=".56"/>
+  <path d="M301 336 354 360 488 337 627 324l48-13m-322 48 12 35m123-57 9 44m131-57 19 48" fill="none" stroke="#20252a" stroke-width="8" opacity=".72"/>
+  <path d="M305 336 355 353 492 332 630 320l46-10" fill="none" stroke="#a28d6d" stroke-width="2.5" opacity=".7"/>
+  <g id="crane-spans">
+    <g transform="translate(375 315)"><use href="#crane-socket"/><use href="#crane-panel" data-section="0" visibility="hidden"/></g>
+    <g transform="translate(493 304)"><use href="#crane-socket"/><use href="#crane-panel" data-section="1" visibility="hidden"/></g>
+    <g transform="translate(611 293)"><use href="#crane-socket"/><use href="#crane-panel" data-section="2" visibility="hidden"/></g>
+  </g>
+  <path d="M192 329V175l23-21 15 10v160Zm556-15V152l17-19 20 11v169Z" fill="#302b2d" stroke="#19282d" stroke-width="5"/>
+  <path d="m197 327 1-148 16-13v155Zm558-15V156l10-14 3 168Z" fill="#775642"/>
+  <path d="m231 253 104-86-27 4-78 59Zm517-20-117-83 28-1 90 61Z" fill="#40352f" stroke="#20282a" stroke-width="3"/>
+  <path d="m230 234 76-61m442 47-80-60" stroke="#8e6e50" stroke-width="3"/>
+  <path d="m178 168 573-33 34 9-569 40Z" fill="#a17e59" stroke="#302b2d" stroke-width="4"/>
+  <path d="m178 168 38 16 569-40v15l-569 42-38-16Z" fill="#694d40" stroke="#322c2e" stroke-width="3"/>
+  <path d="m220 186 557-38m-555 46 556-39" fill="none" stroke="#bd9b71" stroke-width="2" opacity=".69"/>
+  <path d="m232 189 14-1m33-2 23-2m42-3 15-1m168-12 19-1m133-9 18-1" fill="none" stroke="#3d3130" stroke-width="2"/>
+  <g fill="#e5c28b" stroke="#352d30" stroke-width="2">
+    <circle cx="248" cy="188.5" r="4.3"/>
+    <circle cx="375" cy="179.5" r="4.3"/>
+    <circle cx="493" cy="171" r="4.3"/>
+    <circle cx="611" cy="162" r="4.3"/>
+  </g>
+  <path d="M769 164v94m-565-59v86" fill="none" stroke="#b2855a" stroke-width="2"/>
+  <use href="#crane-lamp" x="202" y="283"/>
+  <use href="#crane-lamp" x="770" y="255"/>
+  <path d="m843 331 30-4 21 5-27 4Zm-115 35 21-1 11 6-14 2Z" fill="#657f6b" opacity=".64"/>
+  <path d="m59 321 27-30 53-1 31 15-29 27-42 9Z" fill="#544942" stroke="#202c30" stroke-width="3"/>
+  <path d="m59 321 28-25 48-2 28 12-33 10-38 2Z" fill="#827566"/>
+  <path d="M106 313v-72l11-12 8 10v75Z" fill="#4a3b34" stroke="#252b2d" stroke-width="3"/>
+  <path d="M114 311v-66" stroke="#ac8b5b" stroke-width="3"/>
+  <g id="balance-beam">
+    <path d="m58 239 107-3 6 8-113 5Z" fill="#9f8262" stroke="#382f2a" stroke-width="3"/>
+    <circle cx="115" cy="242" r="6" fill="#e3c18c" stroke="#4a4138" stroke-width="2"/>
+  </g>
+  <g id="weight-pan">
+    <path d="M64 246 40 291m24-45 24 45" stroke="#c3a680" stroke-width="2.2"/>
+    <path d="M37 290h54l-9 11H47Z" fill="#b9a784" stroke="#493a32" stroke-width="2"/>
+    <g id="counterweights">
+      <use href="#crane-weight" x="62" y="271" visibility="hidden"/><use href="#crane-weight" x="62" y="256" visibility="hidden"/><use href="#crane-weight" x="62" y="241" visibility="hidden"/>
+    </g>
+  </g>
+  <g id="grade-pan">
+    <path d="M165 246 142 291m23-45 23 45" stroke="#c3a680" stroke-width="2.2"/>
+    <path d="M139 290h54l-9 11h-35Z" fill="#b9a784" stroke="#493a32" stroke-width="2"/>
+    <g fill="#f2bc77" stroke="#4b3b33" stroke-width="2">
+      <circle cx="152" cy="283" r="6"/><circle cx="165" cy="283" r="6"/><circle cx="178" cy="283" r="6"/>
+    </g>
+  </g>
+  <path id="crane-target" d="M-45 16 57 5M-59 0l11 9m92-15 14 6" fill="none" stroke="#f6ca83" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+  <g id="crane-trolley">
+    <path d="M-21-9 13-11l8 6v16l-37 2-5-5Z" fill="#39545a" stroke="#1b2b31" stroke-width="3"/>
+    <path d="m-16-6 28-3 6 5-32 4Z" fill="#879795"/>
+    <circle cx="-10" cy="4" r="4" fill="#e4bd7e"/><circle cx="11" cy="2" r="4" fill="#e4bd7e"/>
+    <path id="crane-rope" d="" fill="none" stroke="#e1c398" stroke-width="2.5"/>
+  </g>
+  <g id="crane-load">
+    <use href="#crane-panel"/>
+    <path id="crane-sling" d="M-31 1 0-24 34-4" fill="none" stroke="#e4ce9d" stroke-width="2.5" visibility="hidden"/>
+    <path d="M-19 21h41v25h-41Z" fill="#293d41" stroke="#95704d" stroke-width="2"/>
+    <g fill="#f4c578" stroke="#412d29" stroke-width="2" id="load-grade">
+      <circle cx="-10" cy="34" r="5.6"/><circle cx="2" cy="34" r="5.6"/><circle cx="14" cy="34" r="5.6"/>
+    </g>
+  </g>
+  <g id="crane-arrival" visibility="hidden">
+    <path d="m669 344 52-17 73 4-61 20Z" fill="#d8975a" opacity=".32"/>
+    <use href="#crane-lamp" x="879" y="283" transform="translate(-175.8 -56.6) scale(1.2)"/>
+    <path d="m746 325 73-3 35 7-76 7Z" fill="none" stroke="#d6b77a" stroke-width="2"/>
+  </g>
+</svg>
+<p id="readout"></p>
+<output aria-live="polite" aria-atomic="true"></output>
+<nav aria-label="吊橋操作"></nav>
+<a id="next-chapter" href="sail.html" hidden>前往第八關〈風帆〉 →</a>
+<a id="onward" href="bells.html" hidden>返回第六關〈霧鐘〉</a>
+</main>
+<script src="controls.js"></script>
+<script src="crane.js"></script>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鏡室 · 霧渡口</title>
+<link rel="stylesheet" href="voyage.css">
+<link rel="stylesheet" href="passage.css">
+<style>
+  #lens-board { font: 600 32px system-ui, sans-serif; text-anchor: middle; }
+  #lens-board .fitting { fill: #e2bc84; }
+  #lens-board .mirror-name { fill: #c9ded6; paint-order: stroke; stroke: #162a2d; stroke-width: 6px; }
+  #lens-board .focus-ring { opacity: 0; }
+  #lens-board .selected .focus-ring { opacity: 1; }
+  #lens-board .selected .mirror-name { fill: #fff1bd; }
+  #lens-board .glass { stroke: #a9beb7; }
+  #lens-board .lit .glass { stroke: #fff1ba; }
+  #lens-board .receiver-glow { opacity: 0; }
+  #scene.landed .receiver-glow { opacity: 1; }
+  #scene.landed #lens-receiver .lens-core { fill: #fff0bc; stroke: #ffcd8a; }
+  @media (prefers-reduced-motion: no-preference) {
+    #lens-board .receiver-glow { transition: opacity .55s ease; }
+  }
+</style>
+<body class="passage lens"><main>
+<header><small>霧渡口 ／ 第九關</small><h1>鏡室</h1></header>
+<p>霧蓋住了返航的水路。船夫掀開塔底的銅蓋。「把火光送進接光筒，塔外的航標才看得見。」</p>
+<svg class="stage" id="scene" viewBox="0 0 960 480" role="img" aria-label="塔底的光學台，左下是燈源，六面轉鏡間有兩道擋板，右上是接光筒" xmlns="http://www.w3.org/2000/svg">
+  <image href="art/lens.svg" width="960" height="480"/>
+  <defs>
+    <linearGradient id="lens-table" x2=".12" y2="1">
+      <stop stop-color="#294443"/><stop offset="1" stop-color="#102326"/>
+    </linearGradient>
+    <linearGradient id="lens-brass" x2="1" y2=".8">
+      <stop stop-color="#f3cb8b"/><stop offset=".38" stop-color="#8d643f"/><stop offset=".68" stop-color="#4e4432"/><stop offset="1" stop-color="#c99d68"/>
+    </linearGradient>
+    <radialGradient id="lens-glow">
+      <stop stop-color="#fff5c3" stop-opacity=".87"/><stop offset=".34" stop-color="#f2bd6d" stop-opacity=".46"/><stop offset="1" stop-color="#f1a354" stop-opacity="0"/>
+    </radialGradient>
+    <g id="lens-bolt">
+      <circle r="6" fill="#8f795c"/><path d="m-3 2 6-4" stroke="#17272a" stroke-width="2"/>
+    </g>
+    <g id="lens-mount">
+      <ellipse cy="12" rx="41" ry="33" fill="#0a1416" opacity=".8"/>
+      <circle r="37" fill="#0c2022" stroke="#667b6a" stroke-width="2"/>
+      <circle r="29" fill="#243b35" stroke="url(#lens-brass)" stroke-width="3"/>
+      <path d="M0-35v8m0 54v8M-35 0h8m54 0h8m-60-25 5 5m40 40 5 5m-50 0 5-5m40-40 5-5" fill="none" stroke="#baa381" stroke-width="2"/>
+    </g>
+    <g id="lens-shutter">
+      <path d="m-16-47 8-7h25v104H-8l-8-7Z" fill="#182327" stroke="#815f48" stroke-width="4"/>
+      <path d="M-7-47h24v99H-7Z" fill="#43382f" stroke="#c59265" stroke-width="2"/>
+      <path d="m-4-38 17-11m-17 31 17-11m-17 31 17-11m-17 31 17-11m-17 31 17-11" fill="none" stroke="#8d5f48" stroke-width="5"/>
+      <path d="M-13 51h36" fill="none" stroke="#182426" stroke-width="6"/>
+    </g>
+  </defs>
+  <g id="lens-board">
+    <path d="M60 163H900L936 202V456L920 475H40L24 456V202Z" fill="#0a161c" opacity=".86"/>
+    <path d="M64 170H896L927 203V448L909 464H51L33 448V203Z" fill="url(#lens-table)" stroke="#a18966" stroke-width="3"/>
+    <path d="M71 182H889L915 208V441L903 452H57L45 441V208Z" fill="none" stroke="#67817a" stroke-width="2"/>
+    <path d="M80 370H874M80 227H874M242 227V370M478 227V370M708 227V370" fill="none" stroke="#759990" stroke-opacity=".62" stroke-dasharray="3 12" stroke-width="3"/>
+    <use href="#lens-bolt" x="63" y="212"/><use href="#lens-bolt" x="897" y="212"/>
+    <use href="#lens-bolt" x="63" y="435"/><use href="#lens-bolt" x="897" y="435"/>
+    <ellipse class="receiver-glow" cx="867" cy="218" rx="96" ry="93" fill="url(#lens-glow)"/>
+    <path class="receiver-glow" d="m865 227-172-227h215Z" fill="#fbe7ad" fill-opacity=".16"/>
+    <g id="lens-source" transform="translate(88 370)">
+      <circle r="55" fill="url(#lens-glow)"/>
+      <path d="M-27 21v-36l14-17h27l13 17v36Z" fill="#302e25" stroke="#e1ae6d" stroke-width="3"/>
+      <path d="M-20 14v-25l12-13H8l12 13v25Z" fill="#d68b49"/>
+      <path d="M-15 13Q-18 2-5-7L1-20l5 14 7 3q7 8 1 16Z" fill="#ffe4a3"/>
+      <path d="M-29 19h58v10h-58Z" fill="url(#lens-brass)"/>
+      <text class="fitting" y="67">燈源</text>
+    </g>
+    <g id="lens-receiver" transform="translate(868 227)">
+      <path d="M-29-28 25-22 33-9v18l-8 13-54 6Z" fill="#342e29" stroke="#af8b66" stroke-width="3"/>
+      <path d="M-14-25v51m21-49v47m15-46v43" stroke="#86674c" stroke-width="4"/>
+      <ellipse class="lens-core" cx="-28" rx="16" ry="26" fill="#254544" stroke="#8fbdad" stroke-width="4"/>
+      <path d="M-32-14q-7 12 0 22" fill="none" stroke="#a2cbbe" stroke-width="3"/>
+      <text class="fitting" y="65">接光筒</text>
+    </g>
+    <use href="#lens-shutter" x="360" y="370"/><use href="#lens-shutter" x="595" y="227"/>
+    <g id="lens-ray" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline stroke="#ff9d43" stroke-opacity=".28" stroke-width="16"/>
+      <polyline stroke="#ffc66f" stroke-width="7"/>
+      <polyline stroke="#fff8ce" stroke-width="3"/>
+      <circle id="lens-spark" r="8" fill="#ffd08b" stroke="#2c261e" stroke-width="2"/>
+    </g>
+    <g id="lens-mirrors"></g>
+  </g>
+</svg>
+<p id="readout" tabindex="-1"></p>
+<output aria-live="polite" aria-atomic="true"></output>
+<nav aria-label="鏡室操作"></nav>
+<a id="next-chapter" href="homefire.html" hidden>前往第十關〈歸燈〉 →</a>
+<a id="onward" href="sail.html" hidden>返回第八關〈風帆〉</a>
+</main>
+<script src="controls.js"></script>
+<script src="lens.js"></script>
+</body>
+</html>

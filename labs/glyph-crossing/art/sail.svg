@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-label="Windward channel at late afternoon with wind-worn crags, long ochre clouds, and wide open green sea with whitecaps">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223647"/>
+      <stop offset="30%" stop-color="#415e6d"/>
+      <stop offset="58%" stop-color="#8c7a62"/>
+      <stop offset="82%" stop-color="#d89d55"/>
+      <stop offset="100%" stop-color="#f2cd83"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="37%" cy="88%" r="58%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.88"/>
+      <stop offset="32%" stop-color="#f3be68" stop-opacity="0.52"/>
+      <stop offset="68%" stop-color="#c97a3e" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#c97a3e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloudDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d3834"/>
+      <stop offset="55%" stop-color="#9e5932"/>
+      <stop offset="100%" stop-color="#d4893f"/>
+    </linearGradient>
+    <linearGradient id="cloudLit" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="#e39d45"/>
+      <stop offset="38%" stop-color="#f8d481"/>
+      <stop offset="76%" stop-color="#df9340"/>
+      <stop offset="100%" stop-color="#a85e30"/>
+    </linearGradient>
+    <linearGradient id="cragDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b333a"/>
+      <stop offset="55%" stop-color="#1b232a"/>
+      <stop offset="100%" stop-color="#10181f"/>
+    </linearGradient>
+    <linearGradient id="cragSunL" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d69c56"/>
+      <stop offset="48%" stop-color="#7c5d45"/>
+      <stop offset="100%" stop-color="#353638"/>
+    </linearGradient>
+    <linearGradient id="cragSunR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dfa358"/>
+      <stop offset="45%" stop-color="#876447"/>
+      <stop offset="100%" stop-color="#303539"/>
+    </linearGradient>
+    <linearGradient id="cragFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b6e6c"/>
+      <stop offset="100%" stop-color="#3a4c53"/>
+    </linearGradient>
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e8571"/>
+      <stop offset="14%" stop-color="#2a685c"/>
+      <stop offset="34%" stop-color="#1b4d4a"/>
+      <stop offset="62%" stop-color="#12363a"/>
+      <stop offset="100%" stop-color="#0a2026"/>
+    </linearGradient>
+    <linearGradient id="seaSunPath" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7d589" stop-opacity="0.62"/>
+      <stop offset="42%" stop-color="#88ae83" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1b4d4a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="swellBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#184346"/>
+      <stop offset="55%" stop-color="#113137"/>
+      <stop offset="100%" stop-color="#0c242b"/>
+    </linearGradient>
+    <linearGradient id="foamGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5ecd4"/>
+      <stop offset="55%" stop-color="#dfeadf"/>
+      <stop offset="100%" stop-color="#9cc0b2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1-3: Late afternoon sky & low channel sun -->
+  <rect x="0" y="0" width="960" height="252" fill="url(#skyGrad)"/>
+  <ellipse cx="352" cy="222" rx="340" ry="140" fill="url(#sunGlow)"/>
+  <circle cx="352" cy="212" r="24" fill="#fff2c6" opacity="0.82"/>
+
+  <!-- 4-10: Long wind-swept ochre clouds & broken sky light strokes -->
+  <path d="M-12,72 C76,58 148,36 248,42 C328,46 392,28 494,30 C602,32 698,16 812,24 C878,28 924,42 972,38 L972,72 C886,84 786,66 688,76 C580,86 476,66 364,78 C258,88 158,72 64,86 C26,92 4,88 -12,86 Z" fill="url(#cloudDeep)" opacity="0.86"/>
+  <path d="M14,80 C106,68 188,68 292,74 C386,78 478,60 594,68 C698,74 794,58 914,68 C822,82 712,80 612,84 C502,88 394,82 288,88 C184,94 94,86 14,80 Z" fill="url(#cloudLit)" opacity="0.9"/>
+  <path d="M44,142 C132,126 216,104 328,110 C424,115 516,96 636,104 C732,110 822,94 926,108 C948,111 962,120 968,128 C876,142 778,128 674,140 C556,154 452,138 336,148 C236,156 138,148 44,142 Z" fill="url(#cloudDeep)" opacity="0.92"/>
+  <path d="M76,143 C166,134 252,136 356,138 C462,140 568,126 686,132 C780,136 860,124 942,128 C864,146 766,142 664,148 C552,155 446,148 338,154 C242,158 150,152 76,143 Z" fill="url(#cloudLit)"/>
+  <path d="M126,188 C218,176 308,180 412,174 C512,168 618,178 738,168 C786,164 832,172 868,178 C778,190 676,188 574,194 C464,200 356,192 252,198 C196,202 156,196 126,188 Z M228,214 C308,206 392,204 478,210 C538,214 592,208 648,214 C578,224 494,222 414,224 C344,226 280,222 228,214 Z" fill="#e19a4c" opacity="0.76"/>
+  <path d="M62,76 L154,71 M218,74 L344,68 M418,65 L566,60 M648,64 L782,58 M118,144 L242,139 M304,141 L462,135 M538,134 L696,128 M768,130 L884,124 M192,190 L318,185 M418,186 L556,180 M624,182 L734,176" fill="none" stroke="#fae09d" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+  <path d="M292,126 Q298,120 304,125 Q310,119 316,124 M332,110 Q337,106 342,110 Q347,105 352,109 M566,144 Q572,138 578,143 Q584,137 590,142 M604,128 Q609,124 614,128 Q619,124 624,127" fill="none" stroke="#242c33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 11-12: Distant horizon islets across the open windward channel -->
+  <path d="M418,250 L436,242 L456,232 L478,236 L502,226 L526,238 L544,250 Z M560,250 L574,234 L588,242 L598,250 Z" fill="url(#cragFar)"/>
+  <path d="M436,242 L456,232 L462,248 L430,248 Z M488,234 L502,226 L508,248 L484,248 Z M564,248 L574,234 L578,248 Z" fill="#c99b64" opacity="0.58"/>
+
+  <!-- 13-20: Left wind-worn headland, sea arch & offshore sea stack -->
+  <path fill-rule="evenodd" d="M-4,258 L-4,94 L28,84 L62,70 L94,76 L118,98 L142,124 L172,134 L188,166 L198,204 L216,256 Z M124,250 L132,224 L146,212 L162,222 L170,250 Z" fill="url(#cragDark)"/>
+  <path d="M62,70 L94,76 L118,98 L142,124 L172,134 L184,166 L162,172 L138,148 L112,134 L86,104 Z M158,184 L188,176 L198,204 L212,248 L178,248 L170,214 Z" fill="url(#cragSunL)"/>
+  <path d="M68,74 L92,80 L110,100 L96,102 L78,86 Z M120,104 L142,126 L168,136 L158,144 L132,132 Z M168,158 L186,168 L194,198 L182,196 L176,174 Z" fill="#df9e54" opacity="0.78"/>
+  <path d="M12,126 L58,118 L92,132 M4,166 L66,154 L106,174 M18,206 L82,194 L112,210 M62,74 L50,126 L38,188 M108,104 L100,158 L92,232" fill="none" stroke="#0c1116" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M204,258 L212,196 L224,158 L236,132 L248,150 L256,174 L268,216 L276,258 Z" fill="url(#cragDark)"/>
+  <path d="M236,132 L248,150 L256,174 L268,216 L274,254 L250,254 L244,202 L236,164 Z" fill="url(#cragSunL)"/>
+  <path d="M62,70 L94,76 L116,96 M142,124 L172,134 L186,164 M192,188 L206,232 M236,132 L248,152 L258,186 M264,208 L272,242" fill="none" stroke="#f6ce80" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+  <path d="M126,248 L134,226 L146,216 L160,226 L168,248 Z" fill="#ebb86c" opacity="0.46"/>
+
+  <!-- 21-28: Right wind-worn crags, undercut bluff, beacon cairn & sea needle -->
+  <path d="M698,260 L714,228 L708,214 L722,182 L750,148 L786,118 L822,102 L832,102 L836,80 L847,80 L851,102 L878,110 L914,90 L944,98 L964,106 L964,262 Z" fill="url(#cragDark)"/>
+  <path d="M704,254 L718,224 L726,184 L752,150 L788,120 L824,104 L844,116 L818,148 L792,174 L768,214 L746,254 Z M836,80 L841,80 L841,102 L833,102 Z M878,110 L914,90 L924,116 L888,136 Z" fill="url(#cragSunR)"/>
+  <path d="M776,176 L814,146 L844,158 L830,214 L792,256 L752,256 Z M878,146 L928,122 L962,148 L962,258 L874,258 Z" fill="#0f161d" opacity="0.86"/>
+  <path d="M726,182 L752,152 L772,154 L748,186 Z M758,144 L788,120 L812,114 L790,140 Z M714,222 L732,196 L750,204 L734,232 Z M884,108 L914,92 L922,102 L896,116 Z" fill="#de9c52" opacity="0.76"/>
+  <path d="M628,258 L640,216 L646,178 L662,144 L676,162 L684,186 L690,224 L696,258 Z" fill="url(#cragDark)"/>
+  <path d="M632,254 L642,216 L648,178 L662,144 L668,172 L660,212 L652,254 Z" fill="url(#cragSunR)"/>
+  <path d="M744,174 L802,162 L858,170 M774,212 L846,198 L934,208 M848,128 L908,118 L954,126 M818,108 L804,166 L788,242 M896,114 L884,178 L868,248" fill="none" stroke="#0c1116" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M640,212 L647,176 L662,144 M714,224 L724,184 L750,148 M766,134 L788,118 L822,102 M836,80 L833,100 M886,106 L914,90" fill="none" stroke="#f5ca7a" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- 29-36: Wide open green sea, channel sun path, surf & windward whitecaps -->
+  <rect x="0" y="248" width="960" height="232" fill="url(#seaGrad)"/>
+  <path d="M276,248 L434,248 L468,274 L438,284 L486,304 L444,322 L386,334 L268,326 L224,302 L262,282 L242,268 Z" fill="url(#seaSunPath)"/>
+  <path d="M188,266 C248,256 306,262 368,256 C434,250 508,264 584,258 C624,255 662,260 698,266 L678,276 C606,268 532,276 456,272 C376,268 292,278 214,274 Z M24,284 C112,274 202,284 294,278 C392,272 496,286 604,278 C714,270 828,284 958,276 L958,292 C844,296 734,288 618,294 C502,300 388,288 274,294 C182,298 94,292 24,296 Z" fill="#215c54" opacity="0.88"/>
+  <path d="M-2,256 C38,248 76,254 118,252 C154,250 186,258 228,252 C252,248 272,254 290,260 C258,266 226,262 192,264 C146,266 96,260 48,264 L-2,264 Z M612,258 C638,250 668,254 702,252 C742,250 786,258 838,254 C884,250 924,256 962,254 L962,265 C910,266 854,262 796,265 C738,268 676,262 612,264 Z" fill="url(#foamGrad)" opacity="0.92"/>
+  <path d="M294,262 C312,256 334,258 352,263 C332,266 312,265 294,262 Z M428,260 C448,253 476,256 498,262 C474,265 448,264 428,260 Z M534,268 C558,260 588,263 614,270 C586,274 558,272 534,268 Z M206,276 C234,267 268,270 296,278 C264,282 232,280 206,276 Z M354,279 C386,269 422,272 456,281 C420,286 384,284 354,279 Z M492,286 C524,276 562,279 596,288 C560,293 522,291 492,286 Z M648,280 C676,272 708,275 734,282 C704,286 674,284 648,280 Z M86,280 C114,272 144,275 168,282 C138,286 110,284 86,280 Z M778,284 C808,276 842,279 870,286 C838,290 806,288 778,284 Z" fill="#f3ecd5"/>
+  <path d="M242,294 C272,287 304,290 332,296 C300,300 270,298 242,294 Z M414,296 C446,288 482,292 514,299 C478,303 444,300 414,296 Z M582,298 C610,292 640,294 666,300 C636,303 608,302 582,298 Z M126,298 C154,292 184,294 208,300 C180,303 152,302 126,298 Z M724,298 C754,292 786,294 812,300 C782,303 752,302 724,298 Z" fill="#bdd8cb" opacity="0.72"/>
+  <path d="M298,254 L348,254 M372,256 L422,255 M266,266 L326,265 M364,268 L442,267 M288,280 L358,278 M396,284 L468,282 M324,296 L396,295 M482,274 L534,273 M558,286 L612,285" fill="none" stroke="#f6d68f" stroke-width="1.9" stroke-linecap="round" opacity="0.76"/>
+  <path d="M82,284 C138,282 192,288 246,284 L234,292 C178,294 128,290 82,284 Z M326,284 C394,282 464,290 534,286 L516,296 C450,298 386,292 326,284 Z M614,284 C682,282 752,290 822,286 L804,296 C738,298 674,292 614,284 Z" fill="#0e2c32" opacity="0.8"/>
+
+  <!-- 37-40: Quiet lower 45% deep sea swells for live controls & future ship -->
+  <path d="M0,312 C126,302 252,318 392,310 C538,302 686,318 824,310 C878,307 924,310 960,314 L960,378 C832,368 696,384 548,376 C402,368 258,384 114,374 C68,370 30,372 0,376 Z" fill="url(#swellBand)" opacity="0.72"/>
+  <path d="M0,362 C142,354 288,372 442,364 C598,356 746,374 904,364 C926,362 944,364 960,366 L960,434 C812,426 664,442 512,434 C358,426 208,442 58,432 C34,430 14,432 0,434 Z" fill="#0f2e35" opacity="0.7"/>
+  <path d="M48,334 C128,328 212,334 296,330 M436,336 C524,330 618,336 712,332 M786,336 C848,332 904,336 948,334 M118,374 C214,368 312,374 410,370 M556,376 C652,370 748,376 844,372 M224,412 C328,408 432,414 538,410 M668,414 C758,410 848,414 926,412" fill="none" stroke="#2d645d" stroke-width="1.8" stroke-linecap="round" opacity="0.34"/>
+  <path d="M0,414 C168,406 336,422 512,414 C688,406 832,422 960,416 L960,480 L0,480 Z" fill="#091d24" opacity="0.86"/>
+</svg>

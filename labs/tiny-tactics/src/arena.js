@@ -120,6 +120,55 @@ export function createArena(host, onResize) {
     }
     draw();
   }
+  const paths = new T.Group();
+  const strip = new T.PlaneGeometry(1, 1);
+  const ink = new T.MeshBasicMaterial({color:0x243f36});
+  const brick = new T.MeshBasicMaterial({color:0x8f3524});
+  scene.add(paths);
+  let pathKey = '';
+  function markSegment(parent, material, start, length, width, angle=0) {
+    const mark = new T.Mesh(strip, material);
+    mark.position.z = start + length / 2;
+    mark.rotation.order = 'YXZ';
+    mark.rotation.y = angle;
+    mark.rotation.x = -Math.PI/2;
+    mark.scale.set(width, length, 1);
+    parent.add(mark);
+    return mark;
+  }
+  function path(from, to, incoming) {
+    const a = position(from), direction = position(to).sub(a);
+    const length = direction.length();
+    direction.normalize();
+    const group = new T.Group();
+    group.position.copy(a);
+    group.position.y = .085;
+    group.position.x += direction.z * .07;
+    group.position.z -= direction.x * .07;
+    group.rotation.y = Math.atan2(direction.x, direction.z);
+    const end = length - .34;
+    if (incoming) {
+      for (let z=.32; z<end; z+=.22) {
+        markSegment(group, brick, z, Math.min(.13, end-z), .047);
+      }
+    } else {
+      markSegment(group, ink, .32, end-.32, .052);
+    }
+    for (const sign of [-1,1]) {
+      const tip=markSegment(group,incoming?brick:ink,end-.11,.15,.043,sign*.65);
+      tip.position.x=-sign*.045;
+    }
+    paths.add(group);
+  }
+  function intent(focus) {
+    const key = focus ? [focus.unit.cell,focus.target?.cell,...focus.threats.map(f=>f.cell)].join('/') : '';
+    if (key === pathKey) return;
+    pathKey = key;
+    paths.clear();
+    if (focus?.target) path(focus.unit.cell,focus.target.cell,false);
+    if (focus) for (const enemy of focus.threats) path(enemy.cell,focus.unit.cell,true);
+    draw();
+  }
   const base=new T.CylinderGeometry(.32,.37,.065,14),ringGeo=new T.RingGeometry(.33,.42,28);
   function hits(attacks,fighters) {
     for(const mesh of trails){scene.remove(mesh);mesh.geometry.dispose();}
@@ -141,5 +190,5 @@ export function createArena(host, onResize) {
     return {left:(p.x+1)*50,top:(1-p.y)*50,width:98/(camera.right-camera.left),height:Math.abs(z1.y-p.y)*50};
   }
   new ResizeObserver(resize).observe(host);
-  return {load,sync,hits,point,portraits,missing};
+  return {load,sync,hits,intent,point,portraits,missing};
 }

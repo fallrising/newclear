@@ -14,3 +14,10 @@
 [期中重開驗收](https://github.com/fallrising/newclear/actions/runs/46413590081)由正常桌面入口操作，包含先完成整局再重玩、備戰區留有單位時結算重開、模型與貼圖兩種失敗。實際值見 [playthrough.json](../playtest/playthrough.json)。
 
 已交付。[五回合主功能 #1118](https://github.com/fallrising/newclear/pull/1118) 與[期中重開 #1121](https://github.com/fallrising/newclear/pull/1121) 均通過必要 CI 並合併。遠端 main 的元件內容已與驗收候選比對一致；規則與瀏覽器結果見 [SUCCESS](../../SUCCESS.md)。
+
+## T-0002 排陣與開場集火預覽
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 重用選敵規則，驗證調位前後 | AC-05 | in_progress | 2026-11-30T14:57:04Z | | 2026-11-30T14:57:04Z |
+| 2 | 棋盤標記、文字及本機 Chrome 試玩 | AC-06 | in_progress | 2026-11-30T14:57:04Z | | 2026-11-30T14:57:04Z |

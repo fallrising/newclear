@@ -2,7 +2,7 @@
 project: labs/tiny-tactics
 purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
 kind: lab
-mainline: complete
+mainline: incomplete
 usable_tag: none
 reviewed: 2026-11-30
 source_commit: 9ac901fe776a909d15bc7c772878eeee5cf7d17d
@@ -22,6 +22,8 @@ source_commit: 9ac901fe776a909d15bc7c772878eeee5cf7d17d
 | AC-02 | Given 固定初態、seed 與操作，When 以不同畫面節奏推進戰鬥，Then 同 tick 同時結算，產生相同事件與勝敗，前後排會影響受擊 | passed | [規則測試](tests/rules.test.mjs)核對距離、同距 ID、同步全滅、超時與完整事件重播。首戰衛士 C2／斥候 A2 獲勝，對調後平手。 |
 | AC-03 | Given 回合結束或生命歸零，When 結算後繼續或重開，Then 正確獎懲、復員，一般與最終回合結算均可從初始狀態再玩 | passed | [逐回合紀錄](docs/playtest/playthrough.json)記錄五回合與兩種重開入口；規則測試覆蓋首回合及第五回合歸零、回合收入與滿血復員。 |
 | AC-04 | Given 正常入口與本機角色包，When 在瀏覽器試玩至整局結束並模擬素材失敗，Then 正式角色及替代棋子皆可辨認，有三階段截圖與操作紀錄 | passed | [準備](docs/playtest/prepare.png)、[戰鬥](docs/playtest/battle.png)、[結算](docs/playtest/result.png)。[首版畫面與素材驗收](https://github.com/fallrising/newclear/actions/runs/46412717363)逐一測試 GLB 與貼圖中斷。 |
+| AC-05 | Given 已部署單位，When 查看開場目標與來襲敵人，Then 預覽沿用實戰距離與 ID 判定，調位後依新陣形更新。 | pending | 待規則對照 |
+| AC-06 | Given 準備階段，When 選擇或取消棋子、開始戰鬥與重開，Then 棋盤與文字可辨認標記，離開預覽即清除。 | pending | 待桌面 Chrome 試玩 |
 
 ## 現況與缺口
 

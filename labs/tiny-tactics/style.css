@@ -652,3 +652,36 @@ dialog::backdrop {
   align-items: center;
   gap: 8px;
 }
+
+.opening-target::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background:
+    linear-gradient(#294a3f, #294a3f) top left / 13px 3px,
+    linear-gradient(#294a3f, #294a3f) top left / 3px 13px,
+    linear-gradient(#294a3f, #294a3f) top right / 13px 3px,
+    linear-gradient(#294a3f, #294a3f) top right / 3px 13px,
+    linear-gradient(#294a3f, #294a3f) bottom left / 13px 3px,
+    linear-gradient(#294a3f, #294a3f) bottom left / 3px 13px,
+    linear-gradient(#294a3f, #294a3f) bottom right / 13px 3px,
+    linear-gradient(#294a3f, #294a3f) bottom right / 3px 13px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.intent-mark {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #fff4d6;
+  color: #452d23;
+  font: 800 12px/1.35 sans-serif;
+  pointer-events: none;
+}
+#opening-summary {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+}

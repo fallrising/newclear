@@ -37,12 +37,27 @@ try {
   await visible('金幣不足，還差 3 金。');
   assert.equal(await page.locator('#gold').innerText(),'1');
   await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  const c2=page.getByRole('button',{name:/^C2 我方 岩盾衛士/});
+  const a2=page.getByRole('button',{name:/^A2 我方/});
+  const summary=page.locator('#opening-summary');
+  assert.match(await summary.innerText(),/C2 岩盾衛士.*◎ D1.*◇ D1、F2/);
+  assert.equal(await page.getByRole('button',{name:/開場目標.*來襲來源/}).count(),1);
   await capture('prepare');
+  await a2.click();
+  assert.match(await summary.innerText(),/A2 岩盾衛士.*◎ D1.*◇ 無/);
+  await a2.press('Enter');
+  await page.getByRole('button',{name:/^C2 我方 風羽斥候/}).press('Enter');
+  assert.match(await summary.innerText(),/◇ D1、F2/);
+  await c2.click();
+  await c2.click();
+  assert.equal(await summary.isVisible(),false);
   await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
   for(let round=1;round<=5;round++) {
     await button('開始戰鬥').click();
     if(round===1) {
       await visible('交戰紀錄');
+      assert.equal(await summary.isVisible(),false);
+      assert.equal(await page.locator('.intent-mark').count(),0);
       assert.equal(await page.locator('#shop button:enabled,#bench button:enabled').count(),0);
       await page.locator('.cell.hit').first().waitFor();await capture('battle');
     }
@@ -90,6 +105,22 @@ try {
     await fail.locator('#result').waitFor({timeout:70000});
     receipt.fallback.push({file,result:await fail.locator('#result').innerText()});await fail.close();
   }
+  const flat=await browser.newPage();
+  await flat.addInitScript(() => {
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args) {
+      return type.startsWith('webgl') ? null : original.call(this,type,...args);
+    };
+  });
+  await flat.goto(origin);
+  await flat.locator('.flat').waitFor();
+  await flat.getByRole('button',{name:'新遊戲',exact:true}).click();
+  await flat.getByRole('button',{name:/招募岩盾衛士/}).click();
+  await flat.getByRole('button',{name:/備戰格 1 岩盾衛士/}).click();
+  await flat.getByRole('button',{name:/^C2 我方 空格/}).click();
+  assert.match(await flat.locator('#opening-summary').innerText(),/◇ D1、F2/);
+  assert.equal(await flat.locator('.intent-mark').count(),2);
+  await flat.close();
   await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));
 } finally {await browser?.close();server.kill();}

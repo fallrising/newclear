@@ -1,9 +1,11 @@
+import {distance} from './movement.ts';
 import {createArena} from './arena.js';
 import {GAME,PROMOTION,ROUNDS,UNITS,statsFor,type Kind} from './config.ts';
 import {allies,apply,enemies,newGame,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
 const action=el<HTMLButtonElement>('action');
+const modeSelect=el<HTMLSelectElement>('battle-mode');
 const refresh=el<HTMLButtonElement>('refresh');
 refresh.textContent='刷新商店 · '+GAME.refreshCost+' 金';
 el('refresh-cost').textContent=String(GAME.refreshCost);
@@ -29,6 +31,15 @@ function icon(kind:Kind, cls='') {
 }
 function pickCell(cell:number) {
   if (!started) return;
+  if (game.phase!=='prep') {
+    const fighter=units().find(f=>f.hp>0 && f.cell===cell);
+    if (fighter) {
+      const side=fighter.side==='ally'?'我方':'敵軍';
+      message=side+unitName(fighter)+'，位於 '+cellName(cell)+'，剩餘 '+fighter.hp+' 生命。';
+      render();
+    }
+    return;
+  }
   if (cell>=0 && cell%6>=3) {
     const enemy=units().find(p=>p.cell===cell);
     if (enemy) inspected=enemy;
@@ -61,7 +72,7 @@ for(let cell=0;cell<18;cell++) {
 function board(focus: Focus = null) {
   const fighters=units();
   arena?.intent(focus);
-  arena?.sync(fighters,selection);
+  arena?.sync(fighters,selection,game.battle!==null && game.mode==='maneuver');
   for(const [i,btn] of cells.entries()) {
     const f=fighters.find(v=>v.cell===i && v.hp>0);
     const damaged=f && lastDamage.has(f.id) && performance.now()-lastStrike<480;
@@ -71,11 +82,17 @@ function board(focus: Focus = null) {
     const threat = !!f && !!focus?.threats.some(source => source.id === f.id);
     btn.classList.toggle('opening-target', target);
     const marks = (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
-    btn.setAttribute('aria-label',cellName(i)+' '+(i%6<3?'我方':'敵軍')+(f?' '+unitName(f)+' '+f.hp+' 生命':' 空格')+marks);
-    btn.disabled=!started || (game.phase!=='prep' && i%6<3);
+    btn.setAttribute('aria-label',cellName(i)+' '+((f ? f.side==='ally' : i%6<3)?'我方':'敵軍')+(f?' '+unitName(f)+' '+f.hp+' 生命':' 空格')+marks);
+    btn.disabled=!started || (game.phase!=='prep' && !f);
     btn.innerHTML='<small>'+cellName(i)+'</small>'+(f?
       (!arena?'<b class="token">'+UNITS[f.kind].emblem+'</b>':'')+
       '<span class="hp '+(f.side==='enemy'?'enemy-hp':'')+'"><i style="width:'+100*f.hp/statsFor(f.kind, f.rank).hp+'%"></i></span>':'');
+    if (f && game.battle && game.mode==='maneuver') {
+      const side=document.createElement('span');
+      side.className='side-mark '+f.side;
+      side.textContent=f.side==='ally'?'我':'敵';
+      btn.append(side);
+    }
     if (f?.rank === 2) btn.insertAdjacentHTML('beforeend', '<span class="rank-mark" aria-hidden="true">★★</span>');
     if (target || threat) {
       const badge=document.createElement('span');
@@ -98,6 +115,7 @@ function shopAndBench() {
     if (kind) {
       const u=UNITS[kind];b.dataset.kind=kind;b.setAttribute('aria-label','招募'+u.name+'，'+u.price+' 金');
       b.innerHTML='<span class="pic">'+icon(kind)+'</span><span><small class="role">'+u.role+'</small><b class="cardname">'+u.name+'</b><small class="stats">'+u.hp+' 生命 · '+u.damage+' 傷害</small></span><b class="cost">'+u.price+' 金</b>';
+      if (game.mode==='maneuver') b.querySelector('.stats')!.append(' · 射程 '+u.range);
       const count=oneStarCopies(game.roster,kind).length;
       if (prep && count > 0) {
         const note=document.createElement('span');
@@ -153,10 +171,10 @@ function report(focus: Focus = null) {
     detail.innerHTML=log.map(line=>'<p>'+line+'</p>').join('');
   } else if(inspected) {
     const u=statsFor(inspected.kind,inspected.rank);el('info-title').textContent=unitName(inspected)+' · '+u.role;
-    detail.textContent=u.hp+' 生命，單次 '+u.damage+' 傷害，每 '+(u.interval*GAME.tickMs/1000).toFixed(1)+' 秒出手。';
+    detail.textContent=u.hp+' 生命，單次 '+u.damage+' 傷害，每 '+(u.interval*GAME.tickMs/1000).toFixed(1)+' 秒出手。'+(game.mode==='maneuver'?'射程 '+u.range+' 格。':'');
   } else {
     el('info-title').textContent='戰術情報';
-    detail.textContent='雙方會集火最近的敵人。將衛士部署在靠近敵陣的一側，可以保護生命較低的斥候與術士。';
+    detail.textContent=game.mode==='maneuver'?'衛士射程 1 格、斥候 2 格、術士 3 格。超出射程時會逐格接近，回合結束後回到原陣形。':'雙方會集火最近的敵人。將衛士部署在靠近敵陣的一側，可以保護生命較低的斥候與術士。';
   }
   const summary=el('opening-summary');
   summary.hidden=!focus;
@@ -165,9 +183,15 @@ function report(focus: Focus = null) {
     const target=focus.target ? cellName(focus.target.cell) : '無';
     summary.textContent=cellName(focus.unit.cell)+' '+unitName(focus.unit)+
       ' 開場瞄準：◎ '+target+'　來襲來源：◇ '+threats;
+    if (game.mode==='maneuver' && focus.target) {
+      const gap=distance(focus.target.cell,focus.unit.cell);
+      summary.textContent+='　距離 '+gap+' 格，'+(gap<=UNITS[focus.unit.kind].range?'已在射程內':'將移動接敵')+'。';
+    }
   } else summary.textContent='';
 }
 function render() {
+  modeSelect.value=game.mode;
+  modeSelect.disabled=game.round!==1 || game.phase!=='prep';
   el('life').textContent=String(game.life);el('gold').textContent=String(game.gold);
   el('round-label').textContent='戰役　/　回合 '+String(game.round).padStart(2,'0')+' — 05';
   el('stage').textContent=ROUNDS[game.round-1].name;
@@ -177,7 +201,7 @@ function render() {
   el('restart').hidden=!(game.result && !game.result.ending);
   action.disabled=game.phase==='battle';
   action.textContent=!started?'新遊戲':game.phase==='prep'?'開始戰鬥':game.phase==='battle'?'戰鬥中…':game.result?.ending?'再玩一局':'下一回合';
-  const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId) : null;
+  const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId,game.mode) : null;
   board(focus);shopAndBench();report(focus);
 }
 function hits(attacks:Hit[],fighters:Fighter[]) {
@@ -201,10 +225,15 @@ function dispatch(cmd:Command) {
 }
 function restartGame() {
   clearRoundUI();
-  game=newGame();
+  game=newGame(0,game.mode);
   started=true;
   render();
 }
+modeSelect.onchange=()=>{
+  dispatch({type:'mode',mode:modeSelect.value==='maneuver'?'maneuver':'classic'});
+  message='';
+  render();
+};
 el('restart').onclick=restartGame;
 refresh.onkeydown=event=>{
   if (event.repeat && (event.key==='Enter' || event.key===' ')) event.preventDefault();
@@ -229,8 +258,16 @@ action.onclick=()=>{
       timer=window.setInterval(()=>{
         const now=performance.now();
         while(now>=deadline && game.phase==='battle') {
-          deadline+=GAME.tickMs;dispatch({type:'tick'});
-          hits(game.battle!.hits,game.battle!.fighters);
+          deadline+=GAME.tickMs;
+          const before:Fighter[]=game.battle!.fighters;
+          dispatch({type:'tick'});
+          const battle=game.battle!;
+          hits(battle.hits,before);
+          for (const move of battle.moves) {
+            const unit=before.find(f=>f.id===move.id)!;
+            log.push((unit.side==='ally'?'我方':'敵軍')+unitName(unit)+' 移動 '+cellName(move.from)+' → '+cellName(move.to));
+          }
+          log=log.slice(-3);
         }
         if(game.phase==='result'){stop();render();}
         else {board();report();}

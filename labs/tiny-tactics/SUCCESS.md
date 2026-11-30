@@ -2,7 +2,7 @@
 project: labs/tiny-tactics
 purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
 kind: lab
-mainline: complete
+mainline: incomplete
 usable_tag: none
 reviewed: 2026-11-30
 source_commit: c8b1bba39adb259f590a2d81126d080d3cc44d8f
@@ -12,7 +12,7 @@ source_commit: c8b1bba39adb259f590a2d81126d080d3cc44d8f
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。射程、移動尋路、音效及後續裝備與連線仍待開發。
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。本輪增加可選的機動戰，含射程與格上尋路。音效及後續裝備與連線仍待開發。
 
 ## 驗收條件
 
@@ -28,6 +28,8 @@ source_commit: c8b1bba39adb259f590a2d81126d080d3cc44d8f
 | AC-08 | Given 正常五回合商店，When 從畫面招募並使棋子升星，Then 可辨認招募預告、位置、星等與能力，次回合與重新開局狀態正確。 | passed | [第三回合的二星衛士](docs/playtest/promotion.png)與[試玩腳本](tests/browser.mjs)。依前三輪商店招募，在 C2 升為 90 生命、8 傷害，第四回合回滿，重開清除。 |
 | AC-09 | Given 準備期的商店，When 玩家花 2 金刷新，Then 重抽三格，允許重複，同種子與操作可重播，拒絕不扣款，次回合免費補貨。 | passed | [規則測試](tests/rules.test.mjs)驗證補滿售出格、重複卡、跨回合重設、拒絕時狀態守恆與重播。 |
 | AC-10 | Given 玩家持有兩枚一星，When 透過刷新招募第三枚，Then 成功升星、費用與餘額可見，開戰鎖定，再開局可重播。 | passed | [刷新後的商店](docs/playtest/reroll.png)及[試玩紀錄](docs/playtest/playthrough.json)。第二回合刷新後剩 3 金，招募第三名衛士後升二星、餘額 0 金。另驗雙擊只扣一次。 |
+| AC-11 | Given 雙方有不同射程與佔格，When 機動戰推進，Then 依穩定規則移動、入射程才攻擊，重播一致且永久陣容保留。 | pending | 規則回歸待驗。 |
+| AC-12 | Given 玩家在第一回合選擇機動戰，When 通過正常入口部署與開戰，Then 可看見射程、走位與交戰位置，結算後回到部署格。 | pending | 桌面 Chrome 完整試玩待驗。 |
 
 ## 現況與缺口
 

@@ -68,12 +68,23 @@ export function createArena(host, onResize) {
   camera.lookAt(0,0.18,0);
   const templates=new Map(), pieces=new Map(), portraits={}, missing=[];
   let trails=[], frame=0, pulseAt=0, sources=new Set();
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   function paint() {
+    const now=performance.now();
+    let sliding=false;
+    for (const piece of pieces.values()) {
+      const slide=piece.userData.slide;
+      if (!slide) continue;
+      const fraction=Math.min(1,(now-slide.start)/220);
+      piece.position.lerpVectors(slide.from,slide.to,fraction);
+      if (fraction===1) piece.userData.slide=null;
+      else sliding=true;
+    }
     const progress=Math.min((performance.now()-pulseAt)/360,1);
     for(const [id,piece] of pieces) piece.position.y=.09+(sources.has(id)?Math.sin(progress*Math.PI)*.15:0);
     for(const line of trails) line.visible=progress<1;
     renderer.render(scene,camera);
-    frame=progress<1?requestAnimationFrame(paint):0;
+    frame=progress<1 || sliding?requestAnimationFrame(paint):0;
   }
   function draw(){if(!frame) paint();}
   function resize(){
@@ -95,7 +106,7 @@ export function createArena(host, onResize) {
     for(const [kind,unit] of templates) portraits[kind]=portrait(renderer,unit);
     resize();
   }
-  function sync(fighters,selected) {
+  function sync(fighters,selected,mobile) {
     for(const [id,mesh] of pieces) {
       const f=fighters.find(v=>v.id===id && v.hp>0);
       if (!f || mesh.userData.kind!==f.kind || mesh.userData.ready!==templates.has(f.kind)) {
@@ -116,7 +127,14 @@ export function createArena(host, onResize) {
         ring.rotation.x=-Math.PI/2;mesh.userData.ring=ring;
         scene.add(mesh);pieces.set(f.id,mesh);
       }
-      mesh.position.copy(position(f.cell));mesh.userData.ring.visible=f.id===selected;
+      if (!mobile || mesh.userData.cell===undefined || reducedMotion.matches) {
+        mesh.userData.slide=null;
+        mesh.position.copy(position(f.cell));
+      } else if (f.cell!==mesh.userData.cell) {
+        mesh.userData.slide={from:mesh.position.clone(),to:position(f.cell),start:performance.now()};
+      }
+      mesh.userData.cell=f.cell;
+      mesh.userData.ring.visible=f.id===selected;
       mesh.scale.setScalar(f.rank===2 ? 1.08 : 1);
     }
     draw();

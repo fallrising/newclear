@@ -156,6 +156,8 @@
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| 1 | 隱藏失效的 3D 操作列，以鍵盤進入 2D 完成第一關 | AC-1/2，備用入口 | in_progress | 2026-11-30T16:09:23Z | — | 2026-11-30T16:09:23Z |
+| 1 | 隱藏失效的 3D 操作列，以鍵盤進入 2D 完成第一關 | AC-1/2，備用入口 | done | 2026-11-30T16:09:23Z | 2026-11-30T16:12:10Z | 2026-11-30T16:12:10Z |
 
 [無 WebGL 瀏覽器驗證](../../experiments/verify-fallback.mjs)以 Chromium 的停用 WebGL 參數從 3D 首頁出發，用 Tab、Enter 進入 2D 對照版，採木、鋪板、到塔並重置。
+
+[里程碑 PR #1165](https://github.com/fallrising/newclear/pull/1165) 含產品決策、程式變更及修正前後驗證。CI 通過後合併，已核對遠端程式及測試。

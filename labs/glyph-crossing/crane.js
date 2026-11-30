@@ -58,6 +58,7 @@
     gradeDots.forEach((element, index) => visible(element, index < required));
     loadDots.forEach((element, index) => visible(element, index < required));
     onward.hidden = !won;
+    document.querySelector('#next-chapter').hidden = !won;
 
     left.hidden = right.hidden = !lifted && !won;
     left.disabled = won || trolleyPosition === 0;

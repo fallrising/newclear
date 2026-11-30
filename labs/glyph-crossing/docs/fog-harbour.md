@@ -21,3 +21,9 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 三段橋梁各有重量。先在等長吊臂的一側加減配重，再抬高梁身、移到橋墩上方，下降對準金邊槽口才能固定。吊著低處的梁橫移會被已鋪好的橋面擋住，升起即可脫困。Opus 確認三段皆可解，並指出多個橋槽同時空著；滑車現在會報出當前位置和目標槽。
 
 [開啟〈吊橋〉](../crane.html) · [桌面開場](../evidence/passage/crane-desktop-start.png) · [窄螢幕通關](../evidence/passage/crane-mobile-win.png)
+
+## 第八關　風帆
+
+三段水道風力不同。玩家看風帶選船頭方向，趁側風吹滿帆；強風需要縮帆，弱風需要展帆。迎風時船會停住，走錯浮標門可在該段重選航線。Opus 發現舊的斜線預覽落在浮標本身；現版預覽直接指向下一個落點，測試逐段比對船線和浮標門中心的座標。
+
+[開啟〈風帆〉](../sail.html) · [桌面開場](../evidence/passage/sail-desktop-start.png) · [窄螢幕通關](../evidence/passage/sail-mobile-win.png)

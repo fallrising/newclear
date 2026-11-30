@@ -5,7 +5,8 @@ const { pathToFileURL } = require('node:url');
 const { createRequire } = require('node:module');
 const puppeteer = createRequire(path.resolve(__dirname, '../../glyph-optics/package.json'))('puppeteer-core');
 
-const ballast = pathToFileURL(path.resolve(__dirname, '../ballast.html')).href;
+const gameDir = process.env.REEF_GAME_DIR || path.resolve(__dirname, '..');
+const ballast = pathToFileURL(path.resolve(gameDir, 'ballast.html')).href;
 const reef = new URL('reef.html', ballast).href;
 const shots = process.env.REEF_SHOTS;
 const keys = ['ArrowLeft', 'ArrowRight'];
@@ -25,6 +26,17 @@ async function run(browser, mobile) {
     page.setDefaultTimeout(4500);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.setOfflineMode(true);
+    const localRoot = new URL('.', ballast).href;
+    page.on('request', request => {
+      if (!request.url().startsWith(localRoot) && !request.url().startsWith('data:')) {
+        errors.push('Resource outside the game directory: ' + request.url());
+      }
+    });
+    page.on('requestfailed', request => errors.push('Failed request: ' + request.url()));
     await page.setViewport(mobile ? { width: 320, height: 700, isMobile: true, hasTouch: true } :
       { width: 960, height: 820 });
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: mobile ? 'reduce' : 'no-preference' }]);
@@ -70,6 +82,7 @@ async function run(browser, mobile) {
 
     await page.goto(ballast);
     await visible('#next-reef', false);
+    if (shots && !mobile) await page.screenshot({ path: path.join(shots, 'ballast-start.png') });
     const depart = async () => {
       for (const key of 'e Left e Right e Left Left e Right Right e Left Left e'.split(' ')) {
         await press(key === 'e' ? key : `Arrow${key}`);
@@ -97,6 +110,13 @@ async function run(browser, mobile) {
       await win();
       await shot('win');
       await link('#return-ballast', 'ballast.html', ballast);
+      await depart();
+      await link('#replay', 'harbour.html', new URL('harbour.html', ballast).href);
+      await press('ArrowUp');
+      await press('e');
+      await visible('#next', true);
+      await link('#next', 'ballast.html', ballast);
+      await visible('#next-reef', false);
       assert.deepEqual(errors, []);
       return;
     }

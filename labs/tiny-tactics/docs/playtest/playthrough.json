@@ -117,5 +117,11 @@
       "from": "C2",
       "to": "C1"
     }
+  },
+  "gear": {
+    "wearer": "C2 · 二星岩盾衛士",
+    "hp": 96,
+    "damage": 9,
+    "recoveredRound": 4
   }
 }

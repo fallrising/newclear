@@ -2,10 +2,10 @@
 project: labs/tiny-tactics
 purpose: 在桌面瀏覽器排陣並守住五回合的單人自走棋
 kind: lab
-mainline: incomplete
+mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: 31a41bd5e0bba42e4578ca2e037181fe97c8a09d
+source_commit: 9933fff40c6d8690735c968c020f2933d885a680
 ---
 
 # Tiny Tactics 成功契約
@@ -32,8 +32,8 @@ source_commit: 31a41bd5e0bba42e4578ca2e037181fe97c8a09d
 | AC-12 | Given 玩家在第一回合選擇機動戰，When 通過正常入口部署與開戰，Then 可看見射程、走位與交戰位置，結算後回到部署格。 | passed | [移動與交戰畫面](docs/playtest/maneuver.png)、[逐回合紀錄](docs/playtest/playthrough.json)。兩種模式均完成五回合，機動戰衛士由 C2 走至 C1，下一回合在 C2 滿血復位。 |
 | AC-13 | Given 戰鬥或結算事件，When 玩家開啟音效，Then 兵種出手、受擊及勝負和局以可重現的本機聲音回饋。 | passed | [音效測試](tests/audio.test.mjs)核對七種波形、取樣率、音量與事件優先序；[兩秒首戰錄音](docs/playtest/combat.wav)取自 Chrome 真實音訊圖。 |
 | AC-14 | Given 真實桌面入口，When 玩家切換聲音、換回合與重開，Then 有聲與靜音可量測，音訊不可用也能遊玩。 | passed | [Chrome 試玩紀錄](docs/playtest/playthrough.json)記錄音訊峰值、靜音與重開均無新聲源、機動戰途中靜音，以及音訊啟動失敗仍可結算。實體喇叭音量與辨識度待真人試聽。 |
-| AC-15 | Given 每局一枚護符，When 配戴、轉交、升星或進入戰鬥，Then 裝備唯一且保留，加成在升星後套用，鎖定期拒絕更動。 | pending | 規則與實戰測試待驗。 |
-| AC-16 | Given 玩家從正常入口開局，When 在備戰區或場上指派裝備，Then 標記與能力可見，復員與重開正確。 | pending | Chrome 試玩待驗。 |
+| AC-15 | Given 每局一枚護符，When 配戴、轉交、升星或進入戰鬥，Then 裝備唯一且保留，加成在升星後套用，鎖定期拒絕更動。 | passed | [規則測試](tests/rules.test.mjs)驗證唯一持有者、轉交收回、鎖定、替代合成素材繼承，兩種模式均以 96 生命、9 傷害實戰。 |
+| AC-16 | Given 玩家從正常入口開局，When 在備戰區或場上指派裝備，Then 標記與能力可見，復員與重開正確。 | passed | [配戴畫面](docs/playtest/gear.png)與[試玩紀錄](docs/playtest/playthrough.json)。Chrome 經選單轉交、收回與三合一，第四回合滿血復位，重開後清空。 |
 
 ## 現況與缺口
 

@@ -138,6 +138,33 @@ test('WS resume and command idempotency survive reconnect', async () => {
   });
 });
 
+test('resume catches up on peer chat without adding a third seat or advancing revision', async () => {
+  await withServer(async server => {
+    const a = await openWs(server), b = await openWs(server);
+    send(a, {v:1,type:'join',room:'away',joinId:'a'.repeat(32)});
+    await readUntil(a,'welcome'); await readUntil(a,'snapshot');
+    send(b, {v:1,type:'join',room:'away',joinId:'b'.repeat(32)});
+    const initial = await readUntil(b,'welcome');
+    assert.equal(initial.type,'welcome');
+    await readUntil(a,'snapshot');
+    const closed = new Promise(resolve => b.ws.once('close',resolve));
+    close(b); await closed;
+    send(a,{v:1,type:'cmd',kind:'say',id:'away-msg',args:{text:'still here'}});
+    const latest = await readUntil(a,'snapshot');
+    assert.equal(latest.type,'snapshot');
+    assert.equal(latest.rev,initial.snapshot.rev+1);
+    assert.equal(latest.chat.at(-1)?.text,'still here');
+    const returning = await openWs(server);
+    send(returning,{v:1,type:'resume',token:initial.token});
+    const welcome = await readUntil(returning,'welcome');
+    assert.equal(welcome.type,'welcome');
+    assert.equal(welcome.selfActorId,initial.selfActorId);
+    assert.deepEqual(welcome.snapshot,latest);
+    assert.equal(welcome.snapshot.players.length,2);
+    close(a); close(returning);
+  });
+});
+
 test('WS rejects unauthenticated commands and bad protocol version', async () => {
   await withServer(async (server) => {
     const ws = await openWs(server);

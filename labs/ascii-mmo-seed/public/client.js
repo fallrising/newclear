@@ -17,21 +17,27 @@ function log(line) {
   $('log').textContent = `${new Date().toLocaleTimeString()} ${line}\n` + $('log').textContent.slice(0, 8000);
 }
 function connect(useResume = false) {
+  if (useResume && !state.token) return;
   if (state.ws) state.ws.close();
+  state.self = null;
+  state.snapshot = null;
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   state.ws = ws;
   ws.onopen = () => {
+    if (ws !== state.ws) return;
     log('ws open');
     if (useResume && state.token) sendRaw({ v: 1, type: 'resume', token: state.token });
     else sendRaw({ v: 1, type: 'join', room: room(), joinId: state.joinId, name: name() });
   };
   ws.onclose = (ev) => {
+    if (ws !== state.ws) return;
+    state.self = null;
     log(`ws close ${ev.code} ${ev.reason || ''}`);
-    if (ev.code === 4001) { state.pending.clear(); savePending(); state.token = ''; }
+    if (ev.code === 4001) { state.pending.clear(); savePending(); state.token = ''; localStorage.removeItem(`ascii-mmo:${role}:token`); }
     render();
   };
   ws.onerror = () => log('ws error');
-  ws.onmessage = (ev) => handle(JSON.parse(ev.data));
+  ws.onmessage = (ev) => { if (ws === state.ws) handle(JSON.parse(ev.data)); };
   render();
 }
 function sendRaw(obj) { state.ws?.send(JSON.stringify(obj)); }
@@ -54,6 +60,7 @@ function handle(msg) {
   render();
 }
 function cmd(kind, args = {}) {
+  if (!state.self || state.ws?.readyState !== WebSocket.OPEN) return;
   const id = `${role}-${Date.now().toString(36)}-${state.seq++}`;
   localStorage.setItem(`ascii-mmo:${role}:seq`, String(state.seq));
   const msg = { v: 1, type: 'cmd', id, kind, args };
@@ -87,7 +94,11 @@ async function resetRoom() {
   log(`reset ${res.status}: ${await res.text()}`);
 }
 function render() {
-  $('status').textContent = `role=${role} self=${state.self || '-'} ws=${state.ws?.readyState ?? '-'} token=${state.token ? '(saved)' : '-'} pending=${state.pending.size}`;
+  const online = Boolean(state.self && state.ws?.readyState === WebSocket.OPEN);
+  $('controls').disabled = !online;
+  $('disconnect').disabled = !online;
+  $('resume').disabled = !state.token || online;
+  $('status').textContent = `${online ? '已連線' : '未連線（登入或 Resume 後可操作）'} role=${role} self=${state.self || '-'} ws=${state.ws?.readyState ?? '-'} token=${state.token ? '(saved)' : '-'} pending=${state.pending.size}`;
   $('joinId').textContent = state.joinId.slice(0, 8) + '…';
   const snap = state.snapshot;
   $('snapshot').textContent = snap ? JSON.stringify(snap, null, 2) : '(no snapshot)';
@@ -217,6 +228,7 @@ function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&am
 function redact(s) { return s.replace(/"token":"[^"]+"/g, '"token":"(redacted)"'); }
 
 $('join').onclick = () => connect(false);
+$('disconnect').onclick = () => { state.ws?.close(1000,'away'); render(); };
 $('resume').onclick = () => connect(true);
 $('reset').onclick = resetRoom;
 $('north').onclick = () => cmd('move', { dir: 'N' });

@@ -16,7 +16,7 @@
     Reset key <input id="resetKey" type="password" placeholder="local-reset" />
   </div>
   <div class="topbar">
-    <button id="join">Join</button><button id="resume">Resume</button><button id="reset">Reset room</button>
+    <button id="join">Join</button><button id="resume">Resume</button><button id="disconnect">暫離（保留角色）</button><button id="reset">Reset room</button>
   </div>
   <div id="status"></div>
   <main>
@@ -28,7 +28,7 @@
       <h2>隊伍通訊</h2><pre id="chat" aria-live="polite"></pre>
       <p id="pack" aria-live="polite"></p>
       <h2>Controls</h2>
-      <div class="controls">
+      <fieldset class="controls" id="controls" disabled>
         <button id="north">N</button><button id="south">S</button><button id="west">W</button><button id="east">E</button>
         <select id="target"></select>
         <button id="gather">Gather</button><button id="attack">Attack</button>
@@ -37,7 +37,7 @@
         <button id="craft">Craft potion</button><button id="drinkPotion">喝藥（+3 HP）</button>
         <input id="sayText" placeholder="say..." maxlength="120" /><button id="say">Say</button>
         <button id="resend">Resend first pending</button>
-      </div>
+      </fieldset>
     </section>
     <section>
       <h2>Snapshot</h2><pre id="snapshot"></pre>

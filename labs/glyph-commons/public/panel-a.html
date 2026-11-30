@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glyph Commons Panel A</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-role="a">
+  <h1>Glyph Commons 測試面板 A</h1>
+  <p class="small">本面板只送 join/resume/cmd；reset 使用獨立 HTTP 管理權限。</p>
+  <div>Room <input id="room" value="default" /> JoinId <code id="joinId"></code> Reset key <input id="resetKey" type="password" placeholder="local-reset" /></div>
+  <div>
+    <button id="join">Join</button><button id="resume">Resume</button><button id="joinFail">Join failpoint</button><button id="reset">Reset room</button>
+  </div>
+  <div id="status"></div>
+  <main>
+    <section>
+      <h2>World</h2><div id="grid"></div>
+      <h2>Controls</h2>
+      <button id="north">N</button><button id="south">S</button><button id="east">E</button><button id="west">W</button>
+      <button id="harvest">Harvest</button><button id="build">Build</button>
+      <select id="giveTo"></select><button id="give">Give 1 wood</button><button id="resend">Resend first pending</button>
+    </section>
+    <section><h2>Snapshot</h2><pre id="snapshot"></pre><h2>Log</h2><pre id="log"></pre></section>
+  </main>
+  <script type="module" src="/client.js"></script>
+</body>
+</html>

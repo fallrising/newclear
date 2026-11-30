@@ -18,6 +18,7 @@ source_commit: 2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45
 |---|---|---|---|
 | AC-1 | Given 同一傷痕 When 移動鏡頭 Then 鄰格投影誤差不超過一畫素 | pending | 尚待實作及 runtime 驗證。 |
 | AC-2 | Given 同一場景 When 比較兩種 renderer Then 產生幀時間報告 | pending | 尚待實作及 runtime 驗證。 |
+| AC-3 | Given 公開材質模組 When 宿主建立並釋放兩次 Then 提供採用範例且資源不持續增長 | pending | 尚無實作或量測 |
 
 ## 現況與缺口
 

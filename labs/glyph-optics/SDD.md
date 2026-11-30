@@ -1,11 +1,16 @@
-# 字元光學台｜Web 3D 渲染選型
+# B｜字元光學台：供渡口採用的材質包
 
-**問題**：移動鏡頭或角色時，樹上的一道傷痕能否留在同一塊樹皮，而不是跟著螢幕像素滑動？本案是獨立 Three.js/WebGL2 實驗，不承擔多人規則。以 [Ansenjeo 的技術說明](https://x.com/Ansenjeo/status/2111682695025557953) 為動機，不假設原作者使用 Three.js。[ESCAPE SEQUENCE](https://escape-sequence.pages.dev/) 只觀察，不複製 bundle。
+**交給渲染 agent。** 只寫 `labs/glyph-optics/`，獨立分支與 PR。不做正式第一關、HUD、網路或修改 A 的遊戲。交付可獨立跑的 Vite/Three.js/WebGL2 對照頁，以及不綁遊戲迴圈的 ES module。用 [Cinderwatch](https://github.com/kevintngo/cinderwatch/tree/6640b81286df8b1fd2e5a745b48211c4a9323f83) 看冷暖焦點、輪廓、後處理；[Ansenjeo](https://x.com/Ansenjeo/status/2111682695025557953) 看 grid 跟物件而非螢幕的差異。不要模仿整張畫面的噪點密度。
 
-## 元件和介面
-Vite 載入固定版本 Three.js；Canvas 畫系統等寬字到 atlas。SceneFixture 固定 seed、相機路徑、光源，產生樹（初始 256 個 glyph）、水面和行走人偶。以同一輸入 `render(scene,camera,mode)` 切換 A：render target 降採樣亮度選字；B：每物件一組 instanced quads，共用 atlas，instance 包 local xyz、glyphIndex、tint、alive。模型 transform 只套一次。碰撞 raycast 命中後轉 local，用半徑選格子；更新 alive 而不是重建整片 geometry。角色動畫用骨骼變換或小型局部 grid，不要求每個字獨立 draw call。
+## 接口與 fixture
+輸出 `createGlyphKit({THREE,seed})` → `{makeSurface(kind),setTime(seconds),setScar(material,mask),setWarmLight(light),makeIdMaterial(material),dispose()}`；kind = wood/water/ember。回傳 Three.Material，由呼叫端套到 mesh；kit 管理自己建立的 atlas、材質與 texture，不接管 renderer、resize 或 RAF；dispose 可重複呼叫。宿主注入 THREE；先以 r170 驗收，交付 import 範例及相容版本。格座標 x/y 對應 3D X/Z、Y 向上。自建一棵 256 glyph 樹、一段橋板、一面水和移動人偶作 fixture，不等 A 的場景或 C 的協定。系統字型 runtime 烘 atlas，不散布字型檔。
 
-## 實施與決策
-先完成 A 與可重播鏡頭，再做 B 的樹與傷痕；兩者都能測之後才加反射（半解析度、可關閉）。UI 顯示 mode、instance 數、draw calls 和 frame time。無 WebGL2 要明示不支援。字體、DPR、viewport、裝置、renderer、warmup 與取樣長度都要隨報告保存；不將軟體渲染跑分代表硬體。
+依 Opus 5.5 審查收斂：本次供 A 採用的路徑是局部材質，mesh 須提供 local position/normal 與無重疊的 UV0；fixture 固定切成 16×16 UV 格。mask 是依 UV 格索引的 Uint8Array（0 完整、1 移除），light 含世界座標 position、線性色 color 與 intensity。ID 材質輸出同一 UV cell ID 並遵守同一遮罩；AC-1 只驗 B 局部路徑，demo 和測試不得用私有替身。instance quads 僅為之後的效能候選，不是本版 API。
 
-AC-1：兩組用同一份局部傷痕，A 在降採樣前套遮罩。B 用離屏 glyph-ID pass，在 0°、45°、90° 與回到原點讀回可見鄰格中心，和 projection × view × model × local 比較（固定 DPR，≤1 px）；被砍格不可出現。移動人偶亦測，不能只比 cell ID。此修正來自 Opus 5.5 技術審查。AC-2：同一 1280×720 場景暖機 5 秒，各記錄 30 秒 p50/p95 frame time 和三個視角截圖；目標機 B 的 p95 預算 33 ms，超出先降反射解析度或 instance 密度，報告變動而非刪除慢幀。只在視覺穩定且達預算時替換首關 Canvas renderer。此案目前是設計，無 benchmark 成績。
+## 實驗步驟
+同 seed、固定光照與相機軌跡比較 (a) 常規幾何 → render target → 全螢幕降採樣選字，(b) 物件局部材質，由 UV 格決定 glyphIndex、tint，以 mask 決定是否移除。兩模式先套同一傷痕遮罩。用局部亮紋而不是滿屏字來保留木材輪廓；水先做低成本暖色反射近似，再評估半解析反射。WebGL2 缺失顯示未支援，不以 2D 替身通過。
+
+## 驗收與交接
+- AC-1：固定 DPR，0/45/90/回到 0 度及人偶移動時取離屏 ID pass。未遮擋且非輪廓的測試標記，中心對 projection×view×model×local 的誤差 ≤1 framebuffer px；被砍格不可見。存 ID 與正常畫面，不能只看陣列不變。
+- AC-2：1280×720、同一硬體與 DPR、每組暖機 5 秒再取 30 秒的 frame interval p50/p95、draw calls、instances；記下 GPU、renderer、是否軟體渲染。目標桌機 p95 ≤33 ms；超出先降反射與密度，保留失敗數據。不將 headless 軟渲染推論為真機表現。
+- AC-3：交付獨立 demo、安裝／啟動／測試命令、三種材質同鏡位開關截圖、授權清單與 API 範例；驗證兩次建立、dispose 後不繼續新增 GPU 資源。先讓 A 在自己的 PR 選擇性採用，不在本案跨目錄整合。材質好壞以遊戲距離可讀、近看是符號為準。

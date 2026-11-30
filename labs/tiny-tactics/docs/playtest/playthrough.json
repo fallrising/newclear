@@ -48,6 +48,14 @@
     "phase": "準備部署",
     "combatLog": 0
   },
+  "roundRestart": {
+    "gold": "6",
+    "life": "10",
+    "reserve": "0 / 6 格",
+    "shop": 3,
+    "phase": "準備部署",
+    "summary": false
+  },
   "fallback": [
     {
       "file": "character-male-a.glb",

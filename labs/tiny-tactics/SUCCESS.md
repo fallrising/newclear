@@ -5,7 +5,7 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-11-30
-source_commit: f70b656132437a7bdde5c9d957469ea6fc5f5c20
+source_commit: 9ac901fe776a909d15bc7c772878eeee5cf7d17d
 ---
 
 # Tiny Tactics 成功契約
@@ -20,12 +20,12 @@ source_commit: f70b656132437a7bdde5c9d957469ea6fc5f5c20
 | --- | --- | --- | --- |
 | AC-01 | Given 三格商店及六格備戰區，When 購買或調位，Then 購買與部署可用，拒絕原因明確且陣容、商店與金幣守恆 | passed | [購買、拒絕與交換測試](tests/rules.test.mjs)；Chrome 的金幣不足與部署檢查通過。 |
 | AC-02 | Given 固定初態、seed 與操作，When 以不同畫面節奏推進戰鬥，Then 同 tick 同時結算，產生相同事件與勝敗，前後排會影響受擊 | passed | [規則測試](tests/rules.test.mjs)核對距離、同距 ID、同步全滅、超時與完整事件重播。首戰衛士 C2／斥候 A2 獲勝，對調後平手。 |
-| AC-03 | Given 回合結束或生命歸零，When 結算後繼續或重開，Then 正確獎懲、復員，一般與最終回合結算均可從初始狀態再玩 | passed | [逐回合紀錄](docs/playtest/playthrough.json)記錄整局與重開；規則測試覆蓋首回合及第五回合歸零、回合收入與滿血復員。 |
-| AC-04 | Given 正常入口與本機角色包，When 在瀏覽器試玩至整局結束並模擬素材失敗，Then 正式角色及替代棋子皆可辨認，有三階段截圖與操作紀錄 | passed | [準備](docs/playtest/prepare.png)、[戰鬥](docs/playtest/battle.png)、[結算](docs/playtest/result.png)。[同次執行](https://github.com/fallrising/newclear/actions/runs/46412717363)逐一測試 GLB 與貼圖中斷。 |
+| AC-03 | Given 回合結束或生命歸零，When 結算後繼續或重開，Then 正確獎懲、復員，一般與最終回合結算均可從初始狀態再玩 | passed | [逐回合紀錄](docs/playtest/playthrough.json)記錄五回合與兩種重開入口；規則測試覆蓋首回合及第五回合歸零、回合收入與滿血復員。 |
+| AC-04 | Given 正常入口與本機角色包，When 在瀏覽器試玩至整局結束並模擬素材失敗，Then 正式角色及替代棋子皆可辨認，有三階段截圖與操作紀錄 | passed | [準備](docs/playtest/prepare.png)、[戰鬥](docs/playtest/battle.png)、[結算](docs/playtest/result.png)。[首版畫面與素材驗收](https://github.com/fallrising/newclear/actions/runs/46412717363)逐一測試 GLB 與貼圖中斷。 |
 
 ## 現況與缺口
 
-整局重玩已通過；一般回合結算另補重開控制項與 Chrome 驗收。先在[單角色切片](https://github.com/fallrising/newclear/actions/runs/46411373424)驗證模型、商店肖像與棋格控制，再用桌面 Chrome 158（1366 × 900、WebGL 軟體繪圖）走完五回合。首戰花 5 金招募兩人，後續沿用同一陣容，最終 2 生命、26 金；重開時 10 生命、6 金、部署與備戰皆空。角色與貼圖從遊戲本機 HTTP 服務載入。不同裝置效能、真人對陣容選擇與難度曲線的評價尚待實測。
+[一般回合重開與完整回歸](https://github.com/fallrising/newclear/actions/runs/46413590081)已通過。首回合留一名衛士在備戰區，以空陣敗北後按「重新開局」，恢復 10 生命、6 金、三張招募卡、空備戰與準備階段。先在[單角色切片](https://github.com/fallrising/newclear/actions/runs/46411373424)驗證模型、商店肖像與棋格控制，再用桌面 Chrome 158（1366 × 900、WebGL 軟體繪圖）走完五回合。首戰花 5 金招募兩人，後續沿用同一陣容，最終 2 生命、26 金；重開時 10 生命、6 金、部署與備戰皆空。角色與貼圖從遊戲本機 HTTP 服務載入。不同裝置效能、真人對陣容選擇與難度曲線的評價尚待實測。
 
 ## 啟動與驗證
 

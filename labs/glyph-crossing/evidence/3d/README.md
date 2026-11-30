@@ -6,7 +6,7 @@
 
 [完整正常速度鍵盤錄影](playthrough.webm) · [Chrome、WebGL2 renderer、執行檔指紋與錯誤](run.json)。本次使用 SwiftShader 軟體渲染。階段截圖皆為 1280×720。
 
-本輪受測版本為 `8f2e18aaac19b7d4af3f20d9b2c02f2563e6350b`。Chromium 159.0.8154.6 通過 AC-1/2，瀏覽器錯誤為零。開場、完工、過關三階段均已重拍；目前錄影與 run.json 對應上列版本。
+本輪受測版本為 `244d6f1562a72ac65e9dd241c62020e5a441576f`。Chromium 159.0.8154.6 通過 AC-1/2，瀏覽器錯誤為零。以桌面 Chromium 在候選版重拍的開場、完工、過關三張 PNG 與已提交的檔案逐位元組相同。錄影與 run.json 由同一次執行產生。[候選版與驗收交接](../../docs/candidate.md)
 
 本版東岸用帶水位刻度的方石墩承托木吊臂、銅頂號燈與雙色旗。橋板由西向東依序落位。這些模型由 scene.js 在啟動時產生。
 
@@ -41,7 +41,7 @@ npx playwright-core install ffmpeg
 node verify.mjs
 ```
 
-驗證開啟 `index.html?seed=7&t=12&hud=0&dpr=1`。t 固定水紋和火焰的視覺時鐘，施工和通關後點燈的時間仍正常推進。鍵序、截圖時點及錄影流程均在 [verify.mjs](../../verify.mjs)。預設 3D 入口的指紋依序串接 index.html、touch-controls.css、vendor/three-r170.js、scene.js、rules.js、controls.js、play.js 的原始位元組，再計算 SHA-256。
+驗證開啟 `index.html?seed=7&t=12&hud=0&dpr=1`。t 固定水紋和火焰的視覺時鐘，施工和通關後點燈的時間仍正常推進。鍵序、截圖時點及錄影流程均在 [verify.mjs](../../verify.mjs)。預設 3D 入口的指紋依序串接 index.html、touch-controls.css、vendor/three-r170.js、scene.js、rules.js、controls.js、bell.js、play.js 的原始位元組，再計算 SHA-256。
 
 另行重拍上游標竿，需將上游 checkout 到上述 SHA，在元件目錄執行：
 

@@ -1,0 +1,21 @@
+Game commit 244d6f1562a72ac65e9dd241c62020e5a441576f
+Chromium 159.0.8154.6 (desktop; verify-motion.cjs uses the matching Headless Shell)
+Node 24.18.0, Playwright Core 1.65.1, Puppeteer Core 25.19.0, SwiftShader
+
+PASS rules.test.mjs
+PASS verify.mjs
+PASS experiments/verify-action-button.mjs
+PASS experiments/verify-context.mjs
+PASS experiments/verify-fallback.mjs
+PASS experiments/verify-held-keys.mjs
+PASS experiments/verify-plank.mjs
+PASS experiments/verify-voyage.mjs
+PASS experiments/verify-castoff.mjs
+PASS experiments/verify-bell.cjs
+PASS experiments/verify-controls.cjs
+PASS experiments/verify-motion.cjs
+PASS experiments/verify-touch.cjs
+PASS experiments/verify-boarding.cjs
+PASS experiments/verify-ferryman.cjs
+PASS experiments/verify-draft.cjs
+PASS experiments/verify-whistle.cjs

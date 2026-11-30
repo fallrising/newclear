@@ -32,3 +32,7 @@ source_commit: 3e76c397ae3dd8b8c64ef80a3878e4d9b14d1da2
 ## 可用版本
 
 原型驗證中，無 usable tag。
+
+## M4 對抗循環
+
+方向與 AC 見 [SDD 修訂](../../docs/proposals/street-alley/SDD.md)。技術驗收：`node routes.mjs`。初見者是否理解風險、選路原因與重玩意願，仍需真人記錄。

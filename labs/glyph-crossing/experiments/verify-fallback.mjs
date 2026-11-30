@@ -23,9 +23,13 @@ try {
   assert.match(await output.innerText(),/木材 1/);
   await keys('ArrowDown','ArrowRight','e');
   assert.match(await output.innerText(),/木材 0.*橋 已修/);
+  await keys('e');
+  assert.match(await output.innerText(),/橋已修好.*東岸燈塔.*座標 3,3.*木材 0.*橋 已修/);
   await keys('ArrowRight','ArrowRight','ArrowRight','ArrowRight');
   assert.match(await output.innerText(),/第一關完成.*7,3/);
   await keys('r');
   assert.match(await output.innerText(),/1,3.*木材 0.*橋 中斷/);
+  await keys('e');
+  assert.match(await output.innerText(),/枯樹.*座標 1,3.*木材 0.*橋 中斷/);
   console.log('PASS',browser.version(),'WebGL disabled, keyboard fallback, 2D finish and reset');
 } finally {await browser.close();}

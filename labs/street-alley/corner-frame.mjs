@@ -7,7 +7,7 @@ const server=await createServer({server:{host:'127.0.0.1',port:0}});await server
 try {
  browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:process.argv.includes('--guided')?{width:400,height:300}:{width:800,height:600}});
- await page.clock.install();await page.clock.pauseAt(new Date(Date.now()+1000));await page.goto(server.resolvedUrls.local[0]);
+ await page.clock.install();await page.clock.pauseAt(new Date(Date.now()+1000));await page.goto(server.resolvedUrls.local[0]+'?contract=delivery');
  await page.locator('#hud').click({force:true});await page.clock.runFor(64);
  await page.waitForFunction(()=>!!document.pointerLockElement);
  await page.keyboard.down('KeyA');await page.clock.runFor(1600);await page.keyboard.up('KeyA');

@@ -4,9 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test contracts.test.mjs trial-report.test.mjs demo.test.mjs",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify:demo": "node demo-preview.mjs"
   },
   "keywords": [],
   "author": "",

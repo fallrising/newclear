@@ -17,3 +17,11 @@
 ## 預覽委託：街角轉送
 
 `?contract=dispatch`：先到後院取件，回程到左巷終端登記，再走到雨棚出口。共用任務定義 `contracts.mjs`，驗證 `node --test contracts.test.mjs`、`node routes.mjs --dispatch`。未知委託名稱回到原始取件關。
+
+## 桌機試玩版：夜班值班室
+
+首頁是四關大廳；勝利後可下一關或回大廳，記錄保存在本機瀏覽器。停電投遞可走左巷藍帶恢復照明，或沿右巷常亮燈牌用護盾摸黑通過。M 顯示座標與方位，環境聲預設關閉，可在暫停時啟用。
+
+`npm ci && npm test && npm run build && npm run preview`，打開終端顯示的網址。可將 dist/ 放到靜態 HTTP 站點，不支援雙擊 file://。CI 的 rain-alley-desktop-demo artifact 是靜態包，不會自動公開部署。
+
+`npm run verify:demo` 測正式產物；`node agent-walk.mjs` 使用已設定的 Pi/Astra（最多三次付費模型呼叫）進行畫面驅動的短步試玩，不是通關保證。需先裝 Playwright Chromium 及錄影依賴。

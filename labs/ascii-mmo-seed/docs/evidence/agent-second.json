@@ -1,0 +1,1057 @@
+{
+  "at": "2026-11-30T16:24:13.779Z",
+  "rounds": [
+    {
+      "at": "2026-11-30T16:22:32.732Z",
+      "scout": "pi/deepseek/deepseek-flash",
+      "gatherer": "pi/opencode-go/glm-5.3-flash",
+      "turns": [
+        {
+          "tiles": [
+            "✿ 6,6 herb-1",
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "✿ 14,8 herb-2",
+            "@ 4,9 p1/Adventurer A p2/Adventurer B",
+            "▲ 7,9 campfire",
+            "s 14,9 slime-1 hp:3",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "plan": [
+            "east",
+            "east",
+            "north",
+            "north",
+            "herb-1"
+          ],
+          "actions": [
+            {
+              "action": "east",
+              "rev": 4,
+              "x": 5,
+              "y": 9,
+              "herb": 0
+            },
+            {
+              "action": "east",
+              "rev": 5,
+              "x": 6,
+              "y": 9,
+              "herb": 0
+            },
+            {
+              "action": "north",
+              "rev": 6,
+              "x": 6,
+              "y": 8,
+              "herb": 0
+            },
+            {
+              "action": "north",
+              "rev": 7,
+              "x": 6,
+              "y": 7,
+              "herb": 0
+            },
+            {
+              "action": "herb-1",
+              "rev": 8,
+              "x": 6,
+              "y": 7,
+              "herb": 1
+            }
+          ]
+        },
+        {
+          "tiles": [
+            "@ 6,7 p2/Adventurer B",
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "✿ 14,8 herb-2",
+            "& 4,9 p1/Adventurer A",
+            "▲ 7,9 campfire",
+            "s 14,9 slime-1 hp:3",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "plan": [
+            "west",
+            "west",
+            "south",
+            "south",
+            "giveHerb"
+          ],
+          "actions": [
+            {
+              "action": "west",
+              "rev": 9,
+              "x": 5,
+              "y": 7,
+              "herb": 1
+            },
+            {
+              "action": "west",
+              "rev": 10,
+              "x": 4,
+              "y": 7,
+              "herb": 1
+            },
+            {
+              "action": "south",
+              "rev": 11,
+              "x": 4,
+              "y": 8,
+              "herb": 1
+            },
+            {
+              "action": "south",
+              "rev": 12,
+              "x": 4,
+              "y": 9,
+              "herb": 1
+            },
+            {
+              "action": "giveHerb",
+              "rev": 13,
+              "x": 4,
+              "y": 9,
+              "herb": 0
+            }
+          ]
+        }
+      ],
+      "pass": true,
+      "chat": "p1: herb-1",
+      "delivery": {
+        "sender": "p2",
+        "recipient": "p1",
+        "herbsAfter": [
+          1,
+          0
+        ]
+      },
+      "finalRev": 33,
+      "crafterTurns": [
+        {
+          "pack": "HP 10 · 藥草 1 · 凝膠 0 · 藥水 0",
+          "tiles": [
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "✿ 14,8 herb-2",
+            "@ 4,9 p1/Adventurer A p2/Adventurer B",
+            "▲ 7,9 campfire",
+            "s 14,9 slime-1 hp:3",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "actions": [
+            {
+              "action": "north",
+              "rev": 14,
+              "x": 4,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 15,
+              "x": 5,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 16,
+              "x": 6,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 17,
+              "x": 7,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 18,
+              "x": 8,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 19,
+              "x": 9,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 20,
+              "x": 10,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 21,
+              "x": 11,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            }
+          ],
+          "plan": [
+            "north",
+            "east",
+            "east",
+            "east",
+            "east",
+            "east",
+            "east",
+            "east"
+          ]
+        },
+        {
+          "pack": "HP 10 · 藥草 1 · 凝膠 0 · 藥水 0",
+          "tiles": [
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "@ 11,8 p1/Adventurer A",
+            "✿ 14,8 herb-2",
+            "& 4,9 p2/Adventurer B",
+            "▲ 7,9 campfire",
+            "s 14,9 slime-1 hp:3",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "actions": [
+            {
+              "action": "slime-1",
+              "disabled": true
+            }
+          ],
+          "plan": [
+            "slime-1",
+            "slime-1",
+            "slime-1",
+            "west",
+            "west",
+            "west",
+            "south",
+            "craft"
+          ]
+        },
+        {
+          "pack": "HP 10 · 藥草 1 · 凝膠 0 · 藥水 0",
+          "tiles": [
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "@ 11,8 p1/Adventurer A",
+            "✿ 14,8 herb-2",
+            "& 4,9 p2/Adventurer B",
+            "▲ 7,9 campfire",
+            "s 14,9 slime-1 hp:3",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "actions": [
+            {
+              "action": "slime-1",
+              "disabled": true
+            }
+          ],
+          "plan": [
+            "slime-1",
+            "slime-1",
+            "slime-1",
+            "west",
+            "west",
+            "west",
+            "south",
+            "craft"
+          ]
+        },
+        {
+          "pack": "HP 10 · 藥草 1 · 凝膠 0 · 藥水 0",
+          "tiles": [
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "@ 11,8 p1/Adventurer A",
+            "✿ 14,8 herb-2",
+            "& 4,9 p2/Adventurer B",
+            "▲ 7,9 campfire",
+            "s 14,9 slime-1 hp:3",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "actions": [
+            {
+              "action": "east",
+              "rev": 22,
+              "x": 12,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "east",
+              "rev": 23,
+              "x": 13,
+              "y": 8,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "south",
+              "rev": 24,
+              "x": 13,
+              "y": 9,
+              "hp": 10,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "slime-1",
+              "rev": 25,
+              "x": 13,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 0,
+                "potion": 0
+              }
+            },
+            {
+              "action": "slime-1",
+              "rev": 26,
+              "x": 13,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 1,
+                "potion": 0
+              }
+            },
+            {
+              "action": "slime-1",
+              "disabled": true
+            }
+          ],
+          "plan": [
+            "east",
+            "east",
+            "south",
+            "slime-1",
+            "slime-1",
+            "slime-1",
+            "west",
+            "west"
+          ]
+        },
+        {
+          "pack": "HP 9 · 藥草 1 · 凝膠 1 · 藥水 0",
+          "tiles": [
+            "♣ 10,7 tree-1",
+            "s 20,7 slime-2 hp:3",
+            "✿ 14,8 herb-2",
+            "& 4,9 p2/Adventurer B",
+            "▲ 7,9 campfire",
+            "@ 13,9 p1/Adventurer A",
+            "◆ 18,10 stone-1",
+            "♣ 12,11 tree-2"
+          ],
+          "actions": [
+            {
+              "action": "west",
+              "rev": 27,
+              "x": 12,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 1,
+                "potion": 0
+              }
+            },
+            {
+              "action": "west",
+              "rev": 28,
+              "x": 11,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 1,
+                "potion": 0
+              }
+            },
+            {
+              "action": "west",
+              "rev": 29,
+              "x": 10,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 1,
+                "potion": 0
+              }
+            },
+            {
+              "action": "west",
+              "rev": 30,
+              "x": 9,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 1,
+                "potion": 0
+              }
+            },
+            {
+              "action": "west",
+              "rev": 31,
+              "x": 8,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 1,
+                "slimeGel": 1,
+                "potion": 0
+              }
+            },
+            {
+              "action": "craft",
+              "rev": 32,
+              "x": 8,
+              "y": 9,
+              "hp": 9,
+              "inventory": {
+                "wood": 0,
+                "stone": 0,
+                "herb": 0,
+                "slimeGel": 0,
+                "potion": 1
+              }
+            }
+          ],
+          "plan": [
+            "west",
+            "west",
+            "west",
+            "west",
+            "west",
+            "craft"
+          ]
+        }
+      ],
+      "drink": {
+        "choice": "drinkPotion",
+        "pack": "HP 9 · 藥草 0 · 凝膠 0 · 藥水 1",
+        "beforeRev": 32,
+        "hpBefore": 9,
+        "hpAfter": 10
+      },
+      "finalPlayers": [
+        {
+          "id": "p1",
+          "name": "Adventurer A",
+          "x": 8,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 0,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "id": "p2",
+          "name": "Adventurer B",
+          "x": 4,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 0,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        }
+      ]
+    }
+  ],
+  "restRev": 34,
+  "turns": [
+    {
+      "tiles": [
+        "✿ 6,6 herb-1",
+        "♣ 10,7 tree-1",
+        "s 20,7 slime-2 hp:3",
+        "✿ 14,8 herb-2",
+        "@ 4,9 p2/Adventurer B",
+        "▲ 7,9 campfire",
+        "& 8,9 p1/Adventurer A",
+        "s 14,9 slime-1 hp:3",
+        "◆ 18,10 stone-1",
+        "♣ 12,11 tree-2"
+      ],
+      "plan": [
+        "east",
+        "north",
+        "north",
+        "north",
+        "herb-1"
+      ],
+      "actions": [
+        {
+          "action": "east",
+          "rev": 36,
+          "x": 5,
+          "y": 9,
+          "herb": 0
+        },
+        {
+          "action": "north",
+          "rev": 37,
+          "x": 5,
+          "y": 8,
+          "herb": 0
+        },
+        {
+          "action": "north",
+          "rev": 38,
+          "x": 5,
+          "y": 7,
+          "herb": 0
+        },
+        {
+          "action": "north",
+          "rev": 39,
+          "x": 5,
+          "y": 6,
+          "herb": 0
+        },
+        {
+          "action": "herb-1",
+          "rev": 40,
+          "x": 5,
+          "y": 6,
+          "herb": 1
+        }
+      ]
+    },
+    {
+      "tiles": [
+        "@ 5,6 p2/Adventurer B",
+        "♣ 10,7 tree-1",
+        "s 20,7 slime-2 hp:3",
+        "✿ 14,8 herb-2",
+        "⌂ 4,9",
+        "▲ 7,9 campfire",
+        "& 8,9 p1/Adventurer A",
+        "s 14,9 slime-1 hp:3",
+        "◆ 18,10 stone-1",
+        "♣ 12,11 tree-2"
+      ],
+      "plan": [
+        "east",
+        "east",
+        "east",
+        "south",
+        "south",
+        "south",
+        "giveHerb"
+      ],
+      "actions": [
+        {
+          "action": "east",
+          "rev": 41,
+          "x": 6,
+          "y": 6,
+          "herb": 1
+        },
+        {
+          "action": "east",
+          "rev": 42,
+          "x": 7,
+          "y": 6,
+          "herb": 1
+        },
+        {
+          "action": "east",
+          "rev": 43,
+          "x": 8,
+          "y": 6,
+          "herb": 1
+        },
+        {
+          "action": "south",
+          "rev": 44,
+          "x": 8,
+          "y": 7,
+          "herb": 1
+        },
+        {
+          "action": "south",
+          "rev": 45,
+          "x": 8,
+          "y": 8,
+          "herb": 1
+        },
+        {
+          "action": "south",
+          "rev": 46,
+          "x": 8,
+          "y": 9,
+          "herb": 1
+        },
+        {
+          "action": "giveHerb",
+          "rev": 47,
+          "x": 8,
+          "y": 9,
+          "herb": 0
+        }
+      ]
+    }
+  ],
+  "pass": true,
+  "chat": "p1: herb-1",
+  "delivery": {
+    "sender": "p2",
+    "recipient": "p1",
+    "herbsAfter": [
+      1,
+      0
+    ]
+  },
+  "finalRev": 63,
+  "crafterTurns": [
+    {
+      "pack": "HP 10 · 藥草 1 · 凝膠 0 · 藥水 0",
+      "tiles": [
+        "♣ 10,7 tree-1",
+        "s 20,7 slime-2 hp:3",
+        "✿ 14,8 herb-2",
+        "⌂ 4,9",
+        "▲ 7,9 campfire",
+        "@ 8,9 p1/Adventurer A p2/Adventurer B",
+        "s 14,9 slime-1 hp:3",
+        "◆ 18,10 stone-1",
+        "♣ 12,11 tree-2"
+      ],
+      "actions": [
+        {
+          "action": "slime-1",
+          "disabled": true
+        }
+      ],
+      "plan": [
+        "slime-1",
+        "slime-1",
+        "slime-1",
+        "craft"
+      ]
+    },
+    {
+      "pack": "HP 10 · 藥草 1 · 凝膠 0 · 藥水 0",
+      "tiles": [
+        "♣ 10,7 tree-1",
+        "s 20,7 slime-2 hp:3",
+        "✿ 14,8 herb-2",
+        "⌂ 4,9",
+        "▲ 7,9 campfire",
+        "@ 8,9 p1/Adventurer A p2/Adventurer B",
+        "s 14,9 slime-1 hp:3",
+        "◆ 18,10 stone-1",
+        "♣ 12,11 tree-2"
+      ],
+      "actions": [
+        {
+          "action": "east",
+          "rev": 48,
+          "x": 9,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "action": "east",
+          "rev": 49,
+          "x": 10,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "action": "east",
+          "rev": 50,
+          "x": 11,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "action": "east",
+          "rev": 51,
+          "x": 12,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "action": "east",
+          "rev": 52,
+          "x": 13,
+          "y": 9,
+          "hp": 10,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "action": "slime-1",
+          "rev": 53,
+          "x": 13,
+          "y": 9,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 0,
+            "potion": 0
+          }
+        },
+        {
+          "action": "slime-1",
+          "rev": 54,
+          "x": 13,
+          "y": 9,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "slime-1",
+          "disabled": true
+        }
+      ],
+      "plan": [
+        "east",
+        "east",
+        "east",
+        "east",
+        "east",
+        "slime-1",
+        "slime-1",
+        "slime-1"
+      ]
+    },
+    {
+      "pack": "HP 9 · 藥草 1 · 凝膠 1 · 藥水 0",
+      "tiles": [
+        "♣ 10,7 tree-1",
+        "s 20,7 slime-2 hp:3",
+        "✿ 14,8 herb-2",
+        "⌂ 4,9",
+        "▲ 7,9 campfire",
+        "& 8,9 p2/Adventurer B",
+        "@ 13,9 p1/Adventurer A",
+        "◆ 18,10 stone-1",
+        "♣ 12,11 tree-2"
+      ],
+      "actions": [
+        {
+          "action": "west",
+          "rev": 55,
+          "x": 12,
+          "y": 9,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "west",
+          "rev": 56,
+          "x": 11,
+          "y": 9,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "west",
+          "rev": 57,
+          "x": 10,
+          "y": 9,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "west",
+          "rev": 58,
+          "x": 9,
+          "y": 9,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "north",
+          "rev": 59,
+          "x": 9,
+          "y": 8,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "west",
+          "rev": 60,
+          "x": 8,
+          "y": 8,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "west",
+          "rev": 61,
+          "x": 7,
+          "y": 8,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 1,
+            "slimeGel": 1,
+            "potion": 0
+          }
+        },
+        {
+          "action": "craft",
+          "rev": 62,
+          "x": 7,
+          "y": 8,
+          "hp": 9,
+          "inventory": {
+            "wood": 0,
+            "stone": 0,
+            "herb": 0,
+            "slimeGel": 0,
+            "potion": 1
+          }
+        }
+      ],
+      "plan": [
+        "west",
+        "west",
+        "west",
+        "west",
+        "north",
+        "west",
+        "west",
+        "craft"
+      ]
+    }
+  ],
+  "drink": {
+    "choice": "drinkPotion",
+    "pack": "HP 9 · 藥草 0 · 凝膠 0 · 藥水 1",
+    "beforeRev": 62,
+    "hpBefore": 9,
+    "hpAfter": 10
+  },
+  "finalPlayers": [
+    {
+      "id": "p1",
+      "name": "Adventurer A",
+      "x": 7,
+      "y": 8,
+      "hp": 10,
+      "inventory": {
+        "wood": 0,
+        "stone": 0,
+        "herb": 0,
+        "slimeGel": 0,
+        "potion": 0
+      }
+    },
+    {
+      "id": "p2",
+      "name": "Adventurer B",
+      "x": 8,
+      "y": 9,
+      "hp": 10,
+      "inventory": {
+        "wood": 0,
+        "stone": 0,
+        "herb": 0,
+        "slimeGel": 0,
+        "potion": 0
+      }
+    }
+  ]
+}

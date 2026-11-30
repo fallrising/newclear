@@ -191,6 +191,9 @@ function renderControls(snap) {
   const target = targetObject(snap, $('target').value);
   setActionState('gather', Boolean(self && target?.type === 'resource' && target.value.state === 'available' && adjacent(self, target.value)), '選擇鄰接可採集資源');
   setActionState('attack', Boolean(self && target?.type === 'monster' && target.value.state === 'alive' && adjacentOrSame(self, target.value)), '選擇鄰接 slime');
+  const patch = snap?.resources.find(n => n.id === 'herb-1');
+  const den = snap?.monsters.find(m => m.id === 'slime-1');
+  setActionState('rest', Boolean(self?.hp > 0 && adjacentOrSame(self,{x:7,y:9}) && patch?.state === 'depleted' && den?.state === 'dead' && !snap.players.some(p=>(p.x===patch.x && p.y===patch.y)||(p.x===den.x && p.y===den.y)) && state.ws?.readyState === WebSocket.OPEN), '在營火旁休整：藥草已採、史萊姆已死，且兩格皆無人');
   setActionState('drinkPotion', Boolean(self && self.hp > 0 && self.hp < 10 && self.inventory.potion > 0 && state.ws?.readyState === WebSocket.OPEN), '受傷時喝一瓶，回復最多 3 HP');
   setActionState('craft', Boolean(self && adjacentOrSame(self, { x: 7, y: 9 }) && self.inventory.herb > 0 && self.inventory.slimeGel > 0), '靠近營火且需要 herb + slime gel');
 }
@@ -223,6 +226,7 @@ $('west').onclick = () => cmd('move', { dir: 'W' });
 $('gather').onclick = () => cmd('gather', { targetId: $('target').value });
 $('attack').onclick = () => cmd('attack', { targetId: $('target').value });
 $('giveHerb').onclick = () => cmd('giveHerb', { targetId: $('recipient').value });
+$('rest').onclick = () => cmd('rest', {});
 $('drinkPotion').onclick = () => cmd('drinkPotion', {});
 $('craft').onclick = () => cmd('craft', { recipe: 'potion' });
 $('say').onclick = () => {

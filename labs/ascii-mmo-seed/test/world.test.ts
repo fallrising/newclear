@@ -7,6 +7,25 @@ function cmd(id: string, kind: CommandMessage['kind'], args?: unknown): CommandM
   return { v: 1, type: 'cmd', id, kind, args };
 }
 
+test('rest requires the fire, both exhausted nodes, and vacant respawn tiles', () => {
+  const world = initialWorld();
+  addPlayer(world,'p1'); addPlayer(world,'p2');
+  const [actor,other] = world.players;
+  const herb = world.resources.find(n=>n.id==='herb-1')!;
+  const slime = world.monsters.find(m=>m.id==='slime-1')!;
+  const rejected = (reason:string) => {
+    const before = snapshotOf(world);
+    assert.deepEqual(applyCommand(world,'p1',cmd('r','rest')), {ok:false,reason});
+    assert.deepEqual(snapshotOf(world),before);
+  };
+  rejected('NOT_ADJACENT');
+  actor.x=CAMPFIRE.x+1; actor.y=CAMPFIRE.y;
+  herb.state='depleted'; rejected('NOT_EXHAUSTED');
+  herb.state='available'; slime.state='dead'; slime.hp=0; rejected('NOT_EXHAUSTED');
+  herb.state='depleted';
+  for(const node of [herb,slime]){other.x=node.x;other.y=node.y;rejected('BLOCKED')}
+});
+
 test('drink uses exactly one potion, heals at most three, and never revives', () => {
   const world = initialWorld();
   addPlayer(world, 'p1');

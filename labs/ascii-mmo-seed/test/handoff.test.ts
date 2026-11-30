@@ -53,5 +53,18 @@ test('one herb changes hands once, survives replay, and pays for the recipient p
     assert.equal(again.ok,true); assert.equal(again.duplicate,true); assert.equal(again.rev,used.rev);
     assert.equal(act(a.actorId,'move',{dir:'N'},'drink-once').reason,'ID_CONFLICT');
     assert.deepEqual(db.snapshot('r'),healed);
+    assert.equal(healed.resources.find(n=>n.id==='herb-1')?.state,'depleted');
+    assert.equal(healed.monsters.find(n=>n.id==='slime-1')?.state,'dead');
+    const restored=act(a.actorId,'rest',{},'rest-once');
+    assert.equal(restored.rev,healed.rev+1);
+    const expected=structuredClone(healed);
+    expected.rev++;
+    expected.resources.find(n=>n.id==='herb-1')!.state='available';
+    Object.assign(expected.monsters.find(n=>n.id==='slime-1')!,{state:'alive',hp:3});
+    db.close(); db=new AsciiMmoDb(path);
+    assert.deepEqual(db.resume(a.token).snapshot,expected);
+    assert.equal(act(a.actorId,'rest',{}).reason,'NOT_EXHAUSTED');
+    assert.equal(act(a.actorId,'rest',{},'rest-once').duplicate,true);
+    assert.deepEqual(db.snapshot('r'),expected);
   } finally {db.close();rmSync(dir,{recursive:true,force:true})}
 });

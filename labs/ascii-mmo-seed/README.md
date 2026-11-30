@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 第二趟冒險：營火休整，不重置房間
+
+活著的玩家在營火旁按「營火休整」後，只有 `herb-1` 和 `slime-1` 會在原格恢復（slime HP 3）。必須藥草已耗盡、slime 已死亡，且兩格都沒有玩家。不是定時再生：離線、重開 DB 或回營火本身都不觸發。休整不治療、不清空背包或聊天；兩個更新與命令收據同交易，只增加一次 rev。
+
+選跑 `node scripts/agent-relay.mjs --second`：不離開原房或重開瀏覽器，兩組完整採集→交付→打怪→製藥→喝藥行程之間，由測試點一次正常休整按鈕。[成功紀錄](docs/evidence/agent-second.json)：首輪 rev 33、休整 rev 34、第二輪 rev 63。[首次](docs/evidence/agent-second-first-attempt.json)卡在第二輪採集，[第二次](docs/evidence/agent-second-second-attempt.json)交付計畫含非法動作；保留失敗紀錄。加入畫面既有的鄰接提示與動作格式回饋後通過；不是對模型成功率的估計。
+
 ### 使用藥水：讓合作成品回到戰鬥循環
 
 兩個面板都能喝藥：活著且受傷時消耗本人 1 瓶，回復最多 3 HP（上限 10），不限制位置。服務端決定效果；未持有、滿血或已死亡都不改世界。喝藥與其他命令共用 SQLite 交易和命令去重，重送同 ID 不會再回血或扣藥。

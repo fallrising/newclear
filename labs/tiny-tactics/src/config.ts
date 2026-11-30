@@ -1,0 +1,15 @@
+export type Kind = 'guard' | 'scout' | 'spark';
+export const GAME = { rounds: 5, life: 10, gold: 6, income: 5, loss: 2, draw: 1, bench: 6, tickMs: 100, limit: 600 };
+export const UNITS = {
+  guard: { name:'岩盾衛士', role:'前排', price:3, hp:30, damage:4, interval:12, emblem:'盾', color:'#b78444', file:'character-male-a.glb' },
+  scout: { name:'風羽斥候', role:'速攻', price:2, hp:13, damage:3, interval:6, emblem:'羽', color:'#5c936b', file:'character-female-b.glb' },
+  spark: { name:'星火術士', role:'重擊', price:4, hp:15, damage:8, interval:13, emblem:'星', color:'#9b719f', file:'character-female-e.glb' }
+} as const;
+type Round = { name:string; shop:Kind[]; enemies:[Kind, number][] };
+export const ROUNDS: Round[] = [
+  {name:'苔岸前哨',shop:['guard','scout','spark'],enemies:[['guard',11],['scout',3]]},
+  {name:'白樺哨道',shop:['spark','scout','guard'],enemies:[['scout',3],['guard',9],['scout',17]]},
+  {name:'霧石渡口',shop:['guard','spark','scout'],enemies:[['guard',3],['spark',11],['scout',15],['scout',17]]},
+  {name:'赤陶關隘',shop:['scout','guard','spark'],enemies:[['guard',3],['guard',15],['spark',5],['spark',17],['scout',10]]},
+  {name:'晨星堡壘',shop:['spark','scout','guard'],enemies:[['guard',3],['guard',9],['guard',15],['scout',4],['spark',11],['spark',17]]}
+];

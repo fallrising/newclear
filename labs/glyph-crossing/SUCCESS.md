@@ -64,3 +64,9 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 ## 第二關引航燈美術試作
 
 請 agy Neon 為既有的一頁提案設計一張開場概念圖，保存可編輯原稿及固定尺寸預覽，核對兩條水道、船位、岸燈與塔火，記錄作者分工及仍待玩家驗證的判讀問題。
+
+## 中央橋板材質試用
+
+在修好的橋面試用一塊局部木材質。以相同 seed、固定時間、鏡位及按鍵比較原版與試用版；檢查斷橋、鋪板、過關與重置，並量測差異像素的範圍。真人 AC-3/4 沿用既有狀態。
+
+已從 file URL 以 Chromium WebGL2／SwiftShader 對兩版各跑斷橋阻擋、修橋、過關及 R 重置。原版與試用版在開場和重置的截圖逐像素相同，完工時差異集中在一塊橋板。[量測](evidence/plank-trial/result.json) · [同鏡位局部比較](evidence/plank-trial/comparison.png)

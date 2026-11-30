@@ -1,0 +1,29 @@
+{
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": [
+    1280,
+    720
+  ],
+  "seed": 7,
+  "time": 12,
+  "diffs": {
+    "start": {
+      "count": 0,
+      "bounds": null
+    },
+    "bridge": {
+      "count": 513,
+      "bounds": {
+        "left": 622,
+        "right": 647,
+        "top": 338,
+        "bottom": 380
+      }
+    },
+    "reset": {
+      "count": 0,
+      "bounds": null
+    }
+  }
+}

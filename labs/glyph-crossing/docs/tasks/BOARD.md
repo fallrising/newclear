@@ -57,3 +57,11 @@
 [Neon 合作概念圖與分工](../ferry-lights.md#開場美術試作)。已核對 SVG 可解析、960 × 540 PNG 可渲染，以及船位、兩排浮標、塔火與未點亮的兩座岸燈。此圖供美術方向 review。
 
 [美術 PR #1129](https://github.com/fallrising/newclear/pull/1129) 在[主線索引修復 #1130](https://github.com/fallrising/newclear/pull/1130) 後通過 CI 並合併。已逐檔比對 main 上的 PNG、SVG 與本機原稿，兩者均一致。玩家能否從構圖認出北泊位，仍待試玩。
+
+## T-0006　中央橋板材質試用
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 同鏡位比較一塊橋板、驗證通關與重置 | AC-1/2，AC-4 試拍 | in_progress | 2026-11-30T12:02:50Z | — | 2026-11-30T12:02:50Z |
+
+[固定鏡位實拍](../../evidence/plank-trial/comparison.png)及[逐像素比對](../../evidence/plank-trial/result.json)已完成。試用入口使用 plank=glyph。

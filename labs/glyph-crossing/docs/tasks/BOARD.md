@@ -20,8 +20,10 @@
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| 1 | 採木後背料、鋪橋後卸料、持木重置 | AC-2 | in_progress | 2026-11-30T11:24:00Z | — | 2026-11-30T11:25:11Z |
+| 1 | 採木後背料、鋪橋後卸料、持木重置 | AC-2 | done | 2026-11-30T11:24:00Z | 2026-11-30T11:27:44Z | 2026-11-30T11:27:44Z |
 
 依[上輪 Opus 評審](../../evidence/bridge-site/opus-review.md)，讓旅人背上的木料表示持有材料，橋頭木槌繼續表示可在腳下施工。純畫面對照採用固定鏡位與朝向：[採木前](../../evidence/3d/wood-empty.png)／[採木後](../../evidence/3d/wood-carried.png)，以及[施工前](../../evidence/3d/site-ready.png)／[施工後](../../evidence/3d/site-unloaded.png)。
 
 [角色局部放大對照（左空手、右背料）](../../evidence/3d/wood-comparison.png)由同一對採木影格等比例裁切、放大兩倍。
+
+[實作 PR #1116](https://github.com/fallrising/newclear/pull/1116) 已合併。核對遠端版本 `89bb2a687d96044b8594d527063bfc15f3f7124f` 的元件內容與測試分支相同。三項規則測試、Chromium 鍵盤通關與持木重置、索引及 GitHub validate 均通過。真人辨識度待驗。

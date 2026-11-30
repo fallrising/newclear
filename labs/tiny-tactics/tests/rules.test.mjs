@@ -151,3 +151,47 @@ test('focus excludes bench and dead units and resolves equal distance by ID', ()
   assert.equal(openingFocus(units,99),null);
   assert.equal(openingFocus(units.slice(0,2),1).target,undefined);
 });
+
+test('three copies merge by board position and preserve every other unit and the input state', () => {
+  const oldRank={id:3,kind:'guard',cell:0,rank:2};
+  const other={id:4,kind:'spark',cell:-3};
+  const game={...newGame(),gold:3,nextId:7,roster:[
+    {id:1,kind:'guard',cell:14},other,oldRank,{id:6,kind:'guard',cell:2}
+  ]};
+  const before=structuredClone(game);
+  const result=apply(game,{type:'buy',slot:0});
+  assert.deepEqual(result.promoted,{id:6,kind:'guard',cell:2,rank:2});
+  assert.deepEqual(result.state.roster,[other,oldRank,result.promoted]);
+  assert.deepEqual([result.state.gold,result.state.nextId,result.state.shop[0]],[0,8,null]);
+  assert.deepEqual(game,before);
+  reject(result.state,{type:'buy',slot:0},/售出/);
+  reject({...game,gold:2},{type:'buy',slot:0},/還差 1/);
+  reject({...game,phase:'battle'},{type:'buy',slot:0},/鎖定/);
+});
+test('bench fusion keeps the leftmost occupied slot including a newly recruited copy; two stars are capped', () => {
+  const game={...newGame(),nextId:5,roster:[
+    {id:1,kind:'scout',cell:-4},{id:2,kind:'scout',cell:-2},
+    {id:3,kind:'scout',rank:2,cell:1},{id:4,kind:'scout',rank:2,cell:2}
+  ]};
+  const result=apply(game,{type:'buy',slot:1});
+  assert.deepEqual(result.promoted,{id:5,kind:'scout',cell:-1,rank:2});
+  assert.equal(result.state.roster.length,3);
+  assert.ok(result.state.roster.every(p=>p.rank===2));
+  const full={...game,roster:Array.from({length:6},(_,i)=>({id:i+1,kind:i<2?'scout':'guard',cell:-1-i}))};
+  reject(full,{type:'buy',slot:1},/備戰區已滿/);
+});
+test('promoted ranks participate in battle with upgraded life and damage and recover next round', () => {
+  for (const kind of ['guard','scout','spark']) {
+    const game={...newGame(),nextId:3,roster:[{id:2,kind,cell:-1},{id:1,kind,cell:8}]};
+    const merged=act(game,{type:'buy',slot:game.shop.indexOf(kind)});
+    const live=act(merged,{type:'fight'});
+    const stats=UNITS[kind];
+    assert.equal(live.battle.fighters[0].hp,3*stats.hp);
+    let battle=live.battle;
+    for(let i=0;i<stats.interval;i++) battle=step(battle);
+    assert.equal(battle.hits.find(h=>h.from===1).damage,2*stats.damage);
+    const next=act(finish(live),{type:'next'});
+    assert.equal(next.roster[0].rank,2);
+    assert.equal(act(next,{type:'fight'}).battle.fighters[0].hp,3*stats.hp);
+  }
+});

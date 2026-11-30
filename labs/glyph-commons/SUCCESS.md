@@ -5,7 +5,7 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-11-30
-source_commit: 1758fd8cf569e8247adfcd3ad72e7928e1591825
+source_commit: 409486ffed33281e74256ff4cdb0197074817235
 ---
 
 ## 主線與範圍
@@ -16,9 +16,9 @@ source_commit: 1758fd8cf569e8247adfcd3ad72e7928e1591825
 
 | ID | Given/When/Then | 狀態 | 證據／原因 |
 |---|---|---|---|
-| AC-1 | Given 同一枯木 When 兩人採集 Then 只產一份木材；交付後修橋、到塔點燈，兩端 rev/背包/橋一致 | passed | `npm test` 的 `AC-1 two actors complete first level with consistent revs`；headless Chrome 兩 context 截圖：`docs/screenshots/01-joined-panel-a.png`、`02-joined-panel-b.png`、`03-final-panel-a.png`、`04-final-panel-b.png`，最終 snapshot `rev=14`、`tree=stump`、`bridge=fixed`、`beacon=lit`。 |
-| AC-2 | Given 已提交命令 When 重啟重連重送 Then actor 不變且不再結算；同 id 改 payload 被拒 | passed | DB 層自動測試：`AC-2 same joinId and command replay are recoverable/idempotent`、`file DB restart keeps token and command idempotency`；WS 層自動測試：`AC-2 WebSocket failpoint, restart resume, replay and ID_CONFLICT`。遮 token transcript：`docs/evidence/ac2-ws-transcript.json`。 |
-| AC-3 | Given 協定與示例 When 兩人通關 Then 留存可回放事件及畫面狀態映射 | passed | `docs/packets-and-replay.md` 含版本化封包、兩人通關回放、snapshot→畫面狀態對照表；截圖保存在 `docs/screenshots/`。 |
+| AC-1 | Given 同一枯木 When 兩人採集 Then 只產一份木材；交付後修橋、到塔點燈，兩端 rev/背包/橋一致 | passed | `npm test` 的 DB 流程與 WS 競爭測試：`AC-1 two actors complete first level with consistent revs`、`AC-1 concurrent harvest over WebSocket produces one wood and converged snapshots`；headless Chrome 兩 context 截圖：`docs/screenshots/01-joined-panel-a.png`、`02-joined-panel-b.png`、`03-final-panel-a.png`、`04-final-panel-b.png`，最終 snapshot `rev=14`、`tree=stump`、`bridge=fixed`、`beacon=lit`。 |
+| AC-2 | Given 已提交命令 When 重啟重連重送 Then actor 不變且不再結算；同 id 改 payload 被拒 | passed | DB 層自動測試：`AC-2 same joinId and command replay are recoverable/idempotent`、`file DB restart keeps token and command idempotency`；WS 層自動測試：`AC-2 WebSocket failpoint, restart resume, replay and ID_CONFLICT`、`AC-2 crash after build commit before ack is recoverable and idempotent`、`AC-2 crash after give commit conserves wood on replay`。遮 token transcript：`docs/evidence/ac2-ws-transcript.json`；補強證據：`docs/evidence/recovery-proof.md`。 |
+| AC-3 | Given 協定與示例 When 兩人通關 Then 留存可回放事件及畫面狀態映射 | passed | `docs/packets-and-replay.md` 含版本化封包、兩人通關回放、snapshot→畫面狀態對照表；`docs/replay/ac1-two-player.json` 可由 `AC-3 versioned replay fixture reproduces each rev and snapshot` 自動重放；截圖保存在 `docs/screenshots/`。 |
 
 ## 現況與缺口
 
@@ -28,11 +28,11 @@ source_commit: 1758fd8cf569e8247adfcd3ad72e7928e1591825
 - `src/db.ts`：SQLite 單 writer transaction；joinId/token 只存 hash；command `(room, actor, id)` idempotency；檔案 DB 重啟恢復。
 - `src/server.ts`：loopback-only HTTP + WebSocket；`join`/`resume`/`cmd`；命名 failpoint `after_join_commit_before_welcome`；reset 權限與玩家 token 分離。
 - `public/panel-a.html`、`public/panel-b.html`：兩個 browser context 可操作測試面板。
-- `test/ws-e2e.test.ts`：WS failpoint、restart resume、command replay、`ID_CONFLICT`、invalid token、第五席拒絕。
+- `test/ws-e2e.test.ts`：WS failpoint、post-command commit crash、restart resume、command replay、`ID_CONFLICT`、harvest contention、fixture replay、主要 reject reason、invalid token、第五席拒絕。
 
 仍建議補強：
 
-- 更多負面錯誤碼 e2e：`BAD_VERSION`、`OUT_OF_RANGE`、`NO_WOOD`、`NOT_ADJACENT`、`BRIDGE_FIXED`。
+- 更多負面錯誤碼 e2e：目前已覆蓋 `BAD_VERSION`、`OUT_OF_RANGE`、`NO_WOOD`、`NOT_ADJACENT`、`BRIDGE_FIXED`、`INVALID_TOKEN`、`ROOM_FULL`；可再補無效 args、give 自己、未知 command kind 等細分負例。
 - UI 展示細節：9×7 grid 在部分 viewport 最右欄略擠。
 - 交付前在正式 Node.js LTS（支援 `node:sqlite` 的版本，package 鎖 `>=24`）再跑一次 build/test；本次開發機為 Node v23.11 + `--experimental-sqlite`。
 
@@ -54,9 +54,11 @@ GLYPH_RESET_KEY=local-reset npm start
 本次已執行：
 
 - `npm run build` ✅
-- `npm test` ✅（6 tests pass）
+- `npm test` ✅（11 tests pass）
 - headless Chrome 兩 context AC-1 通關 ✅
-- WS AC-2 restart/replay/id-conflict e2e ✅
+- WS AC-1 concurrent harvest ✅
+- WS AC-2 restart/replay/id-conflict/post-command crash e2e ✅
+- WS AC-3 fixture replay ✅
 - Claude Opus 截圖 review：無功能 blocker ✅
 - agy 業務邏輯 review：無阻塞問題 ✅
 

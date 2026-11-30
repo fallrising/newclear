@@ -47,7 +47,7 @@ function handle(msg) {
     state.pending.delete(msg.id);
     savePending();
   } else if (msg.type === 'reject') {
-    state.pending.delete(msg.id);
+    if (msg.reason !== 'INVALID_TOKEN') state.pending.delete(msg.id);
     savePending();
   }
   render();

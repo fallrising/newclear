@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "name": "ac1-two-player-clear",
+  "room": "replay",
+  "actors": [
+    { "label": "A", "joinId": "replay-a-redacted-join-id-00000001", "actorId": "p1" },
+    { "label": "B", "joinId": "replay-b-redacted-join-id-00000002", "actorId": "p2" }
+  ],
+  "initialRevAfterJoin": 2,
+  "steps": [
+    { "actor": "A", "cmd": { "v": 1, "type": "cmd", "id": "replay-a-1", "kind": "move", "args": { "dir": "N" } }, "expect": { "rev": 3, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 1, "y": 3, "wood": 0 } }, "tree": "standing", "bridge": "broken", "beacon": "off" } },
+    { "actor": "A", "cmd": { "v": 1, "type": "cmd", "id": "replay-a-2", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 4, "players": { "p1": { "x": 2, "y": 2, "wood": 0 }, "p2": { "x": 1, "y": 3, "wood": 0 } }, "tree": "standing", "bridge": "broken", "beacon": "off" } },
+    { "actor": "A", "cmd": { "v": 1, "type": "cmd", "id": "replay-a-3", "kind": "harvest", "args": {} }, "expect": { "rev": 5, "players": { "p1": { "x": 2, "y": 2, "wood": 1 }, "p2": { "x": 1, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "broken", "beacon": "off" } },
+    { "actor": "A", "cmd": { "v": 1, "type": "cmd", "id": "replay-a-4", "kind": "move", "args": { "dir": "W" } }, "expect": { "rev": 6, "players": { "p1": { "x": 1, "y": 2, "wood": 1 }, "p2": { "x": 1, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "broken", "beacon": "off" } },
+    { "actor": "A", "cmd": { "v": 1, "type": "cmd", "id": "replay-a-5", "kind": "give", "args": { "actorId": "p2" } }, "expect": { "rev": 7, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 1, "y": 3, "wood": 1 } }, "tree": "stump", "bridge": "broken", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-1", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 8, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 2, "y": 3, "wood": 1 } }, "tree": "stump", "bridge": "broken", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-2", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 9, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 3, "y": 3, "wood": 1 } }, "tree": "stump", "bridge": "broken", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-3", "kind": "build", "args": {} }, "expect": { "rev": 10, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 3, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "fixed", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-4", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 11, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 4, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "fixed", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-5", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 12, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 5, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "fixed", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-6", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 13, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 6, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "fixed", "beacon": "off" } },
+    { "actor": "B", "cmd": { "v": 1, "type": "cmd", "id": "replay-b-7", "kind": "move", "args": { "dir": "E" } }, "expect": { "rev": 14, "players": { "p1": { "x": 1, "y": 2, "wood": 0 }, "p2": { "x": 7, "y": 3, "wood": 0 } }, "tree": "stump", "bridge": "fixed", "beacon": "lit" } }
+  ]
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -83,6 +83,242 @@ test('AC-2 WebSocket failpoint, restart resume, replay and ID_CONFLICT', async (
   }
 });
 
+test('AC-2 crash after build commit before ack is recoverable and idempotent', async () => {
+  const initial = await startServer();
+  const p1Join = 'build-p1'.padEnd(32, '1');
+  const p2Join = 'build-p2'.padEnd(32, '2');
+  let p2Token = '';
+  const dbPath = initial.dbPath;
+  try {
+    const p1 = await openSocket(initial.port);
+    const p2 = await openSocket(initial.port);
+    await joinActor(p1, ROOM, p1Join, 'p1');
+    p2Token = await joinActor(p2, ROOM, p2Join, 'p2');
+    await sendCmd(p1, cmd('setup-p1-n', 'move', { dir: 'N' }));
+    await sendCmd(p1, cmd('setup-p1-e', 'move', { dir: 'E' }));
+    await sendCmd(p1, cmd('setup-harvest', 'harvest'));
+    await sendCmd(p1, cmd('setup-p1-w', 'move', { dir: 'W' }));
+    await sendCmd(p1, cmd('setup-give', 'give', { actorId: 'p2' }));
+    await sendCmd(p2, cmd('setup-p2-e1', 'move', { dir: 'E' }));
+    const atSite = await sendCmd(p2, cmd('setup-p2-e2', 'move', { dir: 'E' }));
+    assert.equal(get(atSite, 'bridge'), 'broken');
+    assert.equal(get(atSite, 'players.1.wood'), 1);
+    p1.ws.close();
+    p2.ws.close();
+  } finally {
+    await stopServer(initial);
+  }
+
+  const crashing = await startServer(dbPath, { GLYPH_FAIL_AFTER_CMD_ID: 'crash-build' });
+  let resumedToken = p2Token;
+  try {
+    const p2 = await openSocket(crashing.port);
+    p2.ws.send(JSON.stringify({ v: 1, type: 'resume', token: p2Token }));
+    const welcome = await waitFor(p2, (msg) => hasType(msg, 'welcome'));
+    resumedToken = String(get(welcome, 'token'));
+    p2.ws.send(JSON.stringify(cmd('crash-build', 'build')));
+    const [code] = await once(p2.ws, 'close') as [number, Buffer];
+    assert.equal(code, 1006);
+    assert.equal(p2.messages.some((msg) => hasType(msg, 'ack') && get(msg, 'id') === 'crash-build'), false);
+    assert.equal(p2.messages.some((msg) => hasType(msg, 'snapshot') && get(msg, 'bridge') === 'fixed'), false);
+  } finally {
+    await stopServer(crashing);
+  }
+
+  const recovered = await startServer(dbPath);
+  try {
+    const p2 = await openSocket(recovered.port);
+    p2.ws.send(JSON.stringify({ v: 1, type: 'resume', token: resumedToken }));
+    const welcome = await waitFor(p2, (msg) => hasType(msg, 'welcome'));
+    assert.equal(get(welcome, 'selfActorId'), 'p2');
+    assert.equal(get(welcome, 'snapshot.bridge'), 'fixed');
+    assert.equal(get(welcome, 'snapshot.players.1.wood'), 0);
+    assert.equal(get(welcome, 'snapshot.rev'), 10);
+
+    p2.ws.send(JSON.stringify(cmd('crash-build', 'build')));
+    const replayAck = await waitFor(p2, (msg) => hasType(msg, 'ack') && get(msg, 'id') === 'crash-build');
+    assert.equal(get(replayAck, 'rev'), 10);
+    await assertNoMessage(p2, (msg) => hasType(msg, 'snapshot') && Number(get(msg, 'rev')) > 10, 250);
+
+    p2.ws.send(JSON.stringify(cmd('crash-build', 'move', { dir: 'W' })));
+    const conflict = await waitFor(p2, (msg) => hasType(msg, 'reject') && get(msg, 'id') === 'crash-build');
+    assert.equal(get(conflict, 'reason'), 'ID_CONFLICT');
+    const finalSnapshot = await fetchJson(`${recovered.baseUrl}/admin/snapshot?room=${ROOM}`);
+    assert.equal(get(finalSnapshot, 'bridge'), 'fixed');
+    assert.equal(get(finalSnapshot, 'rev'), 10);
+    p2.ws.close();
+  } finally {
+    await stopServer(recovered);
+  }
+});
+
+test('AC-2 crash after give commit conserves wood on replay', async () => {
+  const initial = await startServer();
+  const dbPath = initial.dbPath;
+  let p1Token = '';
+  try {
+    const p1 = await openSocket(initial.port);
+    const p2 = await openSocket(initial.port);
+    p1Token = await joinActor(p1, 'givecrash', 'give-p1'.padEnd(32, '1'), 'p1');
+    await joinActor(p2, 'givecrash', 'give-p2'.padEnd(32, '2'), 'p2');
+    await sendCmd(p1, cmd('give-setup-n', 'move', { dir: 'N' }));
+    await sendCmd(p1, cmd('give-setup-e', 'move', { dir: 'E' }));
+    await sendCmd(p1, cmd('give-setup-harvest', 'harvest'));
+    await sendCmd(p1, cmd('give-setup-w', 'move', { dir: 'W' }));
+    p1.ws.close();
+    p2.ws.close();
+  } finally {
+    await stopServer(initial);
+  }
+
+  const crashing = await startServer(dbPath, { GLYPH_FAIL_AFTER_CMD_ID: 'crash-give' });
+  let resumedToken = p1Token;
+  try {
+    const p1 = await openSocket(crashing.port);
+    p1.ws.send(JSON.stringify({ v: 1, type: 'resume', token: p1Token }));
+    const welcome = await waitFor(p1, (msg) => hasType(msg, 'welcome'));
+    resumedToken = String(get(welcome, 'token'));
+    p1.ws.send(JSON.stringify(cmd('crash-give', 'give', { actorId: 'p2' })));
+    await once(p1.ws, 'close');
+    assert.equal(p1.messages.some((msg) => hasType(msg, 'ack') && get(msg, 'id') === 'crash-give'), false);
+  } finally {
+    await stopServer(crashing);
+  }
+
+  const recovered = await startServer(dbPath);
+  try {
+    const p1 = await openSocket(recovered.port);
+    p1.ws.send(JSON.stringify({ v: 1, type: 'resume', token: resumedToken }));
+    const welcome = await waitFor(p1, (msg) => hasType(msg, 'welcome'));
+    assert.equal(get(welcome, 'snapshot.rev'), 7);
+    assert.equal(get(welcome, 'snapshot.players.0.wood'), 0);
+    assert.equal(get(welcome, 'snapshot.players.1.wood'), 1);
+
+    p1.ws.send(JSON.stringify(cmd('crash-give', 'give', { actorId: 'p2' })));
+    const replayAck = await waitFor(p1, (msg) => hasType(msg, 'ack') && get(msg, 'id') === 'crash-give');
+    assert.equal(get(replayAck, 'rev'), 7);
+    p1.ws.send(JSON.stringify(cmd('crash-give', 'give', { actorId: 'p1' })));
+    const conflict = await waitFor(p1, (msg) => hasType(msg, 'reject') && get(msg, 'id') === 'crash-give');
+    assert.equal(get(conflict, 'reason'), 'ID_CONFLICT');
+    const finalSnapshot = await fetchJson(`${recovered.baseUrl}/admin/snapshot?room=givecrash`);
+    const totalWood = (get(finalSnapshot, 'players') as Array<{ wood: number }>).reduce((sum, p) => sum + p.wood, 0);
+    assert.equal(totalWood, 1);
+    assert.equal(get(finalSnapshot, 'rev'), 7);
+    p1.ws.close();
+  } finally {
+    await stopServer(recovered);
+  }
+});
+
+test('AC-1 concurrent harvest over WebSocket produces one wood and converged snapshots', async () => {
+  const server = await startServer();
+  try {
+    const p1 = await openSocket(server.port);
+    const p2 = await openSocket(server.port);
+    await joinActor(p1, 'race', 'race-p1'.padEnd(32, '1'), 'p1');
+    await joinActor(p2, 'race', 'race-p2'.padEnd(32, '2'), 'p2');
+    await sendCmd(p1, cmd('race-p1-n', 'move', { dir: 'N' }));
+    await sendCmd(p1, cmd('race-p1-e', 'move', { dir: 'E' }));
+    await sendCmd(p2, cmd('race-p2-n1', 'move', { dir: 'N' }));
+    await sendCmd(p2, cmd('race-p2-n2', 'move', { dir: 'N' }));
+
+    p1.ws.send(JSON.stringify(cmd('race-harvest-1', 'harvest')));
+    p2.ws.send(JSON.stringify(cmd('race-harvest-2', 'harvest')));
+    const outcomes = await Promise.all([
+      waitFor(p1, (msg) => (hasType(msg, 'ack') || hasType(msg, 'reject')) && get(msg, 'id') === 'race-harvest-1'),
+      waitFor(p2, (msg) => (hasType(msg, 'ack') || hasType(msg, 'reject')) && get(msg, 'id') === 'race-harvest-2'),
+    ]);
+    assert.equal(outcomes.filter((msg) => hasType(msg, 'ack')).length, 1);
+    assert.equal(outcomes.filter((msg) => get(msg, 'reason') === 'TREE_EMPTY').length, 1);
+    const finalSnapshot = await fetchJson(`${server.baseUrl}/admin/snapshot?room=race`);
+    assert.equal(get(finalSnapshot, 'tree'), 'stump');
+    const totalWood = (get(finalSnapshot, 'players') as Array<{ wood: number }>).reduce((sum, p) => sum + p.wood, 0);
+    assert.equal(totalWood, 1);
+    const p1Snap = await waitFor(p1, (msg) => hasType(msg, 'snapshot') && get(msg, 'rev') === get(finalSnapshot, 'rev'));
+    const p2Snap = await waitFor(p2, (msg) => hasType(msg, 'snapshot') && get(msg, 'rev') === get(finalSnapshot, 'rev'));
+    assert.deepEqual(p1Snap, p2Snap);
+    p1.ws.close();
+    p2.ws.close();
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('AC-3 versioned replay fixture reproduces each rev and snapshot', async () => {
+  const fixture = JSON.parse(readFileSync('docs/replay/ac1-two-player.json', 'utf8')) as {
+    room: string;
+    actors: Array<{ label: string; joinId: string; actorId: string }>;
+    initialRevAfterJoin: number;
+    steps: Array<{ actor: string; cmd: unknown; expect: unknown }>;
+  };
+  const server = await startServer();
+  try {
+    const sockets = new Map<string, OpenSocket>();
+    for (const actor of fixture.actors) {
+      const sock = await openSocket(server.port);
+      sockets.set(actor.label, sock);
+      await joinActor(sock, fixture.room, actor.joinId, actor.actorId);
+    }
+    assert.equal(get(await fetchJson(`${server.baseUrl}/admin/snapshot?room=${fixture.room}`), 'rev'), fixture.initialRevAfterJoin);
+
+    for (const step of fixture.steps) {
+      const sock = sockets.get(step.actor);
+      assert.ok(sock, `missing actor ${step.actor}`);
+      sock.ws.send(JSON.stringify(step.cmd));
+      const ack = await waitFor(sock, (msg) => hasType(msg, 'ack') && get(msg, 'id') === get(step.cmd, 'id'));
+      assert.equal(get(ack, 'rev'), get(step.expect, 'rev'));
+      const snapshot = await waitFor(sock, (msg) => hasType(msg, 'snapshot') && get(msg, 'rev') === get(step.expect, 'rev'));
+      assertSnapshotMatches(snapshot, step.expect);
+    }
+    for (const sock of sockets.values()) sock.ws.close();
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('WebSocket protocol rejections preserve rev and report explicit reasons', async () => {
+  const server = await startServer();
+  try {
+    const badVersion = await openSocket(server.port);
+    badVersion.ws.send(JSON.stringify({ v: 99, type: 'join', room: 'rejects', joinId: 'reject-bad-version'.padEnd(32, 'x') }));
+    const badVersionError = await waitFor(badVersion, (msg) => hasType(msg, 'error'));
+    assert.equal(get(badVersionError, 'reason'), 'BAD_VERSION');
+    badVersion.ws.close();
+
+    const p1 = await openSocket(server.port);
+    await joinActor(p1, 'rejects', 'reject-p1'.padEnd(32, '1'), 'p1');
+    let before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=rejects`);
+    await expectReject(p1, cmd('reject-far-harvest', 'harvest'), 'NOT_ADJACENT');
+    await assertRev(server, 'rejects', get(before, 'rev'));
+
+    await sendCmd(p1, cmd('reject-e1', 'move', { dir: 'E' }));
+    await sendCmd(p1, cmd('reject-e2', 'move', { dir: 'E' }));
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=rejects`);
+    await expectReject(p1, cmd('reject-build-no-wood', 'build'), 'NO_WOOD');
+    await assertRev(server, 'rejects', get(before, 'rev'));
+
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=rejects`);
+    await expectReject(p1, cmd('reject-river', 'move', { dir: 'E' }), 'OUT_OF_RANGE');
+    await assertRev(server, 'rejects', get(before, 'rev'));
+    p1.ws.close();
+
+    const fixed = await openSocket(server.port);
+    await joinActor(fixed, 'fixedreject', 'fixed-p1'.padEnd(32, '1'), 'p1');
+    await sendCmd(fixed, cmd('fixed-n', 'move', { dir: 'N' }));
+    await sendCmd(fixed, cmd('fixed-e', 'move', { dir: 'E' }));
+    await sendCmd(fixed, cmd('fixed-harvest', 'harvest'));
+    await sendCmd(fixed, cmd('fixed-s', 'move', { dir: 'S' }));
+    await sendCmd(fixed, cmd('fixed-e2', 'move', { dir: 'E' }));
+    await sendCmd(fixed, cmd('fixed-build', 'build'));
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=fixedreject`);
+    await expectReject(fixed, cmd('fixed-build-again', 'build'), 'BRIDGE_FIXED');
+    await assertRev(server, 'fixedreject', get(before, 'rev'));
+    fixed.ws.close();
+  } finally {
+    await stopServer(server);
+  }
+});
+
 test('WebSocket invalid token and fifth seat are explicit failures', async () => {
   const server = await startServer();
   try {
@@ -112,12 +348,51 @@ test('WebSocket invalid token and fifth seat are explicit failures', async () =>
   }
 });
 
-async function startServer(existingDbPath?: string): Promise<ServerHandle> {
+async function joinActor(sock: OpenSocket, room: string, joinId: string, expectedActorId: string): Promise<string> {
+  sock.ws.send(JSON.stringify({ v: 1, type: 'join', room, joinId }));
+  const welcome = await waitFor(sock, (msg) => hasType(msg, 'welcome') && get(msg, 'selfActorId') === expectedActorId);
+  return String(get(welcome, 'token'));
+}
+
+async function sendCmd(sock: OpenSocket, message: unknown): Promise<unknown> {
+  const id = String(get(message, 'id'));
+  sock.ws.send(JSON.stringify(message));
+  const ack = await waitFor(sock, (msg) => hasType(msg, 'ack') && get(msg, 'id') === id);
+  const rev = get(ack, 'rev');
+  return waitFor(sock, (msg) => hasType(msg, 'snapshot') && get(msg, 'rev') === rev);
+}
+
+async function expectReject(sock: OpenSocket, message: unknown, reason: string): Promise<unknown> {
+  const id = String(get(message, 'id'));
+  sock.ws.send(JSON.stringify(message));
+  const rejected = await waitFor(sock, (msg) => hasType(msg, 'reject') && get(msg, 'id') === id);
+  assert.equal(get(rejected, 'reason'), reason);
+  return rejected;
+}
+
+async function assertRev(server: ServerHandle, room: string, rev: unknown): Promise<void> {
+  const snapshot = await fetchJson(`${server.baseUrl}/admin/snapshot?room=${room}`);
+  assert.equal(get(snapshot, 'rev'), rev);
+}
+
+function assertSnapshotMatches(snapshot: unknown, expected: unknown): void {
+  assert.equal(get(snapshot, 'rev'), get(expected, 'rev'));
+  assert.equal(get(snapshot, 'tree'), get(expected, 'tree'));
+  assert.equal(get(snapshot, 'bridge'), get(expected, 'bridge'));
+  assert.equal(get(snapshot, 'beacon'), get(expected, 'beacon'));
+  const expectedPlayers = get(expected, 'players') as Record<string, { x: number; y: number; wood: number }>;
+  for (const [id, expectedPlayer] of Object.entries(expectedPlayers)) {
+    const player = (get(snapshot, 'players') as Array<{ id: string; x: number; y: number; wood: number }>).find((p) => p.id === id);
+    assert.deepEqual(player, { id, ...expectedPlayer });
+  }
+}
+
+async function startServer(existingDbPath?: string, extraEnv: Record<string, string> = {}): Promise<ServerHandle> {
   const port = 9300 + Math.floor(Math.random() * 1000);
   const dbPath = existingDbPath ?? join(mkdtempSync(join(tmpdir(), 'glyph-ws-')), 'glyph.sqlite');
   const child = spawn(process.execPath, ['--experimental-sqlite', 'dist/src/server.js'], {
     cwd: process.cwd(),
-    env: { ...process.env, PORT: String(port), GLYPH_DB: dbPath, GLYPH_RESET_KEY: 'test-reset' },
+    env: { ...process.env, ...extraEnv, PORT: String(port), GLYPH_DB: dbPath, GLYPH_RESET_KEY: 'test-reset' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let stderr = '';

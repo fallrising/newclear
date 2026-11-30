@@ -4,9 +4,9 @@ purpose: 共享渡口：多人權威世界與斷線復原
 kind: lab
 mainline: complete
 usable_tag: usable/glyph-commons/v0.1.0
-qualification: ../../docs/project-success/qualifications/glyph-commons.md
+qualification: docs/project-success/qualifications/glyph-commons.md
 reviewed: 2026-11-30
-source_commit: 9328bba80bdba91b6cc96c18487abcbc7c502d96
+source_commit: 7ae6b2a1b486e6b2002840fa302f320da83a2c6b
 ---
 
 ## 主線與範圍

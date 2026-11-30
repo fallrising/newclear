@@ -3,7 +3,7 @@
 RESULT: PASS
 Project: labs/glyph-commons
 Tag: usable/glyph-commons/v0.1.0
-Source: 9328bba80bdba91b6cc96c18487abcbc7c502d96
+Source: 7ae6b2a1b486e6b2002840fa302f320da83a2c6b
 Startup: loopback Node.js LTS WebSocket/HTTP service and two browser panels — passed
 Core: authoritative first-level shared ferry world, recovery/idempotency, replay fixture and panel evidence — passed
 Checks: Node 24 LTS npm ci, build, unit/WS e2e tests, project-success contracts — passed
@@ -14,11 +14,11 @@ Checks: Node 24 LTS npm ci, build, unit/WS e2e tests, project-success contracts 
 
 2026-11-30 實跑證據：
 
-- [Node 24 LTS qualification](../../labs/glyph-commons/docs/evidence/node24-lts.json)
-- [AC-1 browser screenshots](../../labs/glyph-commons/docs/screenshots/01-joined-panel-a.png)
-- [AC-2 WebSocket transcript](../../labs/glyph-commons/docs/evidence/ac2-ws-transcript.json)
-- [Post-command crash transcript](../../labs/glyph-commons/docs/evidence/post-command-crash-transcript.json)
-- [Recovery proof follow-up](../../labs/glyph-commons/docs/evidence/recovery-proof.md)
-- [Executable replay fixture](../../labs/glyph-commons/docs/replay/ac1-two-player.json)
+- [Node 24 LTS qualification](../../../labs/glyph-commons/docs/evidence/node24-lts.json)
+- [AC-1 browser screenshots](../../../labs/glyph-commons/docs/screenshots/01-joined-panel-a.png)
+- [AC-2 WebSocket transcript](../../../labs/glyph-commons/docs/evidence/ac2-ws-transcript.json)
+- [Post-command crash transcript](../../../labs/glyph-commons/docs/evidence/post-command-crash-transcript.json)
+- [Recovery proof follow-up](../../../labs/glyph-commons/docs/evidence/recovery-proof.md)
+- [Executable replay fixture](../../../labs/glyph-commons/docs/replay/ac1-two-player.json)
 
 本資格只標記上述 local-only lab 能力。必要 PR CI／合併後建立 annotated tag，並以遠端 Git tag object 與 peeled commit 回讀結果為準。

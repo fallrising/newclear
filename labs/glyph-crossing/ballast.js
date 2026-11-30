@@ -28,7 +28,7 @@ function render(){
   const difference=loadDifference();
   const tilt=difference*3.75;
   get('boat').style.transform='rotate('+tilt+'deg)';
-  get('voyage').style.transform=phase==='sailed'?'translate(-115px,-3px)':'';
+  get('voyage').ownerSVGElement.classList.toggle('departing',phase==='sailed');
   get('crew').setAttribute('transform','translate('+xAt[place]+' 0)');
   get('cargo').replaceChildren();
   const returning=get('returning-cargo');

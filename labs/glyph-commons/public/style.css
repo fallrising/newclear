@@ -1,20 +1,56 @@
-body { font-family: system-ui, sans-serif; margin: 16px; background: #fafafa; color: #222; }
-main { display: grid; grid-template-columns: minmax(0, 680px) minmax(320px, 1fr); gap: 16px; align-items: start; }
-section { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px; min-width: 0; }
-button, input, select { margin: 3px; padding: 6px 8px; }
-#grid { display: grid; grid-template-columns: repeat(9, minmax(58px, 1fr)); gap: 2px; max-width: 680px; }
-.cell { box-sizing: border-box; min-width: 0; min-height: 52px; border: 1px solid #ddd; background: #fff; font-size: 11px; line-height: 1.2; white-space: pre-line; overflow-wrap: anywhere; padding: 3px; overflow: hidden; }
-.river { background: #cfefff; }
-.player { box-shadow: inset 0 0 0 2px #f4a261; }
-pre { overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 520px; background: #111; color: #eee; padding: 8px; border-radius: 6px; }
-#snapshot { background: #f5f5f5; color: #222; }
+body { font-family: Inter, ui-rounded, system-ui, sans-serif; margin: 16px; background: #eef2df; color: #24301f; }
+h1 { margin-bottom: 4px; }
+main { display: grid; grid-template-columns: minmax(0, 720px) minmax(320px, 1fr); gap: 16px; align-items: start; }
+section { background: #fffaf0; border: 1px solid #dac89b; border-radius: 14px; padding: 12px; min-width: 0; box-shadow: 0 10px 24px rgba(51, 44, 26, 0.10); }
+button, input, select { margin: 3px; padding: 6px 8px; border-radius: 8px; border: 1px solid #bfae80; background: #fffdf7; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: #f6e8b1; }
+button:disabled { cursor: not-allowed; opacity: 0.42; filter: grayscale(0.4); }
+.objectives { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.objective { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 999px; background: #f6e8b1; border: 1px solid #d8bd66; color: #4b3d18; }
+.objective.done { background: #dcecc0; border-color: #91b56a; color: #35572c; }
+.objective.done span:first-child { filter: saturate(0.8); }
+#grid { display: grid; grid-template-columns: repeat(9, minmax(58px, 1fr)); gap: 4px; max-width: 720px; padding: 10px; border-radius: 16px; background: linear-gradient(#d1c38e, #bda86d); box-shadow: inset 0 0 0 2px rgba(88, 64, 25, 0.18); }
+.cell { position: relative; box-sizing: border-box; min-width: 0; min-height: 62px; border: 1px solid rgba(80, 67, 42, 0.20); border-radius: 10px; background: #8fc26a; font-size: 11px; line-height: 1.2; padding: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.ground { background: radial-gradient(circle at 18% 20%, rgba(255,255,255,0.18) 0 2px, transparent 3px), #8fc26a; }
+.coord { position: absolute; left: 4px; top: 3px; color: rgba(37, 57, 30, 0.38); font-size: 9px; }
+.terrainIcon { font-size: 24px; line-height: 1; filter: drop-shadow(0 1px 0 rgba(0,0,0,0.18)); }
+.terrainName { margin-top: 2px; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,0.45); color: rgba(30, 42, 23, 0.72); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.riverTile, .gapTile { background: linear-gradient(135deg, #79cdf2, #2f8fc8); border-color: #2177ad; }
+.riverTile::before { content: ''; position: absolute; inset: -20%; background: repeating-linear-gradient(155deg, transparent 0 12px, rgba(255,255,255,0.23) 12px 16px); animation: drift 9s linear infinite; }
+.gapTile { background: linear-gradient(135deg, #5ab5e0, #1f78a9); }
+.gapTile .terrainIcon { color: #f7e7a4; font-size: 30px; transform: rotate(90deg); }
+.bridgeTile { background: linear-gradient(90deg, #7ebf68 0 18%, #946532 18% 82%, #7ebf68 82%); border-color: #6f4d27; }
+.bridgeTile::after { content: ''; position: absolute; left: 20%; right: 20%; top: 47%; border-top: 3px dashed rgba(255, 230, 160, 0.55); }
+.buildTile { background: #caa56a; border: 2px dashed #7a5524; }
+.buildTile.next { box-shadow: 0 0 0 3px rgba(255, 210, 72, 0.75), inset 0 0 22px rgba(255,255,255,0.18); }
+.buildTile.quiet { opacity: 0.78; }
+.treeTile { background: #78b957; }
+.stumpTile { background: #9ec174; }
+.towerTile { background: radial-gradient(circle at 50% 36%, #ffe08a 0 10%, transparent 11%), #8fc26a; }
+.towerTile.next { box-shadow: inset 0 0 0 3px rgba(255, 225, 90, 0.45); }
+.beaconTile { background: radial-gradient(circle at 50% 35%, #fff2a8 0 14%, #f8a83d 15% 27%, transparent 28%), #8fc26a; box-shadow: inset 0 0 20px rgba(255, 211, 82, 0.45); }
+.tokens { position: absolute; inset: auto 3px 4px 3px; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; z-index: 3; }
+.token { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50% 50% 45% 45%; color: #fff; font-size: 10px; font-weight: 800; text-shadow: 0 1px 1px rgba(0,0,0,0.35); box-shadow: inset 0 -4px rgba(0,0,0,0.16), 0 2px 3px rgba(0,0,0,0.22); }
+.token.self { outline: 3px solid #fff2a8; outline-offset: 1px; }
+.token.p1 { background: #d9872d; }
+.token.p2 { background: #168aa0; }
+.token.p3 { background: #8256c8; }
+.token.p4 { background: #c84f67; }
+.woodBadge { position: absolute; right: -8px; top: -8px; font-size: 13px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25)); }
+pre { overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 520px; background: #182018; color: #edf5df; padding: 8px; border-radius: 10px; }
+#snapshot { background: #f5f0df; color: #27341f; border: 1px solid #e0d3aa; }
 .small { color: #666; font-size: 12px; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(32px); } }
 @media (max-width: 1120px) {
   main { grid-template-columns: 1fr; }
   #grid { max-width: none; }
 }
 @media (max-width: 640px) {
   body { margin: 8px; }
-  #grid { grid-template-columns: repeat(9, minmax(38px, 1fr)); }
-  .cell { min-height: 46px; font-size: 10px; padding: 2px; }
+  #grid { grid-template-columns: repeat(9, minmax(38px, 1fr)); padding: 5px; gap: 2px; }
+  .cell { min-height: 52px; font-size: 10px; padding: 2px; border-radius: 7px; }
+  .terrainIcon { font-size: 18px; }
+  .terrainName, .coord { display: none; }
+  .token { width: 22px; height: 22px; font-size: 9px; }
 }

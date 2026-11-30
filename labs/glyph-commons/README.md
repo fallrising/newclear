@@ -104,4 +104,5 @@ CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm r
 - 可執行回放 fixture：`docs/replay/ac1-two-player.json`。
 - Node 24 LTS qualification：`docs/evidence/node24-lts.json`。
 - Panel polish 截圖更新：`docs/evidence/panel-polish-2026-11-30.md`。
+- Game-like panel redesign：`docs/evidence/game-panel-2026-11-30.md`。
 - 可用版本資格：`../../docs/project-success/qualifications/glyph-commons.md`。

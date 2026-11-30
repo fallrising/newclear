@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 查無回執：選擇重試或捨棄
+
+兩個面板都有 `[!]` 本機郵袋。只有 Resume 查詢回報未知時才顯示原交付編號、收件人及數量。重試只發原封包，仍需當下在可交付範圍；捨棄只刪本機待確認紀錄，不會撤銷伺服器上的操作。同一角色的新連線會取代舊連線。若未處理 pending 就選 Join 而不是 Resume，會先詢問是否捨棄紀錄。
+
+`node scripts/agent-relay.mjs --missing`（需 build、Chrome 和模型，環境同下）：agent 採集並選擇交付，測試端在瀏覽器 native WS 發送前截斷命令，重新整理、Resume，再由測試依序點選兩種結果。[證據](docs/evidence/agent-missing.json)：捨棄零封包、A/B 草藥 0/1；另一筆重試一個與原 ID/payload 完全相同的封包、A/B 草藥 1/0。不是對已提交交付做退款。
+
 ### 交付成功、回覆遺失時怎麼辦？
 
 仍用原面板按 Resume。對於本機保留但未收到 ack 的 `giveHerb`，面板用 `checkDelivery` 查回執，不重新交付。查詢限目前 WS session 的房間、角色、原命令 ID 與 payload；成功顯示隊友及原提交版本並清掉待確認命令。查無紀錄則顯示未知、保留 pending，不猜測已送達。

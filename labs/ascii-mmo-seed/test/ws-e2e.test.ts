@@ -165,6 +165,29 @@ test('resume catches up on peer chat without adding a third seat or advancing re
   });
 });
 
+test('resume replaces the old socket before resolving a missing delivery', async () => {
+  await withServer(async server => {
+    const old = await openWs(server);
+    send(old,{v:1,type:'join',room:'fence',joinId:'f'.repeat(32)});
+    const first=await readUntil(old,'welcome');
+    assert.equal(first.type,'welcome');
+    const closed=new Promise(resolve=>old.ws.once('close',resolve));
+    const next=await openWs(server);
+    send(next,{v:1,type:'resume',token:first.token});
+    await readUntil(next,'welcome'); await closed;
+    const command={v:1,type:'cmd',kind:'giveHerb',id:'original',args:{targetId:'p2'}};
+    send(next,{v:1,type:'checkDelivery',command});
+    assert.deepEqual(await readUntil(next,'deliveryUnknown'),{v:1,type:'deliveryUnknown',id:'original'});
+    send(next,command); // Peer is not present: the explicit retry is revalidated.
+    const rejected=await readUntil(next,'reject');
+    assert.equal(rejected.type,'reject'); assert.equal(rejected.reason,'UNKNOWN_ACTOR');
+    send(next,{v:1,type:'checkDelivery',command});
+    assert.deepEqual(await readUntil(next,'reject'),rejected);
+    assert.deepEqual(server.db.snapshot('fence'),first.snapshot);
+    close(next);
+  });
+});
+
 test('WS rejects unauthenticated commands and bad protocol version', async () => {
   await withServer(async (server) => {
     const ws = await openWs(server);

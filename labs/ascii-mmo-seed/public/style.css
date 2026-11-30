@@ -1,4 +1,7 @@
 body { font-family: Inter, ui-rounded, system-ui, sans-serif; margin: 16px; background: #10140f; color: #d7f2c4; }
+#pouch { background: #111315; color: #e8ecef; border: 1px dashed #ff7b72; padding: .65rem; font: 1rem/1.4 monospace; }
+#retryDelivery { color: #7ee787; background: #111315; }
+#pouch button:focus-visible { outline: 2px solid #79c0ff; outline-offset: 2px; }
 h1 { margin: 0 0 4px; color: #e9ffd7; }
 main { display: grid; grid-template-columns: minmax(0, 920px) minmax(320px, 1fr); gap: 16px; align-items: start; }
 section { background: #182018; border: 1px solid #3d5531; border-radius: 14px; padding: 12px; min-width: 0; box-shadow: 0 12px 26px rgba(0,0,0,0.28); }

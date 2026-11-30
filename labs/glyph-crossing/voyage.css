@@ -35,3 +35,5 @@ body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),
 .ferryman[data-story='docking'] .story-docking,
 .ferryman[data-story='docked'] .story-docked{visibility:visible}
 @media(max-width:24rem){.harbour output{min-height:calc(2lh + 1.2em)}}
+
+.whistle-option{display:flex;align-items:center;gap:.35em;width:fit-content;min-height:44px;cursor:pointer}

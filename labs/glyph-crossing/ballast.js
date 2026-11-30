@@ -1,9 +1,11 @@
 const get=id=>document.getElementById(id);
 const output=document.querySelector('output');
+const whistle=createDepartureWhistle(get('departure-whistle'));
 const names=['碼頭','右艙','左艙'];
 const xAt=[820,548,280];
 let stacks,place,hand,phase,timer,slide;
 function reset(){
+  whistle.stop();
   clearTimeout(timer);
   if(slide){slide.onfinish=null;slide.cancel();slide=null;}
   stacks=[[1,1,2],[],[]];place=0;hand=0;phase='loading';
@@ -99,7 +101,8 @@ function act(key){
       if(stacks[0].length===0 && stacks[1].length+stacks[2].length===3){
         const difference=loadDifference();
         if(difference===0){
-          phase='sailed';output.textContent='兩側吃水齊平。船夫拉響汽笛，渡船穿過霧口。第三關完成。';
+          phase='sailed';whistle.ring();
+          output.textContent='兩側吃水齊平。船夫拉響汽笛，渡船穿過霧口。第三關完成。';
         }else{
           phase='slipping';
           output.textContent=(difference>0?'右艙':'左艙')+'偏重！最後放下的箱子滑回碼頭。';

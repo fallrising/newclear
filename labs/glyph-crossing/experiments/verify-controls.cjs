@@ -24,8 +24,15 @@ async function verify(page, entry, errors) {
     assert.ok(match, text);
     assert.deepEqual([+match[1], +match[2], +match[3], match[4] === '已修'], [x, y, wood, bridge], text);
     assert.equal(text.includes('第一關完成'), won, text);
-    assert.ok(await page.$(selector(4)), 'Interact accessible name changed');
-    assert.match(await buttons[4].evaluate(el => el.innerText.trim()), /^互動 E$/);
+    const label = entry === 'index.html' && x === 1 && y === 1 && wood === 0 && !bridge
+      ? '採木 E'
+      : entry === 'index.html' && x === 3 && y === 3 && wood > 0 && !bridge
+        ? '鋪板 E'
+        : '互動 E';
+    assert.equal(await buttons[4].evaluate(el => el.innerText.trim()), label);
+    const axButton = await page.$(`::-p-aria([name="${label}"][role="button"])`);
+    assert.ok(axButton && await buttons[4].evaluate((el, match) => el === match, axButton),
+      `Expected Interact button to have accessible name "${label}"`);
   }
 
   await state(1, 3);

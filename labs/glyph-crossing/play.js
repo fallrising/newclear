@@ -37,9 +37,12 @@
     if(!available)return;
     state=reduceCrossing(state,key);
     view.update(state);
+    if(canHarvestWood(state)) interactButton.textContent='採木 E';
+    else if(canRepairBridge(state)) interactButton.textContent='鋪板 E';
+    else interactButton.textContent=crossingButtons.e;
     document.querySelector('output').textContent=state.message+'　座標 '+state.x+','+state.y+'　木材 '+state.wood+'　橋 '+(state.bridge?'已修':'中斷');
   }
-  mountCrossingControls(document.querySelector('nav'),act);
+  const interactButton=mountCrossingControls(document.querySelector('nav'),act);
   window.addEventListener('keydown',event=>{
     if(event.ctrlKey || event.metaKey || event.altKey)return;
     const key=event.key.length===1?event.key.toLowerCase():event.key;

@@ -112,7 +112,17 @@
 
 [修正 PR #1149](https://github.com/fallrising/newclear/pull/1149) 通過 CI 並已合併。主線程式及瀏覽器測試與核對版本一致。
 
-## T-0012　操作列互動與方向名稱
+## T-0012　3D 操作列顯示可執行的動作
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 對齊 E 按鈕與可採木、可鋪板條件 | AC-2 | done | 2026-11-30T15:55:34Z | 2026-11-30T15:57:03Z | 2026-11-30T15:57:03Z |
+
+3D 操作列沿用規則判斷來標示動作。從元件目錄執行 `node experiments/verify-action-button.mjs`；Chromium 159.0.8154.6 以鍵盤移動及畫面按鈕確認空手提示、採木、錯格提示、鋪板、重置。三項既有規則測試通過。
+
+[里程碑 PR #1152](https://github.com/fallrising/newclear/pull/1152) 收錄產品決策、程式變更與逐項瀏覽器結果。CI 通過後合併，已核對主線程式與測試。
+
+## T-0013　操作列互動與方向名稱
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|

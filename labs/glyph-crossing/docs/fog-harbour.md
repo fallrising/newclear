@@ -15,3 +15,9 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 三座鐘分別刻著圓、方和三角，對岸的求援船將一段鐘訊亮成一列記號。玩家依序敲鐘，再走到右端轉報臺送出，三段皆正確時守鐘人派船接應。圖形和文字一直留在現場，靜音也能玩。採納 Opus 的短序列檢查：只要已敲的一記有錯，就直接指出位置；長按擦去鍵也只抹掉一記。
 
 [開啟〈霧鐘〉](../bells.html) · [桌面開場](../evidence/passage/bells-desktop-start.png) · [窄螢幕通關](../evidence/passage/bells-mobile-win.png)
+
+## 第七關　吊橋
+
+三段橋梁各有重量。先在等長吊臂的一側加減配重，再抬高梁身、移到橋墩上方，下降對準金邊槽口才能固定。吊著低處的梁橫移會被已鋪好的橋面擋住，升起即可脫困。Opus 確認三段皆可解，並指出多個橋槽同時空著；滑車現在會報出當前位置和目標槽。
+
+[開啟〈吊橋〉](../crane.html) · [桌面開場](../evidence/passage/crane-desktop-start.png) · [窄螢幕通關](../evidence/passage/crane-mobile-win.png)

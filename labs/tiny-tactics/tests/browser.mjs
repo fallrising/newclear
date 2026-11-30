@@ -3,6 +3,7 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {installAudioProbe,saveCombatAudio} from './audio-browser.mjs';
 import {chromium} from 'playwright-core';
 
 const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
@@ -21,6 +22,7 @@ try {
   page.on('pageerror',err=>errors.push(err.message));
   page.on('response',r=>requests.set(r.url(),r.status()));
   await mkdir('evidence',{recursive:true});
+  await page.addInitScript(installAudioProbe);
   await page.goto(origin);
   await page.locator('.card img').nth(2).waitFor();
   assert.equal(await page.locator('#asset-warning').textContent(),'');
@@ -58,6 +60,12 @@ try {
   await c2.click();
   assert.equal(await summary.isVisible(),false);
   await page.getByRole('button',{name:/^C2 我方 岩盾衛士/}).click();
+  const sound=button('音效');
+  assert.equal(await sound.getAttribute('aria-pressed'),'false');
+  assert.equal(await page.evaluate(()=>audioProbe.contexts),0);
+  await sound.press('Enter');
+  await visible('音效：開');
+  let mutedCount=0;
   for(let round=1;round<=5;round++) {
     await button('開始戰鬥').click();
     if(round===1) {
@@ -73,14 +81,36 @@ try {
     receipt.rounds.push({round,result,life:Number(await page.locator('#life').innerText()),gold:Number(await page.locator('#gold').innerText())});
     if(round===1) {
       assert.match(result,/回合勝利/);assert.equal(receipt.rounds[0].life,10);assert.equal(receipt.rounds[0].gold,6);
+      await page.waitForFunction(()=>audioProbe.peak>.005 && audioProbe.recording.length>=audioProbe.rate*2);
+      const audio=await page.evaluate(()=>({rate:audioProbe.rate,peak:audioProbe.peak,lengths:[...new Set(audioProbe.lengths)]}));
+      for (const ms of [120,180,200,400]) assert.ok(audio.lengths.includes(ms),'Expected cue duration '+ms);
+      await saveCombatAudio(page);
+      receipt.audio={...audio};
       await capture('result');
+    }
+    if(round===2) {
+      assert.equal(await page.evaluate(()=>audioProbe.lengths.length),mutedCount);
+      await sound.click();
+      await visible('音效：開');
+    }
+    if(round===1) {
+      await sound.click();
+      await visible('音效：關');
+      mutedCount=await page.evaluate(()=>audioProbe.lengths.length);
     }
     if(round<5) await button('下一回合').click();
   }
   assert.match(receipt.rounds[4].result,/戰役勝利/);
+  assert.equal(await page.evaluate(()=>audioProbe.lengths.at(-1)),400);
+  const beforeRestart=await page.evaluate(()=>audioProbe.lengths.length);
   await capture('ending');await button('再玩一局').click();
   // Observe the fresh game across more than the longest opening cooldown.
   await page.waitForTimeout(1600);
+  assert.equal(await page.evaluate(()=>audioProbe.lengths.length),beforeRestart);
+  assert.equal(await sound.getAttribute('aria-pressed'),'true');
+  receipt.audio.mutedRoundNewSources=0;
+  receipt.audio.restartNewSources=0;
+  receipt.audio.finalCueMs=400;
   receipt.restart={gold:await page.locator('#gold').innerText(),life:await page.locator('#life').innerText(),
     reserve:await page.locator('#bench-count').innerText(),shop:await page.locator('.card[data-kind]').count(),
     deployed:await page.getByRole('button',{name:/我方 .*生命/}).count(),round:await page.locator('#round-label').innerText(),
@@ -90,6 +120,7 @@ try {
   await button('開始戰鬥').click();
   await page.locator('#result').waitFor();
   assert.equal(await page.locator('#life').innerText(),'8');
+  assert.equal(await page.evaluate(()=>audioProbe.lengths.at(-1)),420);
   await button('重新開局').click();
   receipt.roundRestart={
     gold:await page.locator('#gold').innerText(),life:await page.locator('#life').innerText(),
@@ -167,6 +198,7 @@ try {
   await c2.click();
   assert.match(await summary.innerText(),/距離 2 格，將移動接敵/);
   receipt.maneuver={rounds:[]};
+  let mutedInBattle=0;
   for(let round=1;round<=5;round++) {
     await button('開始戰鬥').click();
     assert.ok(await mode.isDisabled());
@@ -175,10 +207,20 @@ try {
       await moved.waitFor();
       assert.equal(await moved.locator('.side-mark').innerText(),'我');
       await capture('maneuver');
+      await sound.click();
+      await visible('音效：關');
+      await page.waitForFunction(()=>audioProbe.lastContext.state==='closed');
+      mutedInBattle=await page.evaluate(()=>audioProbe.lengths.length);
       receipt.maneuver.firstMove={unit:'岩盾衛士',from:'C2',to:'C1'};
     }
     await page.locator('#result').waitFor({timeout:70000});
     receipt.maneuver.rounds.push(await page.locator('#result').innerText());
+    if (round===1) {
+      assert.equal(await page.evaluate(()=>audioProbe.lengths.length),mutedInBattle);
+      receipt.audio.mutedInBattle=true;
+      await sound.click();
+      await visible('音效：開');
+    }
     if (round<5) {
       await button('下一回合').click();
       await page.getByRole('button',{name:/^C2 我方 岩盾衛士 30 生命/}).waitFor();
@@ -210,6 +252,7 @@ try {
   }
   const flat=await browser.newPage();
   await flat.addInitScript(() => {
+    window.AudioContext=class {constructor(){throw new Error('Audio output unavailable');}};
     const original=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(type,...args) {
       return type.startsWith('webgl') ? null : original.call(this,type,...args);
@@ -217,12 +260,17 @@ try {
   });
   await flat.goto(origin);
   await flat.locator('.flat').waitFor();
+  await flat.getByRole('button',{name:'音效',exact:true}).click();
+  assert.ok(await flat.getByRole('button',{name:'音效',exact:true}).isDisabled());
   await flat.getByRole('button',{name:'新遊戲',exact:true}).click();
   await flat.getByRole('button',{name:/招募岩盾衛士/}).click();
   await flat.getByRole('button',{name:/備戰格 1 岩盾衛士/}).click();
   await flat.getByRole('button',{name:/^C2 我方 空格/}).click();
   assert.match(await flat.locator('#opening-summary').innerText(),/◇ D1、F2/);
   assert.equal(await flat.locator('.intent-mark').count(),2);
+  await flat.getByRole('button',{name:'開始戰鬥',exact:true}).click();
+  await flat.locator('#result').waitFor({timeout:70000});
+  receipt.audio.unavailableResult=await flat.locator('#result').innerText();
   await flat.close();
   await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));

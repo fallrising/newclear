@@ -1,7 +1,8 @@
 (async () => {
   const query = new URLSearchParams(location.search);
   const num = (name,fallback) => query.has(name) && Number.isFinite(Number(query.get(name))) ? Number(query.get(name)) : fallback;
-  if(query.get('hud')==='0') for(const el of document.querySelectorAll('header,footer')) el.hidden=true;
+  const hideHud=query.get('hud')==='0';
+  if(hideHud) for(const el of document.querySelectorAll('header,footer')) el.hidden=true;
   const canvas=document.querySelector('canvas'), fallback=document.querySelector('#fallback');
   let available=true;
   canvas.addEventListener('webglcontextlost',()=>{
@@ -24,6 +25,9 @@
   } catch(error) {
     console.error(error);fallback.hidden=false;return;
   }
+  canvas.addEventListener('webglcontextrestored',()=>{
+    available=true;fallback.hidden=true;document.querySelector('footer').hidden=hideHud;
+  });
   const gl=canvas.getContext('webgl2');
   const info=gl.getExtension('WEBGL_debug_renderer_info');
   if(info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))

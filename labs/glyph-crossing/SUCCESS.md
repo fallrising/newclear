@@ -126,3 +126,7 @@ Opus 5.5 與 Neon 決定產品和美術方向。第一關增設一座低於旅�
 **決策。** Claude Code Opus 5.5 與 agy Neon 選擇沿用 3D 入口的操作方式。玩家長按 E 採木或鋪板時，成功回饋維持到下一次操作；長按方向鍵仍可連走。DeepSeek Flash 4.1 將既有處理抽到共用操作程式，GPT-6.2 Sol 為兩個入口編寫相同的回歸測試。
 
 **驗證。** 基線 `8801b86f25a78f18a6ba31cf9a036fcc85a5785f` 的 3D 入口通過，2D 入口在 Ctrl+R 取消預設行為的斷言失敗。修正後 Chromium 158 兩個入口皆通過。測試以可取消的 DOM 鍵盤事件核對 Ctrl+R、Meta+E、Alt+右方向鍵均保留預設行為與遊戲狀態；瀏覽器工具另發出連續 keydown 和 keyup，核對 E/R 長按、放開重按及方向鍵連走。合成組合鍵測到網頁事件邊界，未觸發瀏覽器實際重新整理。從元件目錄設定 CHROME 並執行 `node experiments/verify-controls.cjs` 可重測。
+
+## 無 WebGL 的首次開場
+
+3D 初始化失敗時，隱藏空操作列並顯示 2D 對照版連結。以停用 WebGL 的 Chromium 從首頁實際按 Tab、Enter 切換，再以鍵盤完成 2D 採木、鋪板、過關與重置。

@@ -5,9 +5,10 @@
   if(hideHud) for(const el of document.querySelectorAll('header,footer')) el.hidden=true;
   const canvas=document.querySelector('canvas'), fallback=document.querySelector('#fallback');
   let available=true;
-  canvas.addEventListener('webglcontextlost',()=>{
+  function showFallback(){
     available=false;fallback.hidden=false;document.querySelector('footer').hidden=true;
-  });
+  }
+  canvas.addEventListener('webglcontextlost',showFallback);
   let view;
   try {
     let plankKitFactory;
@@ -23,7 +24,7 @@
     }
     view=makeCrossing(canvas,{seed:num('seed',7),time:num('t',null),plankKitFactory,dpr:Math.max(.5,Math.min(2,num('dpr',devicePixelRatio)))});
   } catch(error) {
-    console.error(error);fallback.hidden=false;return;
+    console.error(error);showFallback();return;
   }
   canvas.addEventListener('webglcontextrestored',()=>{
     available=true;fallback.hidden=true;document.querySelector('footer').hidden=hideHud;

@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 交付成功、回覆遺失時怎麼辦？
+
+仍用原面板按 Resume。對於本機保留但未收到 ack 的 `giveHerb`，面板用 `checkDelivery` 查回執，不重新交付。查詢限目前 WS session 的房間、角色、原命令 ID 與 payload；成功顯示隊友及原提交版本並清掉待確認命令。查無紀錄則顯示未知、保留 pending，不猜測已送達。
+
+選跑 `node scripts/agent-relay.mjs --lost-ack`：agent 完成採集與交付後，測試服務在提交後切斷交付者 WS，收件者仍在線。重新整理並 Resume 後，驗證面板顯示實際收據、A/B 背包為 1/0，沒有額外 rev。[證據](docs/evidence/agent-lost-ack.json)；[首次執行](docs/evidence/agent-lost-ack-first-attempt.json) 因測試端等待錯誤的狀態字串逾時，並非資料遺失證據。這是 sender 斷線，不是整個 server 重啟。
+
 ### 中途暫離再回隊
 
 「暫離」關閉自己的 WS，不退席、不重置世界。離線時遊戲控制不可用；同一個 browser profile 與面板可在重新整理後按 Resume，以原 token 取回角色和房間的最新快照。沒有保存 token 時不會把 Resume 當作 Join。

@@ -20,6 +20,7 @@ function act(key){
       message=won?'第一關完成：燈火重現。':'';
     }
   }
+  document.querySelector('#next-chapter').hidden=!won;
   draw();statusLine.textContent=`${message}　座標 ${x},${y}　木材 ${wood}　橋 ${bridge?'已修':'中斷'}`;
 }
 function ink(text,x,y,color,size=20){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign='center';ctx.fillText(text,x,y);}

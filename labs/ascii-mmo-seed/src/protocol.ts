@@ -43,7 +43,7 @@ export interface ResumeMessage {
   token: string;
 }
 
-export type ClientMessage = JoinMessage | ResumeMessage | CommandMessage;
+export type ClientMessage = JoinMessage | ResumeMessage | CommandMessage | {v:1; type:'checkDelivery'; command:CommandMessage};
 
 export interface Inventory {
   wood: number;
@@ -132,7 +132,7 @@ export interface ErrorMessage {
   message?: string;
 }
 
-export type ServerMessage = WelcomeMessage | Snapshot | AckMessage | RejectMessage | ErrorMessage;
+export type ServerMessage = {v:1; type:'deliveryUnknown'; id:string} | WelcomeMessage | Snapshot | AckMessage | RejectMessage | ErrorMessage;
 
 export function reject(id: string | undefined, reason: ErrorCode): RejectMessage {
   return { v: PROTOCOL_VERSION, type: 'reject', id, reason };

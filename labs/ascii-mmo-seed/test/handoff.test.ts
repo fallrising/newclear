@@ -28,11 +28,20 @@ test('one herb changes hands once, survives replay, and pays for the recipient p
     assert.equal(give(a.actorId).reason,'NOT_ADJACENT');
     assert.deepEqual(db.snapshot('r'),distant);
     walk(b.actorId,'SSS');
+    const command = {v:1,type:'cmd',kind:'giveHerb',id:'delivery',args:{targetId:a.actorId}} as const;
+    const ready=db.snapshot('r');
+    assert.equal(db.lookupCommand('r',b.actorId,command),undefined);
+    assert.deepEqual(db.snapshot('r'),ready); // A lookup cannot perform even a legal transfer.
     const transfer=give(a.actorId,'delivery');
     assert.equal(transfer.ok,true);
     db.close(); db=new AsciiMmoDb(path);
     const delivered=db.resume(b.token).snapshot;
     assert.deepEqual(delivered.players.map(p=>p.inventory.herb),[1,0]);
+    assert.deepEqual(db.lookupCommand('r',b.actorId,command),{duplicate:true,ok:true,rev:transfer.rev});
+    assert.equal(db.lookupCommand('r',a.actorId,command),undefined);
+    assert.equal(db.lookupCommand('elsewhere',b.actorId,command),undefined);
+    assert.equal(db.lookupCommand('r',b.actorId,{...command,args:{targetId:b.actorId}})?.reason,'ID_CONFLICT');
+    assert.deepEqual(db.snapshot('r'),delivered);
     const replay=give(a.actorId,'delivery');
     assert.equal(replay.duplicate,true); assert.equal(replay.rev,transfer.rev);
     assert.equal(give(b.actorId,'delivery').reason,'ID_CONFLICT');

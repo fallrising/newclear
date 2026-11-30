@@ -216,10 +216,18 @@
 
 [程式與驗證 PR #1187](https://github.com/fallrising/newclear/pull/1187) 已合併。[產品決策、試聽與通關驗證](../../SUCCESS.md#東岸燈塔鐘聲)
 
-## T-0023　採木後的斧削木片
+## T-0024　採木後的斧削木片
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
 | 1 | 採木後核對樹樁附近的木片、重置前後的畫面及通關 | AC-2，AC-4 試拍 | in_progress | 2026-11-30T16:49:35Z | — | 2026-11-30T16:56:11Z |
 
 [兩版實拍及預設採用裸樹樁的決策](../../evidence/woodchips/README.md)
+
+## T-0023　引航靠岸至壓艙出航
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 自第一關兩入口通往第二關，依 Opus 設計與 Neon 美術完成第三關 | 渡船靠岸與出航 | in_progress | 2026-11-30T16:51:00Z | — | 2026-11-30T16:55:00Z |
+
+[第三關設計、模型分工及實拍](../ballast.md)。在元件目錄執行 `node experiments/verify-voyage.mjs`（Playwright 及 CHROME 設定同 verify.mjs）。Chromium 159 驗過兩個第一關入口、點錯燈後修正、進港中重置、三箱偏載後搬回平衡、左右鏡像解及退箱中重置。第一關三項規則與無 WebGL 流程也通過。

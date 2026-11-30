@@ -4,7 +4,9 @@
 |---|---|---|---|---|
 | [Cinderwatch](cinderwatch.png) | [構圖](blockout.png) | [開場](start.png) | [修橋](bridge.png) | [過關](finish.png) |
 
-[完整正常速度鍵盤錄影](playthrough.webm) · [Chrome、WebGL2 renderer、執行檔指紋與錯誤](run.json)。本次使用 SwiftShader 軟體渲染。所有截圖皆為 1280×720。
+[完整正常速度鍵盤錄影](playthrough.webm) · [Chrome、WebGL2 renderer、執行檔指紋與錯誤](run.json)。本次使用 SwiftShader 軟體渲染。階段截圖皆為 1280×720。
+
+本輪受測版本為 `8f2e18aaac19b7d4af3f20d9b2c02f2563e6350b`。Chromium 159.0.8154.6 通過 AC-1/2，瀏覽器錯誤為零。開場、完工、過關三階段均已重拍；目前錄影與 run.json 對應上列版本。
 
 本版東岸用帶水位刻度的方石墩承托木吊臂、銅頂號燈與雙色旗。橋板由西向東依序落位。這些模型由 scene.js 在啟動時產生。
 
@@ -39,7 +41,7 @@ npx playwright-core install ffmpeg
 node verify.mjs
 ```
 
-驗證開啟 `index.html?seed=7&t=12&hud=0&dpr=1`。t 固定水紋和火焰的視覺時鐘，施工和通關後點燈的時間仍正常推進。鍵序、截圖時點及錄影流程均在 [verify.mjs](../../verify.mjs)。程式指紋為依序串接 index.html、vendor/three-r170.js、scene.js、rules.js、play.js 原始位元組的 SHA-256。
+驗證開啟 `index.html?seed=7&t=12&hud=0&dpr=1`。t 固定水紋和火焰的視覺時鐘，施工和通關後點燈的時間仍正常推進。鍵序、截圖時點及錄影流程均在 [verify.mjs](../../verify.mjs)。預設 3D 入口的指紋依序串接 index.html、touch-controls.css、vendor/three-r170.js、scene.js、rules.js、controls.js、play.js 的原始位元組，再計算 SHA-256。
 
 另行重拍上游標竿，需將上游 checkout 到上述 SHA，在元件目錄執行：
 
@@ -50,7 +52,7 @@ sha256sum evidence/3d/cinderwatch.png
 
 ## Opus 5.5 設計與畫面預審（2026-11-30）
 
-在主線 `45deef269666646509e87e63d173dd40a1939e75` 的獨立副本重跑 verify.mjs。Chrome 153.0.8010.12、SwiftShader WebGL2 完成 AC-1/2，瀏覽器錯誤為零。另以滑鼠點 HUD 方向鍵、模擬 WebGL context 遺失並確認輸入停止、關閉 WebGL 後開啟 2D 備用版並移動，均通過。三張新 PNG 和 run.json 與本目錄既有版本逐位元相同。
+在主線 `45deef269666646509e87e63d173dd40a1939e75` 的獨立副本重跑 verify.mjs。Chrome 153.0.8010.12、SwiftShader WebGL2 完成 AC-1/2，瀏覽器錯誤為零。另以滑鼠點 HUD 方向鍵、模擬 WebGL context 遺失並確認輸入停止、關閉 WebGL 後開啟 2D 備用版並移動，均通過。該次三張新 PNG 和 run.json 與當時的存檔逐位元相同。
 
 Claude Code 2.1.317 使用 `claude-opus-5-5`，直接收到 SDD、固定標竿及三張原尺寸 PNG。模型未操作遊戲或觀看錄影，且事前看過設計和階段名稱。以下記錄其視覺判斷。
 

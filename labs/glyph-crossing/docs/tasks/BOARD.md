@@ -197,3 +197,11 @@
 [無 WebGL 瀏覽器回歸](../../experiments/verify-fallback.mjs)核對橋況、提示與終點。
 
 [里程碑 PR #1178](https://github.com/fallrising/newclear/pull/1178) 已於 CI 通過後合併，主線程式及測試與驗證版本一致。
+
+## T-0021　第一關驗收素材回讀
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | Opus 審查，重跑預設 3D 鍵盤驗收並核對素材 | AC-1/2；AC-3/4 延期 | in_progress | 2026-11-30T16:27:12Z | — | 2026-11-30T16:27:12Z |
+
+[版本與錄影](../../evidence/3d/README.md)。固定標竿雜湊相符。恢復真人美術評審時，先提供無標註、亂序的三階段圖；當前模型審查不計入兩份人審。

@@ -57,3 +57,11 @@
 [Neon 合作概念圖與分工](../ferry-lights.md#開場美術試作)。已核對 SVG 可解析、960 × 540 PNG 可渲染，以及船位、兩排浮標、塔火與未點亮的兩座岸燈。此圖供美術方向 review。
 
 [美術 PR #1129](https://github.com/fallrising/newclear/pull/1129) 在[主線索引修復 #1130](https://github.com/fallrising/newclear/pull/1130) 後通過 CI 並合併。已逐檔比對 main 上的 PNG、SVG 與本機原稿，兩者均一致。玩家能否從構圖認出北泊位，仍待試玩。
+
+## T-0006　航標燈照亮石墩
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 固定鏡位重播點塔與重置，檢視航標燈落在石墩上的縮圖 | AC-2，AC-4 試拍 | in_progress | 2026-11-30T14:59:00Z | — | 2026-11-30T15:01:00Z |
+
+[原版與候選畫面](../../evidence/beacon-light/README.md)

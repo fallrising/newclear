@@ -7,3 +7,5 @@
 [三模型代理試玩方法與決策](experiments/README.md) · [逐局結果與設計回顧線索](evidence/player-matrix/README.md)
 
 [西岸施工格實測](evidence/bridge-site/README.md) · [Opus 5.5 美術、劇本與代碼點評](evidence/bridge-site/opus-review.md)
+
+[航標燈點燃前後的 320×180 對照與重拍方法](evidence/beacon-light/README.md)

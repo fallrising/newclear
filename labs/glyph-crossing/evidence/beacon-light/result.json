@@ -1,0 +1,62 @@
+{
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": [
+    1280,
+    720
+  ],
+  "seed": 7,
+  "time": 12,
+  "stoneROI": {
+    "x": 942,
+    "y": 299,
+    "width": 26,
+    "height": 47
+  },
+  "metrics": {
+    "start": {
+      "changed": 0,
+      "stoneLuma": [
+        67,
+        67
+      ],
+      "stoneRedMinusBlue": [
+        -8.6,
+        -8.6
+      ]
+    },
+    "unlit": {
+      "changed": 0,
+      "stoneLuma": [
+        67,
+        67
+      ],
+      "stoneRedMinusBlue": [
+        -8.6,
+        -8.6
+      ]
+    },
+    "lit": {
+      "changed": 134766,
+      "stoneLuma": [
+        72.8,
+        157
+      ],
+      "stoneRedMinusBlue": [
+        -0.1,
+        104.4
+      ]
+    },
+    "reset": {
+      "changed": 0,
+      "stoneLuma": [
+        67,
+        67
+      ],
+      "stoneRedMinusBlue": [
+        -8.6,
+        -8.6
+      ]
+    }
+  }
+}

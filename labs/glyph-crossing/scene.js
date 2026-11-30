@@ -288,7 +288,12 @@ function makeCrossing(canvas, options, materialFactory) {
   const reflection=group(4.09,-.505,2.03);
   const amber=glyphTexture('~ ≈ ~','#f8af59');
   for(let i=0;i<48;i++)print(reflection,amber,(random()-.5)*.64,0,(random()-.5)*1.8,.34+random()*.43,.19);
-  const beacon=new THREE.PointLight(0xffaa47,7,4);beacon.position.copy(fire.position);beacon.position.y+=.13;scene.add(beacon);
+  const beacon=new THREE.PointLight(0xffaa47,22,2.5);
+  beacon.position.copy(fire.position);
+  beacon.position.y-=.18;
+  // Bias the lantern spill toward the approach so it grazes the front masonry.
+  beacon.position.z+=.85;
+  scene.add(beacon);
   function halo(parent,x,y,z,size,strength){
     const tile=document.createElement('canvas');tile.width=tile.height=64;
     const ctx=tile.getContext('2d'), gradient=ctx.createRadialGradient(32,32,0,32,32,32);

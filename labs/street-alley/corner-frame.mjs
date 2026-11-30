@@ -10,7 +10,10 @@ try {
  await page.locator('#hud').click({force:true});await page.clock.runFor(64);
  await page.waitForFunction(()=>!!document.pointerLockElement);
  await page.keyboard.down('KeyA');await page.clock.runFor(1600);await page.keyboard.up('KeyA');
- const forward=process.argv.includes('--forward');
+ const turn=process.argv.includes('--turn');const approach=process.argv.includes('--approach');
+ const forward=turn||approach||process.argv.includes('--forward');
  if(forward){await page.keyboard.down('KeyW');await page.clock.runFor(5500);await page.keyboard.up('KeyW');}
- await mkdir('evidence',{recursive:true});await page.screenshot({path:`evidence/${forward?'forward-step':'left-step'}.png`});
+ if(turn||approach){await page.evaluate(()=>window.dispatchEvent(new MouseEvent('mousemove',{movementX:785})));await page.clock.runFor(64);}
+ if(approach){await page.evaluate(()=>window.dispatchEvent(new MouseEvent('mousemove',{movementX:-150})));await page.keyboard.down('KeyW');await page.clock.runFor(1600);await page.keyboard.up('KeyW');console.log(await page.locator('#hud').innerText());}
+ await mkdir('evidence',{recursive:true});await page.screenshot({path:`evidence/${approach?'approach':turn?'turn-right':forward?'forward-step':'left-step'}.png`});
 }finally{await browser?.close();await server.close();}

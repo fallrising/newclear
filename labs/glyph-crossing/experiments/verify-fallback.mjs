@@ -15,7 +15,11 @@ try {
   await page.waitForURL('**/reference-2d.html');
   const output=page.locator('output');
   const keys=async(...sequence)=>{for(const key of sequence)await page.keyboard.press(key);};
-  await keys('ArrowRight','ArrowUp','e');
+  await keys('ArrowRight','ArrowRight','ArrowRight');
+  assert.match(await output.innerText(),/這裡不能通行。.*座標 3,3/);
+  await keys('ArrowLeft');
+  assert.equal((await output.innerText()).trim(),'座標 2,3　木材 0　橋 中斷');
+  await keys('ArrowUp','e');
   assert.match(await output.innerText(),/木材 1/);
   await keys('ArrowDown','ArrowRight','e');
   assert.match(await output.innerText(),/木材 0.*橋 已修/);

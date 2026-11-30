@@ -14,7 +14,10 @@ function act(key){
     const [dx,dy]=directions[key], a=x+dx,b=y+dy;
     if(a<0||a>8||b<0||b>6||(a===4&&!(bridge&&b===3))) message='這裡不能通行。';
     else if(a===2 && b===1 && !cut) message='在枯樹旁按 E 採木。';
-    else{x=a;y=b;won=x===7&&y===3;if(won)message='第一關完成：燈火重現。';}
+    else{
+      x=a;y=b;won=x===7&&y===3;
+      message=won?'第一關完成：燈火重現。':'';
+    }
   }
   draw();statusLine.textContent=`${message}　座標 ${x},${y}　木材 ${wood}　橋 ${bridge?'已修':'中斷'}`;
 }

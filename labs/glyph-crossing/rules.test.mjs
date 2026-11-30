@@ -17,7 +17,7 @@ test('the hammer and repair share one actionable cell', () => {
     assert.equal(ready(carrying), expected);
     const result = step(carrying, 'e');
     assert.equal(result.bridge, expected);
-    assert.equal(result.wood, expected ? 0 : 1);
+    assert.equal(result.wood, expected || (x===3 && y===4) ? 0 : 1);
     assert.equal(ready({...carrying,wood:0}), false);
   }
 });
@@ -39,4 +39,21 @@ test('board edges block movement and only reset reopens a completed game', () =>
   assert.equal(won.won,true);
   for (const key of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','e']) assert.equal(step(won,key),won);
   assert.deepEqual(step(won,'r'),start());
+});
+
+test('one timber buys the boat passage or the bridge, with a reset at every stage', () => {
+  const shore=walk(wood,'ArrowRight','ArrowDown','ArrowDown');
+  const aboard=step(shore,'e');
+  const midstream=walk(aboard,'ArrowLeft','e','ArrowUp');
+  const landed=walk(midstream,'ArrowDown','ArrowRight');
+  for(const [state,stage,x,y] of [[aboard,'aboard',3,4],[midstream,'underBridge',4,3],[landed,'landed',5,2]]){
+    assert.deepEqual([state.ferry,state.x,state.y,state.wood,state.bridge],[stage,x,y,0,false]);
+    assert.deepEqual(step(state,'r'),start());
+  }
+  assert.equal(step(landed,'ArrowLeft').x,5);
+  assert.equal(walk(landed,'ArrowDown','ArrowRight','ArrowRight').won,true);
+  const bridge=walk(shore,'ArrowUp','e','ArrowDown','e');
+  assert.equal(bridge.bridge,true);
+  assert.equal(bridge.ferry,'trapped');
+  assert.equal(step({...shore,wood:0},'e').ferry,'trapped');
 });

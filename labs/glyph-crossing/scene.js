@@ -255,6 +255,141 @@ function makeCrossing(canvas, options, materialFactory) {
   box(0,.22,0,.28,.105,.10,0xc6d6cb,hammer);
   box(.12,.22,0,.067,.14,.12,0xece2bd,hammer);
 
+  // The punt works lengthwise in a narrow cut. Its pale gunwales outline the hull
+  // against the water, even when both occupants are down in the bridge shadow.
+  const punt=group(0,0,0), hullInk=0x294746, gunwale=0xe0b478;
+  const ribs=[[-.78,.045,.30],[-.50,.245,.21],[.38,.26,.20],[.68,.17,.24]];
+  for(let i=1;i<ribs.length;i++){
+    const [za,wa,ya]=ribs[i-1], [zb,wb,yb]=ribs[i];
+    for(const side of [-1,1]){
+      const a=[side*wa,ya,za], b=[side*wb,yb,zb];
+      const c=[side*wa*.67,.02,za], d=[side*wb*.67,.02,zb];
+      facets([a,b,c,c,b,d],[hullInk,0x35615c],punt);
+      rod(punt,a,b,.026,.026,gunwale);
+    }
+  }
+  for(const [z,width,y] of [ribs[0],ribs[ribs.length-1]])
+    box(0,y/2,z,width*1.94,y,.05,hullInk,punt);
+  for(const z of [-.36,-.17,.02,.21,.40])
+    box(0,.085,z,.35,.052,.18,0x8c644b,punt);
+  box(0,.18,.38,.48,.045,.13,gunwale,punt);
+  const boatman=group(-.12,.16,-.32,punt);
+  boatman.rotation.z=.19;
+  column(0,.20,0,.115,.17,.36,7,0x48625f,boatman);
+  column(0,.44,0,.088,.085,.14,7,0xb07950,boatman);
+  column(0,.55,0,.028,.205,.135,9,0xcfa665,boatman);
+  rod(boatman,[-.10,.33,.02],[-.20,.41,.13],.05,.037,0x516f65);
+  // A pale-wrapped end identifies the log once it becomes the ferryman's pole.
+  const pushPole=group(-.18,.54,-.17,punt);
+  rod(pushPole,[0,-.69,0],[0,.65,0],.033,.045,0xd1a369);
+  box(0,.53,0,.094,.12,.084,0xd3cba4,pushPole);
+  const beckonArm=group(.10,.34,0,boatman);
+  rod(beckonArm,[0,0,0],[.09,.125,.02],.046,.043,0x516f65);
+  rod(beckonArm,[.09,.125,.02],[.13,.205,.06],.043,.032,0xbd8659);
+  // The split pennant and the eye painted onto its timber name the east slip.
+  // The same ochre eye on the prow ties the far landing to the ferryman.
+  const slip=group(4.65,.025,1.66,fixed);
+  rod(slip,[0,0,0],[0,.66,0],.035,.030,0x645046);
+  facets([[0,.64,0],[.37,.60,.028],[.23,.51,.045],
+    [0,.64,0],[.23,.51,.045],[.34,.42,.02],
+    [0,.64,0],[.34,.42,.02],[0,.44,0]],Array(3).fill(0xc9a36a),slip);
+  box(.115,.54,.035,.075,.05,.024,0x304d49,slip).rotation.z=.22;
+  box(0,.238,-.74,.073,.04,.05,gunwale,punt);
+  // A forked snag catches the listing bow. Two sets of wet steps trace
+  // the change in height between the board cells and the waterline.
+  rod(fixed,[3.49,-.53,3.54],[3.77,-.32,3.80],.062,.044,0x50433b);
+  rod(fixed,[3.72,-.36,3.75],[3.73,-.17,3.84],.038,.017,0x7d6851);
+  for(const [x,z,side] of [[3.40,4.2,1],[4.62,2.0,-1]]){
+    for(let i=0;i<3;i++)
+      box(x+side*i*.07,-.04-i*.105,z,.19,.09,.38,0x867a62,fixed);
+    column(x,.16,z+.22,.04,.055,.47,6,0x635043,fixed);
+    column(x,.30,z+.22,.047,.047,.08,6,0xd3b783,fixed);
+  }
+  // The old ferry seal is fastened below the east abutment's walking surface.
+  // From the channel its copper fish, tide notches and warm lamp face the
+  // approaching punt. From above the stone lip hides the top of the recess.
+  const seal=group(4.34,-.23,3.80,fixed);
+  seal.scale.setScalar(1.42);
+  seal.rotation.y=-.32;
+  rod(fixed,[4.49,-.12,3.4],[4.36,-.13,3.77],.038,.033,0x64574a);
+  box(0,.01,0,.4,.32,.045,0x293d40,seal);
+  box(0,.19,.015,.47,.045,.09,0x718382,seal);
+  box(0,-.17,.012,.42,.032,.072,0x817c68,seal);
+  const relief=group(-.045,.025,.038,seal);
+  facets([[-.10,0,0],[.008,.065,0],[.114,0,0],[-.10,0,0],[.114,0,0],[.008,-.064,0],
+    [-.09,0,0],[-.15,.053,0],[-.15,-.054,0]],Array(3).fill(0xdbc995),relief);
+  box(.059,.017,.007,.018,.018,.012,0x263e40,relief);
+  for(const [i,width] of [.076,.05,.077].entries())
+    box(.126,-.08+i*.067,.035,width,.012,.012,0xc0ad81,seal);
+  const riverLight=new THREE.PointLight(0xffad59,.48,1.1);
+  riverLight.position.set(4.32,-.035,4.0);
+  scene.add(riverLight);
+  const sealLamp=group(4.53,-.01,3.91);
+  column(0,0,0,.037,.043,.09,6,0xffd58f,sealLamp).material=new THREE.MeshBasicMaterial({color:0xffe6a3});
+  box(0,.056,0,.112,.028,.11,0x354849,sealLamp);
+  box(0,-.052,0,.096,.018,.09,0x4a4b41,sealLamp);
+
+  // Facing upstream is negative local Z. Each stop has a distinct shoreline
+  // reference. Interpolating a single route distance also handles quick inputs.
+  const ferryStops={
+    trapped:0, aboard:1, underBridge:2, landed:3
+  };
+  const course=[
+    {x:3.88,z:4.19,yaw:.33,list:-.20},
+    {x:4.00,z:4.26,yaw:-.09,list:0},
+    {x:4.02,z:3.00,yaw:-.11,list:0},
+    {x:4.21,z:2.00,yaw:-.20,list:0}
+  ];
+  const shoreEye=camera.position.clone(), shoreAim=new THREE.Vector3(4,.1,3);
+  const waterEye=new THREE.Vector3(2.56,1.24,7.55), waterAim=new THREE.Vector3(4.14,-.04,3.12);
+  const cameraAim=new THREE.Vector3();
+  let ferryProgress=0, ferryFrame, cameraFocus=0;
+  function showFerry(now,t,reduced){
+    const stop=ferryStops[previous?.ferry] ?? 0;
+    const dt=ferryFrame===undefined ? 0 : Math.max(0,now-ferryFrame);
+    ferryFrame=now;
+    ferryProgress=reduced || stop===0 ? stop : Math.min(stop,ferryProgress+dt/690);
+    const leg=Math.min(2,Math.floor(ferryProgress));
+    const a=course[leg], b=course[leg+1];
+    const blend=THREE.MathUtils.smoothstep(ferryProgress-leg,0,1);
+    punt.position.set(THREE.MathUtils.lerp(a.x,b.x,blend),-.485,THREE.MathUtils.lerp(a.z,b.z,blend));
+    punt.rotation.y=THREE.MathUtils.lerp(a.yaw,b.yaw,blend);
+    punt.rotation.z=THREE.MathUtils.lerp(a.list,b.list,blend)+.018*Math.sin(t*1.7);
+    const stroke=Math.sin(Math.PI*(ferryProgress-leg));
+    pushPole.visible=stop>0;
+    pushPole.rotation.z=-.27;
+    pushPole.rotation.x=.25-stroke*.91;
+    beckonArm.rotation.z=stop===0 ? .50+.17*Math.sin(t*2.7) : -.56;
+    const focus=THREE.MathUtils.smoothstep(ferryProgress,.55,1.92)*
+      (1-THREE.MathUtils.smoothstep(ferryProgress,2.24,3));
+    if(cameraFocus!==focus){
+      camera.position.lerpVectors(shoreEye,waterEye,focus);
+      camera.lookAt(cameraAim.lerpVectors(shoreAim,waterAim,focus));
+      camera.zoom=1+2.35*focus;
+      camera.updateProjectionMatrix();
+      cameraFocus=focus;
+      lamp.intensity=2.7-1.42*focus;
+    }
+    riverLight.visible=sealLamp.visible=stop>=2;
+    if(stop===0)return;
+    const riding=stop<3 || ferryProgress<3;
+    if(riding){
+      // Keep the passenger on the same tilting hull as the ferryman.
+      player.position.set(.08,.13,.24);
+      punt.localToWorld(player.position);
+      player.rotation.y=punt.rotation.y+Math.PI;
+      if(ferryProgress>2.66){
+        const step=THREE.MathUtils.smoothstep(ferryProgress,2.66,3);
+        player.position.x=THREE.MathUtils.lerp(player.position.x,5,step);
+        player.position.y=THREE.MathUtils.lerp(player.position.y,.045,step)+.09*Math.sin(step*Math.PI);
+        player.position.z=THREE.MathUtils.lerp(player.position.z,2,step);
+        player.rotation.y=THREE.MathUtils.lerp(player.rotation.y,Math.PI/2,step);
+      }
+    }else if(previous.x===5 && previous.y===2){
+      player.position.set(5,.045,2);
+    }
+  }
+
   // A stone tide marker carries a timber davit. The ferry signal hangs over its west side.
   const tower=group(7.48,0,2.48,fixed);
   const stone=[0x697a78,0x84908b,0x677674,0x8a9387];
@@ -367,6 +502,9 @@ function makeCrossing(canvas, options, materialFactory) {
     if(state.bridge && state.x===4)height=.16;
     if(state.cut && state.x===2 && state.y===1)height=.32;
     player.position.set(state.x,height,state.y);
+    if(!state.ferry || state.ferry==='trapped')ferryProgress=0;
+    // A fast walker can already be leaving the slip before its last frame.
+    if(state.ferry==='landed' && (state.x!==5 || state.y!==2))ferryProgress=3;
     carriedTimber.visible=state.wood>0;
     workSite.visible=state.wood>0 && !state.bridge;
     hammer.visible=canRepairBridge(state);
@@ -389,6 +527,7 @@ function makeCrossing(canvas, options, materialFactory) {
       clockOffset=frozenPhase-now/1000;
     }
     const t=options.time ?? (reduced ? frozenPhase : now/1000+clockOffset);
+    showFerry(now,t,reduced);
     if(plankKit){
       lamp.getWorldPosition(plankLight.position);
       plankKit.setWarmLight(plankLight);
@@ -401,7 +540,7 @@ function makeCrossing(canvas, options, materialFactory) {
       for(const [i,board] of deckBoards.entries()){
         const progress=Math.min(1,Math.max(0,(now-builtAt-i*58)/185));
         board.visible=progress>0;
-        board.position.y=.19*(1-progress);
+        board.position.y=.19*(1-progress)**2-.052*Math.sin(Math.PI*progress);
         board.rotation.z=-.47*(1-progress);
       }
     }

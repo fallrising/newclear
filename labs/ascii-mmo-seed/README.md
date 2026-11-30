@@ -101,6 +101,10 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 只驗證返程（P1）
+
+Node 24 build 後執行 `node scripts/agent-forage.mjs --return deepseek`（本機 Chrome、opt-in 推理）。腳本用按鈕走完去程、採石、開啟回營方位，在 `(18,11)` 交棒；模型只能移動或換藥。抵達時中止未執行的批次，重新呈現 `◆1 → ✚1［以石換藥］` 和背包，讓模型再決定。每次最多七回合。首次[兩回合返程](docs/evidence/agent-return-deepseek-2026-11-30T18-09-44.868Z.json)在同一批次換藥，不能證明模型看到抵達提示；審查後的[四回合試玩](docs/evidence/agent-return-deepseek-2026-11-30T18-11-15.669Z.json)獨立記錄抵達畫面與換藥決策。這是有指定目標的操作證據，不是羅盤改善成功率的對照實驗。
+
 ### 目前試玩模型與紀錄
 
 採集工具的 `deepseek` 和雙人 relay 的 scout 均使用 `pi --provider opencode-go --model deepseek-v4.1-flash`；`go`／gatherer 仍是同供應商的 `glm-5.3-flash`。兩者不是跨 provider 對照。新報告使用帶時間戳的檔名，舊的固定路徑是歷史證據；`--home-replay` 仍讀舊路線，不呼叫模型。

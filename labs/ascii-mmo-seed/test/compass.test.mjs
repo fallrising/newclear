@@ -11,6 +11,13 @@ test('home bearing stays independent of selection and marks only cardinal arriva
   assert.equal(compass(null,null,true),'登入後可查看目標方位');
 });
 
+test('arrival offer requires a living carrier within camp range in home mode',()=>{
+  const carrier={x:7,y:10,hp:1,inventory:{stone:1}};
+  assert.match(compass(carrier,null,true),/以石換藥/);
+  for(const patch of [{x:8},{hp:0},{inventory:{stone:0}}]) assert.doesNotMatch(compass({...carrier,...patch},null,true),/以石換藥/);
+  assert.doesNotMatch(compass(carrier,null,false),/以石換藥/);
+});
+
 test('north-up compass measures grid offsets rather than promising a walkable route',()=>{
   const self={x:4,y:9,hp:9};
   const node=(x,y)=>({type:'resource',value:{id:'stone-1',x,y,state:'available'}});

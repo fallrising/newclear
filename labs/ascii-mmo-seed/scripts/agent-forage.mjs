@@ -19,12 +19,15 @@ const agents = {
   cursor: ['cursor-agent','-p','--mode','ask','--trust'],
   grok: ['grok','--tools','','--disable-web-search','-p'],
 };
+import {prepareReturn} from './return-start.mjs';
+const returnOnly = process.argv[2] === '--return';
 const replayHome = process.argv[2] === '--home-replay';
-const home = replayHome || process.argv[2] === '--home';
+const home = returnOnly || replayHome || process.argv[2] === '--home';
 const supply = home || process.argv[2] === '--supply';
 const stone = supply || process.argv[2] === '--stone';
 const ids = process.argv.slice(stone ? 3 : 2);
 const stoneActions = new Set(['north','south','west','east','stone-1']);
+if (returnOnly) stoneActions.delete('stone-1');
 if (supply) stoneActions.add('exchangeStone');
 if (!ids.length || ids.some(id => !Object.hasOwn(agents,id)) || new Set(ids).size !== ids.length) throw Error('Choose unique players: '+Object.keys(agents));
 if(replayHome && ids.join()!=='deepseek') throw Error('Recorded supply route is for deepseek only');
@@ -44,12 +47,14 @@ async function trial(id) {
     await page.click('#join');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('self=p1'));
     if (stone) await page.select('#target','stone-1');
-    for(let turn=0;turn<(supply ? 12 : stone ? 6 : 3);turn++) {
+    if (returnOnly) { stage='scripted-outbound'; report.start=await prepareReturn(page); }
+    for(let turn=0;turn<(returnOnly ? 7 : supply ? 12 : stone ? 6 : 3);turn++) {
       stage = 'observe';
       const view = await page.evaluate(()=>({grid:Array.from({length:18},(_,y)=>Array.from(document.querySelectorAll('.cell')).slice(y*32,y*32+32).map(c=>c.textContent).join('')),targets:Array.from(document.querySelector('#target').options,o=>o.textContent)}));
+      if(returnOnly) assert.equal(await page.$eval('#homeBearing',el=>el.getAttribute('aria-pressed')),'true');
       if (stone) view.compass=await page.$eval('#compass',el=>el.textContent);
       if (supply) view.supplies=await page.evaluate(()=>({pack:document.querySelector('#pack').textContent,cache:document.querySelector('#exchangeStone').textContent,enabled:!document.querySelector('#exchangeStone').disabled}));
-      const prompt = stone ? `Play the RPG; ${home ? 'Gather stone-1 and return beside ▲ campfire to exchangeStone. After gathering, the harness switches the visible compass to camp; you choose the route.' : supply ? 'obtain one stone-1 (◆), then return adjacent to ▲ campfire and click exchangeStone for a potion. Once carrying stone ignore the target compass and use the grid to find ▲.' : 'gather the selected stone-1 (◆) across the river.'} @ is you; each grid row runs west to east; north is up. ~, campfire and resource tiles are blocked. Use compass and grid, not a fixed route. The compass gives offsets not pathfinding. Gather from a cardinal neighbor. Output ONLY a JSON array of 1-8 strings from ${JSON.stringify([...stoneActions])}. stone-1 means click Gather. Visible panel: ${JSON.stringify(view)}` : `Play this grid RPG. Gather one herb. @ is you, ✿ herb, ▲ campfire and resource tiles block movement. Move cardinally, gather when adjacent. Top is north. Choose up to eight actions for this turn. Output ONLY a JSON array of strings from north,south,west,east,herb-1,herb-2 (herb ID clicks Gather). No tools. Visible board and target menu: ${JSON.stringify(view)}`;
+      const prompt = returnOnly ? `Return to camp with the stone you already carry. @ is you; ▲ campfire; ~ and resources block movement. North is up. Use the visible grid and camp bearing to choose steps. Exchange from a cardinal neighbor. Output ONLY a JSON array of 1-8 actions from ${JSON.stringify([...stoneActions])}. Panel: ${JSON.stringify(view)}` : stone ? `Play the RPG; ${home ? 'Gather stone-1 and return beside ▲ campfire to exchangeStone. After gathering, the harness switches the visible compass to camp; you choose the route.' : supply ? 'obtain one stone-1 (◆), then return adjacent to ▲ campfire and click exchangeStone for a potion. Once carrying stone ignore the target compass and use the grid to find ▲.' : 'gather the selected stone-1 (◆) across the river.'} @ is you; each grid row runs west to east; north is up. ~, campfire and resource tiles are blocked. Use compass and grid, not a fixed route. The compass gives offsets not pathfinding. Gather from a cardinal neighbor. Output ONLY a JSON array of 1-8 strings from ${JSON.stringify([...stoneActions])}. stone-1 means click Gather. Visible panel: ${JSON.stringify(view)}` : `Play this grid RPG. Gather one herb. @ is you, ✿ herb, ▲ campfire and resource tiles block movement. Move cardinally, gather when adjacent. Top is north. Choose up to eight actions for this turn. Output ONLY a JSON array of strings from north,south,west,east,herb-1,herb-2 (herb ID clicks Gather). No tools. Visible board and target menu: ${JSON.stringify(view)}`;
       const entry = {view,actions:[]}; report.turns.push(entry);
       const [bin,...args]=agents[id];
       stage = 'cli';
@@ -86,6 +91,11 @@ async function trial(id) {
         },{timeout:4000},prev,priorLine);
         const snap=await page.$eval('#snapshot',el=>JSON.parse(el.textContent));
         const p=snap.players[0]; entry.actions.push({a,rev:snap.rev,x:p.x,y:p.y,herb:p.inventory.herb,...(stone ? {stone:p.inventory.stone} : {})});
+        if(returnOnly && a!=='exchangeStone' && !view.supplies.enabled && await page.$eval('#exchangeStone',el=>!el.disabled)) {
+          // Do not execute queued actions blind at arrival; show the updated panel to the player.
+          assert.match(await page.$eval('#compass',el=>el.textContent),/以石換藥/);
+          break;
+        }
         if(home && !report.homeSwitch && a==='stone-1' && snap.rev===prev+1 && p.inventory.stone===1){
           // Harness chooses the display mode, never movement. Verify the local-only round trip.
           const readHud=()=>page.evaluate(()=>({target:document.querySelector('#target').value,compass:document.querySelector('#compass').textContent,pressed:document.querySelector('#homeBearing').getAttribute('aria-pressed'),markers:Array.from(document.querySelectorAll('.home-pin'),el=>({glyph:el.textContent,title:el.title})),rev:JSON.parse(document.querySelector('#snapshot').textContent).rev}));
@@ -120,7 +130,7 @@ async function trial(id) {
 try{
   browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
   const reports=await Promise.all(ids.map(trial));
-  const filename = replayHome ? 'scripted-home-replay' : home ? `agent-home-${ids.join('-')}` : supply ? `agent-supply-${ids.join('-')}` : stone ? `agent-stone-${ids.join('-')}` : ids.length === Object.keys(agents).length ? 'agent-forage' : `agent-forage-${ids.join('-')}`;
+  const filename = returnOnly ? `agent-return-${ids.join('-')}` : replayHome ? 'scripted-home-replay' : home ? `agent-home-${ids.join('-')}` : supply ? `agent-supply-${ids.join('-')}` : stone ? `agent-stone-${ids.join('-')}` : ids.length === Object.keys(agents).length ? 'agent-forage' : `agent-forage-${ids.join('-')}`;
   await writeFile(evidenceUrl(filename),JSON.stringify({at:new Date().toISOString(),reports},null,2)+'\n',{flag:'wx'});
   console.table(reports.map(({id,result})=>({id,result})));
   if(reports.some(r=>r.result!==(supply?'exchanged':'gathered')))process.exitCode=1;

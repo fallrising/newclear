@@ -202,10 +202,13 @@ function renderGrid(snap) {
       cell.textContent = here.some((player) => player.id === state.self) ? '@' : '&';
       cell.title += ` ${here.map((player) => `${player.id}/${player.name}`).join(' ')}`;
     }
-    if (x === 7 && y === 9) {
+    if (x === camp.x && y === camp.y) {
       cell.classList.add('campfire');
       if (!here.length) cell.textContent = '▲';
       cell.title += ' campfire';
+      if (state.self && state.homeBearing) {
+        cell.classList.add('home-pin'); cell.title += ' · 回營目的地';
+      }
     }
     grid.appendChild(cell);
   }
@@ -283,7 +286,7 @@ $('say').onclick = () => {
   $('sayText').value = '';
 };
 $('sayText').onkeydown = (ev) => { if (ev.key === 'Enter') $('say').click(); };
-$('homeBearing').onclick = () => { state.homeBearing = !state.homeBearing; renderControls(state.snapshot); };
+$('homeBearing').onclick = () => { state.homeBearing = !state.homeBearing; renderGrid(state.snapshot); renderControls(state.snapshot); };
 $('target').onchange = () => renderControls(state.snapshot);
 function resolveDelivery(retry) {
   if (!state.self || state.ws?.readyState !== WebSocket.OPEN) return;

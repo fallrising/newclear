@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 目前試玩模型與紀錄
+
+採集工具的 `deepseek` 和雙人 relay 的 scout 均使用 `pi --provider opencode-go --model deepseek-v4.1-flash`；`go`／gatherer 仍是同供應商的 `glm-5.3-flash`。兩者不是跨 provider 對照。新報告使用帶時間戳的檔名，舊的固定路徑是歷史證據；`--home-replay` 仍讀舊路線，不呼叫模型。
+
+開啟回營方位時，營火格保留 ▲、加上金色內框與「回營目的地」提示。此次[腳本重播](docs/evidence/scripted-home-replay-2026-11-30T17-56-06.024Z.json)驗證標記切換；[新模型返營試玩](docs/evidence/agent-home-deepseek-2026-11-30T17-58-35.130Z.json)第二回合 CLI 逾時，未到返程；[雙人 relay](docs/evidence/agent-relay-2026-11-30T17-59-02.854Z.json)使用新 scout 成功。
+
 ### 回營方位：只切換羅盤，不切換目標
 
 兩面板的「▲ 回營方位」可在採集／戰鬥目標與營火之間切換方位顯示。這是頁面內的開關；不發遊戲命令、不自動移動，重整後回到目標模式。對角不是抵達，仍需走到營火旁。

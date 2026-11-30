@@ -80,7 +80,7 @@ function instrument(absent) {
         assert.match(await output(), /第一關完成/);
       };
       const postWin = async () => {
-        for (const k of ['ArrowLeft', 'ArrowRight', 'e']) await key(k);
+        for (const k of ['ArrowLeft', 'ArrowRight']) await key(k);
       };
 
       if (absent) {

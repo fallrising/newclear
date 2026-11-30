@@ -13,12 +13,37 @@ try{
   const out=page.locator('output');
   const shot=name=>page.locator('svg.stage').screenshot({path:fileURLToPath(new URL('../evidence/voyage/'+name+'.png',import.meta.url))});
   for(const entry of ['index.html','reference-2d.html']){
-    await page.goto(new URL('../'+entry,import.meta.url).href);
-    assert(await page.locator('#next-chapter').isHidden());
-    await keys('ArrowRight','ArrowUp','e','ArrowDown','ArrowRight','e',...Array(4).fill('ArrowRight'));
-    assert(await page.locator('#next-chapter').isVisible());
-    await page.locator('#next-chapter').click();
-    await page.waitForURL('**/harbour.html');
+    const start=new URL('../'+entry,import.meta.url).href;
+    const link=page.locator('#next-chapter');
+    const depart=button('前往碼頭 E');
+    for(const input of ['reset','key','button','link']){
+      await page.goto(start);
+      assert(await link.isHidden());
+      assert(await depart.isHidden());
+      await keys('ArrowRight','ArrowUp','e','ArrowDown','ArrowRight');
+      await page.keyboard.down('e'); // Repair, then keep E held while walking to the tower.
+      await keys(...Array(4).fill('ArrowRight'));
+      await page.keyboard.down('e');
+      await page.keyboard.up('e');
+      assert.equal(page.url(),start);
+      assert.match(await out.innerText(),/第一關完成/);
+      assert(await link.isVisible());
+      assert(await depart.isVisible());
+      if(input==='reset'){
+        if(entry==='index.html' && process.env.BEACON_EXIT_SHOT)
+          await page.screenshot({path:process.env.BEACON_EXIT_SHOT});
+        await keys('r','e');
+        assert.equal(page.url(),start);
+        assert(await link.isHidden());
+        assert(await depart.isHidden());
+        continue;
+      }
+      if(input==='key')await keys('e');
+      if(input==='button')await depart.click();
+      if(input==='link')await link.click();
+      await page.waitForURL('**/harbour.html');
+      assert.match(await out.innerText(),/塔腳/);
+    }
   }
   await button('互動 E').click();assert.match(await out.innerText(),/塔火已亮/);
   await keys('ArrowDown','e');assert.match(await out.innerText(),/南燈一閃/);

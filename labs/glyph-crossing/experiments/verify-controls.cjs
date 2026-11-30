@@ -75,7 +75,7 @@ async function verify(page, entry, errors) {
     assert.ok(match, text);
     assert.deepEqual([+match[1], +match[2], +match[3], match[4] === '已修'], [x, y, wood, bridge], text);
     assert.equal(text.includes('第一關完成'), won, text);
-    const label = entry === 'index.html' && x === 1 && y === 1 && wood === 0 && !bridge
+    const label = won ? '前往碼頭 E' : entry === 'index.html' && x === 1 && y === 1 && wood === 0 && !bridge
       ? '採木 E'
       : entry === 'index.html' && x === 3 && y === 3 && wood > 0 && !bridge
         ? '鋪板 E'

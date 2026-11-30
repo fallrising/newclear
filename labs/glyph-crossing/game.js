@@ -1,10 +1,12 @@
 // World coordinates never depend on the projection or the system font.
 const ctx = document.querySelector('canvas').getContext('2d');
+const nextChapter = document.querySelector('#next-chapter');
 const statusLine = document.querySelector('output');
 const directions = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
 let x,y,wood,cut,bridge,won,message;
 function reset(){x=1;y=3;wood=0;cut=bridge=won=false;message='往北岸的枯樹走。';}
 function act(key){
+  if(won && key==='e'){nextChapter.click();return;}
   if(key==='r') reset();
   else if(!won && key==='e'){
     if(!cut && Math.abs(x-2)+Math.abs(y-1)===1){cut=true;wood=1;message='取得枯木。前往河中央的西橋頭。';}
@@ -20,7 +22,8 @@ function act(key){
       message=won?'第一關完成：燈火重現。':'';
     }
   }
-  document.querySelector('#next-chapter').hidden=!won;
+  nextChapter.hidden=!won;
+  interactButton.textContent=won?'前往碼頭 E':crossingButtons.e;
   draw();statusLine.textContent=`${message}　座標 ${x},${y}　木材 ${wood}　橋 ${bridge?'已修':'中斷'}`;
 }
 function ink(text,x,y,color,size=20){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign='center';ctx.fillText(text,x,y);}
@@ -37,6 +40,6 @@ function draw(){
     if(i===x&&j===y)ink('@',u,v-2,'#fff8c4',25);
   }
 }
-mountCrossingControls(document.querySelector('nav'),act);
+const interactButton=mountCrossingControls(document.querySelector('nav'),act);
 bindCrossingKeyboard(act);
 act('r');

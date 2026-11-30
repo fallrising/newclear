@@ -1,4 +1,7 @@
+import {beginDrill,DRILLS} from '../src/drills.ts';
 import {test} from 'node:test';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {distance,nextApproachCell} from '../src/movement.ts';
 import {GAME,UNITS} from '../src/config.ts';
@@ -385,5 +388,38 @@ test('empty deployment settles at tick zero with full enemy HP and no damage',()
   for (const row of roundReport(done)) {
     assert.equal(row.side,'enemy');
     assert.deepEqual([row.damageDealt,row.damageTaken,row.remainingHp],[0,0,row.hp]);
+  }
+});
+
+test('first battle drills use paid recruits and retry the same losing deployment',()=>{
+  for (const [id,lesson] of Object.entries(DRILLS)) {
+    const start=beginDrill(lesson);
+    const baseline=finish(act(start,{type:'fight'}));
+    assert.equal(baseline.result.outcome,'loss');
+    assert.equal(start.gold,id==='position'?1:0);
+    assert.equal(start.shop.filter(slot=>slot===null).length,2);
+    assert.equal(start.life,GAME.life);
+    const retry=beginDrill(lesson);
+    assert.deepEqual(retry,start);
+    const change=id==='position'?{type:'place',id:1,cell:8}:{type:'charm',id:1};
+    const adjusted=act(retry,change);
+    assert.equal(finish(act(adjusted,{type:'fight'})).result.outcome,'win');
+    assert.deepEqual(beginDrill(lesson),start);
+  }
+});
+
+test('opening census includes the empty deployment, both purchase orders and each legal holder',()=>{
+  const script=fileURLToPath(new URL('../scripts/openings.mjs',import.meta.url));
+  const rows=JSON.parse(execFileSync(process.execPath,['--experimental-strip-types',script],{encoding:'utf8'}));
+  for (const mode of ['classic','maneuver']) {
+    const teams=rows.filter(row=>row.mode===mode);
+    assert.deepEqual(teams.map(r=>r.order).sort(),[
+      'empty','guard','guard+scout','scout','scout+guard','scout+spark','spark','spark+scout'
+    ]);
+    for (const team of teams) {
+      const scenarios=team.win+team.draw+team.loss;
+      if (team.order==='empty') assert.deepEqual([scenarios,team.loss],[1,1]);
+      else assert.equal(scenarios,team.order.includes('+')?72*3:9*2);
+    }
   }
 });

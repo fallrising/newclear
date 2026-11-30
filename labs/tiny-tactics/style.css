@@ -768,3 +768,12 @@ dialog::backdrop {
 }
 #recap th:first-child, #recap td:first-child { text-align: left; }
 #recap thead, #recap small { color: var(--muted); }
+
+#drill-choices { display: grid; gap: .65rem; }
+#drill-choices button { padding: .8rem 1rem; text-align: start; }
+.practicing .route, .practicing .resources, .practicing .shophead,
+.practicing #shop, .practicing .reserve { display: none; }
+#drill-goal { padding: 18px; border-bottom: 1px solid var(--line); background: #e7eee4; }
+#drill-goal h2 { margin: 0; font-size: 1.1rem; }
+#drill-goal p { margin: .5rem 0 0; }
+#previous-result { white-space: pre-line; font-variant-numeric: tabular-nums; }

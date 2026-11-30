@@ -13,3 +13,7 @@
 ## 預覽委託：雨巷接力
 
 在遊戲網址後加 `?contract=relay`。穿過左巷藍色供電帶，啟動終端後才會出現包裹；取回並返回綠色出口。預設網址仍是首關。`node routes.mjs --relay` 執行接力任務 Chromium 回歸。這是試玩開關，不是存取控制。
+
+## 預覽委託：街角轉送
+
+`?contract=dispatch`：先到後院取件，回程到左巷終端登記，再走到雨棚出口。共用任務定義 `contracts.mjs`，驗證 `node --test contracts.test.mjs`、`node routes.mjs --dispatch`。未知委託名稱回到原始取件關。

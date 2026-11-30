@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createRun} from './contracts.mjs';
+for(const [id,steps] of Object.entries({delivery:['parcel','exit'],relay:['terminal','parcel','exit'],dispatch:['parcel','terminal','exit'],unknown:['parcel','exit']}))test(id,()=>{const r=createRun(id);r.contact('exit');assert.equal(r.next,steps[0]);r.fail();r.contact(steps[0]);assert.equal(r.next,'failed');r.reset();for(const s of steps){assert.equal(r.next,s);r.contact(s);}assert.equal(r.next,'complete');r.reset();assert.equal(r.next,steps[0]);});

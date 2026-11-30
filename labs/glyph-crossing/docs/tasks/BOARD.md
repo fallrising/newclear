@@ -15,3 +15,13 @@
 [枯樹採木線索的純畫面對照](../../evidence/visual-cues/README.md)記錄兩個模型各兩局的基線、單一場景改動與重測。真人驗收仍延期。
 
 [施工格實測](../../evidence/bridge-site/README.md)與 [Opus 5.5 的美術、劇本、代碼評審](../../evidence/bridge-site/opus-review.md)已登錄，供後續第一關設計回顧。
+
+## T-0002　旅人背負木料
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 採木後背料、鋪橋後卸料、持木重置 | AC-2 | in_progress | 2026-11-30T11:24:00Z | — | 2026-11-30T11:25:11Z |
+
+依[上輪 Opus 評審](../../evidence/bridge-site/opus-review.md)，讓旅人背上的木料表示持有材料，橋頭木槌繼續表示可在腳下施工。純畫面對照採用固定鏡位與朝向：[採木前](../../evidence/3d/wood-empty.png)／[採木後](../../evidence/3d/wood-carried.png)，以及[施工前](../../evidence/3d/site-ready.png)／[施工後](../../evidence/3d/site-unloaded.png)。
+
+[角色局部放大對照（左空手、右背料）](../../evidence/3d/wood-comparison.png)由同一對採木影格等比例裁切、放大兩倍。

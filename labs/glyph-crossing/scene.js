@@ -312,6 +312,13 @@ function makeCrossing(canvas, options, materialFactory) {
   column(lx,.175,.08,.054,.061,.16,4,0xffc069,player).material=new THREE.MeshBasicMaterial({color:0xffe7a4});
   for(const y of [.093,.259])box(lx,y,.08,.112,.024,.115,0x654a35,player);
   halo(player,lx,.17,.085,.51,.75);
+  const carriedTimber=group(-.075,.385,-.155,player);
+  carriedTimber.rotation.z=.93;
+  for(const [x,length,color] of [[-.053,.68,0xa66a3d],[.053,.61,0xc38b51]]){
+    box(x,0,0,.098,length,.106,color,carriedTimber);
+    for(const sign of [-1,1])box(x,sign*length/2,0,.098,.018,.106,0xe3bd80,carriedTimber);
+  }
+  for(const y of [-.17,.17])box(0,y,0,.214,.038,.12,0x594331,carriedTimber);
   const lamp=new THREE.PointLight(0xffb452,2.7,2);lamp.position.set(lx,.25,.08);player.add(lamp);
   // Collapse static triangles by material to avoid a draw call per shingle or tuft.
   function batch(root){
@@ -345,6 +352,7 @@ function makeCrossing(canvas, options, materialFactory) {
     if(state.bridge && state.x===4)height=.16;
     if(state.cut && state.x===2 && state.y===1)height=.32;
     player.position.set(state.x,height,state.y);
+    carriedTimber.visible=state.wood>0;
     workSite.visible=state.wood>0 && !state.bridge;
     hammer.visible=canRepairBridge(state);
     crown.visible=!state.cut;span.visible=state.bridge;

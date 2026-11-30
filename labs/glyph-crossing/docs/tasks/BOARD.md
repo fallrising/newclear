@@ -179,3 +179,11 @@
 [瀏覽器回歸](../../experiments/verify-fallback.mjs)從斷橋退回 (2,3)，核對狀態列，再採木、鋪板、到塔與重置。
 
 [里程碑 PR #1172](https://github.com/fallrising/newclear/pull/1172) 含產品決策、程式變更及修正前後驗證。已核對主線程式與測試。
+
+## T-0019　2D 完工後的目的地提示
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 修橋後再互動指向東岸燈塔，重置後回到採木提示 | AC-2 | in_progress | 2026-11-30T16:22:34Z | — | 2026-11-30T16:22:34Z |
+
+[無 WebGL 瀏覽器回歸](../../experiments/verify-fallback.mjs)核對橋況、提示與終點。

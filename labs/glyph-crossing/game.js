@@ -9,6 +9,7 @@ function act(key){
   else if(!won && key==='e'){
     if(!cut && Math.abs(x-2)+Math.abs(y-1)===1){cut=true;wood=1;message='取得枯木。前往河中央的西橋頭。';}
     else if(x===3 && y===3 && wood){bridge=true;wood=0;message='橋板已鋪好。往東走到燈塔。';}
+    else if(bridge) message='橋已修好，沿路前往東岸燈塔。';
     else message='無法施工：需要在枯樹旁或帶木材到西橋頭。';
   }else if(!won && directions[key]){
     const [dx,dy]=directions[key], a=x+dx,b=y+dy;

@@ -777,3 +777,8 @@ dialog::backdrop {
 #drill-goal h2 { margin: 0; font-size: 1.1rem; }
 #drill-goal p { margin: .5rem 0 0; }
 #previous-result { white-space: pre-line; font-variant-numeric: tabular-nums; }
+
+#campaign-history { padding: 10px 16px; border-top: 1px solid var(--line); }
+#campaign-history summary { cursor: pointer; font-weight: 700; }
+#campaign-history table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
+#campaign-history th, #campaign-history td { padding: 4px 2px; text-align: center; border-bottom: 1px solid var(--line); }

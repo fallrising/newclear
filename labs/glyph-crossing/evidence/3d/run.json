@@ -7,6 +7,6 @@
   "browser": "153.0.8010.12",
   "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "runtimeSha256": "da1535e49f4a0f2d043f6d127c3e8e50679e2a0a54d9ebae8fa60e554d89854a",
+  "runtimeSha256": "008364b36935811fb9aaef565a031cf9655f24009290cf4a4f66272be19c7227",
   "errors": []
 }

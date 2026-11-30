@@ -2,13 +2,16 @@ const directions = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRigh
 function newCrossing(){
   return {x:1,y:3,wood:0,cut:false,bridge:false,won:false,message:'前往東岸燈塔。'};
 }
+function canRepairBridge(s){
+  return s.wood > 0 && !s.bridge && s.x === 3 && s.y === 3;
+}
 function reduceCrossing(s,key){
   if(key==='r') return newCrossing();
   if(s.won) return s;
   if(key==='e'){
     if(!s.cut && Math.abs(s.x-2)+Math.abs(s.y-1)===1)
       return {...s,cut:true,wood:1,message:'取得枯木。'};
-    if(s.x===3 && s.y===3 && s.wood)
+    if(canRepairBridge(s))
       return {...s,wood:0,bridge:true,message:'橋板已鋪好。'};
     if(s.bridge) return {...s,message:'這裡無法施工。橋已修好，沿路前往東岸燈塔。'};
     if(!s.wood) return {...s,message:'這裡無法施工。橋板缺木料，靠近西岸伐木棚旁的枯樹按 E 採木。'};

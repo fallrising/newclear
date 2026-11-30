@@ -234,6 +234,19 @@ function makeCrossing(canvas, options, materialFactory) {
     deckBoards.push(board);
   }
 
+  // Chalk corners on the landing define the working space without filling the river gap.
+  const workSite=group(3,.072,3);
+  for(const dx of [-1,1])for(const dz of [-1,1]){
+    box(dx*.34,0,dz*.42,.23,.025,.055,0xffdf9c,workSite);
+    box(dx*.43,0,dz*.33,.055,.025,.23,0xffdf9c,workSite);
+  }
+  // Raise the carpenter's hammer on the bridge post only within interaction range.
+  const hammer=group(.32,.54,.40,workSite);
+  hammer.rotation.z=-.52;
+  box(0,0,0,.065,.45,.07,0xe8a15d,hammer);
+  box(0,.22,0,.28,.105,.10,0xc6d6cb,hammer);
+  box(.12,.22,0,.067,.14,.12,0xece2bd,hammer);
+
   // A stone tide marker carries a timber davit. The ferry signal hangs over its west side.
   const tower=group(7.48,0,2.48,fixed);
   const stone=[0x697a78,0x84908b,0x677674,0x8a9387];
@@ -332,6 +345,8 @@ function makeCrossing(canvas, options, materialFactory) {
     if(state.bridge && state.x===4)height=.16;
     if(state.cut && state.x===2 && state.y===1)height=.32;
     player.position.set(state.x,height,state.y);
+    workSite.visible=state.wood>0 && !state.bridge;
+    hammer.visible=canRepairBridge(state);
     crown.visible=!state.cut;span.visible=state.bridge;
     fire.visible=beacon.visible=state.won;previous=state;
   }

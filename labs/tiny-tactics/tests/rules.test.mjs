@@ -96,7 +96,7 @@ test('elimination is immediate including on round five, settlement pays once',()
   }
   const end=act({...newGame(),round:5,life:3},{type:'fight'});
   assert.deepEqual([end.life,end.result.ending],[1,'victory']);
-  assert.deepEqual(newGame(),{phase:'prep',seed:0,round:1,life:10,gold:6,nextId:1,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
+  assert.deepEqual(newGame(),{phase:'prep',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
 });
 test('opening alternatives are affordable and exchanging front and back changes round outcome',()=>{
   const g=newGame();
@@ -194,4 +194,30 @@ test('promoted ranks participate in battle with upgraded life and damage and rec
     assert.equal(next.roster[0].rank,2);
     assert.equal(act(next,{type:'fight'}).battle.fighters[0].hp,3*stats.hp);
   }
+});
+
+test('paid refresh replaces all three slots, preserves formation and may offer duplicate recruits',()=>{
+  const bought=act(newGame(),{type:'buy',slot:0});
+  const fresh=act(bought,{type:'refresh'});
+  assert.deepEqual(fresh,{...bought,shop:['spark','scout','scout'],gold:1,refreshes:1});
+  assert.deepEqual(bought.shop,[null,'scout','spark']);
+  reject(fresh,{type:'refresh'},/還差 1 金/);
+  const full={...bought,roster:Array.from({length:6},(_,i)=>({id:i+1,kind:'guard',cell:-i-1}))};
+  assert.deepEqual(act(full,{type:'refresh'}).roster,full.roster);
+});
+
+test('only preparation allows refresh, new rounds restock for free, restart replays the draw',()=>{
+  const draw=state=>act(state,{type:'refresh'});
+  const first=draw(newGame(0));
+  const second=draw(first);
+  assert.deepEqual(second.shop,['scout','spark','scout']);
+  assert.deepEqual(draw(draw(newGame())),second);
+  assert.notDeepEqual(draw(newGame(19)).shop,first.shop);
+  const battle=act(opening(),{type:'fight'});
+  reject(battle,{type:'refresh'},/鎖定/);
+  const settled=act(second,{type:'fight'});
+  reject(settled,{type:'refresh'},/鎖定/);
+  const next=act(settled,{type:'next'});
+  assert.deepEqual([next.gold,next.refreshes,next.shop],[settled.gold,0,['spark','scout','guard']]);
+  assert.deepEqual(draw(next).shop,['spark','guard','spark']);
 });

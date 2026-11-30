@@ -1,5 +1,5 @@
 {
-  "browser": "158.0.8127.36",
+  "browser": "158.0.8127.88",
   "assets": [
     "character-male-a.glb",
     "character-female-b.glb",
@@ -65,5 +65,28 @@
       "file": "Textures/colormap.png",
       "result": "第 1 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 8"
     }
-  ]
+  ],
+  "promotion": {
+    "cell": "C2",
+    "rank": 2,
+    "hp": 90,
+    "damage": 8,
+    "goldAfterPurchase": 7,
+    "recoveredRound": 4
+  },
+  "refresh": {
+    "round": 2,
+    "before": [
+      "spark",
+      "scout",
+      null
+    ],
+    "after": [
+      "spark",
+      "guard",
+      "spark"
+    ],
+    "goldAfterMerge": 0,
+    "bench": "1 / 6 格"
+  }
 }

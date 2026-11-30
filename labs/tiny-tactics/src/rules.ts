@@ -7,18 +7,30 @@ export type Outcome = 'win'|'loss'|'draw';
 export type Battle = { tick:number; fighters:Fighter[]; hits:Hit[] };
 export type Game = {
   phase:'prep'|'battle'|'result'; seed:number; round:number; life:number; gold:number;
-  nextId:number; shop:(Kind|null)[]; roster:Piece[]; battle:Battle|null;
+  nextId:number; refreshes:number; shop:(Kind|null)[]; roster:Piece[]; battle:Battle|null;
   result:{outcome:Outcome; lost:number; ending:'victory'|'defeat'|null}|null;
 };
 export type Command = {type:'buy'; slot:number}|{type:'place'; id:number; cell:number}|
-  {type:'fight'}|{type:'tick'}|{type:'next'};
+  {type:'refresh'}|{type:'fight'}|{type:'tick'}|{type:'next'};
 export type Change = { state:Game; error?:string; promoted?: Piece };
 function shop(round:number, seed:number) {
   const row = ROUNDS[round-1].shop;
   return row.map((_, i) => row[(i + (seed >>> 0) % row.length) % row.length]);
 }
+// A separate Mulberry32 stream for each paid shop keeps draws independent of battle ticks.
+function refreshedShop(round:number, seed:number, refreshes:number):Kind[] {
+  const pool = ROUNDS[round - 1].shop;
+  let stream = seed ^ Math.imul(round, 0x9e3779b1) ^ Math.imul(refreshes, 0x85ebca6b);
+  return pool.map(() => {
+    stream = (stream + 0x6d2b79f5) | 0;
+    let value = Math.imul(stream ^ (stream >>> 15), stream | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    const fraction = ((value ^ (value >>> 14)) >>> 0) / 0x100000000;
+    return pool[Math.floor(fraction * pool.length)];
+  });
+}
 export function newGame(seed=0):Game {
-  return {phase:'prep',seed,round:1,life:GAME.life,gold:GAME.gold,nextId:1,
+  return {phase:'prep',seed,round:1,life:GAME.life,gold:GAME.gold,nextId:1,refreshes:0,
     shop:shop(1,seed),roster:[],battle:null,result:null};
 }
 export function enemies(round:number):Fighter[] {
@@ -101,6 +113,12 @@ function recruit(roster: Piece[], fresh: Piece): {roster: Piece[]; promoted?: Pi
 export function apply(g:Game, cmd:Command):Change {
   const reject=(error:string)=>({state:g,error});
   switch (cmd.type) {
+    case 'refresh': {
+      if (g.phase !== 'prep') return reject('刷新已鎖定，請等下一回合。');
+      if (g.gold < GAME.refreshCost) return reject('無法刷新，還差 '+(GAME.refreshCost-g.gold)+' 金。');
+      const refreshes = g.refreshes + 1;
+      return {state:{...g, refreshes, gold:g.gold-GAME.refreshCost, shop:refreshedShop(g.round,g.seed,refreshes)}};
+    }
     case 'buy': {
       if (g.phase!=='prep') return reject('招募已鎖定，請等下一回合。');
       const kind=g.shop[cmd.slot];
@@ -128,6 +146,6 @@ export function apply(g:Game, cmd:Command):Change {
       return {state:battleState(g,step(g.battle))};
     case 'next':
       if (!g.result || g.result.ending) return reject('目前無法進入下一回合。');
-      return {state:{...g,phase:'prep',round:g.round+1,shop:shop(g.round+1,g.seed),battle:null,result:null}};
+      return {state:{...g,phase:'prep',round:g.round+1,refreshes:0,shop:shop(g.round+1,g.seed),battle:null,result:null}};
   }
 }

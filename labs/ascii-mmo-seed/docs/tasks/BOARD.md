@@ -1,0 +1,22 @@
+## T-0001：研究與設計閉環
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 檢查 repo 狀態與分支，確認從乾淨 main 建立新 lab 文件 | AC-DOC-01 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 2 | 建立 `README.md`，說明目標、非目標、技術棧與最小 playable loop | AC-DOC-02 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 3 | 建立 `docs/research.md`，整理 Top 10 外部案例與來源／推測邊界 | AC-DOC-01 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 4 | 建立 `SDD.md`，定義 local-only policy、protocol sketch、persistence、session/token、world model 與 AC | AC-DOC-02 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 5 | 建立 `SUCCESS.md`，使用 project-success 風格標明 usable_tag none 與 runtime 缺口 | AC-DOC-03 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+
+## T-0002：後續 prototype（尚未開始）
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 6 | 建立 Node.js / TypeScript / ws 專案骨架；SQLite 留待下一 slice | AC-DEV-01 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 7 | 實作純世界規則與 fixtures：move/gather/attack/craft/say | AC-DEV-01 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 8 | 實作 SQLite schema、transaction 與 command idempotency | AC-DEV-02 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 9 | 實作 WebSocket join/resume/cmd/snapshot | AC-DEV-03 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 10 | 建立樸素 browser glyph panel assets 與 static serving tests | AC-DEV-04 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 11 | 補兩個真 browser context evidence | AC-DEV-05/AC-PROT-01/02 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 12 | 補 restart/recovery 與 local-only/security tests | AC-DEV-06/AC-PROT-03 | done | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z | 2026-11-30T00:00:00Z |
+| 13 | closeout：文件盤點、負例補強、usable qualification 判斷 | AC-PROT-01/02/03 | todo |  |  |  |

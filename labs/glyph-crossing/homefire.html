@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歸燈 · 霧渡口</title>
+<link rel="stylesheet" href="voyage.css">
+<link rel="stylesheet" href="passage.css">
+<style>
+  #homefire-chart { text-anchor: middle; font: 600 32px system-ui, sans-serif; }
+  #homefire-chart text { paint-order: stroke; stroke: #11272e; stroke-width: 6px; }
+  #homefire-chart .berth { color: #aebfba; }
+  #homefire-chart .berth.selected { color: #ffdd9b; }
+  #homefire-chart .berth.selected .pier { stroke: #ffdb9a; }
+  #homefire-chart .berth.occupied .quay-light { fill: #ffcf91; }
+  #homefire-chart .ship { opacity: .8; }
+  #homefire-chart .ship.selected, #scene.landed .ship { opacity: 1; }
+  #homefire-chart .selection { opacity: 0; }
+  #homefire-chart .ship.selected .selection { opacity: 1; }
+  #homefire-chart .ship text { fill: #f0dfc0; }
+  #homefire-chart .ship.selected text { fill: #fff3cc; }
+  #homefire-preview { opacity: .9; }
+  #homefire-preview[data-result="unsafe"] { stroke: #f2a58a; }
+  #homefire-preview[data-result="sending"] { stroke-dasharray: none; }
+  #homefire-dawn, #homefire-keeper { opacity: 0; }
+  #scene.landed #homefire-dawn, #scene.landed #homefire-keeper { opacity: 1; }
+  #homefire-epilogue { border-inline-start: 2px solid #e8ba7c; padding-inline-start: 1em; margin-block: 0 1em; }
+  #homefire-epilogue h2 { font: 600 1.35rem serif; color: #f3d09d; margin-block: 0 .45em; }
+  #homefire-epilogue p { margin-block: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    #homefire-dawn, #homefire-keeper { transition: opacity 1s ease-in-out; }
+  }
+</style>
+<body class="passage homefire"><main>
+<header><small>霧渡口 ／ 第十關</small><h1>歸燈</h1></header>
+<p>回到西岸時，渡口仍罩在霧裡。三艘船回應了塔光。燈匠舟帶著接船的纜繩，請先引它靠岸。</p>
+<svg class="stage" id="scene" viewBox="0 0 960 480" role="img" aria-label="夜色下的故鄉渡口，三股航道連著左岸淺水、中岸深水避風、右岸深水泊位" xmlns="http://www.w3.org/2000/svg">
+  <image href="art/homefire.svg" width="960" height="480"/>
+  <defs>
+    <linearGradient id="homefire-water" x2=".18" y2="1">
+      <stop stop-color="#234953" stop-opacity=".87"/><stop offset="1" stop-color="#0c2631" stop-opacity=".93"/>
+    </linearGradient>
+    <linearGradient id="homefire-daybreak" x2=".28" y2="1">
+      <stop stop-color="#f3bb91" stop-opacity=".84"/><stop offset=".44" stop-color="#edaa78" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#d5dcba" stop-opacity=".1"/>
+    </linearGradient>
+    <radialGradient id="homefire-gold">
+      <stop stop-color="#fff5c3" stop-opacity=".95"/><stop offset=".28" stop-color="#f8bc74" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#f2a861" stop-opacity="0"/>
+    </radialGradient>
+    <g id="homefire-pier">
+      <path d="M-59-35H59v76h-118Z" fill="#1c2528" opacity=".8"/>
+      <path d="M-58-40H58v74h-116Z" fill="#564135" stroke="#9b7d5b" stroke-width="3"/>
+      <path d="M-52-37H52v62h-104Z" fill="#866c51"/>
+      <path d="M-49-33v58m15-58v58m16-58v58m18-58v58m18-58v58m16-58v58m15-58v58" stroke="#4c4037" stroke-width="2"/>
+      <path d="M-48-28h18m15 19H5m13-10h21M-46 17h23m37 4h27" stroke="#b69971" stroke-width="2"/>
+      <path d="M-60-33v77m120-77v77" stroke="#273434" stroke-width="8"/>
+      <path d="M-61 37q61 29 122 0" fill="none" stroke="#64928e" stroke-width="3" opacity=".47"/>
+    </g>
+    <g id="homefire-buoy">
+      <path d="M-23 13q24-11 45 0-19 22-45 0Z" fill="#78a49b" opacity=".35"/>
+      <path d="m-15 9 7-10H7l9 10-10 8H-5Z" fill="#95654e" stroke="#c09167" stroke-width="2"/>
+      <path d="M-5-3v-14H5v14Z" fill="#dbb482" stroke="#352e29" stroke-width="2"/>
+      <circle cy="-10" r="29" fill="url(#homefire-gold)"/>
+      <path d="M-3-14h6v7h-6Z" fill="#ffe9ae"/>
+    </g>
+  </defs>
+  <g id="homefire-chart">
+    <path d="M0 249 138 142H823l137 107V480H0Z" fill="url(#homefire-water)"/>
+    <path id="homefire-dawn" d="M0 0h960v480H0Z" fill="url(#homefire-daybreak)"/>
+    <path d="M54 271q153-40 280-20m316 1q137-7 244 22m-858 87q106-27 189-26m463 7q129-10 219 17M34 444q124-14 208-4m457 1q102-18 205 6" fill="none" stroke="#829e9d" stroke-width="3" opacity=".33"/>
+    <path d="m30 239 34-28 37-6 69-54 101 4 22 17-28 4-24 34-51-7-27 22-56 4-43 32Z" fill="#4d615d" stroke="#91a298" stroke-width="2"/>
+    <path d="m930 240-33-28-36-5-64-54-105-3-29 17 30 9 26 37 40-12 37 25 54 3 48 32Z" fill="#4d615d" stroke="#91a298" stroke-width="2"/>
+    <path d="m25 249 23 3 59-33 48-5 20-12m610 2 20 12 48 4 59 32 23-3" fill="none" stroke="#263c3c" stroke-width="8"/>
+    <path d="M250 206Q265 234 458 307M480 206V307M710 206Q695 234 502 307" fill="none" stroke="#9ac8ba" stroke-width="3" stroke-dasharray="4 14" opacity=".63"/>
+    <path id="homefire-preview" fill="none" stroke="#ebcb8c" stroke-width="5" stroke-dasharray="8 9" stroke-linecap="round"/>
+    <use href="#homefire-buoy" x="448" y="289"/><use href="#homefire-buoy" x="512" y="289"/>
+    <g id="homefire-berths"></g>
+    <g id="homefire-ships"></g>
+    <g id="homefire-keeper" transform="translate(565 150)">
+      <circle cx="15" cy="-3" r="46" fill="url(#homefire-gold)"/>
+      <path d="m-5-32 6-7 7 6 1 11 8 25-6 12-24-3 4-18 3-5Z" fill="#40362e" stroke="#745442" stroke-width="3"/>
+      <path d="m9-16 7 10 5 1" fill="none" stroke="#534032" stroke-width="5"/>
+      <path d="M17-4h10V9H17Z" fill="#e3a15f" stroke="#f2c08a" stroke-width="2"/>
+      <path d="M20-2h4v8h-4Z" fill="#ffecb6"/>
+    </g>
+  </g>
+</svg>
+<p id="readout"></p>
+<p id="harbour-notes">左岸淺，中岸深且避風，右岸深。燈匠舟可泊各岸，壓艙渡船要深水，裂帆的號燈船要避風。</p>
+<output aria-live="polite" aria-atomic="true"></output>
+<section id="homefire-epilogue" hidden>
+  <h2 id="homefire-ending" tabindex="-1">天亮了</h2>
+  <p>你走過出發那天鋪好的橋。船夫把三箱貨抬到岸上，號燈船上的人提著燈來道謝。昨夜在外海回應霧鐘的，原來是他們。霧散了，燈還亮著，等下一個人。</p>
+</section>
+<nav aria-label="歸燈操作"></nav>
+<a id="onward" href="index.html" hidden>從霧渡口再出發</a>
+</main>
+<script src="controls.js"></script>
+<script src="homefire.js"></script>
+</body>
+</html>

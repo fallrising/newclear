@@ -1,5 +1,7 @@
 # 霧渡口
 
+[下載十關離線遊戲（ZIP）](https://github.com/fallrising/newclear/raw/main/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)。完整解壓後以桌面 Chrome 開啟 `fog-ferry/index.html`。打完一關即可繼續下一關，各章也能單獨重玩。[後半航程實拍與設計決策](docs/fog-harbour.md)
+
 [三關候選版、剩餘兩項真人驗收與自動化交接](docs/candidate.md)
 
 [第三、四關玩家試玩包（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/main/labs/glyph-crossing/evidence/playtest/fog-ferry-b28ecb73.zip) · [主持人觀察表與重建方法](docs/ballast-reef-playtest.md)

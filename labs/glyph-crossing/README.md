@@ -8,4 +8,23 @@
 
 [西岸施工格實測](evidence/bridge-site/README.md) · [Opus 5.5 美術、劇本與代碼點評](evidence/bridge-site/opus-review.md)
 
+## 一塊橋板的木紋試用
+
+用桌面 Chrome 開啟[試用版](index.html?plank=glyph)，採木並修好橋後看從西岸數第四塊橋板。直接開啟原入口即可對照。兩版都能從本機檔案離線遊玩。
+
+![修橋後的同鏡位裁切，左側原版，右側局部材質](evidence/plank-trial/comparison.png)
+
+左為原版，右為試用版。兩圖皆從 1280×720 實拍等比例放大三倍，完整畫面見[原版](evidence/plank-trial/original.png)與[試用版](evidence/plank-trial/glyph.png)。目前鏡位下，較深的板面容易看見，個別符號很難辨識。此版保留為可選試用。
+
+試用版沿用本關的 Three r170、種子、視覺時鐘與旅人暖燈。木材質僅用於這塊板子的上表面，其 UV0 完整覆蓋 16×16 字格。為支援 file URL，隨附由字元光學台 ES module 打包的 classic script（本倉庫 MIT，來源版本 b14e807a8490b7e47add598cb0d58e7829808acf）。從本目錄重建及重拍：
+
+```sh
+npm ci --prefix ../glyph-optics
+../glyph-optics/node_modules/.bin/esbuild ../glyph-optics/glyph-kit.js --bundle --format=iife --global-name=CrossingGlyphOptics --outfile=vendor/glyph-kit.js
+node rules.test.mjs
+CHROME=/path/to/chrome node experiments/verify-plank.mjs
+```
+
+可加 SWIFTSHADER=1 重拍軟體 WebGL2 版本。[像素比較與 renderer 紀錄](evidence/plank-trial/result.json)
+
 [航標燈點燃前後的 320×180 對照與重拍方法](evidence/beacon-light/README.md)

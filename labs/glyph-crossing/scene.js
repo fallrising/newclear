@@ -213,9 +213,17 @@ function makeCrossing(canvas, options, materialFactory) {
   facets(blade,Array(4).fill(0xece3bd),emblem);
   // Masonry abutments and two broken approaches frame the actual empty span.
   const span=group(4,0,3);
-  function plank(parent,x,y,w){
-    box(x,y,0,w,.09,.72,choose([0xa57b55,0xb2875d,0x936847]),parent);
-    print(parent,grain,x,y+.047,0,w*.88,.63);
+  const plankKit=options.plankKitFactory?.({THREE,seed:options.seed});
+  function plank(parent,x,y,w,glyphTop=false){
+    const timber=box(x,y,0,w,.09,.72,choose([0xa57b55,0xb2875d,0x936847]),parent);
+    if(glyphTop && plankKit){
+      // BoxGeometry group 2 is the +Y face. Its UV chart spans [0,1] once.
+      const faces=Array(6).fill(timber.material);
+      faces[2]=plankKit.makeSurface('wood');
+      timber.material=faces;
+    } else {
+      print(parent,grain,x,y+.047,0,w*.88,.63);
+    }
   }
   for(const x of [3.31,4.69]){
     const end=group(x,0,3,fixed);
@@ -230,7 +238,7 @@ function makeCrossing(canvas, options, materialFactory) {
   const deckBoards=[];
   for(let i=0;i<8;i++){
     const board=group((i-3.5)*.133,0,0,span);
-    plank(board,0,.092,.127);
+    plank(board,0,.092,.127,i===3);
     deckBoards.push(board);
   }
 
@@ -363,9 +371,18 @@ function makeCrossing(canvas, options, materialFactory) {
     crown.visible=!state.cut;span.visible=state.bridge;
     fire.visible=beacon.visible=state.won;previous=state;
   }
+  const plankLight=plankKit && {position:new THREE.Vector3(),color:lamp.color,intensity:lamp.intensity};
+  if(plankKit) window.addEventListener('pagehide',event=>{
+    if(!event.persisted) plankKit.dispose();
+  });
   function render(now){
     if(renderer.getContext().isContextLost())return;
     const t=options.time ?? now/1000;
+    if(plankKit){
+      lamp.getWorldPosition(plankLight.position);
+      plankKit.setWarmLight(plankLight);
+      plankKit.setTime(t);
+    }
     ripples.position.z=3+.023*Math.sin(t*1.7);
     fire.scale.y=1+.08*Math.sin(t*5.6);
     reflection.visible=Boolean(previous?.won && now-wonAt>=450);

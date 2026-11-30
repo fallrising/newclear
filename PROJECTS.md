@@ -16,14 +16,14 @@
 | [gateways/edge-relay](gateways/edge-relay/SUCCESS.md) | gateways | 以可替換的反向通道與通知 adapters 安全連接受授權的本機服務 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-02 |
 | [gateways/pokercase](gateways/pokercase/SUCCESS.md) | gateways | 以 thinrouter 提供個人訂閱憑證的多協定 LLM gateway | 未完成／待驗收 | 尚無已核准標記 | 2026-10-11 |
 | [labs/agent-office-lab](labs/agent-office-lab/SUCCESS.md) | labs | 驗證本地優先的 OpenCode、Grok、Pi、Cursor 四工位 Agent Office | 未完成／待驗收 | 尚無已核准標記 | 2026-11-08 |
-| [labs/ascii-mmo-seed](labs/ascii-mmo-seed/SUCCESS.md) | labs | 收斂 browser ASCII/glyph persistent RPG world 的研究與 local-only seed 設計 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |
+| [labs/ascii-mmo-seed](labs/ascii-mmo-seed/SUCCESS.md) | labs | 收斂 browser ASCII/glyph persistent RPG world 的研究與 local-only seed 設計 | 完成 | 尚無已核准標記 | 2026-11-30 |
 | [labs/aweshore](labs/aweshore/SUCCESS.md) | labs | 保存個人筆記與 avatar LLM 的早期 PKM 實驗 | 參考／封存 | 尚無已核准標記 | 2026-09-27 |
 | [labs/bee-swarm](labs/bee-swarm/SUCCESS.md) | labs | 保存以 GitHub 角色協作及 SimPy 探索流程的概念框架 | 參考／封存 | 尚無已核准標記 | 2026-09-24 |
 | [labs/browser-fingerprint](labs/browser-fingerprint/SUCCESS.md) | labs | 觀測瀏覽器設備訊號與任務操作事件以比較測試環境 | 完成 | 尚無已核准標記 | 2026-10-03 |
 | [labs/eru-vps-mvp](labs/eru-vps-mvp/SUCCESS.md) | labs | 驗證四台 VPS 的 Eru 排程、受控重建與控制面恢復 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-18 |
 | [labs/glyph-commons](labs/glyph-commons/SUCCESS.md) | labs | 共享渡口：多人權威世界與斷線復原 | 完成 | [usable/glyph-commons/v0.1.0](https://github.com/fallrising/newclear/tree/usable/glyph-commons/v0.1.0/labs/glyph-commons) | 2026-11-30 |
 | [labs/glyph-crossing](labs/glyph-crossing/SUCCESS.md) | labs | 霧渡口：單人字元 RPG 第一關 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |
-| [labs/glyph-optics](labs/glyph-optics/SUCCESS.md) | labs | 字元光學台：WebGL 局部 grid 與後處理比較 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |
+| [labs/glyph-optics](labs/glyph-optics/SUCCESS.md) | labs | 字元光學台：WebGL 局部 grid 與後處理比較 | 完成 | 尚無已核准標記 | 2026-11-30 |
 | [labs/graphify-lab](labs/graphify-lab/SUCCESS.md) | labs | 實跑 Graphify 開發場景並驗證固定參考程式碼與索引的單份共用 | 完成 | 尚無已核准標記 | 2026-10-29 |
 | [labs/handwired-learning](labs/handwired-learning/SUCCESS.md) | labs | 用一頁溫度校正對照，讓初學者看懂固定數值圖與用梯度調整係數的差別 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-21 |
 | [labs/iris-lab](labs/iris-lab/SUCCESS.md) | labs | 以固定 Iris 與模型版本驗證可重現的本機原生生圖流程 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-24 |

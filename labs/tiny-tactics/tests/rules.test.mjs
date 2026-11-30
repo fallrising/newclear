@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GAME,UNITS} from '../src/config.ts';
-import {apply, newGame, step, outcome} from '../src/rules.ts';
+import {apply, newGame, step, outcome, openingFocus} from '../src/rules.ts';
 
 function act(state,command) {
   const next=apply(state,command);
@@ -122,4 +122,32 @@ test('replay retains the full hit and HP sequence across different frame schedul
     return {events,state:g};
   }
   assert.deepEqual(replay([8,8,17]),replay([17,380,40]));
+});
+
+test('opening focus reuses live targeting for every round until the first casualty', () => {
+  for (let round=1; round<=5; round++) {
+    for (const [front, back] of [[8,6],[2,12],[6,8]]) {
+      const game={...opening(front,back),round};
+      let battle=act(game,{type:'fight'}).battle;
+      const previews=battle.fighters.filter(f=>f.side==='ally').map(f=>openingFocus(battle.fighters,f.id));
+      do {
+        battle=step(battle);
+        for (const hit of battle.hits) {
+          for (const p of previews) {
+            if (hit.from===p.unit.id) assert.equal(hit.to,p.target.id);
+            if (hit.from>=100) assert.equal(hit.to===p.unit.id,p.threats.some(enemy=>enemy.id===hit.from));
+          }
+        }
+      } while (battle.tick<GAME.limit && battle.fighters.every(f=>f.hp>0));
+    }
+  }
+});
+test('focus excludes bench and dead units and resolves equal distance by ID', () => {
+  const units=[fighter(1,'ally',8),fighter(2,'ally',-1),fighter(99,'enemy',9,0),
+    fighter(102,'enemy',15),fighter(101,'enemy',3)];
+  assert.equal(openingFocus(units,1).target.id,101);
+  assert.deepEqual(openingFocus(units,1).threats.map(f=>f.id),[101,102]);
+  assert.equal(openingFocus(units,2),null);
+  assert.equal(openingFocus(units,99),null);
+  assert.equal(openingFocus(units.slice(0,2),1).target,undefined);
 });

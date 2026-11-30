@@ -33,11 +33,15 @@
   const info=gl.getExtension('WEBGL_debug_renderer_info');
   if(info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))
     document.querySelector('#software').hidden=false;
+  const bell=createHarborBell(document.querySelector('#harbor-bell'));
   let state=newCrossing();
   function act(key){
     if(!available)return;
+    const wasWon=state.won;
     state=reduceCrossing(state,key);
     view.update(state);
+    if(key==='r')bell.stop();
+    else if(!wasWon && state.won)bell.ring();
     if(canHarvestWood(state)) interactButton.textContent='採木 E';
     else if(canRepairBridge(state)) interactButton.textContent='鋪板 E';
     else interactButton.textContent=crossingButtons.e;

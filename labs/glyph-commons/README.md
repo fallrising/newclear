@@ -103,4 +103,5 @@ CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm r
 - AC-3 封包、回放與 snapshot 對照：`docs/packets-and-replay.md`。
 - 可執行回放 fixture：`docs/replay/ac1-two-player.json`。
 - Node 24 LTS qualification：`docs/evidence/node24-lts.json`。
+- Panel polish 截圖更新：`docs/evidence/panel-polish-2026-11-30.md`。
 - 可用版本資格：`../../docs/project-success/qualifications/glyph-commons.md`。

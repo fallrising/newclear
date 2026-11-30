@@ -48,6 +48,7 @@
     keeper.setAttribute('transform', `translate(${centers[station]} 0)`);
     rescue.setAttribute('visibility', won ? 'visible' : 'hidden');
     onward.hidden = !won;
+    document.querySelector('#next-chapter').hidden = !won;
 
     signalSymbols.forEach((element, index) => {
       setGlyph(element, call[index]);

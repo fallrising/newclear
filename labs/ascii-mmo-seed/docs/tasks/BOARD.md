@@ -14,7 +14,7 @@
 
 ### 剩餘任務（建議順序，不擴世界）
 
-- [ ] **P1 回營實測**：固定只做「已採石」的起始條件，另行記錄模型決定的返程；以新 Flash 在真面板走到營火並換藥為成功。不可把腳本代走當作成功；CLI 再逾時須區分推理與介面問題。
+- [x] **P1 回營實測**：[新 Flash 返程](../evidence/agent-return-deepseek-2026-11-30T18-11-15.669Z.json)。腳本只準備已採石並開啟方位的起點。模型在真面板選擇全部回程動作，抵達後重新觀察並選擇換藥。這不是無提示發現或整趟 live 去回測試。
 - [ ] **P2 初次入隊**：用低提示的雙 agent 新房試玩找第一個卡點；觀察能否自行辨識隊友、首次行動與分工，不提示固定步序。決定只修哪一個提示或控制項。
 - [ ] **P3 工程結案**：乾淨環境重跑 Node 24 build/tests、雙瀏覽器與 crash/recovery；校對 README、證據、secret 與已知限制，完成下方 task 13 的結案判斷。
 - [ ] **開發結束後才做**：依[十分鐘真人盲測](../product-review.md)記錄協作、續玩意願與停測條件；不能由 agent 操作成功代答。
@@ -22,7 +22,7 @@
 
 ## 回營方位（功能與瀏覽器回歸完成）
 
-切換顯示不改選取、不推進 rev、不發送封包；採石後來回切換仍可返營換藥。見 [scripted replay](../evidence/scripted-home-replay.json)。獨立 live 模型返營驗收未完成，舊 DeepSeek／Cursor 三次與新 Flash 一次 CLI 逾時皆保留。
+切換顯示不改選取、不推進 rev、不發送封包；採石後來回切換仍可返營換藥。見 [scripted replay](../evidence/scripted-home-replay.json)。隔離返程的 live 驗收已完成（見 P1）；完整去回試玩先前有舊 DeepSeek／Cursor 三次與新 Flash 一次 CLI 逾時皆保留。
 
 ## 營火補給（完成）
 

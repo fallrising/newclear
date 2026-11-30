@@ -16,8 +16,16 @@ a{display:inline-block;margin:.8em 0}
 @media(prefers-reduced-motion:reduce){#boat,#ferry,#traveller,#load,#crew{transition:none}}
 body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),body.ballast button:is([aria-label="向上移動"],[aria-label="向下移動"]){display:none}
 #boat{transform-origin:418px 326px}
-#voyage{transition:transform .9s ease}
-@media(prefers-reduced-motion:reduce){#voyage{transition:none}}
+#gangplank{transform-origin:735px 273px}
+.departing #gangplank{transform:rotate(85deg)}
+.departing #voyage{transform:translate(-115px,-3px)}
+@media(prefers-reduced-motion:no-preference){
+  .departing{--lift-time:.65s}
+  .departing #gangplank{transition:transform var(--lift-time) cubic-bezier(.45,0,.2,1)}
+  .departing #voyage{transition:transform .9s ease var(--lift-time)}
+  #wake{opacity:0}
+  .departing #wake{opacity:1;transition:opacity 0s var(--lift-time)}
+}
 
 #boat{transition:transform .35s ease} @media(prefers-reduced-motion:reduce){#boat{transition:none}}
 

@@ -62,7 +62,7 @@ async function verify(browser, mode) {
   try {
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
-    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: mode === 'native' ? 'no-preference' : 'reduce' }]);
     await page.evaluateOnNewDocument(instrument, mode);
     await page.goto(pathToFileURL(path.resolve(__dirname, '../ballast.html')).href);
 
@@ -84,6 +84,7 @@ async function verify(browser, mode) {
     const win = async () => {
       await keys(...balanced);
       await status(/第三關完成/);
+      assert(await page.$('svg.departing'), 'Expected castoff with the departure signal');
     };
     const reset = async () => {
       await keys('r');
@@ -173,7 +174,7 @@ async function verify(browser, mode) {
     headless: true,
   });
   try {
-    for (const mode of ['native', 'absent', 'denied', 'delayed']) await verify(browser, mode);
+    for (const mode of ['native', 'reduced', 'absent', 'denied', 'delayed']) await verify(browser, mode);
   } finally {
     await browser.close();
   }

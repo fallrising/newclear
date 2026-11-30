@@ -109,7 +109,10 @@ try{
   await button('放下小箱 E').click();
   assert(await button('已出航').isDisabled());
   assert.match(await out.innerText(),/第三關完成/);
-  await page.waitForTimeout(950);await shot('departure');
+  await page.locator('#voyage').evaluate(async ship=>{
+    await Promise.all(ship.getAnimations().map(animation=>animation.finished));
+  });
+  await shot('departure');
   await keys('r');assert.equal(await page.locator('#dock-cargo use').count(),3);
   assert(await page.locator('#replay').isHidden());
   assert(await button('搬起大箱 E').isEnabled());

@@ -10,7 +10,11 @@ function reduceCrossing(s,key){
       return {...s,cut:true,wood:1,message:'取得枯木。'};
     if(s.x===3 && s.y===3 && s.wood)
       return {...s,wood:0,bridge:true,message:'橋板已鋪好。'};
-    return {...s,message:'這裡無法施工。'};
+    if(s.bridge) return {...s,message:'這裡無法施工。橋已修好，沿路前往東岸燈塔。'};
+    if(!s.wood) return {...s,message:'這裡無法施工。橋板缺木料，靠近西岸伐木棚旁的枯樹按 E 採木。'};
+    const eastWest=s.x<3?'東':s.x>3?'西':'';
+    const northSouth=s.y<3?'南':s.y>3?'北':'';
+    return {...s,message:'這裡無法施工。西岸橋頭在你的'+eastWest+northSouth+'方，到橋頭按 E 鋪板。'};
   }
   if(!Object.hasOwn(directions,key)) return s;
   const [dx,dy]=directions[key], x=s.x+dx, y=s.y+dy;

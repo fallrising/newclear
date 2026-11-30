@@ -9,3 +9,5 @@
 | 5 | 後續調整霧渡口的美術風格，強化渡口本身的視覺辨識度 | AC-4 | todo | — | — | — |
 
 [實作 PR #1098](https://github.com/fallrising/newclear/pull/1098) 已合併，遠端元件與取證版本相同。AC-3 與 AC-4 的真人結果待登錄。
+
+代理試玩的第一輪設計回顧已收錄[空手採木與帶木施工的互動回饋](../../evidence/interaction-feedback/README.md)，含原始片段、修改決策及重跑方式。

@@ -78,6 +78,6 @@
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| 1 | 兩個代理各讀一次無標註開場圖 | 引航燈靜圖盲測 | in_progress | 2026-11-30T15:08:27Z | — | 2026-11-30T15:08:27Z |
+| 1 | 兩個代理各讀一次無標註開場圖 | 引航燈靜圖盲測 | done | 2026-11-30T15:08:27Z | 2026-11-30T15:11:58Z | 2026-11-30T15:11:58Z |
 
-[兩份原答、選燈依據與決定](../../evidence/ferry-light-reading/README.md)。
+[兩份原答、選燈依據與決定](../../evidence/ferry-light-reading/README.md)。[PR #1136](https://github.com/fallrising/newclear/pull/1136) 合併後已核對遠端證據。

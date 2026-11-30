@@ -141,3 +141,11 @@
 [長按驗證](../../experiments/verify-held-keys.mjs)在基線重現第二個 E keydown 蓋掉採木訊息；修正後 Chromium 159 長按 E/R、重新按下與方向鍵連走通過。
 
 [里程碑 PR #1157](https://github.com/fallrising/newclear/pull/1157) 記錄產品決策、程式變更及修正前後驗證。CI 通過後合併，已核對主線程式與測試。
+
+## T-0015　2D 對照版鍵盤操作
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 對齊兩入口的瀏覽器快捷鍵與長按行為，驗證採木與鋪板回饋 | AC-2 | in_progress | 2026-11-30T16:06:10Z | — | 2026-11-30T16:07:48Z |
+
+[產品決策與修正前後的瀏覽器結果](../../SUCCESS.md#2d-對照版鍵盤操作)

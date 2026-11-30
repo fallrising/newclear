@@ -1,4 +1,4 @@
-import {type Kind} from './config.ts';
+import {type Kind, type Route} from './config.ts';
 import {apply, newGame, type BattleMode, type Command, type Game} from './rules.ts';
 
 export type Deployment = readonly [Kind, number];
@@ -16,8 +16,8 @@ export const DRILLS = {
   }
 } as const satisfies Record<string,Drill>;
 
-export function makeOpening(mode:BattleMode, formation:readonly Deployment[], holder?:Kind):Game {
-  let game=newGame(0,mode);
+export function makeOpening(mode:BattleMode, formation:readonly Deployment[], holder?:Kind, route:Route='shore'):Game {
+  let game=newGame(0,mode,route);
   function command(cmd:Command) {
     const change=apply(game,cmd);
     if (change.error) throw new Error(change.error);

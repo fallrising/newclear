@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
-const sessions=JSON.parse(await readFile(new URL('../docs/playtest/agent-campaigns.json',import.meta.url),'utf8'));
+const route=process.argv[2] ?? 'shore';
+assert.ok(['shore','ridge'].includes(route),'Choose shore or ridge');
+const file=route==='ridge'?'ridge-campaigns.json':'agent-campaigns.json';
+const sessions=JSON.parse(await readFile(new URL('../docs/playtest/'+file,import.meta.url),'utf8'));
 const browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
   for (const session of sessions) {
@@ -11,9 +14,18 @@ try {
     const button=name=>page.getByRole('button',{name,exact:true});
     await page.goto('http://127.0.0.1:4173/');
     await page.locator('.card img').nth(2).waitFor();
+    const routeSelect=page.getByRole('combobox',{name:'戰役路線'});
+    assert.equal(session.route ?? 'shore',route);
+    await routeSelect.selectOption(route);
     await page.locator('#battle-mode').selectOption(session.mode);
     await button('新遊戲').click();
     for (const round of session.rounds) {
+      if (route==='ridge') {
+        assert.equal(await page.locator('#stage').innerText(),round.stage);
+        const enemies=await page.getByRole('button',{name:/^[D-F][1-3] 敵軍 .*生命/})
+          .evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-label')));
+        assert.deepEqual(enemies,round.enemies);
+      }
       for (const [control,value] of round.clicks) {
         switch (control) {
           case 'shop': await page.locator('#shop button').nth(value-1).click(); break;
@@ -38,6 +50,8 @@ try {
       if (round.round<session.rounds.length) await button('下一回合').click();
     }
     await button('再玩一局').click();
+    assert.equal(await routeSelect.inputValue(),route);
+    assert.ok(await routeSelect.isEnabled());
     assert.equal(await page.locator('#life').innerText(),session.restart.life);
     assert.equal(await page.locator('#gold').innerText(),session.restart.gold);
     assert.equal(await page.locator('#history-rows tr').count(),session.restart.historyRows);

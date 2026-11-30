@@ -2,7 +2,7 @@ import {DRILLS,beginDrill} from './drills.ts';
 import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
 import {createArena} from './arena.js';
-import {CHARM,GAME,PROMOTION,ROUNDS,UNITS,statsFor,type Kind} from './config.ts';
+import {CHARM,GAME,PROMOTION,ROUNDS,ROUTE_NAMES,stageFor,type Route,UNITS,statsFor,type Kind} from './config.ts';
 import {allies,apply,enemies,newGame,roundReport,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
@@ -15,6 +15,8 @@ const audio=new BattleAudio(state=>{
 });
 soundButton.onclick=()=>void audio.toggle();
 const action=el<HTMLButtonElement>('action');
+const routeSelect=el<HTMLSelectElement>('campaign-route');
+for (const [value,name] of Object.entries(ROUTE_NAMES)) routeSelect.add(new Option(name,value));
 const modeSelect=el<HTMLSelectElement>('battle-mode');
 const gearHolder=el<HTMLSelectElement>('gear-holder');
 el('gear-title').textContent=CHARM.name;
@@ -26,7 +28,7 @@ const kinds=Object.keys(UNITS) as Kind[];
 const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
 let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
 type DrillId = keyof typeof DRILLS;
-let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']='classic';
+let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']='classic', lobbyRoute:Route='shore';
 type Focus = ReturnType<typeof openingFocus>;
 let focusId: number | null = null;
 let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
@@ -38,7 +40,7 @@ function unitName(piece: Pick<Piece,'kind'|'rank'>) {
   return (piece.rank === 2 ? '二星' : '') + UNITS[piece.kind].name;
 }
 function units() {
-  return game.battle?.fighters??[...allies(game),...enemies(game.round)];
+  return game.battle?.fighters??[...allies(game),...enemies(game.round,game.route)];
 }
 function icon(kind:Kind, cls='') {
   const url=portraits[kind];
@@ -297,15 +299,18 @@ function campaignHistory() {
   }
 }
 function render() {
+  routeSelect.value=game.route;
+  document.body.classList.toggle('ridge',game.route==='ridge');
   modeSelect.value=game.mode;
   document.body.classList.toggle('practicing',drill!==null);
   el('drills-open').hidden=started;
   el('drills-leave').hidden=drill===null || game.phase==='battle';
   el('drill-goal').hidden=drill===null;
   modeSelect.disabled=drill!==null || game.round!==1 || game.phase!=='prep';
+  routeSelect.disabled=modeSelect.disabled;
   el('life').textContent=String(game.life);el('gold').textContent=String(game.gold);
   el('round-label').textContent='戰役　/　回合 '+String(game.round).padStart(2,'0')+' — 05';
-  el('stage').textContent=ROUNDS[game.round-1].name;
+  el('stage').textContent=stageFor(game.round,game.route).name;
   el('rounds').innerHTML=ROUNDS.map((_,i)=>'<li class="'+(i+1===game.round?'now':i+1<game.round?'past':'')+'">'+(i+1)+'</li>').join('');
   el('phase').textContent=!started?'戰役待命':game.phase==='prep'?'準備部署':game.phase==='battle'?'交戰中':'戰鬥結束';
   el('hint').textContent=message||(!started?'守住五回合，保住最後一點生命。':game.phase==='prep'?'招募夥伴，選取單位後點我方棋格。':game.phase==='battle'?'部署已鎖定，雙方自動攻擊。':'本回合已結算。');
@@ -350,7 +355,7 @@ function dispatch(cmd:Command) {
 }
 function restartGame() {
   clearRoundUI();
-  game=newGame(0,game.mode);
+  game=newGame(0,game.mode,game.route);
   started=true;
   render();
 }
@@ -371,6 +376,7 @@ for (const id of Object.keys(DRILLS) as DrillId[]) {
   choice.textContent=DRILLS[id].title;
   choice.onclick=()=>{
     lobbyMode=game.mode;
+    lobbyRoute=game.route;
     previousResult='';
     drillDialog.close();
     startDrill(id);
@@ -381,10 +387,15 @@ el('drills-leave').onclick=()=>{
   clearRoundUI();
   drill=null;
   previousResult='';
-  game=newGame(0,lobbyMode);
+  game=newGame(0,lobbyMode,lobbyRoute);
   started=false;
   render();
   el('drills-open').focus();
+};
+routeSelect.onchange=()=>{
+  dispatch({type:'route',route:routeSelect.value==='ridge'?'ridge':'shore'});
+  selection=null;focusId=null;inspected=null;message='';
+  render();
 };
 modeSelect.onchange=()=>{
   dispatch({type:'mode',mode:modeSelect.value==='maneuver'?'maneuver':'classic'});

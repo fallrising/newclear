@@ -24,3 +24,17 @@ export const ROUNDS: Round[] = [
   {name:'赤陶關隘',shop:['scout','guard','spark'],enemies:[['guard',3],['guard',15],['spark',5],['spark',17],['scout',10]]},
   {name:'晨星堡壘',shop:['spark','scout','guard'],enemies:[['guard',3],['guard',9],['guard',15],['scout',4],['spark',11],['spark',17]]}
 ];
+
+export const ROUTE_NAMES={shore:'苔岸防線',ridge:'霜脊隘道'} as const;
+export type Route = keyof typeof ROUTE_NAMES;
+type Stage = Pick<Round,'name'|'enemies'>;
+const RIDGE:Stage[] = [
+  {name:'雪松哨口',enemies:[['guard',15],['spark',16]]},
+  {name:'冰鏡臺地',enemies:[['guard',3],['spark',4],['spark',11]]},
+  {name:'白狼岔道',enemies:[['scout',3],['guard',9],['scout',15],['spark',17]]},
+  {name:'風切鞍部',enemies:[['scout',3],['spark',5],['guard',15],['spark',16],['scout',10]]},
+  {name:'霜冠要塞',enemies:[['guard',3],['spark',4],['spark',11],['guard',15],['scout',16],['spark',17]]}
+];
+export function stageFor(round:number, route:Route='shore'):Stage {
+  return (route==='ridge'?RIDGE:ROUNDS)[round-1];
+}

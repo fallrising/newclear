@@ -782,3 +782,5 @@ dialog::backdrop {
 #campaign-history summary { cursor: pointer; font-weight: 700; }
 #campaign-history table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
 #campaign-history th, #campaign-history td { padding: 4px 2px; text-align: center; border-bottom: 1px solid var(--line); }
+
+.ridge .fieldtop { background: #3e5963; }

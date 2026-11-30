@@ -82,6 +82,7 @@ function render(){
   get('splash-left').setAttribute('visibility',phase==='slipping' && difference<0?'visible':'hidden');
   get('wake').setAttribute('visibility',phase==='sailed'?'visible':'hidden');
   get('replay').hidden=phase!=='sailed';
+  get('next-reef').hidden=phase!=='sailed';
   actionButton.textContent=actionLabel();
   actionButton.disabled=phase!=='loading';
   const draft=difference===0?'兩側吃水齊平':difference>0?'右艙吃水較深':'左艙吃水較深';

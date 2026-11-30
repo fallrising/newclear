@@ -37,3 +37,15 @@ body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),
 @media(max-width:24rem){.harbour output{min-height:calc(2lh + 1.2em)}}
 
 .whistle-option{display:flex;align-items:center;gap:.35em;width:fit-content;min-height:44px;cursor:pointer}
+
+.reef nav button:is([aria-label="向上移動"],[aria-label="向下移動"]){display:none}
+.reef output{min-height:calc(2lh + 1.2em)}
+#next-reef{margin-right:1.5em}
+@media(prefers-reduced-motion:no-preference){
+  #reef-stage.crossing #ferry-token{transition:transform .36s ease-in-out}
+}
+
+#reef-stage.landed #rc-water stop:first-child{stop-color:#dbc1a0}
+#reef-stage.landed #lane-ticks{visibility:hidden}
+.reef nav button:disabled{opacity:.55;cursor:default}
+#pilot-readout{display:flex;flex-wrap:wrap;column-gap:1em}

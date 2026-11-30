@@ -111,3 +111,11 @@
 依[Opus 的審查紀錄](../../evidence/bridge-site/opus-review.md)處理 WebGL 恢復。從元件目錄執行 `node experiments/verify-context.mjs`（與 verify.mjs 共用 Playwright、CHROME 設定）。Chromium 159.0.8154.6 在兩種 HUD 模式各中斷與恢復兩次；中斷期間按 R 和方向鍵均保有木料與位置，恢復後固定時間影格逐位元相同，並能修橋、到塔、重置。三項規則測試通過。此測試由 WebGL 擴充觸發中斷。
 
 [修正 PR #1149](https://github.com/fallrising/newclear/pull/1149) 通過 CI 並已合併。主線程式及瀏覽器測試與核對版本一致。
+
+## T-0012　3D 操作列顯示可執行的動作
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 對齊 E 按鈕與可採木、可鋪板條件 | AC-2 | in_progress | 2026-11-30T15:55:34Z | — | 2026-11-30T15:55:34Z |
+
+3D 操作列沿用規則判斷來標示動作。從元件目錄執行 `node experiments/verify-action-button.mjs`；Chromium 159.0.8154.6 以鍵盤移動及畫面按鈕確認空手提示、採木、錯格提示、鋪板、重置。三項既有規則測試通過。

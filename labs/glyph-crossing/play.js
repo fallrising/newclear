@@ -33,15 +33,20 @@
   if(info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))
     document.querySelector('#software').hidden=false;
   let state=newCrossing();
-  const buttons={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',e:'施工 E',r:'重玩 R'};
+  const buttons={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',e:'互動 E',r:'重玩 R'};
+  let interactButton;
   function act(key){
     if(!available)return;
     state=reduceCrossing(state,key);
     view.update(state);
+    if(canHarvestWood(state)) interactButton.textContent='採木 E';
+    else if(canRepairBridge(state)) interactButton.textContent='鋪板 E';
+    else interactButton.textContent=buttons.e;
     document.querySelector('output').textContent=state.message+'　座標 '+state.x+','+state.y+'　木材 '+state.wood+'　橋 '+(state.bridge?'已修':'中斷');
   }
   for(const [key,label] of Object.entries(buttons)){
-    const button=document.createElement('button');button.textContent=label;button.onclick=()=>act(key);document.querySelector('nav').append(button);
+    const button=document.createElement('button');if(key==='e')interactButton=button;
+    button.textContent=label;button.onclick=()=>act(key);document.querySelector('nav').append(button);
   }
   window.addEventListener('keydown',event=>{
     if(event.ctrlKey || event.metaKey || event.altKey)return;

@@ -133,13 +133,14 @@ test('opening focus reuses live targeting for every round until the first casual
     for (const [front, back] of [[8,6],[2,12],[6,8]]) {
       const game={...opening(front,back),round};
       let battle=act(game,{type:'fight'}).battle;
-      const previews=battle.fighters.filter(f=>f.side==='ally').map(f=>openingFocus(battle.fighters,f.id));
+      const previews=battle.fighters.map(f=>openingFocus(battle.fighters,f.id));
       do {
         battle=step(battle);
         for (const hit of battle.hits) {
           for (const p of previews) {
             if (hit.from===p.unit.id) assert.equal(hit.to,p.target.id);
-            if (hit.from>=100) assert.equal(hit.to===p.unit.id,p.threats.some(enemy=>enemy.id===hit.from));
+            if (hit.to===p.unit.id) assert.ok(p.threats.some(source=>source.id===hit.from));
+            if (p.threats.some(source=>source.id===hit.from)) assert.equal(hit.to,p.unit.id);
           }
         }
       } while (battle.tick<GAME.limit && battle.fighters.every(f=>f.hp>0));
@@ -471,5 +472,39 @@ test('all ridge stages preview, fight and report the same original squares in bo
       if(round<GAME.rounds)g=act(g,{type:'next'});
     }
     assert.equal(g.history.length,5);
+  }
+});
+
+test('enemy scouting uses the opening snapshot for both aim and approach',()=>{
+  const foe={...fighter(101,'enemy',16,15),kind:'spark'};
+  const front={...fighter(2,'ally',14,13),kind:'scout'};
+  const rear={...fighter(1,'ally',12,30),kind:'guard'};
+  const screen={...fighter(100,'enemy',15,30),kind:'guard'};
+  const lineup=[rear,front,screen,foe];
+  const inspect=(units,id)=>openingFocus(units,id,'maneuver');
+  assert.equal(inspect(lineup,foe.id).target.id,front.id);
+  assert.deepEqual(inspect(lineup,foe.id).threats,[]);
+  assert.deepEqual(inspect(lineup,screen.id).threats.map(f=>f.id),[1,2]);
+  const switched=[{...rear,cell:14},{...front,cell:12},screen,foe];
+  const view=inspect(switched,foe.id);
+  assert.equal(view.target.id,rear.id);
+  assert.equal(view.next,foe.cell);
+  const hit=step({tick:12,fighters:switched,hits:[],moves:[]},'maneuver').hits.find(h=>h.from===foe.id);
+  assert.equal(hit.to,view.target.id);
+
+  const distant=[rear,{...screen,cell:5}];
+  const approach=inspect(distant,screen.id);
+  const move=step({tick:4,fighters:distant,hits:[],moves:[]},'maneuver').moves.find(m=>m.id===screen.id);
+  assert.equal(move.to,approach.next);
+  assert.notEqual(move.to,approach.unit.cell);
+  assert.equal(inspect([foe,{...front,cell:-1}],foe.id).target,undefined);
+  assert.equal(inspect([foe,{...front,hp:0}],foe.id).next,undefined);
+});
+
+test('equal distance selects the lower ally ID from the enemy perspective',()=>{
+  const players=[fighter(4,'ally',2),fighter(1,'ally',14),fighter(100,'enemy',9)];
+  for(const order of [players,[...players].reverse()]) {
+    assert.equal(openingFocus(order,100).target.id,1);
+    assert.deepEqual(openingFocus(order,100).threats.map(f=>f.id),[4,1]);
   }
 });

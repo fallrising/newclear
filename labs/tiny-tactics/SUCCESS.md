@@ -5,14 +5,14 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: 4d69a5c5103f87efcb667469dfcb4156058b4982
+source_commit: bcf248825999e4ae66892646da9bb4904f05dd64
 ---
 
 # Tiny Tactics 成功契約
 
 ## 主線與範圍
 
-單人五回合，三種兵種與兩條可選的固定敵陣路線。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。每回合結算可查雙方戰報與整局收支、戰績。另有獨立首戰練習，可反覆測試站位與護符的影響。
+單人五回合，三種兵種與兩條可選的固定敵陣路線。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。部署時可偵察敵軍開場目標，每回合結算可查雙方戰報與整局收支、戰績。另有獨立首戰練習，可反覆測試站位與護符的影響。
 
 ## 驗收條件
 
@@ -42,6 +42,8 @@ source_commit: 4d69a5c5103f87efcb667469dfcb4156058b4982
 | AC-22 | Given 同一首輪敵陣，When LLM 依可見介面選擇購買、部署與裝備，Then 可操作五回合，且有逐輪決策、實際戰果及重開證據。 | passed | [兩位模型的逐回合決策與點擊](docs/playtest/agent-campaigns.json)。Opus 5.5 與 Pi GPT Sol 6.2 各完成一局機動戰，分別以 5 金及 6 金、10 生命結束並重開。 |
 | AC-23 | Given 同種子、模式與商店，When 切換路線並開戰，Then 預覽、交戰與戰報沿用該路線敵陣，首戰後鎖定。 | passed | [規則測試](tests/rules.test.mjs)逐關檢查敵軍開場格、戰報與鎖定；[瀏覽器回歸](tests/browser.mjs)由選單切換、核對首輪預覽及練習退出。 |
 | AC-24 | Given 霜脊路線，When 兩位 LLM 玩家各自打完五回合，Then 可由實際點擊重播並核對戰役、重開與原路線相容性。 | passed | [霜脊試玩紀錄](docs/playtest/ridge-campaigns.json)包含兩位模型的逐輪點擊。Opus 五勝、10 生命；Pi 三勝一平一敗、7 生命。 |
+| AC-25 | Given 敵軍開場陣形，When 查看敵棋，Then 可辨認目標、我方瞄準來源與機動戰接敵意圖，計算沿用戰鬥規則。 | passed | [規則測試](tests/rules.test.mjs)逐回合比對雙方預覽與實戰選敵，另涵蓋同距離、無目標與機動爭格。 |
+| AC-26 | Given 正常與平面棋盤，When 點選敵棋、調位再偵察與開戰，Then 標記與文字正確更新並清除，LLM 可依預覽作決策。 | passed | [Chrome 回歸](tests/browser.mjs)驗證滑鼠、鍵盤、調位與平面棋盤。[兩位模型的決策與首擊](docs/playtest/enemy-preview.json)均由可見介面取得。 |
 
 ## 現況與缺口
 

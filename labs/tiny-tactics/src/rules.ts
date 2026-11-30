@@ -73,12 +73,12 @@ function occupiedCells(fighters:readonly Fighter[], mode:BattleMode) {
 export function openingFocus(fighters: readonly Fighter[], id: number, mode:BattleMode='classic') {
   const occupied = occupiedCells(fighters,mode);
   const unit = fighters.find(f => f.id === id);
-  if (!unit || unit.side !== 'ally' || unit.cell < 0 || unit.hp <= 0) return null;
-  const target = engagement(unit,fighters,occupied)?.target;
+  if (!unit || unit.cell < 0 || unit.hp <= 0) return null;
+  const order=engagement(unit,fighters,occupied);
   const threats = fighters
-    .filter(f => f.side === 'enemy' && engagement(f,fighters,occupied)?.target.id === unit.id)
+    .filter(f => f.side !== unit.side && engagement(f,fighters,occupied)?.target.id === unit.id)
     .sort((a, b) => a.cell - b.cell);
-  return {unit, target, threats};
+  return {unit, target:order?.target, next:order?.next, threats};
 }
 // Apportion the target's remaining HP among simultaneous attackers.
 function creditDamage(hits:Hit[], hp:number) {

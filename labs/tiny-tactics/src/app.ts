@@ -59,8 +59,15 @@ function pickCell(cell:number) {
   }
   if (cell>=0 && cell%6>=3) {
     const enemy=units().find(p=>p.cell===cell);
-    if (enemy) inspected=enemy;
-    message=enemy?'敵軍 '+UNITS[enemy.kind].name+'，位於 '+cellName(cell)+'。':'這是敵軍陣地，無法部署。';
+    if (enemy) {
+      selection=null;
+      focusId=focusId===enemy.id ? null : enemy.id;
+      inspected=focusId===null ? null : enemy;
+      message=inspected?'正在偵察敵軍 '+cellName(cell)+' '+unitName(enemy)+'。':'已結束敵軍偵察。';
+    } else {
+      if (selection===null) {focusId=null;inspected=null;}
+      message='這是敵軍陣地，無法部署。';
+    }
   } else if (game.phase==='prep') {
     const occupant=game.roster.find(p=>p.cell===cell);
     if (selection!==null) {
@@ -72,7 +79,7 @@ function pickCell(cell:number) {
       }
     } else if (occupant) {
       selection=occupant.id;focusId=cell>=0?occupant.id:null;inspected=occupant;message='已選取'+UNITS[occupant.kind].name+'，點目的格部署或交換。';
-    } else message='先點選備戰區或棋盤上的我方單位。';
+    } else {focusId=null;inspected=null;message='先點選備戰區或棋盤上的我方單位。';}
   }
   render();
 }
@@ -88,6 +95,7 @@ for(let cell=0;cell<18;cell++) {
 }
 function board(focus: Focus = null) {
   const fighters=units();
+  const scouting=focus?.unit.side==='enemy';
   arena?.intent(focus);
   arena?.sync(fighters,selection,game.battle!==null && game.mode==='maneuver');
   for(const [i,btn] of cells.entries()) {
@@ -98,7 +106,10 @@ function board(focus: Focus = null) {
     const target = !!f && focus?.target?.id === f.id;
     const threat = !!f && !!focus?.threats.some(source => source.id === f.id);
     btn.classList.toggle('opening-target', target);
-    const marks = (f?.charm?' '+CHARM.name:'') + (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
+    const observed=scouting && f?.id===focus.unit.id;
+    btn.classList.toggle('scouted-enemy',observed);
+    btn.classList.toggle('enemy-target',scouting && target);
+    const marks = (observed?' 偵察中':'') + (f?.charm?' '+CHARM.name:'') + (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
     btn.setAttribute('aria-label',cellName(i)+' '+((f ? f.side==='ally' : i%6<3)?'我方':'敵軍')+(f?' '+unitName(f)+' '+f.hp+' 生命':' 空格')+marks);
     btn.disabled=!started || (drill!==null && game.phase==='prep' && i%6<3 && (drill==='charm' || !f)) || (game.phase!=='prep' && !f);
     btn.innerHTML='<small>'+cellName(i)+'</small>'+(f?
@@ -109,6 +120,11 @@ function board(focus: Focus = null) {
       side.className='side-mark '+f.side;
       side.textContent=f.side==='ally'?'我':'敵';
       btn.append(side);
+    }
+    if (observed) {
+      const marker=document.createElement('span');
+      marker.className='scout-mark';marker.setAttribute('aria-hidden','true');
+      marker.textContent='偵察';btn.append(marker);
     }
     if (f?.charm) markCharm(btn);
     if (f?.rank === 2) btn.insertAdjacentHTML('beforeend', '<span class="rank-mark" aria-hidden="true">★★</span>');
@@ -180,9 +196,11 @@ function shopAndBench() {
       }
       b.onclick=()=>{
         const next=apply(game,{type:'buy',slot});
-        inspected={kind};
-        if (next.error) message=next.error;
-        else {
+        if (next.error) {
+          message=next.error;
+          if (focusId===null) inspected={kind};
+        } else {
+          inspected={kind};
           game=next.state;selection=null;focusId=null;
           message='已招募'+u.name+'。點備戰格，再點我方棋格。';
           if (next.promoted) {
@@ -273,12 +291,21 @@ function report(focus: Focus = null) {
   if (focus) {
     const threats=focus.threats.map(enemy=>cellName(enemy.cell)).join('、') || '無';
     const target=focus.target ? cellName(focus.target.cell) : '無';
-    summary.textContent=cellName(focus.unit.cell)+' '+unitName(focus.unit)+
-      ' 開場瞄準：◎ '+target+'　來襲來源：◇ '+threats;
+    const scouting=focus.unit.side==='enemy';
+    summary.textContent=(scouting?'敵軍 ':'')+cellName(focus.unit.cell)+' '+unitName(focus.unit)+
+      ' 開場瞄準：◎ '+target+(scouting && focus.target?' '+unitName(focus.target):'')+
+      (scouting?'　我方瞄準此敵：◇ ':'　來襲來源：◇ ')+threats;
     if (game.mode==='maneuver' && focus.target) {
       const gap=distance(focus.target.cell,focus.unit.cell);
-      summary.textContent+='　距離 '+gap+' 格，'+(gap<=UNITS[focus.unit.kind].range?'已在射程內':'將移動接敵')+'。';
+      let action='已在射程內';
+      if (gap>UNITS[focus.unit.kind].range) {
+        if (!scouting) action='將移動接敵';
+        else if (focus.next!==undefined && focus.next!==focus.unit.cell) action='開場擬移至 '+cellName(focus.next);
+        else action='目前無法接近';
+      }
+      summary.textContent+='　距離 '+gap+' 格，'+action+'。';
     }
+    if (scouting && !focus.target) summary.textContent+='　目前無可接戰的我方目標。';
   } else summary.textContent='';
 }
 function campaignHistory() {

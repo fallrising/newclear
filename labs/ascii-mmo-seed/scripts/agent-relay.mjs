@@ -28,7 +28,8 @@ async function panel(role,actor){
   await page.waitForFunction(id=>document.querySelector('#status').textContent.includes('self='+id),{},actor);
   return page;
 }
-const potion = process.argv.includes('--potion');
+const drink = process.argv.includes('--drink');
+const potion = drink || process.argv.includes('--potion');
 const handoff = potion || process.argv.includes('--handoff');
 const deliveryActions = new Set(['north','south','east','west','giveHerb']);
 let gathered = false;
@@ -64,7 +65,25 @@ async function finishPotion(a,b){
         assert.deepEqual(await snapshot(b),state);
         assert.deepEqual(state.players.map(p=>[p.inventory.herb,p.inventory.slimeGel,p.inventory.potion]),[[0,0,1],[0,0,0]]);
         assert.equal(state.monsters.filter(m=>m.state==='dead').length,1);
-        report.finalRev=state.rev;report.finalPlayers=state.players;return true;
+        let final=state;
+        if(drink){
+          stage='drink-choice';
+          const pack=await a.$eval('#pack',el=>el.textContent);
+          const choice=await ask('deepseek','deepseek-flash',`You want to recover lost HP. Maximum HP is 10. Current pack: ${pack}. Reply ONLY drinkPotion or wait.`);
+          assert.equal(choice,'drinkPotion');
+          assert.equal(await a.$eval('#drinkPotion',el=>el.disabled),false);
+          stage='drink-convergence';
+          await a.click('#drinkPotion');
+          for(const page of [a,b]) await page.waitForFunction(r=>JSON.parse(document.querySelector('#snapshot').textContent).rev===r,{},state.rev+1);
+          final=await snapshot(a);
+          assert.deepEqual(await snapshot(b),final);
+          const healed=final.players.find(p=>p.id==='p1');
+          assert.equal(healed.hp,Math.min(10,hp+3));
+          assert.ok(healed.hp>hp);
+          assert.equal(healed.inventory.potion,0);
+          report.drink={choice,pack,beforeRev:state.rev,hpBefore:hp,hpAfter:healed.hp};
+        }
+        report.finalRev=final.rev;report.finalPlayers=final.players;return true;
       }
       if(state.rev===prev) break;
     }
@@ -128,7 +147,7 @@ try {
 } catch(e){report.pass=false;report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL(potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(new URL(drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

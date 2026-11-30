@@ -7,6 +7,25 @@ function cmd(id: string, kind: CommandMessage['kind'], args?: unknown): CommandM
   return { v: 1, type: 'cmd', id, kind, args };
 }
 
+test('drink uses exactly one potion, heals at most three, and never revives', () => {
+  const world = initialWorld();
+  addPlayer(world, 'p1');
+  const actor = world.players[0]!;
+  const drink = () => applyCommand(world, actor.id, cmd('drink','drinkPotion'));
+  for (const [hp, count, reason] of [[10,1,'FULL_HP'],[4,0,'NO_ITEM'],[0,1,'DEAD']] as const) {
+    actor.hp=hp; actor.inventory.potion=count;
+    const before=snapshotOf(world);
+    assert.deepEqual(drink(), {ok:false, reason});
+    assert.deepEqual(snapshotOf(world),before);
+  }
+  actor.hp=4; actor.inventory.potion=3;
+  assert.equal(drink().ok,true);
+  assert.equal(actor.hp,7); assert.equal(actor.inventory.potion,2);
+  actor.hp=9;
+  assert.equal(drink().ok,true);
+  assert.equal(actor.hp,10); assert.equal(actor.inventory.potion,1);
+});
+
 test('players join at village gate and snapshots are deterministic', () => {
   const world = initialWorld();
   addPlayer(world, 'p2', 'Beta');

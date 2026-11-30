@@ -43,5 +43,15 @@ test('one herb changes hands once, survives replay, and pays for the recipient p
     walk(a.actorId,'WWWWW');
     assert.equal(act(a.actorId,'craft',{recipe:'potion'}).ok,true);
     assert.deepEqual(db.snapshot('r').players.map(p=>[p.inventory.herb,p.inventory.slimeGel,p.inventory.potion]),[[0,0,1],[0,0,0]]);
+    const used=act(a.actorId,'drinkPotion',{},'drink-once');
+    assert.equal(used.ok,true);
+    db.close(); db=new AsciiMmoDb(path);
+    const healed=db.resume(a.token).snapshot;
+    assert.equal(healed.players[0].hp,10);
+    assert.equal(healed.players[0].inventory.potion,0);
+    const again=act(a.actorId,'drinkPotion',{},'drink-once');
+    assert.equal(again.ok,true); assert.equal(again.duplicate,true); assert.equal(again.rev,used.rev);
+    assert.equal(act(a.actorId,'move',{dir:'N'},'drink-once').reason,'ID_CONFLICT');
+    assert.deepEqual(db.snapshot('r'),healed);
   } finally {db.close();rmSync(dir,{recursive:true,force:true})}
 });

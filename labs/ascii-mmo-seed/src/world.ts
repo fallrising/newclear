@@ -15,6 +15,8 @@ export const HEIGHT = 18;
 export const SPAWN = { x: 4, y: 9 } as const;
 export const CAMPFIRE = { x: 7, y: 9 } as const;
 export const MAX_CHAT_LINES = 20;
+export const MAX_HP = 10;
+const POTION_HEAL = 3;
 
 export interface MutableWorld {
   rev: number;
@@ -55,7 +57,7 @@ export function initialWorld(): MutableWorld {
 
 export function addPlayer(world: MutableWorld, id: string, name = id): PlayerState {
   if (world.players.some((player) => player.id === id)) throw new Error(`duplicate actor id: ${id}`);
-  const player: PlayerState = { id, name, x: SPAWN.x, y: SPAWN.y, hp: 10, inventory: emptyInventory() };
+  const player: PlayerState = { id, name, x: SPAWN.x, y: SPAWN.y, hp: MAX_HP, inventory: emptyInventory() };
   world.players.push(player);
   world.rev += 1;
   return { ...player, inventory: { ...player.inventory } };
@@ -95,6 +97,13 @@ export function applyCommand(world: MutableWorld, actorId: string, cmd: CommandM
       if (actor.inventory.herb < 1) return { ok: false, reason: 'NO_ITEM' };
       actor.inventory.herb--;
       recipient.inventory.herb++;
+      return bump(world);
+    }
+    case 'drinkPotion': {
+      if (actor.inventory.potion < 1) return { ok: false, reason: 'NO_ITEM' };
+      if (actor.hp >= MAX_HP) return { ok: false, reason: 'FULL_HP' };
+      actor.inventory.potion--;
+      actor.hp = Math.min(MAX_HP, actor.hp + POTION_HEAL);
       return bump(world);
     }
     case 'craft': return applyCraft(world, actor, cmd.args);

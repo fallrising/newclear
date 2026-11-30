@@ -99,4 +99,4 @@ Recovery evidence：
 
 `recovery-transcript` 會用 `ASCII_MMO_FAIL_AFTER_CMD_ID` 在 DB command commit 後、ack/broadcast 前 `SIGKILL` server；重啟後用 token resume，重送同一 command 回原 ack/rev，同 id 不同 payload 回 `ID_CONFLICT`，snapshot rev 不增加。
 
-下一個 slice 建議做 closeout：文件盤點、負例補強、必要時建立 usable qualification。
+本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。下一步是[產品方向審閱與雙人盲測計畫](docs/product-review.md)：先確認兩位真人會不會因彼此而改變行動，再決定是否擴充玩法。

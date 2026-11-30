@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 中途暫離再回隊
+
+「暫離」關閉自己的 WS，不退席、不重置世界。離線時遊戲控制不可用；同一個 browser profile 與面板可在重新整理後按 Resume，以原 token 取回角色和房間的最新快照。沒有保存 token 時不會把 Resume 當作 Join。
+
+選跑 `node scripts/agent-relay.mjs --rejoin`（需 build、本機 Chrome 與兩個已登入的 Pi provider）。[實測紀錄](docs/evidence/agent-rejoin.json)：B 採藥後由測試點暫離，A 留在線上發話；B 重新整理並 Resume 後仍是 p2，保持原位置與一份藥草，補到離線時的訊息。雙 agent 隨後交付與製藥、兩端 rev 32 一致。這是同一服務持續運行下的玩家斷線測試，不是 server crash 測試。
+
 ### 第二趟冒險：營火休整，不重置房間
 
 活著的玩家在營火旁按「營火休整」後，只有 `herb-1` 和 `slime-1` 會在原格恢復（slime HP 3）。必須藥草已耗盡、slime 已死亡，且兩格都沒有玩家。不是定時再生：離線、重開 DB 或回營火本身都不觸發。休整不治療、不清空背包或聊天；兩個更新與命令收據同交易，只增加一次 rev。

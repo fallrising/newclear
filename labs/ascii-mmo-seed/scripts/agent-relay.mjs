@@ -30,7 +30,8 @@ async function panel(role,actor){
 }
 const second = process.argv.includes('--second');
 const drink = second || process.argv.includes('--drink');
-const potion = drink || process.argv.includes('--potion');
+const rejoin = process.argv.includes('--rejoin');
+const potion = rejoin || drink || process.argv.includes('--potion');
 const handoff = potion || process.argv.includes('--handoff');
 const deliveryActions = new Set(['north','south','east','west','giveHerb']);
 const rounds = [];
@@ -91,6 +92,31 @@ async function finishPotion(a,b){
   }
   return false;
 }
+// Interrupt only the gatherer, after the authoritative harvest and before delivery.
+async function resumeWithHerb(a,b,before){
+  stage='gatherer-away';
+  const actor=before.players.find(p=>p.id==='p2');
+  assert.equal(actor.inventory.herb,1);
+  await b.click('#disconnect');
+  await b.waitForFunction(()=>document.querySelector('#controls').disabled && document.querySelector('#status').textContent.includes('ws=3'));
+  const marker='我在原房，等你帶藥草回來';
+  await a.type('#sayText',marker); await a.click('#say');
+  await a.waitForFunction(text=>JSON.parse(document.querySelector('#snapshot').textContent).chat.at(-1)?.text===text,{},marker);
+  const current=await snapshot(a);
+  assert.equal(current.rev,before.rev+1);
+  assert.equal((await snapshot(b)).rev,before.rev);
+  // Discard all page memory. Use only the normal Resume button in the same browser profile.
+  stage='gatherer-resume';
+  await b.reload();
+  await b.waitForFunction(()=>document.querySelector('#controls').disabled && !document.querySelector('#resume').disabled);
+  await b.click('#resume');
+  await b.waitForFunction(()=>!document.querySelector('#controls').disabled && document.querySelector('#status').textContent.includes('self=p2'));
+  const resumed=await snapshot(b);
+  assert.deepEqual(resumed,current);
+  assert.deepEqual(resumed.players.find(p=>p.id==='p2'),actor);
+  assert.deepEqual(resumed.players.map(p=>p.id),['p1','p2']);
+  report.rejoin={actor:actor.id,x:actor.x,y:actor.y,herbs:actor.inventory.herb,beforeRev:before.rev,afterRev:resumed.rev,missedChat:marker};
+}
 async function expedition(a,b){
   let gathered=false;
   stage='scout-choice';
@@ -136,6 +162,7 @@ async function expedition(a,b){
         assert.deepEqual(await snapshot(a),state);
         assert.equal(state.resources.find(n=>n.id===target).state,'depleted');
         assert.equal(p.inventory.herb,1);
+        if(rejoin) await resumeWithHerb(a,b,state);
         gathered=true;
         if(!handoff){report.finalRev=state.rev; report.pass=true;}
         break;
@@ -170,7 +197,7 @@ try {
 } catch(e){report.pass=false;report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL(second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(new URL(rejoin?'../docs/evidence/agent-rejoin.json':second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

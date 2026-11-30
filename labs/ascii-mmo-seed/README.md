@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 看方位找石頭
+
+兩個面板的方位欄都跟隨目前選取的資源或怪物。例如 `stone-1 | 東 14 · 南 1 | 格距 15` 表示兩軸座標差，不是可通行路線；遇水仍要看圖繞行。進入互動範圍會標示可採集或可攻擊。這是本機 HUD，不改世界規則。
+
+`node scripts/agent-forage.mjs --stone deepseek`（build 後，需本機 Chrome、模型 CLI）：腳本選定石頭，模型讀取可見地圖和方位，自選移動與採集動作，最多六回合。最終版實測一次 [CLI timeout](docs/evidence/agent-stone-deepseek-timeout.json)，一次[完成採石](docs/evidence/agent-stone-deepseek.json)。不是自動尋路，也不是人類易用性測試。
+
 ### 查無回執：選擇重試或捨棄
 
 兩個面板都有 `[!]` 本機郵袋。只有 Resume 查詢回報未知時才顯示原交付編號、收件人及數量。重試只發原封包，仍需當下在可交付範圍；捨棄只刪本機待確認紀錄，不會撤銷伺服器上的操作。同一角色的新連線會取代舊連線。若未處理 pending 就選 Join 而不是 Resume，會先詢問是否捨棄紀錄。

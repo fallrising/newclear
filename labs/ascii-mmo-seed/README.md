@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 使用藥水：讓合作成品回到戰鬥循環
+
+兩個面板都能喝藥：活著且受傷時消耗本人 1 瓶，回復最多 3 HP（上限 10），不限制位置。服務端決定效果；未持有、滿血或已死亡都不改世界。喝藥與其他命令共用 SQLite 交易和命令去重，重送同 ID 不會再回血或扣藥。
+
+選跑 `node scripts/agent-relay.mjs --drink`（需 build，會呼叫模型，環境同下段）。[本次雙人實測](docs/evidence/agent-drink.json)：交付、製藥後，A 從面板看到 HP 9、藥水 1 並選喝藥；結果 HP 10、藥水 0，雙端 rev 33 一致。
+
 ### 雙人合作製藥：從指定目標到成品
 
 在下述 headless 環境用 `node scripts/agent-relay.mjs --potion` 選跑（需 build，會呼叫付費模型）。沿用同一局與兩個獨立 browser contexts：B 採集並交付，之後由 A 看格子 tooltip 和面板上的 HP／背包，規劃攻擊、回營火和製作。模型只點一般遊戲控制，不取得測試端的驗收 snapshot，不使用固定路線。製作者最多 8 輪、每輪最多 8 個動作。

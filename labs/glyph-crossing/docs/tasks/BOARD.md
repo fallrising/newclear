@@ -75,3 +75,11 @@
 [原版與候選畫面](../../evidence/beacon-light/README.md)
 
 [橋板試用 #1127](https://github.com/fallrising/newclear/pull/1127) 與[航標燈 #1134](https://github.com/fallrising/newclear/pull/1134) 已合併；整合版兩組鍵盤與畫面驗收結果一致。
+
+## T-0008　引航燈靜圖盲測
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 兩個代理各讀一次無標註開場圖 | 引航燈靜圖盲測 | in_progress | 2026-11-30T15:08:27Z | — | 2026-11-30T15:08:27Z |
+
+[兩份原答、選燈依據與決定](../../evidence/ferry-light-reading/README.md)。

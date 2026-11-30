@@ -3,9 +3,10 @@ project: labs/glyph-commons
 purpose: 共享渡口：多人權威世界與斷線復原
 kind: lab
 mainline: complete
-usable_tag: none
+usable_tag: usable/glyph-commons/v0.1.0
+qualification: ../../docs/project-success/qualifications/glyph-commons.md
 reviewed: 2026-11-30
-source_commit: 97cd72ce6fb585d6d8caf4b07650f3c41731e539
+source_commit: 9328bba80bdba91b6cc96c18487abcbc7c502d96
 ---
 
 ## 主線與範圍
@@ -34,7 +35,7 @@ source_commit: 97cd72ce6fb585d6d8caf4b07650f3c41731e539
 
 - 更多負面錯誤碼 e2e：目前已覆蓋 `BAD_VERSION`、`OUT_OF_RANGE`、`NO_WOOD`、`NOT_ADJACENT`、`BRIDGE_FIXED`、`INVALID_TOKEN`、`ROOM_FULL`；可再補無效 args、give 自己、未知 command kind 等細分負例。
 - UI 展示細節：9×7 grid 在部分 viewport 最右欄略擠。
-- 交付前在正式 Node.js LTS（支援 `node:sqlite` 的版本，package 鎖 `>=24`）再跑一次 build/test；本次開發機為 Node v23.11 + `--experimental-sqlite`。
+- 若要接 A 入口或 public service，另開 SDD／PR；本 lab 只證明 loopback test panels 與協定。
 
 ## 啟動與驗證
 
@@ -53,8 +54,9 @@ GLYPH_RESET_KEY=local-reset npm start
 
 本次已執行：
 
-- `npm run build` ✅
-- `npm test` ✅（11 tests pass）
+- Node v24.22.3 LTS：`npm ci` ✅
+- Node v24.22.3 LTS：`npm run build` ✅
+- Node v24.22.3 LTS：`npm test` ✅（11 tests pass）
 - headless Chrome 兩 context AC-1 通關 ✅
 - WS AC-1 concurrent harvest ✅
 - WS AC-2 restart/replay/id-conflict/post-command crash e2e ✅
@@ -64,4 +66,4 @@ GLYPH_RESET_KEY=local-reset npm start
 
 ## 可用版本
 
-`usable_tag: none`。主線 AC 已通過，本輪未請求或建立 annotated usable tag；僅合併本地 loopback 實驗能力，不代表 public deployment 或 A 入口整合。
+預定標記 `usable/glyph-commons/v0.1.0`；範圍、Node 24 LTS 實跑與限制見[資格紀錄](../../docs/project-success/qualifications/glyph-commons.md)。合併後建立 annotated tag 並回讀遠端 tag object／peeled commit；此標記只代表本地 loopback 實驗能力，不代表 public deployment 或 A 入口整合。

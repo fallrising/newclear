@@ -70,6 +70,8 @@
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| 1 | 固定鏡位重播點塔與重置，檢視航標燈落在石墩上的縮圖 | AC-2，AC-4 試拍 | in_progress | 2026-11-30T14:59:00Z | — | 2026-11-30T15:01:00Z |
+| 1 | 固定鏡位重播點塔與重置，檢視航標燈落在石墩上的縮圖 | AC-2，AC-4 試拍 | done | 2026-11-30T14:59:00Z | 2026-11-30T15:11:04Z | 2026-11-30T15:11:04Z |
 
 [原版與候選畫面](../../evidence/beacon-light/README.md)
+
+[橋板試用 #1127](https://github.com/fallrising/newclear/pull/1127) 與[航標燈 #1134](https://github.com/fallrising/newclear/pull/1134) 已合併；整合版兩組鍵盤與畫面驗收結果一致。

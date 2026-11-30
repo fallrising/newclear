@@ -2,11 +2,11 @@
 project: labs/ascii-mmo-seed
 purpose: 收斂 browser ASCII/glyph persistent RPG world 的研究與 local-only seed 設計
 kind: lab
-mainline: design
+mainline: incomplete
 usable_tag: none
 qualification: none
 reviewed: 2026-11-30
-source_commit: 443e6e6f10ba2981ff88354f34e7777cba7415b2
+source_commit: f2376b1700240e490ad1491b7001b360652f0175
 ---
 
 # ascii-mmo-seed 成功契約
@@ -21,9 +21,9 @@ passed 僅表示文件範圍已完成；prototype 與 runtime 驗收仍是 pendi
 
 | AC ID | Given／When／Then | 狀態 | 證據或缺口 |
 |---|---|---|---|
-| AC-DOC-01 | Given 已知外部案例 When 建立研究文件 Then Top 10 案例整理來源明確／推測、開源性、技術棧與參考價值 | passed | `docs/research.md` 已整理 Asciilands、兩個 ASCII Realms、Ansenjeo、ascii-royale、Slime & Steel、Nullspire、Rogue MUD、Crypt、Asciicker。 |
-| AC-DOC-02 | Given 新 lab 方向 When 建立 SDD Then scope、non-goals、loopback policy、protocol、persistence、player/session/token、world model 與 acceptance criteria 清楚 | passed | `SDD.md`。 |
-| AC-DOC-03 | Given repo 既有 project-success 風格 When 建立成功契約 Then 明確標記 usable_tag none、文件範圍與 pending runtime 缺口 | passed | 本文件。 |
+| AC-1 | AC-DOC-01 · Given 已知外部案例 When 建立研究文件 Then Top 10 案例整理來源明確／推測、開源性、技術棧與參考價值 | passed | `docs/research.md` 已整理 Asciilands、兩個 ASCII Realms、Ansenjeo、ascii-royale、Slime & Steel、Nullspire、Rogue MUD、Crypt、Asciicker。 |
+| AC-2 | AC-DOC-02 · Given 新 lab 方向 When 建立 SDD Then scope、non-goals、loopback policy、protocol、persistence、player/session/token、world model 與 acceptance criteria 清楚 | passed | `SDD.md`。 |
+| AC-3 | AC-DOC-03 · Given repo 既有 project-success 風格 When 建立成功契約 Then 明確標記 usable_tag none、文件範圍與 pending runtime 缺口 | passed | 本文件。 |
 | AC-DEV-01 | Given 純世界規則 When 執行 move/gather/attack/craft/say tests Then deterministic snapshot、非法命令不 bump rev、採集/掉落/craft/chat 行為成立 | passed | Node v24.22.3 LTS：`npm install && npm run build && npm test` 通過 6 tests。 |
 | AC-DEV-02 | Given SQLite transaction layer When join/resume/apply/replay/restart Then joinId 穩定映射、token resume、command idempotency、背包/資源/怪物/chat 持久化成立 | passed | Node v24.22.3 LTS：`npm run build && npm test` 通過 10 tests；`test/db.test.ts` 覆蓋 file DB restart 與 replay/ID_CONFLICT。 |
 | AC-DEV-03 | Given WebSocket server When clients join/resume/send commands Then welcome/ack/reject/snapshot 協定、broadcast、local-only admin tools 成立 | passed | Node v24.22.3 LTS：`test/ws-e2e.test.ts` 覆蓋 join broadcast、resume/replay、unauthenticated reject、BAD_VERSION、admin snapshot/reset、non-loopback host refusal。 |

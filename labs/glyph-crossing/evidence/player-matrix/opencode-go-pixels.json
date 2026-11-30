@@ -1,0 +1,27 @@
+{
+  "provider": "opencode-go",
+  "model": "glm-5.3",
+  "arm": "pixels",
+  "seed": 7,
+  "budget": {
+    "observations": 12,
+    "keysPerBatch": 4,
+    "seconds": 180
+  },
+  "outcome": "unsupported_image",
+  "observations": 0,
+  "keypresses": 0,
+  "failedInteractions": 0,
+  "solved": false,
+  "steps": [],
+  "actual": {
+    "provider": "opencode-go",
+    "id": "glm-5.3",
+    "name": "GLM-5.3",
+    "input": [
+      "text"
+    ],
+    "thinking": "low"
+  },
+  "elapsedMs": 801
+}

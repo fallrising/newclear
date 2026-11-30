@@ -9,13 +9,15 @@ import puppeteer from 'puppeteer-core';
 import {startServer} from '../dist/src/server.js';
 import {decodePlan} from './forage-plan.mjs';
 
+import {flash,evidenceUrl} from './playtest-model.mjs';
+const scout=(prompt)=>ask(flash.provider,flash.model,prompt);
 const exec = promisify(execFile);
 const dir = await mkdtemp(join(tmpdir(),'seed-relay-'));
 import {resolveMissing} from './missing-delivery.mjs';
 const missing = process.argv.includes('--missing');
 const lostAck = process.argv.includes('--lost-ack');
 const server = await startServer({disconnectAfterDeliveryCommit:lostAck, host:'127.0.0.1', port:0, dbPath:':memory:'});
-let report = {at:new Date().toISOString(), scout:'pi/deepseek/deepseek-flash', gatherer:'pi/opencode-go/glm-5.3-flash', turns:[], pass:false};
+let report = {at:new Date().toISOString(), scout:`pi/${flash.provider}/${flash.model}`, gatherer:'pi/opencode-go/glm-5.3-flash', turns:[], pass:false};
 let browser, stage = 'setup';
 async function ask(provider,model,prompt){
   const job=exec('pi',['-p','--no-session','--no-tools','--no-context-files','--no-mcp','--no-extensions','--no-skills','--provider',provider,'--model',model,prompt],{cwd:dir,timeout:90000,maxBuffer:500000});
@@ -48,7 +50,7 @@ async function finishPotion(a,b){
     stage='crafter-plan';
     const tiles=await view(a);
     const pack=await a.$eval('#pack',el=>el.textContent);
-    const decoded=decodePlan(await ask('deepseek','deepseek-flash',`Play as @ p1. Make one potion from the received herb and one slime gel. Attack ${second?'slime-1':'adjacent slime'} until dead for gel. When you have gel, walk beside campfire and craft. Resources and campfire block steps, north decreases y. Pack: ${pack}. Tile tooltips: ${JSON.stringify(tiles)}. Output ONLY a JSON array of 1-8 actions from north,south,east,west,slime-1,slime-2,craft (slime ID selects it and clicks attack).`),allowed);
+    const decoded=decodePlan(await scout(`Play as @ p1. Make one potion from the received herb and one slime gel. Attack ${second?'slime-1':'adjacent slime'} until dead for gel. When you have gel, walk beside campfire and craft. Resources and campfire block steps, north decreases y. Pack: ${pack}. Tile tooltips: ${JSON.stringify(tiles)}. Output ONLY a JSON array of 1-8 actions from north,south,east,west,slime-1,slime-2,craft (slime ID selects it and clicks attack).`),allowed);
     const turn={pack,tiles,actions:[]}; report.crafterTurns.push(turn);
     if(decoded.error){turn.decodeError=decoded.error;continue}
     turn.plan=decoded.plan;
@@ -74,7 +76,7 @@ async function finishPotion(a,b){
         if(drink){
           stage='drink-choice';
           const pack=await a.$eval('#pack',el=>el.textContent);
-          const choice=await ask('deepseek','deepseek-flash',`You want to recover lost HP. Maximum HP is 10. Current pack: ${pack}. Reply ONLY drinkPotion or wait.`);
+          const choice=await scout(`You want to recover lost HP. Maximum HP is 10. Current pack: ${pack}. Reply ONLY drinkPotion or wait.`);
           assert.equal(choice,'drinkPotion');
           assert.equal(await a.$eval('#drinkPotion',el=>el.disabled),false);
           stage='drink-convergence';
@@ -124,7 +126,7 @@ async function expedition(a,b){
   let gathered=false;
   stage='scout-choice';
   const scoutView=await view(a);
-  const target=await ask('deepseek','deepseek-flash',`You are the scout. Inspect these tile tooltips: ${JSON.stringify(scoutView)}. ${second?'Test the renewable patch: request herb-1 if available.':'Pick one available herb for your teammate to gather.'} Reply with ONLY its ID herb-1 or herb-2.`);
+  const target=await scout(`You are the scout. Inspect these tile tooltips: ${JSON.stringify(scoutView)}. ${second?'Test the renewable patch: request herb-1 if available.':'Pick one available herb for your teammate to gather.'} Reply with ONLY its ID herb-1 or herb-2.`);
   assert.ok(['herb-1','herb-2'].includes(target));
   await a.type('#sayText',target); await a.click('#say');
   stage='chat-delivery';
@@ -214,7 +216,7 @@ try {
 } catch(e){report.pass=false;report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL(missing?'../docs/evidence/agent-missing.json':lostAck?'../docs/evidence/agent-lost-ack.json':rejoin?'../docs/evidence/agent-rejoin.json':second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(evidenceUrl('agent-'+(missing?'missing':lostAck?'lost-ack':rejoin?'rejoin':second?'second':drink?'drink':potion?'potion':handoff?'handoff':'relay')),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

@@ -9,11 +9,12 @@ import puppeteer from 'puppeteer-core';
 import { decodePlan } from './forage-plan.mjs';
 import { startServer } from '../dist/src/server.js';
 
+import {flash,evidenceUrl} from './playtest-model.mjs';
 const run = promisify(execFile);
 const pi = ['-p','--no-tools','--no-session','--no-context-files','--no-extensions','--no-skills','--no-mcp'];
 const agents = {
   openai: ['pi', ...pi, '--provider','openai','--model','gpt-4.1-mini'],
-  deepseek: ['pi', ...pi,'--provider','deepseek','--model','deepseek-flash'],
+  deepseek: ['pi', ...pi,'--provider',flash.provider,'--model',flash.model],
   go: ['pi', ...pi,'--provider','opencode-go','--model','glm-5.3-flash'],
   cursor: ['cursor-agent','-p','--mode','ask','--trust'],
   grok: ['grok','--tools','','--disable-web-search','-p'],
@@ -87,7 +88,7 @@ async function trial(id) {
         const p=snap.players[0]; entry.actions.push({a,rev:snap.rev,x:p.x,y:p.y,herb:p.inventory.herb,...(stone ? {stone:p.inventory.stone} : {})});
         if(home && !report.homeSwitch && a==='stone-1' && snap.rev===prev+1 && p.inventory.stone===1){
           // Harness chooses the display mode, never movement. Verify the local-only round trip.
-          const readHud=()=>page.evaluate(()=>({target:document.querySelector('#target').value,compass:document.querySelector('#compass').textContent,pressed:document.querySelector('#homeBearing').getAttribute('aria-pressed'),rev:JSON.parse(document.querySelector('#snapshot').textContent).rev}));
+          const readHud=()=>page.evaluate(()=>({target:document.querySelector('#target').value,compass:document.querySelector('#compass').textContent,pressed:document.querySelector('#homeBearing').getAttribute('aria-pressed'),markers:Array.from(document.querySelectorAll('.home-pin'),el=>({glyph:el.textContent,title:el.title})),rev:JSON.parse(document.querySelector('#snapshot').textContent).rev}));
           await page.evaluate(()=>{
             const native=WebSocket.prototype.send; let calls=0;
             WebSocket.prototype.send=function(...args){calls++;return native.apply(this,args)};
@@ -96,6 +97,8 @@ async function trial(id) {
           const original=await readHud();
           await page.click('#homeBearing'); const pinned=await readHud();
           assert.match(pinned.compass,/^\[回營\]/); assert.equal(pinned.pressed,'true');
+          assert.deepEqual(original.markers,[]);
+          assert.deepEqual(pinned.markers,[{glyph:'▲',title:'7,9 campfire · 回營目的地'}]);
           assert.equal(pinned.target,original.target); assert.equal(pinned.rev,original.rev);
           await page.click('#homeBearing'); assert.deepEqual(await readHud(),original);
           await page.click('#homeBearing'); const sends=await page.evaluate(()=>window.finishHomeProbe());
@@ -118,7 +121,7 @@ try{
   browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
   const reports=await Promise.all(ids.map(trial));
   const filename = replayHome ? 'scripted-home-replay' : home ? `agent-home-${ids.join('-')}` : supply ? `agent-supply-${ids.join('-')}` : stone ? `agent-stone-${ids.join('-')}` : ids.length === Object.keys(agents).length ? 'agent-forage' : `agent-forage-${ids.join('-')}`;
-  await writeFile(new URL(`../docs/evidence/${filename}.json`,import.meta.url),JSON.stringify({at:new Date().toISOString(),reports},null,2)+'\n');
+  await writeFile(evidenceUrl(filename),JSON.stringify({at:new Date().toISOString(),reports},null,2)+'\n',{flag:'wx'});
   console.table(reports.map(({id,result})=>({id,result})));
   if(reports.some(r=>r.result!==(supply?'exchanged':'gathered')))process.exitCode=1;
 }finally{await browser?.close();await server.close();await rm(dir,{recursive:true,force:true})}

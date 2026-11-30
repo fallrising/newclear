@@ -11,7 +11,8 @@ const exitCanopy=box(6,12,3.1,.92,.16,0x7bc6b7);
 exitCanopy.position.y=2.84;
 // Fixed eye-height art reference only; never used for gameplay acceptance.
 if(import.meta.env.DEV && location.pathname==='/reference/exit'){
- requestAnimationFrame(()=>{cam.position.set(7,1.7,-3);cam.lookAt(6,1.4,12);});
+ const oblique=new URLSearchParams(location.search).has('oblique');
+ requestAnimationFrame(()=>{if(oblique){cam.position.set(-5.4,1.7,7.45);cam.lookAt(3,1.5,13);}else{cam.position.set(7,1.7,-3);cam.lookAt(6,1.4,12);}});
  const visible=!new URLSearchParams(location.search).has('baseline');
  for(const piece of [darkPost,lightPost,exitCanopy])piece.visible=visible;
 }

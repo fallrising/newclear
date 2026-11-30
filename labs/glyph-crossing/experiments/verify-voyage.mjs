@@ -30,13 +30,31 @@ try{
   assert.equal(await page.locator('#plank').getAttribute('visibility'),'visible');
   await shot('docked');await page.locator('#next').click();await page.waitForURL('**/ballast.html');
   await shot('loading');
+  const screenCorners=item=>{
+    const matrix=item.getScreenCTM();
+    return [[0,0],[34,-29]].flatMap(([x,y])=>{
+      const point=new DOMPoint(x,y).matrixTransform(matrix);
+      return [point.x,point.y];
+    });
+  };
   // All three on the right: return the last small box, without restarting.
   for(let i=0;i<3;i++){
     await keys('e','ArrowLeft','e');
     if(i<2)await keys('ArrowRight');
   }
   assert.match(await out.innerText(),/滑回碼頭/);
+  const sliding=await page.evaluateHandle(()=>{
+    const item=Array.from(document.querySelectorAll('use')).find(el=>el.getAnimations().length);
+    for(const transition of document.querySelector('#boat').getAnimations())transition.finish();
+    item.getAnimations()[0].finish();
+    return item;
+  });
+  const endpoint=await sliding.evaluate(screenCorners);
   await page.waitForFunction(()=>document.querySelector('#dock-cargo').childElementCount===1);
+  const landed=await page.locator('#dock-cargo use').evaluate(screenCorners);
+  const landingError=Math.max(...landed.map((value,i)=>Math.abs(value-endpoint[i])));
+  console.log('Landing error in CSS pixels:',landingError);
+  assert(landingError<1,'box landing discontinuity: '+landingError+' CSS px');
   assert(await page.locator('#replay').isHidden());
   // Move a small box from the heavy hold, then fetch the one on the dock.
   await keys('e','ArrowLeft','e','ArrowRight','ArrowRight','e','ArrowLeft','ArrowLeft');

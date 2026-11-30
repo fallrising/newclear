@@ -20,6 +20,8 @@ function render(){
   get('voyage').style.transform=phase==='sailed'?'translate(-115px,-3px)':'';
   get('crew').setAttribute('transform','translate('+xAt[place]+' 0)');
   get('cargo').replaceChildren();
+  const returning=get('returning-cargo');
+  returning.replaceChildren();
   function box(parent,x,y,n){
     const item=document.createElementNS('http://www.w3.org/2000/svg','use');
     item.setAttribute('href',n===2?'#large':'#small');
@@ -41,8 +43,10 @@ function render(){
   if(phase==='slipping' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     const last=get('cargo').children;
     const item=place===2?last[last.length-1]:last[stacks[1].length-1];
-    const start=item.transform.baseVal.getItem(0).matrix;
-    item.animate([{transform:'translate('+start.e+'px,'+start.f+'px)'},
+    // Carry the current ship pose into the stationary dock coordinate system.
+    const start=returning.getScreenCTM().inverse().multiply(item.getScreenCTM());
+    returning.append(item);
+    item.animate([{transform:start.toString()},
       {transform:'translate('+(xAt[0]-27)+'px,284px)'}],{duration:650,fill:'forwards',easing:'ease-in'});
   }
   get('signal').setAttribute('fill',phase==='sailed'?'#ffe0a0':'#a88361');

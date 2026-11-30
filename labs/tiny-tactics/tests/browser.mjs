@@ -4,6 +4,7 @@ import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {installAudioProbe,saveCombatAudio} from './audio-browser.mjs';
+import {inspectPausedBattle} from './pause-browser.mjs';
 import {chromium} from 'playwright-core';
 
 const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
@@ -37,6 +38,7 @@ try {
     await page.getByRole('button',{name:new RegExp('^'+cell+' 我方 空格')}).click();
   };
   const capture=async(name)=>page.screenshot({path:'evidence/'+name+'.png',fullPage:true});
+  const automaticReports={};
   const recapOpen=button('查看戰報');
   const recap=page.getByRole('dialog',{name:/回合戰報/});
   async function inspectRecap(round, expectedGuard, screenshot=false) {
@@ -189,6 +191,7 @@ try {
       receipt.audio={...audio};
       await capture('result');
       receipt.recap={classic:await inspectRecap(1,['16','25','5/30'],true)};
+      automaticReports.classic=await page.locator('#recap-summary').innerText();
     }
     assert.ok(await route.isDisabled());
     if(round===5) await inspectRecap(5);
@@ -345,6 +348,7 @@ try {
     if (round===1) {
       assert.equal(await page.evaluate(()=>audioProbe.lengths.length),mutedInBattle);
       receipt.recap.maneuver=await inspectRecap(1,['16','30','陣亡 0/30']);
+      automaticReports.maneuver=await page.locator('#recap-summary').innerText();
       receipt.audio.mutedInBattle=true;
       await sound.click();
       await visible('音效：開');
@@ -463,6 +467,11 @@ try {
   await flat.locator('#result').waitFor({timeout:70000});
   receipt.audio.unavailableResult=await flat.locator('#result').innerText();
   await flat.close();
+  receipt.pause={};
+  for(const mode of ['classic','maneuver']) {
+    receipt.pause[mode]=await inspectPausedBattle(browser,origin,mode,receipt.recap[mode]);
+    assert.equal(receipt.pause[mode].result,automaticReports[mode]);
+  }
   await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));
 } finally {await browser?.close();server.kill();}

@@ -211,7 +211,7 @@ aside {
   font-size: 13px;
   font-weight: 650;
 }
-.fieldtop span {
+.fieldtop > span {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -314,7 +314,8 @@ aside {
 .cell.hit::after {
   content: attr(data-damage);
   position: absolute;
-  top: 3%;
+  bottom: 15%;
+  right: 3%;
   color: #fff8d8;
   background: #ad533c;
   padding: 1px 6px;
@@ -804,3 +805,6 @@ dialog::backdrop {
   font-size: .75rem;
   font-weight: 700;
 }
+
+#battle-time { margin-inline-start: .6em; font-variant-numeric: tabular-nums; }
+#event-time { color: var(--muted); font-variant-numeric: tabular-nums; }

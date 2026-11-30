@@ -58,7 +58,8 @@ function render(){
   get('splash-left').setAttribute('visibility',phase==='slipping' && difference<0?'visible':'hidden');
   get('wake').setAttribute('visibility',phase==='sailed'?'visible':'hidden');
   get('replay').hidden=phase!=='sailed';
-  get('location').textContent=names[place]+' · '+(hand?'手持'+(hand===2?'大箱':'小箱'):'空手');
+  const draft=difference===0?'兩側吃水齊平':difference>0?'右艙吃水較深':'左艙吃水較深';
+  get('location').textContent=names[place]+' · '+(hand?'手持'+(hand===2?'大箱':'小箱'):'空手')+' ｜ '+draft;
 }
 function act(key){
   if(key==='r'){reset();return;}

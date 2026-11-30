@@ -15,6 +15,8 @@ const audio=new BattleAudio(state=>{
 });
 soundButton.onclick=()=>void audio.toggle();
 const action=el<HTMLButtonElement>('action');
+const pauseButton=el<HTMLButtonElement>('battle-pause');
+const stepButton=el<HTMLButtonElement>('battle-step');
 const routeSelect=el<HTMLSelectElement>('campaign-route');
 for (const [value,name] of Object.entries(ROUTE_NAMES)) routeSelect.add(new Option(name,value));
 const modeSelect=el<HTMLSelectElement>('battle-mode');
@@ -32,6 +34,9 @@ let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']='classic'
 type Focus = ReturnType<typeof openingFocus>;
 let focusId: number | null = null;
 let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
+let eventTick=0;
+let deadline=0, remainingMs=GAME.tickMs;
+const secondsAt=(tick:number)=>(tick*GAME.tickMs/1000).toFixed(1)+' 秒';
 let arena:ReturnType<typeof createArena>|null=null;
 const cells:HTMLButtonElement[]=[];
 let portraits:Partial<Record<Kind,string>>={};
@@ -97,12 +102,12 @@ function board(focus: Focus = null) {
   const fighters=units();
   const scouting=focus?.unit.side==='enemy';
   arena?.intent(focus);
-  arena?.sync(fighters,selection,game.battle!==null && game.mode==='maneuver');
+  arena?.sync(fighters,selection,game.battle!==null && game.mode==='maneuver' && timer!==undefined);
   for(const [i,btn] of cells.entries()) {
     const f=fighters.find(v=>v.cell===i && v.hp>0);
-    const damaged=f && lastDamage.has(f.id) && performance.now()-lastStrike<480;
+    const damaged=lastDamage.has(i) && (game.phase==='battle' && timer===undefined || performance.now()-lastStrike<480);
     btn.className='cell'+(f?.id===selection?' selected':'')+(damaged?' hit':'');
-    btn.dataset.damage=damaged?'−'+lastDamage.get(f!.id):'';
+    btn.dataset.damage=damaged?'−'+lastDamage.get(i):'';
     const target = !!f && focus?.target?.id === f.id;
     const threat = !!f && !!focus?.threats.some(source => source.id === f.id);
     btn.classList.toggle('opening-target', target);
@@ -275,6 +280,11 @@ function report(focus: Focus = null) {
       panel.innerHTML='<small>第 '+game.round+' 回合 · '+(ending?names[outcome]:'戰鬥結算')+'</small><strong>'+title+'</strong><p>生命 '+(lost?'−'+lost:'±0')+' → '+game.life+'　金幣 +5 → '+game.gold+'</p>';
     }
   }
+  const clock=el('battle-time');
+  clock.hidden=game.phase!=='battle';
+  clock.textContent=game.phase==='battle' ? secondsAt(game.battle!.tick) : '';
+  el('event-time').hidden=!log.length;
+  el('event-time').textContent=log.length?'最近行動 · '+secondsAt(eventTick):'';
   const detail=el('info');
   if (log.length) {
     el('info-title').textContent='交戰紀錄';
@@ -342,7 +352,13 @@ function render() {
   el('phase').textContent=!started?'戰役待命':game.phase==='prep'?'準備部署':game.phase==='battle'?'交戰中':'戰鬥結束';
   el('hint').textContent=message||(!started?'守住五回合，保住最後一點生命。':game.phase==='prep'?'招募夥伴，選取單位後點我方棋格。':game.phase==='battle'?'部署已鎖定，雙方自動攻擊。':'本回合已結算。');
   el('restart').hidden=!(game.result && !game.result.ending);
-  action.disabled=game.phase==='battle';
+  const inBattle=game.phase==='battle';
+  const paused=inBattle && timer===undefined;
+  pauseButton.hidden=!inBattle;
+  pauseButton.textContent=paused?'繼續戰鬥':'暫停戰鬥';
+  stepButton.hidden=!paused;
+  action.hidden=inBattle;
+  action.disabled=inBattle;
   action.textContent=!started?'新遊戲':game.phase==='prep'?'開始戰鬥':game.phase==='battle'?'戰鬥中…':game.result?.ending?'再玩一局':'下一回合';
   if (drill) {
     const lesson=DRILLS[drill];
@@ -355,25 +371,90 @@ function render() {
     action.textContent=game.phase==='result'?'再練一次':game.phase==='prep'?'開始演練':'演練中…';
     if (!message) el('hint').textContent=game.phase==='prep'?'準備好就開始演練。':game.phase==='result'?'打開戰報比較兩軍表現，或重試原陣。':'雙方正在交戰。';
   }
+  if (paused) {
+    el('phase').textContent='已暫停';
+    if (!message) el('hint').textContent='點棋子查看生命，或前進到下一個行動。';
+  }
   const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId,game.mode) : null;
   board(focus);shopAndBench();gear();report(focus);campaignHistory();
 }
 function hits(attacks:Hit[],fighters:Fighter[]) {
   if (!attacks.length) return;
-  lastDamage.clear();lastStrike=performance.now();arena?.hits(attacks,fighters);
+  lastStrike=performance.now();arena?.hits(attacks,fighters);
   for(const h of attacks) {
     const src=fighters.find(f=>f.id===h.from)!, dst=fighters.find(f=>f.id===h.to)!;
-    lastDamage.set(dst.id,(lastDamage.get(dst.id)??0)+h.damage);
+    lastDamage.set(dst.cell,(lastDamage.get(dst.cell)??0)+h.damage);
     log.push((src.side==='ally'?'我':'敵')+' '+cellName(src.cell)+' '+unitName(src)+' → '+cellName(dst.cell)+' '+unitName(dst)+' <b class="strike">−'+h.damage+'</b>');
   }
-  log=log.slice(-3);
 }
-function stop() {window.clearInterval(timer);timer=undefined;}
+function stop() {window.clearTimeout(timer);timer=undefined;}
+// Both playback modes consume the same integer ticks, including the settling tick.
+function advanceTick() {
+  const before=game.battle!.fighters;
+  dispatch({type:'tick'});
+  const battle=game.battle!;
+  if (!battle.hits.length && !battle.moves.length) return false;
+  eventTick=battle.tick;
+  log=[];
+  lastDamage.clear();
+  hits(battle.hits,before);
+  for (const move of battle.moves) {
+    const unit=before.find(f=>f.id===move.id)!;
+    log.push((unit.side==='ally'?'我方':'敵軍')+unitName(unit)+' 移動 '+cellName(move.from)+' → '+cellName(move.to));
+  }
+  return true;
+}
+function paintBattle(lastHits:Hit[]) {
+  if (game.result) {
+    const controlsFocused=document.activeElement===pauseButton || document.activeElement===stepButton;
+    stop();
+    audio.settle(game.result);
+    render();
+    if (controlsFocused) action.focus();
+  } else {
+    audio.clash(lastHits,game.battle!.fighters);
+    board();report();
+  }
+}
+function startClock() {
+  deadline=performance.now()+remainingMs;
+  function pump() {
+    const now=performance.now();
+    let lastHits:Hit[]=[];
+    while (now>=deadline && game.phase==='battle') {
+      deadline+=GAME.tickMs;
+      advanceTick();
+      if (game.battle!.hits.length) lastHits=game.battle!.hits;
+    }
+    paintBattle(lastHits);
+    if (game.phase==='battle') timer=window.setTimeout(pump,Math.max(0,deadline-performance.now()));
+  }
+  timer=window.setTimeout(pump,remainingMs);
+}
+pauseButton.onclick=()=>{
+  if (game.phase!=='battle') return;
+  message='';
+  if (timer===undefined) startClock();
+  else {
+    remainingMs=Math.max(0,deadline-performance.now());
+    if (performance.now()-lastStrike>=480) lastDamage.clear();
+    stop();audio.stop();
+  }
+  render();
+};
+stepButton.onclick=()=>{
+  if (game.phase!=='battle' || timer!==undefined) return;
+  message='';
+  remainingMs=GAME.tickMs;
+  while (!advanceTick() && game.phase==='battle') { /* Skip idle simulation ticks. */ }
+  paintBattle(game.battle!.hits);
+  if (game.phase==='battle') el('hint').textContent='點棋子查看生命，或前進到下一個行動。';
+};
 function clearRoundUI() {
   el('recap-sides').replaceChildren();
   el('recap-summary').textContent='';
   el('recap-title').textContent='回合戰報';
-  audio.stop();stop();selection=null;focusId=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
+  audio.stop();stop();eventTick=0;remainingMs=GAME.tickMs;selection=null;focusId=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
 }
 function dispatch(cmd:Command) {
   const next=apply(game,cmd);
@@ -457,32 +538,11 @@ action.onclick=()=>{
     clearRoundUI();dispatch({type:'fight'});
     if(game.result) audio.settle(game.result);
     if(game.battle && !game.result) {
-      let deadline=performance.now()+GAME.tickMs;
-      timer=window.setInterval(()=>{
-        const now=performance.now();
-        let lastHits:Hit[]=[];
-        while(now>=deadline && game.phase==='battle') {
-          deadline+=GAME.tickMs;
-          const before:Fighter[]=game.battle!.fighters;
-          dispatch({type:'tick'});
-          const battle=game.battle!;
-          hits(battle.hits,before);
-          if (battle.hits.length) lastHits=battle.hits;
-          for (const move of battle.moves) {
-            const unit=before.find(f=>f.id===move.id)!;
-            log.push((unit.side==='ally'?'我方':'敵軍')+unitName(unit)+' 移動 '+cellName(move.from)+' → '+cellName(move.to));
-          }
-          log=log.slice(-3);
-        }
-        if(game.result){audio.settle(game.result);stop();render();}
-        else {
-          audio.clash(lastHits,game.battle!.fighters);
-          board();report();
-        }
-      },GAME.tickMs);
+      startClock();
     }
   }
   render();
+  if (game.phase==='battle') pauseButton.focus();
 };
 el('rules-open').onclick=()=>el<HTMLDialogElement>('rules').showModal();
 el('rules-close').onclick=()=>el<HTMLDialogElement>('rules').close();

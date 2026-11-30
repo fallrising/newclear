@@ -6,7 +6,7 @@ mainline: complete
 usable_tag: none
 qualification: none
 reviewed: 2026-11-30
-source_commit: f2376b1700240e490ad1491b7001b360652f0175
+source_commit: a962f0a6e65288592eefa334845d4fb3c738bbb5
 ---
 
 # ascii-mmo-seed 成功契約
@@ -16,6 +16,8 @@ source_commit: f2376b1700240e490ad1491b7001b360652f0175
 本次在 `labs/ascii-mmo-seed/` 建立 local-only browser ASCII/glyph RPG seed：README、SDD、SUCCESS、研究整理、任務板、Node.js 24 LTS/TypeScript/`ws`/SQLite server、browser glyph panel、自動測試、兩 browser context evidence，以及 server crash/recovery transcript。它只代表本機 loopback seed，不是完整 MMO、不提供公網服務、不交付多人 3D，也不移動 `glyph-commons` usable tag。
 
 ## 驗收條件
+
+各 AC 證據中的測試數是該階段紀錄。最新[結案重跑](docs/closeout.md)：29/29，功能凍結。
 
 passed 僅表示本 local-only seed 範圍已完成；不代表完整 MMO、公網部署或 3D runtime。
 
@@ -44,7 +46,7 @@ passed 僅表示本 local-only seed 範圍已完成；不代表完整 MMO、公�
 - 建立 headless Chrome 兩 browser context evidence script，完成 join、同步、採 herb、打 slime、craft potion、say、雙端 final snapshot 一致。
 - 建立 server crash/recovery transcript：command commit 後 ack 前 kill，重啟 resume/replay 不重複結算。
 
-仍建議補強：
+已知範圍限制（不延長本次 prototype 結案）：
 
 - 更多 WebSocket 負例矩陣：unknown command kind、invalid target id、dead actor、craft 非法 recipe、reset 後舊 token 行為。
 - 若要標 usable tag，需另建 qualification 並確認 owner 要求。
@@ -61,7 +63,7 @@ npm run build
 npm test
 ```
 
-本次已執行：
+早期里程碑曾執行（非最終測試數）：
 
 - Node v24.22.3 LTS：`npm install` ✅
 - Node v24.22.3 LTS：`npm run build` ✅
@@ -93,10 +95,7 @@ Recovery evidence：
 
 - `docs/evidence/recovery-transcript.json`
 
-後續可補：
-
-1. closeout 文件盤點與負例補強。
-2. 若 owner 要求可用版，再建立 qualification 與 usable tag 流程。
+已以 prototype 結案。若 owner 要求可用版，再另行決定 qualification 與 usable tag。
 
 ## 可用版本
 

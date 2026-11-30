@@ -69,9 +69,9 @@ npm run build
 npm test
 ```
 
-目前已在本機 Node v24.22.3 LTS 跑通 `npm install && npm run build && npm test`，共 16 tests pass；並跑通 `npm run evidence:browser` 產生兩 browser context evidence。
+已以 local-only prototype 凍結結案，無 usable tag。[P3 結案與獨立方向審查](docs/closeout.md)：乾淨目錄 Node v24.22.3、`npm ci`、build、29/29 tests、雙端同步與 crash/recovery 均通過。真人合作價值仍未驗證。
 
-## 下一步
+## 本機操作
 
 啟動本機 panel：
 

@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 回營方位：只切換羅盤，不切換目標
+
+兩面板的「▲ 回營方位」可在採集／戰鬥目標與營火之間切換方位顯示。這是頁面內的開關；不發遊戲命令、不自動移動，重整後回到目標模式。對角不是抵達，仍需走到營火旁。
+
+`node scripts/agent-forage.mjs --home-replay deepseek`：無模型推理，以之前採石任務的動作做瀏覽器回歸。[重播](docs/evidence/scripted-home-replay.json)通過；採石後在 rev 28 來回切換，維持 herb-1 選取，WebSocket.send 次數 0；最後正常換藥。另可 opt-in `--home deepseek`：由腳本切換顯示、模型決定走法。本輪兩次 DeepSeek、一次 Cursor 都在切換前 CLI 逾時，不是模型成功使用回營方位的證據。
+
 ### 營火補給：以石換藥
 
 採得 `stone-1` 後，把石材帶回 `▲` 旁按「以石換藥」：背包少一石、多一瓶藥，不會直接補血，也不消耗草藥或凝膠。這是一趟不必打怪的補給路線，不是市場；`rest` 不會重生石材。原本可重複的草藥配方不變。

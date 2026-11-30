@@ -1,3 +1,7 @@
+## 回營方位（功能與瀏覽器回歸完成）
+
+切換顯示不改選取、不推進 rev、不發送封包；採石後來回切換仍可返營換藥。見 [scripted replay](../evidence/scripted-home-replay.json)。獨立 live 模型返營驗收未完成，三次 CLI 逾時皆保留。
+
 ## 營火補給（完成）
 
 範圍：用既有石材與藥水做一次非戰鬥遠征，不增 NPC、貨幣或石材重生。驗收：模型經瀏覽器自行選路採石並返回營火換藥；拒絕不扣料、重送不重付。見 [實測](../evidence/agent-supply-deepseek.json) 和 `test/world.test.ts`、`test/ws-e2e.test.ts`。

@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compass} from '../public/compass.js';
 
+test('home bearing stays independent of selection and marks only cardinal arrival',()=>{
+  const pos=(x,y)=>({x,y,hp:10});
+  assert.equal(compass(pos(18,11),null,true),'[回營] ▲ 營火 | 西 11 · 北 2 | 格距 13');
+  assert.equal(compass(pos(18,11),{type:'monster',value:{x:17,y:10}},true), compass(pos(18,11),null,true));
+  assert.match(compass(pos(7,10),null,true),/已抵達營火旁/);
+  assert.doesNotMatch(compass(pos(8,10),null,true),/已抵達/);
+  assert.equal(compass(null,null,true),'登入後可查看目標方位');
+});
+
 test('north-up compass measures grid offsets rather than promising a walkable route',()=>{
   const self={x:4,y:9,hp:9};
   const node=(x,y)=>({type:'resource',value:{id:'stone-1',x,y,state:'available'}});

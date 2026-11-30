@@ -233,3 +233,11 @@
 [第三關設計、模型分工及實拍](../ballast.md)。在元件目錄執行 `node experiments/verify-voyage.mjs`（Playwright 及 CHROME 設定同 verify.mjs）。Chromium 159 驗過兩個第一關入口、點錯燈後修正、進港中重置、三箱偏載後搬回平衡、左右鏡像解及退箱中重置。第一關三項規則與無 WebGL 流程也通過。
 
 [可玩關卡 PR #1193](https://github.com/fallrising/newclear/pull/1193) 已通過 CI 並合併，主線程式與實拍已回讀。
+
+## T-0024　第三關偏載方向
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 對齊重側吃水、水花與訊息，驗證輕側退箱 | 壓艙偏載方向 | in_progress | 2026-11-30T16:58:05Z | — | 2026-11-30T16:58:05Z |
+
+[偏載實拍與設計](../ballast.md)。以左右鏡像三比一裝貨、最後一箱放在輕側，核對訊息、SVG 水花、退箱與後續可操作狀態。

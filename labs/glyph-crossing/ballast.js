@@ -9,9 +9,13 @@ function reset(){
   output.textContent='北岸貨棧。船夫示意：把箱子全裝上船，讓兩邊一樣重。';
   render();
 }
-function render(){
+function loadDifference(){
   const weight=stack=>stack.reduce((sum,n)=>sum+n,0);
-  const tilt=(weight(stacks[1])-weight(stacks[2]))*3.75;
+  return weight(stacks[1])-weight(stacks[2]);
+}
+function render(){
+  const difference=loadDifference();
+  const tilt=difference*3.75;
   get('boat').style.transform='rotate('+tilt+'deg)';
   get('voyage').style.transform=phase==='sailed'?'translate(-115px,-3px)':'';
   get('crew').setAttribute('transform','translate('+xAt[place]+' 0)');
@@ -46,7 +50,8 @@ function render(){
   carrier.append(get('crew'));
   get('held').replaceChildren();
   if(hand)box(get('held'),15,232,hand);
-  get('splash').setAttribute('visibility',phase==='slipping'?'visible':'hidden');
+  get('splash-right').setAttribute('visibility',phase==='slipping' && difference>0?'visible':'hidden');
+  get('splash-left').setAttribute('visibility',phase==='slipping' && difference<0?'visible':'hidden');
   get('wake').setAttribute('visibility',phase==='sailed'?'visible':'hidden');
   get('replay').hidden=phase!=='sailed';
   get('location').textContent=names[place]+' · '+(hand?'手持'+(hand===2?'大箱':'小箱'):'空手');
@@ -64,11 +69,18 @@ function act(key){
     }else{
       stacks[place].push(hand);hand=0;output.textContent='放下貨箱。觀察船舷的吃水線。';
       if(stacks[0].length===0 && stacks[1].length+stacks[2].length===3){
-        if(stacks[1].reduce((a,b)=>a+b,0)===2){
+        const difference=loadDifference();
+        if(difference===0){
           phase='sailed';output.textContent='兩側吃水齊平。船夫拉響汽笛，渡船穿過霧口。第三關完成。';
         }else{
-          phase='slipping';output.textContent='貨物偏重！最後放下的箱子滑回碼頭。';
-          timer=setTimeout(()=>{stacks[0].push(stacks[place].pop());phase='loading';render();},650);
+          phase='slipping';
+          output.textContent=(difference>0?'右艙':'左艙')+'偏重！最後放下的箱子滑回碼頭。';
+          timer=setTimeout(()=>{
+            stacks[0].push(stacks[place].pop());
+            phase='loading';
+            output.textContent='箱子已回到碼頭，可以重新配重。';
+            render();
+          },650);
         }
       }
     }

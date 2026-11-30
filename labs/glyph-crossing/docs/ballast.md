@@ -5,3 +5,5 @@
 agy 1.5.20 透過 Gemini 4 Neon High 提出的美術方向是「冷霧鐵木天秤」：固定側視、右岸玄武岩碼頭、鉚鐵船殼與木護舷；大箱紅棕雙箍，小箱淺樟單帶。首尾白色刻度與紅警線對照水面，中軸銅燈在離岸時轉暖。Codex 將建議繪製成可隨貨載傾斜的 SVG 場景，出航以煙汽、尾波和左移表現。兩位模型提供設計文字，程式與成圖由 Codex 實作。
 
 [裝貨開場](../evidence/voyage/loading.png) · [平衡離岸](../evidence/voyage/departure.png) · [第二關接駁畫面](../evidence/voyage/docked.png)
+
+三箱上船後若失衡，吃水較深的一側出現水花，狀態列同步指出偏重艙位。最後放下的箱子會滑回碼頭，即使它放在較輕的一側。[左艙三份、右艙一份的實機畫面](../evidence/voyage/port-heavy.png)

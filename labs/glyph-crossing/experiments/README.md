@@ -36,3 +36,5 @@ node experiments/summarize.mjs "$result_dir"
 本輪遊戲取自 newclear `7ca973df066c03d38dec94e8aceea19798184b8b`。以獨立副本執行原版 verify.mjs，鍵盤 AC-1/2 通過，Chrome 153.0.8010.12、SwiftShader WebGL2、瀏覽器錯誤為零。其五個執行檔的合併 SHA-256 為 `89d5cdd5e26049a7c7f25834b9e3ee2977572a0f30ceaa425adc2203f3094c0a`。本輪提示同樣給出東岸號燈這個終點、可用按鍵及回覆格式。純畫面指每輪的遊戲觀察只包含截圖。
 
 owner 確認 DeepSeek 採 pi 已設定的新版本。實跑以 get_state 核對供應商、精確模型 ID、顯示名稱、影像能力與 low thinking，並核對每輪回覆路由。DeepSeek 的 ID 是 deepseek-flash，顯示名稱為 DeepSeek V4.1 Flash。opencode-go/glm-5.3 的目錄只接受文字，所以保留其文字局，圖片格於送出模型提示前結束。OpenAI 使用 pi 現有的 openai/gpt-6.2-sol。
+
+[純畫面多局重測](../evidence/visual-cues/README.md)使用可選的 visual-cues 參數。可在該輪提交版本執行 `node experiments/review-visual-cues.mjs`，以 rules.js 重播八局紀錄，核對每鍵狀態並列出首次採木、修橋、到塔的按鍵序號。

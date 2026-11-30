@@ -38,6 +38,8 @@ try {
   await keys('ArrowDown','ArrowRight','e');await expect(/3,3.*木材 0.*已修/);await capture('bridge');
   await keys(...Array(4).fill('ArrowRight'));await expect(/第一關完成.*7,3/);await capture('finish');
   await keys('r');await expect(/1,3.*木材 0.*中斷/);
+  // Under the fixed visual clock, reset restores the tree and its harvest marker.
+  assert((await page.screenshot()).equals(await readFile(dir+'start.png')), 'reset must restore the opening frame');
   await keys('ArrowRight','ArrowRight','ArrowRight');await expect(/不能通行.*3,3/);
   await keys('ArrowLeft','ArrowUp','e');await expect(/2,2.*木材 1/);
   assert.deepEqual(errors,[]);

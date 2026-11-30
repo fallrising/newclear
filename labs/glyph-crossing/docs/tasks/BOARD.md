@@ -11,3 +11,5 @@
 [實作 PR #1098](https://github.com/fallrising/newclear/pull/1098) 已合併，遠端元件與取證版本相同。AC-3 與 AC-4 的真人結果待登錄。
 
 代理試玩的第一輪設計回顧已收錄[空手採木與帶木施工的互動回饋](../../evidence/interaction-feedback/README.md)，含原始片段、修改決策及重跑方式。
+
+[枯樹採木線索的純畫面對照](../../evidence/visual-cues/README.md)記錄兩個模型各兩局的基線、單一場景改動與重測。真人驗收仍延期。

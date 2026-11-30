@@ -64,6 +64,21 @@
       "source_commit": "86d86258fd636ee47165a52c3b148bd9500e5287"
     },
     {
+      "path": "labs/glyph-commons",
+      "last_source_update": "2026-11-30T06:19:43Z",
+      "source_commit": "2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45"
+    },
+    {
+      "path": "labs/glyph-crossing",
+      "last_source_update": "2026-11-30T06:19:43Z",
+      "source_commit": "2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45"
+    },
+    {
+      "path": "labs/glyph-optics",
+      "last_source_update": "2026-11-30T06:19:43Z",
+      "source_commit": "2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45"
+    },
+    {
       "path": "labs/graphify-lab",
       "last_source_update": "2026-10-29T14:03:53Z",
       "source_commit": "011fa8cac6137735b576e14b5695ea26544e91db"

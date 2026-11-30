@@ -157,6 +157,52 @@ test('WS rejects unauthenticated commands and bad protocol version', async () =>
   });
 });
 
+test('WS rejects invalid recipe and missing target without revision or world changes', async () => {
+  await withServer(async (server) => {
+    const ws = await openWs(server);
+    try {
+      send(ws, { v: 1, type: 'join', room: 'neg', joinId: 'ffffffffffffffffffffffffffffffff', name: 'Neg' });
+      const welcome = await readUntil(ws, 'welcome');
+      assert.equal(welcome.type, 'welcome');
+      const joinSnap = await readUntil(ws, 'snapshot');
+      assert.equal(joinSnap.type, 'snapshot');
+      const beforeRev = joinSnap.rev;
+      const beforePlayers = joinSnap.players;
+      const beforeResources = joinSnap.resources;
+      const beforeMonsters = joinSnap.monsters;
+
+      send(ws, { v: 1, type: 'cmd', id: 'bad-craft', kind: 'craft', args: { recipe: 'sword' } });
+      const badCraft = await readUntil(ws, 'reject');
+      assert.equal(badCraft.type, 'reject');
+      assert.equal(badCraft.id, 'bad-craft');
+      assert.equal(badCraft.reason, 'BAD_REQUEST');
+
+      send(ws, { v: 1, type: 'cmd', id: 'no-target', kind: 'attack', args: {} });
+      const missingTarget = await readUntil(ws, 'reject');
+      assert.equal(missingTarget.type, 'reject');
+      assert.equal(missingTarget.id, 'no-target');
+      assert.equal(missingTarget.reason, 'BAD_REQUEST');
+
+      assert.equal(ws.queue.length, 0);
+
+      const snapshot = await fetch(`${server.url}/admin/snapshot?room=neg`);
+      assert.equal(snapshot.status, 200);
+      const body = await snapshot.json() as {
+        rev: number;
+        players: typeof beforePlayers;
+        resources: typeof beforeResources;
+        monsters: typeof beforeMonsters;
+      };
+      assert.equal(body.rev, beforeRev);
+      assert.deepEqual(body.players, beforePlayers);
+      assert.deepEqual(body.resources, beforeResources);
+      assert.deepEqual(body.monsters, beforeMonsters);
+    } finally {
+      close(ws);
+    }
+  });
+});
+
 test('HTTP serves browser glyph panel assets', async () => {
   await withServer(async (server) => {
     const root = await fetch(`${server.url}/`);

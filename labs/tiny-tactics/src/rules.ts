@@ -1,7 +1,7 @@
 import {distance, nextApproachCell} from './movement.ts';
 import { GAME, PROMOTION, ROUNDS, UNITS, statsFor, type Kind, type Rank } from './config.ts';
 
-export type Piece = { id:number; kind:Kind; cell:number; rank?:Rank };
+export type Piece = { id:number; kind:Kind; cell:number; rank?:Rank; charm?:true };
 export type Fighter = Piece & { side:'ally'|'enemy'; hp:number };
 export type Hit = { from:number; to:number; damage:number };
 export type BattleMode = 'classic'|'maneuver';
@@ -14,7 +14,7 @@ export type Game = {
   result:{outcome:Outcome; lost:number; ending:'victory'|'defeat'|null}|null;
 };
 export type Command = {type:'buy'; slot:number}|{type:'place'; id:number; cell:number}|
-  {type:'mode'; mode:BattleMode}|{type:'refresh'}|{type:'fight'}|{type:'tick'}|{type:'next'};
+  {type:'charm'; id:number|null}|{type:'mode'; mode:BattleMode}|{type:'refresh'}|{type:'fight'}|{type:'tick'}|{type:'next'};
 export type Change = { state:Game; error?:string; promoted?: Piece };
 function shop(round:number, seed:number) {
   const row = ROUNDS[round-1].shop;
@@ -40,7 +40,7 @@ export function enemies(round:number):Fighter[] {
   return ROUNDS[round-1].enemies.map(([kind,cell],i)=>({id:100+i,kind,cell,side:'enemy',hp:UNITS[kind].hp}));
 }
 export function allies(g:Game):Fighter[] {
-  return g.roster.filter(p=>p.cell>=0).map(p=>({...p,side:'ally',hp:statsFor(p.kind, p.rank).hp}));
+  return g.roster.filter(p=>p.cell>=0).map(p=>({...p,side:'ally',hp:statsFor(p.kind,p.rank,p.charm).hp}));
 }
 function allyCell(n:number) {
   return Number.isInteger(n) && n>=-GAME.bench && n<18 && (n<0 || n%6<3);
@@ -86,7 +86,7 @@ export function step(b:Battle, mode:BattleMode='classic'):Battle {
   const moveTick=mode==='maneuver' && tick%GAME.moveInterval===0;
   const proposals:{unit:Fighter; cell:number}[]=[];
   for (const f of b.fighters) {
-    const stats=statsFor(f.kind,f.rank);
+    const stats=statsFor(f.kind,f.rank,f.charm);
     const attackTick=tick%stats.interval===0;
     if (f.hp<=0 || (!attackTick && !moveTick)) continue;
     const order=engagement(f,b.fighters,occupied);
@@ -131,15 +131,33 @@ function recruit(roster: Piece[], fresh: Piece): {roster: Piece[]; promoted?: Pi
   if (copies.length < PROMOTION.copies) return {roster: next};
   const [anchor, second, third] = copies.sort((a,b) => formationOrder(a) - formationOrder(b));
   const promoted: Piece = {...anchor, rank: 2};
+  if (second.charm || third.charm) promoted.charm=true;
   return {
     promoted,
     roster: next.filter(p => p.id !== second.id && p.id !== third.id)
       .map(p => p.id === anchor.id ? promoted : p)
   };
 }
+function assignCharm(roster: Piece[], id: number | null): Piece[] {
+  return roster.map((piece) => {
+    if (piece.id === id) {
+      return piece.charm ? piece : { ...piece, charm: true };
+    }
+
+    if (!piece.charm) return piece;
+
+    const { charm: _charm, ...uncharmed } = piece;
+    return uncharmed;
+  });
+}
+
 export function apply(g:Game, cmd:Command):Change {
   const reject=(error:string)=>({state:g,error});
   switch (cmd.type) {
+    case 'charm':
+      if (g.phase!=='prep') return reject('裝備已鎖定，請等下一回合。');
+      if (cmd.id!==null && !g.roster.some(p=>p.id===cmd.id)) return reject('請選擇我方已招募的單位。');
+      return {state:{...g,roster:assignCharm(g.roster,cmd.id)}};
     case 'mode':
       if (g.phase!=='prep' || g.round!==1) return reject('首戰開始後，戰鬥規則已鎖定。');
       return {state:{...g,mode:cmd.mode}};

@@ -290,3 +290,47 @@ test('maneuver openings replay under different frame schedules, keep combat posi
   assert.deepEqual(front,play(8,6,[8,42,307]));
   assert.equal(play(6,8,[17]).outcome,'loss');
 });
+
+test('the single charm transfers across the roster, follows swaps, and cannot be assigned outside preparation',()=>{
+  const game=opening();
+  const equip=(g,id)=>act(g,{type:'charm',id});
+  const guard=equip(game,1);
+  assert.equal(game.roster.some(p=>p.charm),false);
+  const moved=act(guard,{type:'place',id:1,cell:-1});
+  const scout=equip(moved,2);
+  assert.deepEqual(scout.roster.filter(p=>p.charm).map(p=>[p.id,p.cell]),[[2,6]]);
+  assert.equal(scout.gold,game.gold);
+  reject(scout,{type:'charm',id:100},/我方/);
+  assert.deepEqual(equip(scout,null).roster,moved.roster.map(({charm,...p})=>p));
+  const live=act(scout,{type:'fight'});
+  reject(live,{type:'charm',id:null},/鎖定/);
+  const done=finish(live);
+  reject(done,{type:'charm',id:1},/鎖定/);
+  assert.deepEqual(done.roster,scout.roster);
+});
+
+test('promotion inherits the charm from either copy and applies its flat bonuses after multiplying rank',()=>{
+  for(const mode of ['classic','maneuver']) for(const wearer of [1,2]) {
+    const game={...newGame(0,mode),nextId:3,roster:[{id:1,kind:'guard',cell:2},{id:2,kind:'guard',cell:-1}]};
+    const prepared=act(game,{type:'charm',id:wearer});
+    const promoted=act(prepared,{type:'buy',slot:0});
+    assert.deepEqual(promoted.roster,[{id:1,kind:'guard',cell:2,rank:2,charm:true}]);
+    let live=act(promoted,{type:'fight'});
+    assert.equal(live.battle.fighters.find(f=>f.id===1).hp,96);
+    while(live.phase==='battle' && !live.battle.hits.some(h=>h.from===1)) live=act(live,{type:'tick'});
+    assert.equal(live.battle.hits.find(h=>h.from===1)?.damage,9);
+    const next=act(finish(live),{type:'next'});
+    assert.deepEqual(next.roster,promoted.roster);
+    const unequipped=act(next,{type:'charm',id:null});
+    assert.equal(act(unequipped,{type:'fight'}).battle.fighters[0].hp,90);
+  }
+});
+
+test('in the first maneuver round a C2 scout can turn a loss into a win with the charm',()=>{
+  const g=act(opening(6,8),{type:'mode',mode:'maneuver'});
+  const outcomes=[null,1,2].map(id=>{
+    const equipped=act(g,{type:'charm',id});
+    return finish(act(equipped,{type:'fight'})).result.outcome;
+  });
+  assert.deepEqual(outcomes,['loss','loss','win']);
+});

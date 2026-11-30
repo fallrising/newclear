@@ -1,7 +1,7 @@
 import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
 import {createArena} from './arena.js';
-import {GAME,PROMOTION,ROUNDS,UNITS,statsFor,type Kind} from './config.ts';
+import {CHARM,GAME,PROMOTION,ROUNDS,UNITS,statsFor,type Kind} from './config.ts';
 import {allies,apply,enemies,newGame,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
@@ -15,12 +15,15 @@ const audio=new BattleAudio(state=>{
 soundButton.onclick=()=>void audio.toggle();
 const action=el<HTMLButtonElement>('action');
 const modeSelect=el<HTMLSelectElement>('battle-mode');
+const gearHolder=el<HTMLSelectElement>('gear-holder');
+el('gear-title').textContent=CHARM.name;
+el('gear-stats').textContent='生命 +'+CHARM.hp+' · 傷害 +'+CHARM.damage;
 const refresh=el<HTMLButtonElement>('refresh');
 refresh.textContent='刷新商店 · '+GAME.refreshCost+' 金';
 el('refresh-cost').textContent=String(GAME.refreshCost);
 const kinds=Object.keys(UNITS) as Kind[];
 const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
-let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'>|null=null;
+let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
 type Focus = ReturnType<typeof openingFocus>;
 let focusId: number | null = null;
 let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
@@ -90,18 +93,19 @@ function board(focus: Focus = null) {
     const target = !!f && focus?.target?.id === f.id;
     const threat = !!f && !!focus?.threats.some(source => source.id === f.id);
     btn.classList.toggle('opening-target', target);
-    const marks = (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
+    const marks = (f?.charm?' '+CHARM.name:'') + (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
     btn.setAttribute('aria-label',cellName(i)+' '+((f ? f.side==='ally' : i%6<3)?'我方':'敵軍')+(f?' '+unitName(f)+' '+f.hp+' 生命':' 空格')+marks);
     btn.disabled=!started || (game.phase!=='prep' && !f);
     btn.innerHTML='<small>'+cellName(i)+'</small>'+(f?
       (!arena?'<b class="token">'+UNITS[f.kind].emblem+'</b>':'')+
-      '<span class="hp '+(f.side==='enemy'?'enemy-hp':'')+'"><i style="width:'+100*f.hp/statsFor(f.kind, f.rank).hp+'%"></i></span>':'');
+      '<span class="hp '+(f.side==='enemy'?'enemy-hp':'')+'"><i style="width:'+100*f.hp/statsFor(f.kind,f.rank,f.charm).hp+'%"></i></span>':'');
     if (f && game.battle && game.mode==='maneuver') {
       const side=document.createElement('span');
       side.className='side-mark '+f.side;
       side.textContent=f.side==='ally'?'我':'敵';
       btn.append(side);
     }
+    if (f?.charm) markCharm(btn);
     if (f?.rank === 2) btn.insertAdjacentHTML('beforeend', '<span class="rank-mark" aria-hidden="true">★★</span>');
     if (target || threat) {
       const badge=document.createElement('span');
@@ -112,6 +116,35 @@ function board(focus: Focus = null) {
     }
   }
 }
+function markCharm(button:HTMLButtonElement) {
+  const mark=document.createElement('span');
+  mark.className='charm-mark';
+  mark.textContent='晶';
+  mark.setAttribute('aria-hidden','true');
+  button.append(mark);
+}
+function gear() {
+  const holder=game.roster.find(p=>p.charm);
+  const options=game.roster.map(p=>new Option(cellName(p.cell)+' · '+unitName(p),String(p.id)));
+  gearHolder.replaceChildren(new Option('未配戴（收回）',''),...options);
+  gearHolder.value=holder ? String(holder.id) : '';
+  gearHolder.disabled=!started || game.phase!=='prep' || !options.length;
+}
+gearHolder.onchange=()=>{
+  const old=game.roster.find(p=>p.charm);
+  const id=gearHolder.value==='' ? null : Number(gearHolder.value);
+  const next=apply(game,{type:'charm',id});
+  if (next.error) message=next.error;
+  else {
+    game=next.state;
+    const owner=game.roster.find(p=>p.charm);
+    inspected=owner ?? game.roster.find(p=>p.id===old?.id) ?? null;
+    selection=null;
+    focusId=owner && owner.cell>=0 ? owner.id : null;
+    message=owner ? cellName(owner.cell)+' 的'+unitName(owner)+'已配戴'+CHARM.name+'。' : '已收回'+CHARM.name+'。';
+  }
+  render();
+};
 function shopAndBench() {
   const prep=started && game.phase==='prep';
   refresh.disabled=!prep;
@@ -125,13 +158,14 @@ function shopAndBench() {
       const u=UNITS[kind];b.dataset.kind=kind;b.setAttribute('aria-label','招募'+u.name+'，'+u.price+' 金');
       b.innerHTML='<span class="pic">'+icon(kind)+'</span><span><small class="role">'+u.role+'</small><b class="cardname">'+u.name+'</b><small class="stats">'+u.hp+' 生命 · '+u.damage+' 傷害</small></span><b class="cost">'+u.price+' 金</b>';
       if (game.mode==='maneuver') b.querySelector('.stats')!.append(' · 射程 '+u.range);
-      const count=oneStarCopies(game.roster,kind).length;
+      const copies=oneStarCopies(game.roster,kind);
+      const count=copies.length;
       if (prep && count > 0) {
         const note=document.createElement('span');
         note.className='rank-offer';
         const canMerge=count+1>=PROMOTION.copies;
         const benchFull=game.roster.filter(p=>p.cell<0).length===GAME.bench;
-        const upgraded=statsFor(kind,2);
+        const upgraded=statsFor(kind,2,copies.some(p=>p.charm));
         if (!canMerge) note.textContent='已集 '+count+' / '+PROMOTION.copies;
         else if (benchFull) note.textContent='備戰區已滿';
         else if (game.gold<u.price) note.textContent='升星尚差 '+(u.price-game.gold)+' 金';
@@ -162,8 +196,9 @@ function shopAndBench() {
   for(let i=1;i<=GAME.bench;i++) {
     const p=game.roster.find(u=>u.cell===-i);
     const b=document.createElement('button');b.className='benchslot '+(p?'':'empty')+(p?.id===selection?' selected':'');
-    b.setAttribute('aria-label','備戰格 '+i+' '+(p?unitName(p):'空格'));b.disabled=!prep;
+    b.setAttribute('aria-label','備戰格 '+i+' '+(p?unitName(p):'空格')+(p?.charm?' '+CHARM.name:''));b.disabled=!prep;
     b.innerHTML=p?icon(p.kind)+'<span>'+unitName(p)+'</span>':'＋';
+    if (p?.charm) markCharm(b);
     b.onclick=()=>pickCell(-i);bench.append(b);
   }
 }
@@ -179,7 +214,7 @@ function report(focus: Focus = null) {
     el('info-title').textContent='交戰紀錄';
     detail.innerHTML=log.map(line=>'<p>'+line+'</p>').join('');
   } else if(inspected) {
-    const u=statsFor(inspected.kind,inspected.rank);el('info-title').textContent=unitName(inspected)+' · '+u.role;
+    const u=statsFor(inspected.kind,inspected.rank,inspected.charm);el('info-title').textContent=unitName(inspected)+' · '+u.role;
     detail.textContent=u.hp+' 生命，單次 '+u.damage+' 傷害，每 '+(u.interval*GAME.tickMs/1000).toFixed(1)+' 秒出手。'+(game.mode==='maneuver'?'射程 '+u.range+' 格。':'');
   } else {
     el('info-title').textContent='戰術情報';
@@ -211,7 +246,7 @@ function render() {
   action.disabled=game.phase==='battle';
   action.textContent=!started?'新遊戲':game.phase==='prep'?'開始戰鬥':game.phase==='battle'?'戰鬥中…':game.result?.ending?'再玩一局':'下一回合';
   const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId,game.mode) : null;
-  board(focus);shopAndBench();report(focus);
+  board(focus);shopAndBench();gear();report(focus);
 }
 function hits(attacks:Hit[],fighters:Fighter[]) {
   if (!attacks.length) return;

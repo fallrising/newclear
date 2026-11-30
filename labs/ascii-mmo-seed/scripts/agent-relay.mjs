@@ -12,7 +12,7 @@ import {decodePlan} from './forage-plan.mjs';
 const exec = promisify(execFile);
 const dir = await mkdtemp(join(tmpdir(),'seed-relay-'));
 const server = await startServer({host:'127.0.0.1', port:0, dbPath:':memory:'});
-const report = {at:new Date().toISOString(), scout:'pi/deepseek/deepseek-flash', gatherer:'pi/opencode-go/glm-5.3-flash', turns:[], pass:false};
+let report = {at:new Date().toISOString(), scout:'pi/deepseek/deepseek-flash', gatherer:'pi/opencode-go/glm-5.3-flash', turns:[], pass:false};
 let browser, stage = 'setup';
 async function ask(provider,model,prompt){
   const job=exec('pi',['-p','--no-session','--no-tools','--no-context-files','--no-mcp','--no-extensions','--no-skills','--provider',provider,'--model',model,prompt],{cwd:dir,timeout:90000,maxBuffer:500000});
@@ -28,11 +28,12 @@ async function panel(role,actor){
   await page.waitForFunction(id=>document.querySelector('#status').textContent.includes('self='+id),{},actor);
   return page;
 }
-const drink = process.argv.includes('--drink');
+const second = process.argv.includes('--second');
+const drink = second || process.argv.includes('--drink');
 const potion = drink || process.argv.includes('--potion');
 const handoff = potion || process.argv.includes('--handoff');
 const deliveryActions = new Set(['north','south','east','west','giveHerb']);
-let gathered = false;
+const rounds = [];
 const snapshot = page => page.$eval('#snapshot',el=>JSON.parse(el.textContent));
 const view = page => page.$$eval('.cell',cells=>cells.filter(c=>c.textContent!=='.' && c.textContent!=='~').map(c=>`${c.textContent} ${c.title}`));
 // Continue in the original room: only p1 clicks controls after delivery.
@@ -43,7 +44,7 @@ async function finishPotion(a,b){
     stage='crafter-plan';
     const tiles=await view(a);
     const pack=await a.$eval('#pack',el=>el.textContent);
-    const decoded=decodePlan(await ask('deepseek','deepseek-flash',`Play as @ p1. Make one potion from the received herb and one slime gel. Attack adjacent slime until dead for gel. When you have gel, walk beside campfire and craft. Resources and campfire block steps, north decreases y. Pack: ${pack}. Tile tooltips: ${JSON.stringify(tiles)}. Output ONLY a JSON array of 1-8 actions from north,south,east,west,slime-1,slime-2,craft (slime ID selects it and clicks attack).`),allowed);
+    const decoded=decodePlan(await ask('deepseek','deepseek-flash',`Play as @ p1. Make one potion from the received herb and one slime gel. Attack ${second?'slime-1':'adjacent slime'} until dead for gel. When you have gel, walk beside campfire and craft. Resources and campfire block steps, north decreases y. Pack: ${pack}. Tile tooltips: ${JSON.stringify(tiles)}. Output ONLY a JSON array of 1-8 actions from north,south,east,west,slime-1,slime-2,craft (slime ID selects it and clicks attack).`),allowed);
     const turn={pack,tiles,actions:[]}; report.crafterTurns.push(turn);
     if(decoded.error){turn.decodeError=decoded.error;continue}
     turn.plan=decoded.plan;
@@ -90,22 +91,23 @@ async function finishPotion(a,b){
   }
   return false;
 }
-try {
-  browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
-  const a=await panel('a','p1'), b=await panel('b','p2');
-  await a.waitForFunction(()=>JSON.parse(document.querySelector('#snapshot').textContent).players.length===2);
+async function expedition(a,b){
+  let gathered=false;
   stage='scout-choice';
   const scoutView=await view(a);
-  const target=await ask('deepseek','deepseek-flash',`You are the scout. Inspect these tile tooltips: ${JSON.stringify(scoutView)}. Pick one available herb for your teammate to gather. Reply with ONLY its ID herb-1 or herb-2.`);
+  const target=await ask('deepseek','deepseek-flash',`You are the scout. Inspect these tile tooltips: ${JSON.stringify(scoutView)}. ${second?'Test the renewable patch: request herb-1 if available.':'Pick one available herb for your teammate to gather.'} Reply with ONLY its ID herb-1 or herb-2.`);
   assert.ok(['herb-1','herb-2'].includes(target));
   await a.type('#sayText',target); await a.click('#say');
   stage='chat-delivery';
-  await b.waitForFunction(t=>document.querySelector('#chat').textContent===`p1: ${t}`,{},target);
-  report.chat=await b.$eval('#chat',el=>el.textContent);
+  const chatCount=rounds.length+1;
+  await b.waitForFunction((t,n)=>{const lines=document.querySelector('#chat').textContent.split('\n');return lines.length===n && lines.at(-1)===`p1: ${t}`},{},target,chatCount);
+  report.chat=await b.$eval('#chat',el=>el.textContent.split('\n').at(-1));
   for(let i=0;i<5;i++){
     stage='gatherer-plan';
     const tiles=await view(b);
-    const decoded=gathered ? decodePlan(await ask('opencode-go','glm-5.3-flash',`You are @ carrying one herb. Return to & p1 and click giveHerb when adjacent (or same tile). North decreases y. Tile tooltips: ${JSON.stringify(tiles)}. Campfire and resources block movement. Reply only with a JSON array of 1-8 actions from north,south,east,west,giveHerb.`),deliveryActions) : decodePlan(await ask('opencode-go','glm-5.3-flash',`Play as @. Gather ONLY the herb requested in the team chat. Chat: ${report.chat}. Tile tooltips (x,y; north decreases y): ${JSON.stringify(tiles)}. Resource tiles and campfire block movement. Move to a cardinal neighbor then gather. Return ONLY a JSON array of 1-8 strings from north,south,west,east,herb-1,herb-2. No commentary.`));
+    const targets=await b.$$eval('#target option',options=>options.map(o=>o.textContent));
+    const last=JSON.stringify(report.turns.at(-1)?.actions || []);
+    const decoded=gathered ? decodePlan(await ask('opencode-go','glm-5.3-flash',`You are @ carrying one herb. Return to & p1 and click giveHerb when adjacent (or same tile). North decreases y, east increases x. Previous plan validation: ${report.turns.at(-1)?.decodeError || 'ok'}. Tile tooltips: ${JSON.stringify(tiles)}. If already adjacent, give immediately. Campfire and resources block movement. Use ONLY exact tokens in this list: ${JSON.stringify([...deliveryActions])}. Return a JSON array of 1-8 such strings; the transfer token is case-sensitive, no actor ID or arguments.`),deliveryActions) : decodePlan(await ask('opencode-go','glm-5.3-flash',`Play as @. Gather ONLY the herb requested in the team chat. Chat: ${report.chat}. Tile tooltips (x,y; north decreases y): ${JSON.stringify(tiles)}. Resource tiles and campfire block movement. Target menu: ${JSON.stringify(targets)} (* means adjacent: gather immediately without moving). Last actions: ${last}. Never step onto the herb; if Manhattan distance is 1, use the herb ID now. Return ONLY a JSON array of 1-8 strings from north,south,west,east,herb-1,herb-2. No commentary.`));
     if(decoded.error){
       report.turns.push({tiles,decodeError:decoded.error,actions:[]});
       continue; // Counts against the original turn budget; no partial plan executes.
@@ -144,10 +146,31 @@ try {
   }
   if(potion && report.delivery) report.pass=await finishPotion(a,b);
   if(!report.pass)report.failure='turn-limit';
+}
+try {
+  browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+  const a=await panel('a','p1'), b=await panel('b','p2');
+  await a.waitForFunction(()=>JSON.parse(document.querySelector('#snapshot').textContent).players.length===2);
+  await expedition(a,b);
+  if(second && report.pass){
+    stage='rest';
+    const before=await snapshot(a);
+    assert.equal(await a.$eval('#rest',el=>el.disabled),false);
+    await a.click('#rest');
+    for(const page of [a,b]) await page.waitForFunction(rev=>JSON.parse(document.querySelector('#snapshot').textContent).rev===rev,{},before.rev+1);
+    const after=await snapshot(a);
+    assert.deepEqual(after,await snapshot(b));assert.deepEqual(before.players,after.players);
+    assert.deepEqual(before.chat,after.chat);
+    assert.equal(after.resources.find(n=>n.id==='herb-1').state,'available');
+    assert.equal(after.monsters.find(m=>m.id==='slime-1').hp,3);
+    rounds.push(report);
+    report={at:new Date().toISOString(),rounds,restRev:after.rev,turns:[],pass:false};
+    await expedition(a,b);
+  }
 } catch(e){report.pass=false;report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL(drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(new URL(second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

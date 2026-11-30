@@ -99,6 +99,15 @@ export function applyCommand(world: MutableWorld, actorId: string, cmd: CommandM
       recipient.inventory.herb++;
       return bump(world);
     }
+    case 'rest': {
+      if (manhattan(actor, CAMPFIRE) > 1) return { ok:false, reason:'NOT_ADJACENT' };
+      const herb = world.resources.find(n => n.id === 'herb-1');
+      const slime = world.monsters.find(m => m.id === 'slime-1');
+      if (herb?.state !== 'depleted' || slime?.state !== 'dead') return { ok:false, reason:'NOT_EXHAUSTED' };
+      if (world.players.some(p => manhattan(p,herb) === 0 || manhattan(p,slime) === 0)) return { ok:false, reason:'BLOCKED' };
+      herb.state = 'available'; slime.state = 'alive'; slime.hp = 3;
+      return bump(world);
+    }
     case 'drinkPotion': {
       if (actor.inventory.potion < 1) return { ok: false, reason: 'NO_ITEM' };
       if (actor.hp >= MAX_HP) return { ok: false, reason: 'FULL_HP' };

@@ -133,19 +133,24 @@ export class AsciiMmoDb {
     });
   }
 
+  // Read the original command outcome only; a missing receipt never runs the command.
+  lookupCommand(room: string, actorId: string, cmd: CommandMessage): StoredCommandResult | undefined {
+    const prior = this.db.prepare('SELECT payload_hash, ok, rev, reason FROM commands WHERE room_id = ? AND actor_id = ? AND cmd_id = ?')
+      .get(room, actorId, cmd.id) as unknown as CommandRow | undefined;
+    if (!prior) return undefined;
+    const hash = hashPayload({ v: cmd.v, type: cmd.type, id: cmd.id, kind: cmd.kind, args: cmd.args ?? null });
+    if (prior.payload_hash !== hash) return { duplicate:true, ok:false, reason:'ID_CONFLICT' };
+    return prior.ok ? { duplicate:true, ok:true, rev:prior.rev! } : { duplicate:true, ok:false, reason:prior.reason! };
+  }
+
   apply(room: string, actorId: string, cmd: CommandMessage): StoredCommandResult {
     if (!validRoom(room) || !validCommand(cmd)) return { duplicate: false, ok: false, reason: 'BAD_REQUEST' };
     const payloadHash = hashPayload({ v: cmd.v, type: cmd.type, id: cmd.id, kind: cmd.kind, args: cmd.args ?? null });
 
     return this.tx(() => {
       this.ensureRoom(room);
-      const prior = this.db.prepare('SELECT payload_hash, ok, rev, reason FROM commands WHERE room_id = ? AND actor_id = ? AND cmd_id = ?')
-        .get(room, actorId, cmd.id) as unknown as CommandRow | undefined;
-      if (prior) {
-        if (prior.payload_hash !== payloadHash) return { duplicate: true, ok: false, reason: 'ID_CONFLICT' };
-        if (prior.ok) return { duplicate: true, ok: true, rev: prior.rev ?? this.snapshot(room).rev, snapshot: this.snapshot(room) };
-        return { duplicate: true, ok: false, reason: prior.reason ?? 'BAD_REQUEST' };
-      }
+      const prior = this.lookupCommand(room, actorId, cmd);
+      if (prior) return prior.ok ? { ...prior, snapshot:this.snapshot(room) } : prior;
 
       const world = this.loadWorld(room);
       const result = applyCommand(world, actorId, cmd);

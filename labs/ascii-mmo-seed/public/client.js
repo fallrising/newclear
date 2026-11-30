@@ -21,6 +21,7 @@ function connect(useResume = false) {
   if (state.ws) state.ws.close();
   state.self = null;
   state.snapshot = null;
+  $('receipt').textContent = '';
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   state.ws = ws;
   ws.onopen = () => {
@@ -37,23 +38,31 @@ function connect(useResume = false) {
     render();
   };
   ws.onerror = () => log('ws error');
-  ws.onmessage = (ev) => { if (ws === state.ws) handle(JSON.parse(ev.data)); };
+  ws.onmessage = (ev) => { if (ws === state.ws) handle(JSON.parse(ev.data), useResume); };
   render();
 }
 function sendRaw(obj) { state.ws?.send(JSON.stringify(obj)); }
-function handle(msg) {
+function handle(msg, resumed) {
   log(`<= ${redact(JSON.stringify(msg))}`);
   if (msg.type === 'welcome') {
     state.self = msg.selfActorId;
     state.token = msg.token;
     localStorage.setItem(`ascii-mmo:${role}:token`, state.token);
     state.snapshot = msg.snapshot;
+    if (resumed) for (const command of state.pending.values()) {
+      if (command.kind === 'giveHerb') sendRaw({v:1,type:'checkDelivery',command});
+    }
   } else if (msg.type === 'snapshot') {
     if (!state.snapshot || msg.rev >= state.snapshot.rev) state.snapshot = msg;
+  } else if (msg.type === 'deliveryUnknown') {
+    $('receipt').textContent = '未找到這筆交付的回執；未自動重送。';
   } else if (msg.type === 'ack') {
+    const original = state.pending.get(msg.id);
+    if (original?.kind === 'giveHerb') $('receipt').textContent = `已確認：${original.args.targetId} 已收到 1 份藥草（rev ${msg.rev}）。`;
     state.pending.delete(msg.id);
     savePending();
   } else if (msg.type === 'reject') {
+    if (state.pending.get(msg.id)?.kind === 'giveHerb') $('receipt').textContent = `交付未確認：${msg.reason}`;
     if (msg.reason !== 'INVALID_TOKEN') state.pending.delete(msg.id);
     savePending();
   }
@@ -64,6 +73,7 @@ function cmd(kind, args = {}) {
   const id = `${role}-${Date.now().toString(36)}-${state.seq++}`;
   localStorage.setItem(`ascii-mmo:${role}:seq`, String(state.seq));
   const msg = { v: 1, type: 'cmd', id, kind, args };
+  if (kind === 'giveHerb') $('receipt').textContent = '等待交付確認；若斷線，Resume 會查詢結果。';
   state.pending.set(id, msg);
   savePending();
   log(`=> ${JSON.stringify(msg)}`);

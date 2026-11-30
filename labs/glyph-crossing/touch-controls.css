@@ -1,0 +1,19 @@
+@media (pointer: coarse) {
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  nav button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
+    touch-action: manipulation;
+  }
+
+  footer {
+    max-width: 92vw;
+  }
+}

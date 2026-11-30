@@ -82,7 +82,7 @@ try {
   await hudPage.close();
   assert.deepEqual(errors,[]);
   const hash=createHash('sha256');
-  for(const name of ['index.html','vendor/three-r170.js','scene.js','rules.js','controls.js','play.js'])
+  for(const name of ['index.html','touch-controls.css','vendor/three-r170.js','scene.js','rules.js','controls.js','play.js'])
     hash.update(await readFile(new URL(name,import.meta.url)));
   const report={entry:'index.html'+url.search,viewport,browser:browser.version(),...gpu,runtimeSha256:hash.digest('hex'),errors};
   await writeFile(dir+'run.json',JSON.stringify(report,null,2)+'\n');

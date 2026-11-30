@@ -161,3 +161,11 @@
 [無 WebGL 瀏覽器驗證](../../experiments/verify-fallback.mjs)以 Chromium 的停用 WebGL 參數從 3D 首頁出發，用 Tab、Enter 進入 2D 對照版，採木、鋪板、到塔並重置。
 
 [里程碑 PR #1165](https://github.com/fallrising/newclear/pull/1165) 含產品決策、程式變更及修正前後驗證。CI 通過後合併，已核對遠端程式及測試。
+
+## T-0017　手機觸控按鈕
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 兩入口於 320px 觸控視窗可點擊操作與通關，核對桌面佈局 | AC-2，觸控操作 | in_progress | 2026-11-30T16:11:52Z | — | 2026-11-30T16:15:38Z |
+
+[決策、觸控列實拍及雙入口實測](../../SUCCESS.md#手機觸控操作列)

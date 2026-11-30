@@ -93,6 +93,7 @@ function render() {
   $('snapshot').textContent = snap ? JSON.stringify(snap, null, 2) : '(no snapshot)';
   renderObjectives(snap);
   renderTargets(snap);
+  $('chat').textContent = snap?.chat.map(line => `${line.actorId}: ${line.text}`).join('\n') || '尚無訊息';
   renderGrid(snap);
   renderControls(snap);
 }

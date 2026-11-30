@@ -220,6 +220,8 @@
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| 1 | 自第一關兩入口通往第二關，依 Opus 設計與 Neon 美術完成第三關 | 渡船靠岸與出航 | in_progress | 2026-11-30T16:51:00Z | — | 2026-11-30T16:55:00Z |
+| 1 | 自第一關兩入口通往第二關，依 Opus 設計與 Neon 美術完成第三關 | 渡船靠岸與出航 | done | 2026-11-30T16:51:00Z | 2026-11-30T16:56:41Z | 2026-11-30T16:56:41Z |
 
 [第三關設計、模型分工及實拍](../ballast.md)。在元件目錄執行 `node experiments/verify-voyage.mjs`（Playwright 及 CHROME 設定同 verify.mjs）。Chromium 159 驗過兩個第一關入口、點錯燈後修正、進港中重置、三箱偏載後搬回平衡、左右鏡像解及退箱中重置。第一關三項規則與無 WebGL 流程也通過。
+
+[可玩關卡 PR #1193](https://github.com/fallrising/newclear/pull/1193) 已通過 CI 並合併，主線程式與實拍已回讀。

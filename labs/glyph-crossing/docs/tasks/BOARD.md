@@ -216,6 +216,14 @@
 
 [程式與驗證 PR #1187](https://github.com/fallrising/newclear/pull/1187) 已合併。[產品決策、試聽與通關驗證](../../SUCCESS.md#東岸燈塔鐘聲)
 
+## T-0024　採木後的斧削木片
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 採木後核對樹樁附近的木片、重置前後的畫面及通關 | AC-2，AC-4 試拍 | in_progress | 2026-11-30T16:49:35Z | — | 2026-11-30T16:56:11Z |
+
+[兩版實拍及預設採用裸樹樁的決策](../../evidence/woodchips/README.md)
+
 ## T-0023　引航靠岸至壓艙出航
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |

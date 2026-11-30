@@ -1,0 +1,30 @@
+diff --git a/labs/glyph-crossing/scene.js b/labs/glyph-crossing/scene.js
+index 75285984..d5a0ee08 100644
+--- a/labs/glyph-crossing/scene.js
++++ b/labs/glyph-crossing/scene.js
+@@ -197,0 +198,23 @@ function makeCrossing(canvas, options, materialFactory) {
++  const woodchips=group(2,0,1);
++  {
++    const vertices=[],faceColors=[];
++    const heartwood=0xdcc07d,paleWood=0xe8cf98,underside=0x4b3526;
++    function triangle(a,b,c,color){
++      vertices.push(a,b,c);
++      faceColors.push(color);
++    }
++    function shard(x,z,angle,length,width,height,cutColor,ridgeColor,edgeColor){
++      const c=Math.cos(angle),s=Math.sin(angle);
++      const ux=c*length/2,uz=s*length/2,vx=-s*width/2,vz=c*width/2;
++      const left=[x-ux+vx,.006,z-uz+vz],right=[x-ux-vx,.006,z-uz-vz];
++      const tip=[x+ux*.82,.006,z+uz*.82],ridge=[x+ux*.08,.006+height,z+uz*.08];
++      triangle(left,right,ridge,cutColor);
++      triangle(right,tip,ridge,ridgeColor);
++      triangle(tip,left,ridge,edgeColor);
++      triangle(left,right,tip,underside);
++    }
++    shard(-.12,.31,.35,.195,.125,.032,paleWood,heartwood,paleWood);
++    shard(.15,.40,-.62,.185,.115,.030,heartwood,paleWood,heartwood);
++    shard(.39,.18,1.02,.170,.105,.028,paleWood,heartwood,paleWood);
++    facets(vertices,faceColors,woodchips);
++  }
+@@ -372,0 +396 @@ function makeCrossing(canvas, options, materialFactory) {
++    woodchips.visible=state.cut;

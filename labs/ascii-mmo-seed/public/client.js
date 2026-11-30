@@ -97,6 +97,7 @@ function render() {
   const recipient = $('recipient');
   const selected = recipient.value;
   const self = currentPlayer(snap);
+  $('pack').textContent = self ? `HP ${self.hp} · 藥草 ${self.inventory.herb} · 凝膠 ${self.inventory.slimeGel} · 藥水 ${self.inventory.potion}` : '尚未加入';
   const nearby = (snap?.players || []).filter(p => self && p.id !== self.id && adjacentOrSame(p,self));
   recipient.replaceChildren(...nearby.map(p => new Option(`${p.id} ${p.name}`, p.id)));
   if (nearby.some(p => p.id === selected)) recipient.value = selected;

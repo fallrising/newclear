@@ -91,3 +91,11 @@
 | 1 | 固定原圖，只移動北側三枚浮標，兩個模型各盲讀 A、B 一次 | 第二關靜圖 | done | 2026-11-30T15:16:41Z | 2026-11-30T15:23:46Z | 2026-11-30T15:23:46Z |
 
 [PR #1141](https://github.com/fallrising/newclear/pull/1141) 已合併。兩個模型在 A、B 均選對北側碼頭，保留原版 A。[比較圖與四份盲測記錄](../../evidence/north-buoy-ab/README.md)
+
+## T-0010　第一關岸邊繫纜樁
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 製作一座靜態繫纜樁，檢查開場縮圖及鍵盤通關、重置 | AC-1/2，AC-4 試拍 | in_progress | 2026-11-30T15:37:00Z | — | 2026-11-30T15:46:07Z |
+
+[兩版實拍與判讀](../../evidence/mooring/README.md)。Opus 與 Neon 決定保留原版西岸。

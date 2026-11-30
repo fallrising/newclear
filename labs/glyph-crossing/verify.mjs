@@ -48,10 +48,10 @@ try {
   const emptyPost=await page.screenshot({clip:hammerClip});
   await keys('ArrowLeft','ArrowUp','e');await expect(/2,2.*木材 1/);
   assert.deepEqual(errors,[]);
-  // Reproduce the one-cell overshoot, then return north and repair.
-  await keys('ArrowRight','ArrowDown','ArrowDown','e');await expect(/無法施工.*3,4.*木材 1.*中斷/);
+  // Reproduce the one-cell miss north of the bridge, then return south and repair.
+  await keys('ArrowRight','e');await expect(/無法施工.*3,2.*木材 1.*中斷/);
   await capture('site-adjacent');
-  await keys('ArrowUp');await expect(/3,3.*木材 1.*中斷/);await capture('site-ready');
+  await keys('ArrowDown');await expect(/3,3.*木材 1.*中斷/);await capture('site-ready');
   assert(!(await page.screenshot({clip:hammerClip})).equals(emptyPost),'the hammer must appear above the post');
   await keys('e');await expect(/3,3.*木材 0.*已修/);
   await capture('site-unloaded');

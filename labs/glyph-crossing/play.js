@@ -45,10 +45,7 @@
     nextChapter.hidden=!state.won;
     if(key==='r')bell.stop();
     else if(!wasWon && state.won)bell.ring();
-    if(state.won) interactButton.textContent='前往碼頭 E';
-    else if(canHarvestWood(state)) interactButton.textContent='採木 E';
-    else if(canRepairBridge(state)) interactButton.textContent='鋪板 E';
-    else interactButton.textContent=crossingButtons.e;
+    interactButton.textContent=crossingAction(state);
     document.querySelector('output').textContent=state.message+'　座標 '+state.x+','+state.y+'　木材 '+state.wood+'　橋 '+(state.bridge?'已修':'中斷');
   }
   const interactButton=mountCrossingControls(document.querySelector('nav'),act);

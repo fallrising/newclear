@@ -46,7 +46,7 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 
 完整解壓後，開啟 `fog-ferry/index.html` 從霧渡口出發，也可直接開啟個別關卡。在桌面 Chromium 158 實測從第一關到終章，最後循連結回到第一關；另在 320px 觸控模擬由第五關連玩到終章。兩條路線都在停用網路的狀態下走完。
 
-[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `f924722a26c495c87009962eda4a0f07ec07e9a6c79d45cdedda8c50e527fded`。
+[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `5149c4c8378299d37505c2b3f0ab55fee9108eee7c7129b1c43e64ed57306068`。
 
 從 `labs/glyph-crossing` 重建與驗證：
 

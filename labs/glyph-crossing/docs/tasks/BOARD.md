@@ -374,3 +374,9 @@
 [第九關 PR #1258](https://github.com/fallrising/newclear/pull/1258) 已合併。
 
 [第十關 PR #1259](https://github.com/fallrising/newclear/pull/1259) 已合併。[十關離線遊戲、實拍與逐關決策](../fog-harbour.md)。
+
+## T-0039　第一關木料抉擇
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 打通鋪橋與撐渡兩條路，實機比較並審查 | 一根木頭，兩條渡河路 | in_progress | 2026-11-30T18:36:00Z | — | 2026-11-30T18:55:06Z |

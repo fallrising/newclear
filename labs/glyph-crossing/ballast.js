@@ -2,9 +2,10 @@ const get=id=>document.getElementById(id);
 const output=document.querySelector('output');
 const names=['碼頭','右艙','左艙'];
 const xAt=[820,548,280];
-let stacks,place,hand,phase,timer;
+let stacks,place,hand,phase,timer,slide;
 function reset(){
   clearTimeout(timer);
+  if(slide){slide.onfinish=null;slide.cancel();slide=null;}
   stacks=[[1,1,2],[],[]];place=0;hand=0;phase='loading';
   output.textContent='北岸貨棧。船夫示意：把箱子全裝上船，讓兩邊一樣重。';
   render();
@@ -46,8 +47,11 @@ function render(){
     // Carry the current ship pose into the stationary dock coordinate system.
     const start=returning.getScreenCTM().inverse().multiply(item.getScreenCTM());
     returning.append(item);
-    item.animate([{transform:start.toString()},
+    slide=item.animate([{transform:start.toString()},
       {transform:'translate('+(xAt[0]-27)+'px,284px)'}],{duration:650,fill:'forwards',easing:'ease-in'});
+    slide.onfinish=landBox;
+  }else if(phase==='slipping'){
+    timer=setTimeout(landBox,650);
   }
   get('signal').setAttribute('fill',phase==='sailed'?'#ffe0a0':'#a88361');
   const carrier=place===0?get('ashore'):get('aboard');
@@ -60,6 +64,13 @@ function render(){
   get('replay').hidden=phase!=='sailed';
   const draft=difference===0?'兩側吃水齊平':difference>0?'右艙吃水較深':'左艙吃水較深';
   get('location').textContent=names[place]+' · '+(hand?'手持'+(hand===2?'大箱':'小箱'):'空手')+' ｜ '+draft;
+}
+function landBox(){
+  slide=null;
+  stacks[0].push(stacks[place].pop());
+  phase='loading';
+  output.textContent='箱子已回到碼頭，可以重新配重。';
+  render();
 }
 function act(key){
   if(key==='r'){reset();return;}
@@ -80,12 +91,6 @@ function act(key){
         }else{
           phase='slipping';
           output.textContent=(difference>0?'右艙':'左艙')+'偏重！最後放下的箱子滑回碼頭。';
-          timer=setTimeout(()=>{
-            stacks[0].push(stacks[place].pop());
-            phase='loading';
-            output.textContent='箱子已回到碼頭，可以重新配重。';
-            render();
-          },650);
         }
       }
     }

@@ -46,10 +46,13 @@ try{
   const sliding=await page.evaluateHandle(()=>{
     const item=Array.from(document.querySelectorAll('use')).find(el=>el.getAnimations().length);
     for(const transition of document.querySelector('#boat').getAnimations())transition.finish();
-    item.getAnimations()[0].finish();
+    const motion=item.getAnimations()[0];
+    motion.pause();
+    motion.currentTime=motion.effect.getTiming().duration;
     return item;
   });
   const endpoint=await sliding.evaluate(screenCorners);
+  await sliding.evaluate(item=>item.getAnimations()[0].finish());
   await page.waitForFunction(()=>document.querySelector('#dock-cargo').childElementCount===1);
   const landed=await page.locator('#dock-cargo use').evaluate(screenCorners);
   const landingError=Math.max(...landed.map((value,i)=>Math.abs(value-endpoint[i])));

@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {distance,nextApproachCell} from '../src/movement.ts';
 import {GAME,UNITS} from '../src/config.ts';
 import {apply, newGame, step, outcome, openingFocus} from '../src/rules.ts';
 
@@ -96,7 +97,7 @@ test('elimination is immediate including on round five, settlement pays once',()
   }
   const end=act({...newGame(),round:5,life:3},{type:'fight'});
   assert.deepEqual([end.life,end.result.ending],[1,'victory']);
-  assert.deepEqual(newGame(),{phase:'prep',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
+  assert.deepEqual(newGame(),{phase:'prep',mode:'classic',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
 });
 test('opening alternatives are affordable and exchanging front and back changes round outcome',()=>{
   const g=newGame();
@@ -220,4 +221,72 @@ test('only preparation allows refresh, new rounds restock for free, restart repl
   const next=act(settled,{type:'next'});
   assert.deepEqual([next.gold,next.refreshes,next.shop],[settled.gold,0,['spark','scout','guard']]);
   assert.deepEqual(draw(next).shop,['spark','guard','spark']);
+});
+
+test('shortest approach goes around occupied cells, respects board edges and waits when boxed in',()=>{
+  assert.equal(nextApproachCell(0,2,1,new Set([0,1,2])),6);
+  assert.equal(nextApproachCell(5,6,1,new Set([5,6])),4);
+  assert.equal(nextApproachCell(0,17,1,new Set([0,1,6,17])),0);
+  assert.equal(nextApproachCell(0,2,2,new Set([0,2])),0);
+});
+
+test('mobility resolves competing first steps by surviving ID and reads one occupancy snapshot',()=>{
+  const guards=[{...fighter(1,'ally',0),kind:'guard'},{...fighter(2,'ally',2),kind:'guard'}];
+  const enemy=fighter(100,'enemy',7,13);
+  const units=[enemy,...guards].reverse();
+  const at=tick=>step({tick,hits:[],moves:[],fighters:units},'maneuver');
+  assert.deepEqual(at(4).moves,[{id:1,from:0,to:1}]);
+  const lethal=at(29);
+  assert.deepEqual(lethal.hits,[{from:100,to:1,damage:3}]);
+  assert.deepEqual(lethal.moves,[{id:2,from:2,to:1}]);
+  assert.deepEqual(units.map(f=>f.cell),[2,0,7]);
+});
+
+test('all three ranges include their boundary, exclude the next cell and retain simultaneous hits',()=>{
+  for (const [kind,range] of [['guard',1],['scout',2],['spark',3]]) {
+    const unit={...fighter(1,'ally',0,30),kind};
+    const attack=(cell)=>step({tick:UNITS[kind].interval-1,fighters:[unit,fighter(100,'enemy',cell,30)]},'maneuver');
+    assert.ok(attack(range).hits.some(h=>h.from===1));
+    assert.ok(!attack(range+1).hits.some(h=>h.from===1));
+  }
+  const both=step({tick:5,fighters:[fighter(1,'ally',2),fighter(100,'enemy',3)]},'maneuver');
+  assert.equal(outcome(both),'draw');
+});
+
+test('maneuver openings replay under different frame schedules, keep combat positions separate and lock the mode',()=>{
+  function play(front,back,frameTimes) {
+    const prep=act(opening(front,back),{type:'mode',mode:'maneuver'});
+    let g=act(prep,{type:'fight'}),elapsed=0,i=0;
+    reject(g,{type:'mode',mode:'classic'},/鎖定/);
+    const events=[];
+    while(g.phase==='battle') {
+      elapsed+=frameTimes[i++%frameTimes.length];
+      while(elapsed>=GAME.tickMs && g.phase==='battle') {
+        elapsed-=GAME.tickMs;
+        const previous=g.battle.fighters;
+        g=act(g,{type:'tick'});
+        for(const move of g.battle.moves) {
+          assert.equal(distance(move.from,move.to),1);
+          assert.ok(!previous.some(f=>f.hp>0 && f.cell===move.to));
+        }
+        for(const h of g.battle.hits) {
+          const attacker=previous.find(f=>f.id===h.from), target=previous.find(f=>f.id===h.to);
+          assert.ok(distance(attacker.cell,target.cell)<=UNITS[attacker.kind].range);
+        }
+        const cells=g.battle.fighters.filter(f=>f.hp>0).map(f=>f.cell);
+        assert.equal(new Set(cells).size,cells.length);
+        events.push(g.battle);
+      }
+    }
+    const next=act(g,{type:'next'});
+    assert.deepEqual(next.roster,prep.roster);
+    assert.equal(next.mode,'maneuver');
+    reject(next,{type:'mode',mode:'classic'},/鎖定/);
+    return {events,outcome:g.result.outcome};
+  }
+  const front=play(8,6,[17]);
+  assert.equal(front.outcome,'win');
+  assert.ok(front.events.some(b=>b.moves.length));
+  assert.deepEqual(front,play(8,6,[8,42,307]));
+  assert.equal(play(6,8,[17]).outcome,'loss');
 });

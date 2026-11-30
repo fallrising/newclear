@@ -32,7 +32,6 @@ function draw(){
     if(i===x&&j===y)ink('@',u,v-2,'#fff8c4',25);
   }
 }
-const buttons={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',e:'施工 E',r:'重玩 R'};
-for(const [key,label] of Object.entries(buttons)){const btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>act(key);document.querySelector('nav').append(btn);}
-window.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;if(Object.hasOwn(buttons,key)){e.preventDefault();act(key);}});
+mountCrossingControls(document.querySelector('nav'),act);
+window.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;if(Object.hasOwn(crossingButtons,key)){e.preventDefault();act(key);}});
 act('r');

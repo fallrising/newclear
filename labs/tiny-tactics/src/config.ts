@@ -1,9 +1,9 @@
 export type Kind = 'guard' | 'scout' | 'spark';
-export const GAME = { rounds: 5, life: 10, gold: 6, income: 5, refreshCost: 2, loss: 2, draw: 1, bench: 6, tickMs: 100, limit: 600 };
+export const GAME = { rounds: 5, life: 10, gold: 6, income: 5, refreshCost: 2, loss: 2, draw: 1, bench: 6, moveInterval: 5, tickMs: 100, limit: 600 };
 export const UNITS = {
-  guard: { name:'岩盾衛士', role:'前排', price:3, hp:30, damage:4, interval:12, emblem:'盾', color:'#b78444', file:'character-male-a.glb' },
-  scout: { name:'風羽斥候', role:'速攻', price:2, hp:13, damage:3, interval:6, emblem:'羽', color:'#5c936b', file:'character-female-b.glb' },
-  spark: { name:'星火術士', role:'重擊', price:4, hp:15, damage:8, interval:13, emblem:'星', color:'#9b719f', file:'character-female-e.glb' }
+  guard: { name:'岩盾衛士', role:'前排', price:3, hp:30, damage:4, interval:12, range:1, emblem:'盾', color:'#b78444', file:'character-male-a.glb' },
+  scout: { name:'風羽斥候', role:'速攻', price:2, hp:13, damage:3, interval:6, range:2, emblem:'羽', color:'#5c936b', file:'character-female-b.glb' },
+  spark: { name:'星火術士', role:'重擊', price:4, hp:15, damage:8, interval:13, range:3, emblem:'星', color:'#9b719f', file:'character-female-e.glb' }
 } as const;
 export type Rank = 1 | 2;
 export const PROMOTION = { copies: 3, hpMultiplier: 3, damageMultiplier: 2 } as const;

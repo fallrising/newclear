@@ -1,0 +1,117 @@
+{
+  "project": "labs/glyph-commons",
+  "case": "AC-2 WebSocket failpoint and restart recovery",
+  "date": "2026-11-30",
+  "secrets": "joinId and token values redacted; server stores only SHA-256 hashes",
+  "environment": {
+    "runner": "local Node v23.11 with --experimental-sqlite",
+    "target": "package locks Node >=24 for node:sqlite LTS delivery"
+  },
+  "verification": [
+    "cd labs/glyph-commons && npm run build",
+    "cd labs/glyph-commons && npm test"
+  ],
+  "result": "passed in automated test: test/ws-e2e.test.ts",
+  "steps": [
+    {
+      "step": 1,
+      "client": "A",
+      "send": { "v": 1, "type": "join", "room": "ac2ws", "joinId": "(redacted)", "failpoint": "after_join_commit_before_welcome" },
+      "observe": { "wsCloseCode": 1011, "reason": "after_join_commit_before_welcome", "messages": [] },
+      "assertion": "join transaction committed, but welcome was lost at the named failpoint"
+    },
+    {
+      "step": 2,
+      "client": "A",
+      "send": { "v": 1, "type": "join", "room": "ac2ws", "joinId": "(same redacted joinId)" },
+      "receive": {
+        "v": 1,
+        "type": "welcome",
+        "selfActorId": "p1",
+        "token": "(redacted)",
+        "snapshot": {
+          "v": 1,
+          "type": "snapshot",
+          "rev": 1,
+          "players": [{ "id": "p1", "x": 1, "y": 3, "wood": 0 }],
+          "tree": "standing",
+          "bridge": "broken",
+          "beacon": "off"
+        }
+      },
+      "assertion": "same joinId recovered p1 and did not allocate p2"
+    },
+    {
+      "step": 3,
+      "client": "A",
+      "send": { "v": 1, "type": "cmd", "id": "persist-move", "kind": "move", "args": { "dir": "N" } },
+      "receive": [
+        { "v": 1, "type": "ack", "id": "persist-move", "rev": 2 },
+        {
+          "v": 1,
+          "type": "snapshot",
+          "rev": 2,
+          "players": [{ "id": "p1", "x": 1, "y": 2, "wood": 0 }],
+          "tree": "standing",
+          "bridge": "broken",
+          "beacon": "off"
+        }
+      ],
+      "assertion": "command committed once before server restart"
+    },
+    {
+      "step": 4,
+      "server": "SIGTERM, restart with same SQLite DB",
+      "client": "A",
+      "send": { "v": 1, "type": "resume", "token": "(old redacted token)" },
+      "receive": {
+        "v": 1,
+        "type": "welcome",
+        "selfActorId": "p1",
+        "token": "(new redacted token)",
+        "snapshot": {
+          "v": 1,
+          "type": "snapshot",
+          "rev": 2,
+          "players": [{ "id": "p1", "x": 1, "y": 2, "wood": 0 }],
+          "tree": "standing",
+          "bridge": "broken",
+          "beacon": "off"
+        }
+      },
+      "assertion": "old token recovered the same actor after restart"
+    },
+    {
+      "step": 5,
+      "client": "A",
+      "send": { "v": 1, "type": "cmd", "id": "persist-move", "kind": "move", "args": { "dir": "N" } },
+      "receive": { "v": 1, "type": "ack", "id": "persist-move", "rev": 2 },
+      "assertion": "same id and same payload returned original result; rev did not increase and no newer snapshot was broadcast"
+    },
+    {
+      "step": 6,
+      "client": "A",
+      "send": { "v": 1, "type": "cmd", "id": "persist-move", "kind": "move", "args": { "dir": "S" } },
+      "receive": { "v": 1, "type": "reject", "id": "persist-move", "reason": "ID_CONFLICT" },
+      "assertion": "same id with different payload was rejected without changing rev"
+    },
+    {
+      "step": 7,
+      "client": "admin read-only snapshot",
+      "receive": {
+        "v": 1,
+        "type": "snapshot",
+        "rev": 2,
+        "players": [{ "id": "p1", "x": 1, "y": 2, "wood": 0 }],
+        "tree": "standing",
+        "bridge": "broken",
+        "beacon": "off"
+      },
+      "assertion": "final DB state confirms no double movement and no conflict side effect"
+    }
+  ],
+  "additional_negative_checks": [
+    { "send": { "v": 1, "type": "resume", "token": "invalid" }, "receive": { "v": 1, "type": "error", "reason": "INVALID_TOKEN" } },
+    { "send": "fifth distinct join in one room", "receive": { "v": 1, "type": "error", "reason": "ROOM_FULL" } }
+  ]
+}

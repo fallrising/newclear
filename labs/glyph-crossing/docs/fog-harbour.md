@@ -27,3 +27,9 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 三段水道風力不同。玩家看風帶選船頭方向，趁側風吹滿帆；強風需要縮帆，弱風需要展帆。迎風時船會停住，走錯浮標門可在該段重選航線。Opus 發現舊的斜線預覽落在浮標本身；現版預覽直接指向下一個落點，測試逐段比對船線和浮標門中心的座標。
 
 [開啟〈風帆〉](../sail.html) · [桌面開場](../evidence/passage/sail-desktop-start.png) · [窄螢幕通關](../evidence/passage/sail-mobile-win.png)
+
+## 第九關　鏡室
+
+塔內一束光要穿過六面可轉動的鏡子和兩道擋板。每次旋鏡後重新追蹤光線，畫面和通關共用同一條實際光路。Opus 從程式推演出經六鏡進入接光筒的路線，並指出從右側碰上擋板時光線穿入板內；現版依入射方向停在相應的板面。
+
+[開啟〈鏡室〉](../lens.html) · [桌面開場](../evidence/passage/lens-desktop-start.png) · [窄螢幕通關](../evidence/passage/lens-mobile-win.png)

@@ -69,6 +69,7 @@
     course.setAttribute('stroke', blocked ? '#e5a682' : '#f9da94');
     course.setAttribute('stroke-dasharray', blocked ? '2 9' : '7 9');
     onward.hidden = !won;
+    document.querySelector('#next-chapter').hidden = !won;
 
     left.disabled = won || heading === -1;
     right.disabled = won || heading === 1;

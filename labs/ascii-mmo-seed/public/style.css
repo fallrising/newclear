@@ -35,6 +35,9 @@ code { color: #ffd37a; }
 #target { min-width: 180px; }
 #sayText { min-width: 220px; }
 pre { overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 520px; background: #050705; color: #c7f2b1; padding: 8px; border-radius: 10px; border: 1px solid #304426; }
+.diagnostics { min-width: 0; padding: 10px; border: 1px dashed #59744a; border-radius: 8px; }
+.diagnostics summary { color: #c0cdb9; font-family: monospace; cursor: pointer; }
+.diagnostics summary:focus-visible { outline: 2px solid #ffd37a; outline-offset: 2px; }
 #snapshot { background: #0e130d; color: #cde8bd; }
 @media (max-width: 1120px) {
   main { grid-template-columns: 1fr; }

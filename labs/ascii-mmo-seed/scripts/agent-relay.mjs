@@ -31,6 +31,15 @@ async function panel(role,actor){
   await page.goto(`${server.url}/panel-${role}.html`);
   await page.click('#join');
   await page.waitForFunction(id=>document.querySelector('#status').textContent.includes('self='+id),{},actor);
+  if (process.argv.includes('--diagnostics')) {
+    const details='.diagnostics';
+    assert.equal(await page.$eval(details,el=>el.open),false);
+    await page.focus(details+' summary'); await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('.diagnostics').open);
+    await page.waitForFunction(id=>JSON.parse(document.querySelector('#snapshot').textContent).players.some(p=>p.id===id),{},actor);
+    await page.keyboard.press('Space'); await page.waitForFunction(()=>!document.querySelector('.diagnostics').open);
+    (report.keyboardDisclosure ??= []).push({role,openedWith:'Enter',closedWith:'Space'});
+  }
   return page;
 }
 const second = process.argv.includes('--second');

@@ -1,10 +1,12 @@
 const get=id=>document.getElementById(id);
 const statusLine=document.querySelector('output');
+const story=document.querySelector('.ferryman');
 const show=(id,visible)=>get(id).setAttribute('visibility',visible?'visible':'hidden');
 let place,phase,timer;
 function act(key){
   if(key==='r'){
     clearTimeout(timer);place=1;phase='waiting';
+    story.dataset.story=phase;
     get('ferry').style.transform='';
     for(const id of ['north','south','plank','reply']) show(id,false);
     get('next').hidden=true;
@@ -26,10 +28,12 @@ function act(key){
     }
     if(place===0){
       phase='docking';show('north',true);actionButton.disabled=true;
+      story.dataset.story=phase;
       get('ferry').style.transform='translate(217px,-3px)';
       statusLine.textContent='北燈亮起，渡船正沿浮標靠岸。';
       timer=setTimeout(()=>{
         phase='docked';show('plank',true);get('next').hidden=false;
+        story.dataset.story=phase;
         actionButton.disabled=false;actionButton.textContent='登船 E';
         statusLine.textContent='船已繫妥，跳板落下。按 E 登船。';
       },600);

@@ -54,6 +54,27 @@ try{
   assert.equal(await page.locator('#dock-cargo use').count(),3);
   await keys('e','ArrowLeft','ArrowLeft','e','ArrowRight','ArrowRight','e','ArrowLeft','e','ArrowRight','e','ArrowLeft','e');
   assert.match(await out.innerText(),/第三關完成/);
+  // Put the final small box on the lighter side; the heavier side must splash.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const [heavy,light] of [['右','左'],['左','右']]){
+    await keys('r');
+    const heavyDistance=heavy==='右'?1:2;
+    const lightDistance=3-heavyDistance;
+    for(const distance of [heavyDistance,heavyDistance,lightDistance]){
+      await keys('e',...Array(distance).fill('ArrowLeft'),'e');
+      if(distance===heavyDistance)await keys(...Array(distance).fill('ArrowRight'));
+    }
+    assert.match(await out.innerText(),new RegExp(heavy+'艙偏重'));
+    const spray=await page.locator('#splash path').evaluateAll(paths=>
+      paths.filter(path=>getComputedStyle(path).visibility==='visible').map(path=>path.id));
+    assert.deepEqual(spray,[heavy==='右'?'splash-right':'splash-left']);
+    if(heavy==='左')await shot('port-heavy');
+    await page.waitForFunction(()=>document.querySelector('#dock-cargo').childElementCount===1);
+    assert.match(await out.innerText(),/箱子已回到碼頭/);
+    assert.equal(await page.locator('#cargo use').count(),2);
+    assert.equal(await page.locator('#splash path').evaluateAll(paths=>
+      paths.some(path=>getComputedStyle(path).visibility==='visible')),false);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS',browser.version(),'both first-level entries, wrong light, dock, wrong load, recovery, mirrored solution, reset');
 }finally{await browser.close();}

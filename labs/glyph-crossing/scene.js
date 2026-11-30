@@ -211,40 +211,55 @@ function makeCrossing(canvas, options, materialFactory) {
     plank(end,0,.086,.33);
   }
   for(const z of [-.24,.24])box(0,.036,z,1.14,.1,.1,dark,span);
-  for(let i=0;i<8;i++)plank(span,(i-3.5)*.133,.092,.127);
-  // The tower sits just behind the exit, leaving the lit player visible at its foot.
-  const tower=group(7.48,0,2.48,fixed), masonry=[0x737c7b,0x84877c,0x687373,0x919085,0x758081];
-  for(let row=0;row<8;row++){
-    const radius=.42-row*.012;
-    column(0,row*.18+.09,0,radius*.99,radius+.015,.19,10,0x535e60,tower);
-    for(let i=0;i<10;i++){
-      const a=(i+(row%2)*.5)*Math.PI/5;
-      const block=box(radius*Math.sin(a),.09+row*.18,radius*Math.cos(a),radius*.62,.167,.109,choose(masonry),tower);
-      block.rotation.y=a;
-    }
-  }
-  for(const y of [.15,1.28,1.49]) column(0,y,0,.47,.47,.095,10,0x929383,tower);
-  for(const x of [-.31,.31])for(const z of [-.31,.31])box(x,.31,z,.21,.64,.21,0x747c76,tower);
-  tower.scale.set(.89,1,.89);
-  box(0,.29,.461,.245,.56,.034,0x3d322d,tower);
-  for(const x of [-.155,.155])box(x,.32,.469,.07,.64,.086,0xa1a08e,tower);
-  box(0,.64,.46,.38,.08,.09,0xa1a08e,tower);
-  column(0,1.61,0,.41,.21,.23,8,0x665346,tower);
+  const deckBoards=[];
   for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;column(.367*Math.sin(a),1.79,.367*Math.cos(a),.011,.033,.27,5,0x493a32,tower);
+    const board=group((i-3.5)*.133,0,0,span);
+    plank(board,0,.092,.127);
+    deckBoards.push(board);
   }
-  const fire=group(7.48,1.72,2.48);
+
+  // A stone tide marker carries a timber davit. The ferry signal hangs over its west side.
+  const tower=group(7.48,0,2.48,fixed);
+  const stone=[0x697a78,0x84908b,0x677674,0x8a9387];
+  for(let row=0;row<7;row++){
+    const width=.69-row*.042;
+    const seam=(row%2===0?.36:.61)*width;
+    box((seam-width)/2,.10+row*.19,0,seam-.009,.18,width,choose(stone),tower);
+    box(seam/2,.10+row*.19,0,width-seam-.009,.18,width,choose(stone),tower);
+    // Contrasting graduations on the river-facing side of the stone.
+    box(-width/2,.11+row*.19,.035,.018,.035,row%2===0?.23:.12,0xd9d0ab,tower);
+  }
+  box(0,1.36,0,.57,.10,.54,0xa5aa99,tower);
+  const timber=0x685043, iron=0x344648, rope=0xb8a77f;
+  box(.12,1.91,0,.13,1.10,.15,timber,tower);
+  box(-.23,2.41,0,1.08,.11,.16,timber,tower);
+  rod(tower,[.11,1.76,0],[-.48,2.38,0],.053,.052,timber,4);
+  for(const y of [1.45,1.61,2.35])box(.12,y,0,.15,.045,.17,iron,tower);
+  const lanternX=-.65, lanternY=1.72;
+  rod(tower,[lanternX,2.39,0],[lanternX,2.15,0],.019,.019,rope);
+  // Enclose the light with copper caps and four bars; the unlit cage stays visible.
+  column(lanternX,2.095,0,.052,.24,.12,4,0x49847c,tower).rotation.y=Math.PI/4;
+  column(lanternX,lanternY,0,.22,.14,.10,4,iron,tower).rotation.y=Math.PI/4;
+  for(const dx of [-.14,.14])for(const dz of [-.14,.14])
+    rod(tower,[lanternX+dx,lanternY,dz],[lanternX+dx,2.05,dz],.014,.014,iron,5);
+  // Two swallowtails identify the station at a distance even when the light is out.
+  for(const [y,color,length] of [[2.33,0x4a9c92,.54],[2.18,0xc2a46b,.36]]){
+    const points=[[.19,y,0],[.19+length,y-.06,.04],[.19+length*.66,y-.12,.06],
+      [.19,y,0],[.19+length*.66,y-.12,.06],[.19,y-.16,0]];
+    facets(points,[color,color],tower);
+  }
+  const fire=group(tower.position.x+lanternX,lanternY+.04,tower.position.z);
   function glowMesh(parent,x,y,z,r,h,color){
     const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),new THREE.MeshBasicMaterial({color}));
     m.position.set(x,y,z);parent.add(m);return m;
   }
-  glowMesh(fire,0,.3,0,.29,.81,0xff8538);
-  glowMesh(fire,.02,.18,.14,.17,.5,0xffe993);
-  for(let i=0;i<8;i++) print(fire,emberInk,(random()-.5)*.56,.35+random()*.65,random()*.15,.15,.12,false);
+  glowMesh(fire,0,.137,0,.123,.27,0xff8538);
+  glowMesh(fire,.01,.09,.05,.089,.19,0xffe993);
+  for(let i=0;i<8;i++) print(fire,emberInk,(random()-.5)*.56,.18+random()*.17,random()*.15,.15,.12,false);
   const reflection=group(4.09,-.505,2.03);
   const amber=glyphTexture('~ ≈ ~','#f8af59');
   for(let i=0;i<48;i++)print(reflection,amber,(random()-.5)*.64,0,(random()-.5)*1.8,.34+random()*.43,.19);
-  const beacon=new THREE.PointLight(0xffaa47,7,4);beacon.position.set(7.48,1.96,2.5);scene.add(beacon);
+  const beacon=new THREE.PointLight(0xffaa47,7,4);beacon.position.copy(fire.position);beacon.position.y+=.13;scene.add(beacon);
   function halo(parent,x,y,z,size,strength){
     const tile=document.createElement('canvas');tile.width=tile.height=64;
     const ctx=tile.getContext('2d'), gradient=ctx.createRadialGradient(32,32,0,32,32,32);
@@ -254,7 +269,7 @@ function makeCrossing(canvas, options, materialFactory) {
       blending:THREE.AdditiveBlending,opacity:strength,depthWrite:false}));
     sprite.position.set(x,y,z);sprite.scale.set(size,size,1);parent.add(sprite);
   }
-  halo(fire,0,.27,0,1.65,.86);
+  halo(fire,0,.14,0,1.21,.89);
   const player=group(1,.045,3);
   player.scale.setScalar(1.18);
   for(const x of [-.071,.071])box(x,.062,.035,.097,.12,.164,0x312f30,player);
@@ -310,7 +325,14 @@ function makeCrossing(canvas, options, materialFactory) {
     ripples.position.z=3+.023*Math.sin(t*1.7);
     fire.scale.y=1+.08*Math.sin(t*5.6);
     reflection.visible=Boolean(previous?.won && now-wonAt>=450);
-    if(span.visible)span.position.y=.28*(1-Math.min(1,(now-builtAt)/340));
+    if(span.visible){
+      for(const [i,board] of deckBoards.entries()){
+        const progress=Math.min(1,Math.max(0,(now-builtAt-i*58)/185));
+        board.visible=progress>0;
+        board.position.y=.19*(1-progress);
+        board.rotation.z=-.47*(1-progress);
+      }
+    }
     renderer.render(scene,camera);requestAnimationFrame(render);
   }
   requestAnimationFrame(render);

@@ -11,7 +11,8 @@ import {decodePlan} from './forage-plan.mjs';
 
 const exec = promisify(execFile);
 const dir = await mkdtemp(join(tmpdir(),'seed-relay-'));
-const server = await startServer({host:'127.0.0.1', port:0, dbPath:':memory:'});
+const lostAck = process.argv.includes('--lost-ack');
+const server = await startServer({disconnectAfterDeliveryCommit:lostAck, host:'127.0.0.1', port:0, dbPath:':memory:'});
 let report = {at:new Date().toISOString(), scout:'pi/deepseek/deepseek-flash', gatherer:'pi/opencode-go/glm-5.3-flash', turns:[], pass:false};
 let browser, stage = 'setup';
 async function ask(provider,model,prompt){
@@ -32,7 +33,7 @@ const second = process.argv.includes('--second');
 const drink = second || process.argv.includes('--drink');
 const rejoin = process.argv.includes('--rejoin');
 const potion = rejoin || drink || process.argv.includes('--potion');
-const handoff = potion || process.argv.includes('--handoff');
+const handoff = lostAck || potion || process.argv.includes('--handoff');
 const deliveryActions = new Set(['north','south','east','west','giveHerb']);
 const rounds = [];
 const snapshot = page => page.$eval('#snapshot',el=>JSON.parse(el.textContent));
@@ -146,6 +147,19 @@ async function expedition(a,b){
       if(await b.$eval('#'+button,el=>el.disabled)){turn.actions.push({action,disabled:true});break}
       const prev=(await snapshot(b)).rev;
       await b.click('#'+button);
+      if (lostAck && action==='giveHerb') {
+        stage='delivery-ack-lost';
+        await b.waitForFunction(()=>document.querySelector('#status').textContent.includes('ws=3') && document.querySelector('#status').textContent.includes('pending=1'));
+        assert.equal((await snapshot(b)).rev,prev);
+        await a.waitForFunction(r=>JSON.parse(document.querySelector('#snapshot').textContent).rev===r,{},prev+1);
+        const committed=await snapshot(a);
+        assert.deepEqual(committed.players.map(p=>p.inventory.herb),[1,0]);
+        await b.reload(); await b.click('#resume');
+        await b.waitForFunction(r=>document.querySelector('#receipt').textContent.includes(`p1 已收到 1 份藥草（rev ${r}）`) && document.querySelector('#status').textContent.includes('pending=0'),{},prev+1);
+        assert.deepEqual(await snapshot(b),committed);
+        assert.deepEqual(await snapshot(a),committed);
+        report.receipt={beforeRev:prev,commitRev:committed.rev,label:await b.$eval('#receipt',el=>el.textContent),pendingAfter:0};
+      }
       await b.waitForFunction(r=>JSON.parse(document.querySelector('#snapshot').textContent).rev>r || document.querySelector('#log').textContent.split('\n')[0].includes('"type":"reject"'),{timeout:4000},prev);
       const state=await snapshot(b); const p=state.players.find(p=>p.id==='p2');
       turn.actions.push({action,rev:state.rev,x:p.x,y:p.y,herb:p.inventory.herb});
@@ -197,7 +211,7 @@ try {
 } catch(e){report.pass=false;report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL(rejoin?'../docs/evidence/agent-rejoin.json':second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(new URL(lostAck?'../docs/evidence/agent-lost-ack.json':rejoin?'../docs/evidence/agent-rejoin.json':second?'../docs/evidence/agent-second.json':drink?'../docs/evidence/agent-drink.json':potion?'../docs/evidence/agent-potion.json':handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

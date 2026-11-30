@@ -18,6 +18,8 @@ export interface ServerOptions {
   port?: number;
   dbPath?: string;
   resetKey?: string;
+  // Local harness only; never selectable by a client packet.
+  disconnectAfterDeliveryCommit?: boolean;
 }
 
 export interface RunningServer {
@@ -65,7 +67,16 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
         if (msg.v !== PROTOCOL_VERSION) return send(ws, error('BAD_VERSION'));
         if (msg.type === 'join') return handleJoin(ws, msg, db, clients);
         if (msg.type === 'resume') return handleResume(ws, msg, db, clients);
-        if (msg.type === 'cmd') return handleCommand(ws, msg, db, clients, failAfterCmdId);
+        if (msg.type === 'checkDelivery') {
+          const session = clients.get(ws);
+          if (!session) return send(ws,error('INVALID_TOKEN'));
+          const c = msg.command;
+          if (c?.v !== 1 || c.type !== 'cmd' || c.kind !== 'giveHerb' || !validCommandId(c.id)) return send(ws,error('BAD_REQUEST'));
+          const prior = db.lookupCommand(session.room,session.actorId,c);
+          if (!prior) return send(ws,{v:1,type:'deliveryUnknown',id:c.id});
+          return send(ws,prior.ok ? {v:1,type:'ack',id:c.id,rev:prior.rev!} : reject(c.id,prior.reason!));
+        }
+        if (msg.type === 'cmd') return handleCommand(ws, msg, db, clients, failAfterCmdId, options.disconnectAfterDeliveryCommit);
         return send(ws, error('BAD_REQUEST'));
       } catch (err) {
         if (err instanceof PublicError) return send(ws, error(err.reason));
@@ -125,6 +136,7 @@ function handleCommand(
   db: AsciiMmoDb,
   clients: Map<WebSocket, { room: string; actorId: string }>,
   failAfterCmdId: string | undefined,
+  disconnectAfterDeliveryCommit?: boolean,
 ): void {
   const session = clients.get(ws);
   if (!session) return send(ws, reject(msg.id, 'INVALID_TOKEN'));
@@ -135,6 +147,12 @@ function handleCommand(
     return;
   }
   if (!result.ok) return send(ws, reject(msg.id, result.reason ?? 'BAD_REQUEST'));
+  if (disconnectAfterDeliveryCommit && msg.kind === 'giveHerb' && !result.duplicate && result.snapshot) {
+    clients.delete(ws);
+    ws.terminate();
+    broadcastSnapshot(session.room,result.snapshot,clients);
+    return;
+  }
   send(ws, { v: 1, type: 'ack', id: msg.id, rev: result.rev ?? result.snapshot?.rev ?? 0 });
   if (result.snapshot && !result.duplicate) broadcastSnapshot(session.room, result.snapshot, clients);
 }

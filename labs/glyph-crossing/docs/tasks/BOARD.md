@@ -83,3 +83,11 @@
 | 1 | 兩個代理各讀一次無標註開場圖 | 引航燈靜圖盲測 | done | 2026-11-30T15:08:27Z | 2026-11-30T15:11:58Z | 2026-11-30T15:11:58Z |
 
 [兩份原答、選燈依據與決定](../../evidence/ferry-light-reading/README.md)。[PR #1136](https://github.com/fallrising/newclear/pull/1136) 合併後已核對遠端證據。
+
+## T-0009　北水道浮標 A/B
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 固定原圖，只移動北側三枚浮標，兩個模型各盲讀 A、B 一次 | 第二關靜圖 | done | 2026-11-30T15:16:41Z | 2026-11-30T15:23:46Z | 2026-11-30T15:23:46Z |
+
+[PR #1141](https://github.com/fallrising/newclear/pull/1141) 已合併。兩個模型在 A、B 均選對北側碼頭，保留原版 A。[比較圖與四份盲測記錄](../../evidence/north-buoy-ab/README.md)

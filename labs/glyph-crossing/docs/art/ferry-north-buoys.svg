@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<defs>
+  <linearGradient id="waterBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#90aab6"/>
+    <stop offset="18%" stop-color="#627f8f"/>
+    <stop offset="48%" stop-color="#3a5668"/>
+    <stop offset="100%" stop-color="#1f3443"/>
+  </linearGradient>
+  <linearGradient id="fogTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#c8d8de" stop-opacity="0.72"/>
+    <stop offset="55%" stop-color="#9cb5c0" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#7c98a6" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="fogBand" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#b9cdd4" stop-opacity="0.34"/>
+    <stop offset="45%" stop-color="#a8bfc9" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#c4d6dc" stop-opacity="0.02"/>
+  </linearGradient>
+  <linearGradient id="rockTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#6d7f8c"/>
+    <stop offset="100%" stop-color="#485966"/>
+  </linearGradient>
+  <linearGradient id="rockWarm" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#87796a"/>
+    <stop offset="100%" stop-color="#4f5c66"/>
+  </linearGradient>
+  <radialGradient id="lanGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95"/>
+    <stop offset="28%" stop-color="#f7ad45" stop-opacity="0.62"/>
+    <stop offset="68%" stop-color="#d97a2b" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#d97a2b" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="towGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#ffefc2" stop-opacity="0.92"/>
+    <stop offset="32%" stop-color="#f29b38" stop-opacity="0.48"/>
+    <stop offset="70%" stop-color="#c96824" stop-opacity="0.14"/>
+    <stop offset="100%" stop-color="#c96824" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse">
+    <path d="M0 18L18 0M-4 4L4-4M14 22L22 14" stroke="#dde7eb" stroke-width="0.6" stroke-opacity="0.07"/>
+    <path d="M3 7l2 1M12 14l2-1M7 16l1 1" stroke="#0d1720" stroke-width="0.8" stroke-opacity="0.09"/>
+  </pattern>
+  <symbol id="lamp" viewBox="0 0 40 76">
+    <polygon points="9,75 31,75 27,62 13,62" fill="#4f606d"/>
+    <polygon points="20,62 27,62 31,75 20,75" fill="#2a3640"/>
+    <polygon points="11,62 29,62 26,58 14,58" fill="#6b7d8a"/>
+    <polygon points="17,28 23,28 24,59 16,59" fill="#1a2229"/>
+    <polygon points="17,28 19,28 18,59 16,59" fill="#5e7482" opacity="0.55"/>
+    <rect x="11" y="34" width="18" height="3" fill="#182028"/>
+    <polygon points="13,13 27,13 24,28 16,28" fill="#465c69"/>
+    <polygon points="14,14 20,14 20,27 17,27" fill="#688291"/>
+    <polygon points="15,15 19,15 17,24 15,20" fill="#9eb6c2" opacity="0.45"/>
+    <path d="M13,13L16,28H24L27,13M20,13V28" fill="none" stroke="#141b22" stroke-width="1.8"/>
+    <polygon points="8,13 20,3 32,13 26,15 14,15" fill="#171f26"/>
+    <polygon points="8,13 20,3 20,13" fill="#32414d"/>
+    <polygon points="19,1 21,1 20,5" fill="#7c93a0"/>
+  </symbol>
+  <symbol id="buoy" viewBox="0 0 32 32">
+    <ellipse cx="16" cy="24" rx="13" ry="3.8" fill="none" stroke="#90aab8" stroke-width="1" opacity="0.45"/>
+    <polygon points="10,24 22,24 19,30 13,30" fill="#152430" opacity="0.58"/>
+    <polygon points="16,10 10,22 16,25" fill="#8f7256"/>
+    <polygon points="16,10 22,22 16,25" fill="#49392e"/>
+    <polygon points="11,19 21,19 21,21 11,21" fill="#232c33"/>
+    <line x1="16" y1="4" x2="16" y2="11" stroke="#222b33" stroke-width="1.6"/>
+    <polygon points="16,2 18,5 16,7 14,5" fill="#c9d6dc"/>
+  </symbol>
+</defs>
+
+<!-- Layer 1: Outer River & Misty Water Base -->
+<rect width="960" height="540" fill="url(#waterBg)"/>
+<g id="distant-horizon">
+  <polygon points="0,0 960,0 960,92 780,76 610,84 420,66 210,78 0,68" fill="#89a3b0" opacity="0.55"/>
+  <polygon points="0,42 135,34 268,54 380,46 510,66 645,58 765,76 0,92" fill="#6f8b9a" opacity="0.52"/>
+  <polygon points="0,68 180,58 320,76 540,70 680,88 0,104" fill="#5b7888" opacity="0.48"/>
+</g>
+<g id="water-facets">
+  <!-- North waterway brighter mist-sheen corridor -->
+  <polygon points="0,128 240,104 545,98 665,134 590,218 320,262 0,272" fill="#4f6e80" opacity="0.62"/>
+  <polygon points="110,148 395,126 602,138 565,204 335,242 95,222" fill="#688798" opacity="0.42"/>
+  <polygon points="285,152 548,136 628,158 552,208 352,226" fill="#829fae" opacity="0.34"/>
+  <!-- West outer river facets -->
+  <polygon points="0,192 175,182 238,266 140,352 0,342" fill="#324e60" opacity="0.65"/>
+  <polygon points="0,335 165,326 248,412 115,540 0,540" fill="#253d4d" opacity="0.72"/>
+  <polygon points="48,255 196,246 212,292 72,306" fill="#486778" opacity="0.35"/>
+  <!-- South waterway calm deeper channel (no boat) -->
+  <polygon points="145,358 505,332 678,396 635,498 258,540 96,472" fill="#2b4456" opacity="0.78"/>
+  <polygon points="182,395 512,374 636,416 588,468 232,482" fill="#3a5669" opacity="0.5"/>
+  <polygon points="160,468 485,456 645,512 645,540 120,540" fill="#1d3140" opacity="0.75"/>
+  <!-- Low-poly water ripple planes -->
+  <polygon points="42,166 172,158 148,170 28,176" fill="#8ca7b5" opacity="0.28"/>
+  <polygon points="214,132 346,124 328,135 202,140" fill="#9bb5c2" opacity="0.28"/>
+  <polygon points="56,374 205,368 186,379 44,383" fill="#5e7c8c" opacity="0.26"/>
+  <polygon points="282,402 448,394 426,405 268,411" fill="#5c7b8c" opacity="0.28"/>
+  <polygon points="348,476 524,468 506,479 332,484" fill="#4b6878" opacity="0.3"/>
+  <polygon points="52,488 214,478 195,490 38,496" fill="#456172" opacity="0.26"/>
+</g>
+
+<!-- Layer 2: East Bank Cliffs & Three Connected Shoreline Cells -->
+<g id="east-bank">
+  <!-- Background cliff mass framing right edge -->
+  <polygon points="735,62 848,46 960,38 960,540 658,540 695,388 665,248 625,134" fill="#2b3844"/>
+  <!-- Upper-right north headland beveled rocks -->
+  <polygon points="622,126 704,90 806,82 872,118 815,172 695,182 612,158" fill="url(#rockTop)"/>
+  <polygon points="704,90 806,82 782,128 692,132" fill="#7b8d9a"/>
+  <polygon points="806,82 912,62 960,78 960,154 848,162 815,172" fill="#3a4a57"/>
+  <polygon points="848,46 960,38 960,92 878,108 824,86" fill="#566875"/>
+  <polygon points="612,158 695,182 686,204 602,182" fill="#232f3a"/>
+  <polygon points="695,182 815,172 802,204 686,204" fill="#313f4b"/>
+  <!-- North Berth Quay & Wooden Pier (Cell 1) -->
+  <polygon points="564,182 648,164 686,184 612,208" fill="#5d483a"/>
+  <polygon points="564,182 612,208 612,217 564,191" fill="#31251e"/>
+  <polygon points="612,208 686,184 686,193 612,217" fill="#221b17"/>
+  <path d="M578,180L624,203M596,176L642,197M614,172L658,192M632,168L674,187" stroke="#2c211b" stroke-width="1.2" opacity="0.55"/>
+  <!-- North pier pilings & water reflections -->
+  <g fill="#2b211c">
+    <rect x="567" y="184" width="5" height="22"/><rect x="590" y="196" width="5" height="23"/>
+    <rect x="611" y="206" width="6" height="24"/><rect x="644" y="195" width="5" height="22"/>
+  </g>
+  <polygon points="562,206 616,230 688,205 688,214 614,238 560,213" fill="#182733" opacity="0.5"/>
+  <!-- Harbor crates near north quay -->
+  <polygon points="668,154 684,151 690,159 674,163" fill="#7c634f"/>
+  <polygon points="668,154 674,163 674,174 668,165" fill="#4b3a2e"/>
+  <polygon points="674,163 690,159 690,170 674,174" fill="#342820"/>
+  <!-- Connecting Stone Causeway (North Berth -> Middle Tower Terrace) -->
+  <polygon points="658,198 716,186 742,238 684,252" fill="#5e6f7b"/>
+  <polygon points="658,198 684,252 674,264 648,212" fill="#2a3641"/>
+  <path d="M668,212L718,202M674,224L726,214M680,236L734,226" stroke="#364450" stroke-width="1.4" opacity="0.65"/>
+
+  <!-- Middle Tower Terrace (Cell 2) -->
+  <polygon points="658,256 756,234 858,252 882,318 776,356 664,334 642,292" fill="url(#rockWarm)"/>
+  <polygon points="676,264 758,246 838,262 848,308 766,336 682,316" fill="#6b7880"/>
+  <!-- Warm firelight bounce on terrace center -->
+  <polygon points="698,266 762,252 824,268 814,302 746,318 692,298" fill="#9c8369" opacity="0.45"/>
+  </g>
+<!-- Composition completed from the Neon study -->
+<path d="M724 329l52 -12 42 76 -68 14z" fill="#52616a"/>
+<path d="M569 422l148 -53 99 20 31 54 -143 58 -137 -33z" fill="#334452"/>
+<path d="M569 422l148 -53 99 20 31 37 -143 58 -137 -33z" fill="#657580"/>
+<path d="M550 433l95 -34 58 15 -95 38z" fill="#a08c73"/>
+<path d="M550 433l58 19v9l-58 -18zm58 19l95 -38v10l-95 37z" fill="#473e39"/>
+<g stroke="#4f4a42" opacity=".7"><path d="M564 428l59 18m-44 -24l59 18m-44 -23l59 18m-44 -23l58 17"/></g>
+<path d="M126 339l85 -28 85 4 79 -24 97 4 91 -20 53 6 -133 37 -104 -2 -76 25 -90 -4 -71 14z" fill="#2c404d"/>
+<path d="M126 339l85 -28 85 4 79 -24 97 4 91 -20 53 6 -137 22 -103 -4 -78 25 -88 -4z" fill="#778794"/>
+<use href="#lamp" x="591" y="134" width="36" height="68"/><use href="#lamp" x="593" y="372" width="36" height="68"/>
+<g>
+<use href="#buoy" x="347" y="152" width="28" height="28"/><use href="#buoy" x="437" y="158" width="25" height="25"/><use href="#buoy" x="529" y="164" width="23" height="23"/>
+<use href="#buoy" x="337" y="425" width="28" height="28"/><use href="#buoy" x="415" y="418" width="25" height="25"/><use href="#buoy" x="493" y="410" width="23" height="23"/>
+</g>
+<g id="ferry">
+<path d="M83 243q21 20 99 15m-83 -5q35 19 97 7" fill="none" stroke="#adc7cf" stroke-width="2" opacity=".65"/>
+<path d="M119 227l47 -20 112 -14 47 -17 -21 35 -97 31 -58 4z" fill="#382f2d"/>
+<path d="M119 227l47 -20 112 -14 47 -17 -26 24 -100 29 -50 7z" fill="#cbac81"/>
+<path d="M134 226l39 -15 100 -14 26 -8 -16 10 -89 25 -43 8z" fill="#715442"/>
+<path d="M144 219l20 -27 63 -14 19 20 -67 21z" fill="#77645c"/>
+<path d="M164 192l63 -14 19 20 -69 14z" fill="#b99c77"/>
+<path d="M150 216v11m30 -14v11m60 -26v12" stroke="#3a302c" stroke-width="4"/>
+<path d="M257 203l4 -19 9 -2 7 17z" fill="#36404a"/><circle cx="264" cy="179" r="5" fill="#bd8560"/><path d="M264 185l10 3 8 -10" stroke="#865e47" fill="none" stroke-width="4"/>
+<circle cx="286" cy="179" r="30" fill="url(#lanGlow)"/><path d="M282 177l4 -6 4 5 -1 11 -6 1z" fill="#ffdfa0"/>
+</g>
+<g id="beacon">
+<path d="M754 282l32 8 25 -10 -5 -62 -45 -4z" fill="#898984"/><path d="M786 290l25 -10 -5 -62 -20 7z" fill="#4c5358"/>
+<path d="M751 217l30 -13 32 11 -28 13z" fill="#444746"/><path d="M761 216l21 -7 19 6 -18 7z" fill="#e39554"/>
+<circle cx="782" cy="204" r="30" fill="url(#towGlow)"/><path d="M775 215q-9 -10 5 -25 0 11 5 9l4 -7q7 15 -4 23z" fill="#ffe0a0"/>
+<path d="M706 313l3 -25 9 -4 12 24 -11 7z" fill="#b76448"/><circle cx="714" cy="283" r="5.5" fill="#d5a079"/><path d="M706 283l4 -8 9 1 3 7z" fill="#663e39"/>
+</g>
+<rect width="960" height="540" fill="url(#grain)" pointer-events="none"/>
+</svg>

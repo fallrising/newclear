@@ -31,3 +31,5 @@
 agy 1.5.20 的 Gemini 4 Neon High 設計了霧藍水面、切面岩岸、北碼頭、塔基，以及可重用的浮標和岸燈。單次生成在 180 秒截斷，Codex 沿用原稿補畫船與船夫、石堤、南泊位、塔火及旅人，再以 Chromium 輸出 960 × 540 預覽。兩座岸燈採同一輪廓，船位和浮標排列提供選燈線索。縮圖時塔火也很醒目；玩家第一眼會看向哪裡仍待驗證。[可編輯 SVG](art/ferry-neon.svg)
 
 [無標註概念圖的兩次代理選燈與判讀紀錄](../evidence/ferry-light-reading/README.md)
+
+[北側浮標位置 A/B 與四份盲讀](../evidence/north-buoy-ab/README.md)：兩版各有兩次選中北泊位，保留既有開場原稿。

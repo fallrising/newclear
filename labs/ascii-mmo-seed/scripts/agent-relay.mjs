@@ -28,6 +28,9 @@ async function panel(role,actor){
   await page.waitForFunction(id=>document.querySelector('#status').textContent.includes('self='+id),{},actor);
   return page;
 }
+const handoff = process.argv.includes('--handoff');
+const deliveryActions = new Set(['north','south','east','west','giveHerb']);
+let gathered = false;
 const snapshot = page => page.$eval('#snapshot',el=>JSON.parse(el.textContent));
 const view = page => page.$$eval('.cell',cells=>cells.filter(c=>c.textContent!=='.' && c.textContent!=='~').map(c=>`${c.textContent} ${c.title}`));
 try {
@@ -45,7 +48,7 @@ try {
   for(let i=0;i<5;i++){
     stage='gatherer-plan';
     const tiles=await view(b);
-    const decoded=decodePlan(await ask('opencode-go','glm-5.3-flash',`Play as @. Gather ONLY the herb requested in the team chat. Chat: ${report.chat}. Tile tooltips (x,y; north decreases y): ${JSON.stringify(tiles)}. Resource tiles and campfire block movement. Move to a cardinal neighbor then gather. Return ONLY a JSON array of 1-8 strings from north,south,west,east,herb-1,herb-2. No commentary.`));
+    const decoded=gathered ? decodePlan(await ask('opencode-go','glm-5.3-flash',`You are @ carrying one herb. Return to & p1 and click giveHerb when adjacent (or same tile). North decreases y. Tile tooltips: ${JSON.stringify(tiles)}. Campfire and resources block movement. Reply only with a JSON array of 1-8 actions from north,south,east,west,giveHerb.`),deliveryActions) : decodePlan(await ask('opencode-go','glm-5.3-flash',`Play as @. Gather ONLY the herb requested in the team chat. Chat: ${report.chat}. Tile tooltips (x,y; north decreases y): ${JSON.stringify(tiles)}. Resource tiles and campfire block movement. Move to a cardinal neighbor then gather. Return ONLY a JSON array of 1-8 strings from north,south,west,east,herb-1,herb-2. No commentary.`));
     if(decoded.error){stage='decode:'+decoded.error;throw Error(stage)}
     const turn={tiles,plan:decoded.plan,actions:[]}; report.turns.push(turn);
     stage='gatherer-actions';
@@ -58,13 +61,22 @@ try {
       await b.waitForFunction(r=>JSON.parse(document.querySelector('#snapshot').textContent).rev>r || document.querySelector('#log').textContent.split('\n')[0].includes('"type":"reject"'),{timeout:4000},prev);
       const state=await snapshot(b); const p=state.players.find(p=>p.id==='p2');
       turn.actions.push({action,rev:state.rev,x:p.x,y:p.y,herb:p.inventory.herb});
-      if(p.inventory.herb){
+      if(gathered && action==='giveHerb' && p.inventory.herb===0){
+        assert.equal(state.players.find(player=>player.id==='p1').inventory.herb,1);
+        await a.waitForFunction(r=>JSON.parse(document.querySelector('#snapshot').textContent).rev===r,{},state.rev);
+        assert.deepEqual(await snapshot(a),state);
+        report.delivery={sender:'p2',recipient:'p1',herbsAfter:[1,0]};
+        report.finalRev=state.rev;report.pass=true;break;
+      }
+      if(!gathered && p.inventory.herb){
         stage='convergence';
         await a.waitForFunction(r=>JSON.parse(document.querySelector('#snapshot').textContent).rev===r,{},state.rev);
         assert.deepEqual(await snapshot(a),state);
         assert.equal(state.resources.find(n=>n.id===target).state,'depleted');
         assert.equal(p.inventory.herb,1);
-        report.finalRev=state.rev; report.pass=true; break;
+        gathered=true;
+        if(!handoff){report.finalRev=state.rev; report.pass=true;}
+        break;
       }
       if(state.rev===prev) break;
     }
@@ -74,7 +86,7 @@ try {
 } catch(e){report.failure={stage,name:e.name,code:e.code??null}}
 finally {
   await browser?.close();await server.close();await rm(dir,{recursive:true,force:true});
-  await writeFile(new URL('../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  await writeFile(new URL(handoff?'../docs/evidence/agent-handoff.json':'../docs/evidence/agent-relay.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 }
 console.log(report.pass?'relay passed':report.failure);
 if(!report.pass)process.exitCode=1;

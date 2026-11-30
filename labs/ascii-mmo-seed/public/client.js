@@ -94,6 +94,13 @@ function render() {
   renderObjectives(snap);
   renderTargets(snap);
   $('chat').textContent = snap?.chat.map(line => `${line.actorId}: ${line.text}`).join('\n') || '尚無訊息';
+  const recipient = $('recipient');
+  const selected = recipient.value;
+  const self = currentPlayer(snap);
+  const nearby = (snap?.players || []).filter(p => self && p.id !== self.id && adjacentOrSame(p,self));
+  recipient.replaceChildren(...nearby.map(p => new Option(`${p.id} ${p.name}`, p.id)));
+  if (nearby.some(p => p.id === selected)) recipient.value = selected;
+  setActionState('giveHerb', Boolean(self?.inventory.herb && nearby.length && state.ws?.readyState === WebSocket.OPEN), '需要藥草且附近有隊友');
   renderGrid(snap);
   renderControls(snap);
 }
@@ -213,6 +220,7 @@ $('east').onclick = () => cmd('move', { dir: 'E' });
 $('west').onclick = () => cmd('move', { dir: 'W' });
 $('gather').onclick = () => cmd('gather', { targetId: $('target').value });
 $('attack').onclick = () => cmd('attack', { targetId: $('target').value });
+$('giveHerb').onclick = () => cmd('giveHerb', { targetId: $('recipient').value });
 $('craft').onclick = () => cmd('craft', { recipe: 'potion' });
 $('say').onclick = () => {
   const text = $('sayText').value;

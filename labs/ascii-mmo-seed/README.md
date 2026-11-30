@@ -105,4 +105,6 @@ Recovery evidence：
 
 用 Node 24 先 `npm ci && npm run build`。安裝 Chrome（非 macOS 預設位置請設 `CHROME_PATH`），登入要使用的 CLI 後執行 `node scripts/agent-forage.mjs openai deepseek go cursor grok`，也可只指定其中一員。每位玩家有獨立房間和 browser context，只收到畫面上的字元地圖及目標選單，不傳 token、原始碼或 admin snapshot。模型每輪最多提出 8 個白名單操作，由瀏覽器點擊；3 輪截止。不使用固定通關路線。
 
-[試玩紀錄](docs/evidence/agent-forage.json) 每次執行會覆寫，包含觀察、計畫、實際操作及背包變化；未全數達標時 exit 1。這是對可見文字 UI 的單人採集試驗，不測像素辨識、雙人合作或真人樂趣。
+[五人試玩紀錄](docs/evidence/agent-forage.json) 只在全員執行時覆寫；子集另寫 `agent-forage-<ids>.json`（例如 [Go 單獨重跑](docs/evidence/agent-forage-go.json)）。報告，包含觀察、計畫、實際操作及背包變化；未全數達標時 exit 1。這是對可見文字 UI 的單人採集試驗，不測像素辨識、雙人合作或真人樂趣。
+
+Go 除錯：`node scripts/agent-forage.mjs go` 使用 `pi --provider opencode-go --model glm-5.3-flash`。先看 `reports[0].result` 和 `failure.stage`：`cli` 表示啟動、退出或逾時；`decode` 記錄 JSON 語法、陣列長度或非法動作位置；`browser-action` 則查看已驗證的 `turns[].plan` 與實際 `actions`。只記 stdout/stderr 長度，不提交原始文字。舊紀錄沒有保留解碼錯誤，無法反推當次回覆。

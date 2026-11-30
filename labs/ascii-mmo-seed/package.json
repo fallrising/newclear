@@ -10,7 +10,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --experimental-sqlite dist/src/server.js",
     "dev": "tsx --experimental-sqlite src/server.ts",
-    "test": "node --experimental-sqlite --test dist/test/*.test.js",
+    "test": "node --experimental-sqlite --test dist/test/*.test.js test/*.test.mjs",
     "evidence:browser": "node --experimental-sqlite scripts/browser-two-context.mjs",
     "evidence:recovery": "node --experimental-sqlite scripts/recovery-transcript.mjs"
   },

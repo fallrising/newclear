@@ -179,7 +179,8 @@ test('AC-2 crash after give commit conserves wood on replay', async () => {
     const welcome = await waitFor(p1, (msg) => hasType(msg, 'welcome'));
     resumedToken = String(get(welcome, 'token'));
     p1.ws.send(JSON.stringify(cmd('crash-give', 'give', { actorId: 'p2' })));
-    await once(p1.ws, 'close');
+    const [code] = await once(p1.ws, 'close') as [number, Buffer];
+    assert.equal(code, 1006);
     assert.equal(p1.messages.some((msg) => hasType(msg, 'ack') && get(msg, 'id') === 'crash-give'), false);
   } finally {
     await stopServer(crashing);
@@ -201,6 +202,8 @@ test('AC-2 crash after give commit conserves wood on replay', async () => {
     const conflict = await waitFor(p1, (msg) => hasType(msg, 'reject') && get(msg, 'id') === 'crash-give');
     assert.equal(get(conflict, 'reason'), 'ID_CONFLICT');
     const finalSnapshot = await fetchJson(`${recovered.baseUrl}/admin/snapshot?room=givecrash`);
+    assert.equal(get(finalSnapshot, 'players.0.wood'), 0);
+    assert.equal(get(finalSnapshot, 'players.1.wood'), 1);
     const totalWood = (get(finalSnapshot, 'players') as Array<{ wood: number }>).reduce((sum, p) => sum + p.wood, 0);
     assert.equal(totalWood, 1);
     assert.equal(get(finalSnapshot, 'rev'), 7);

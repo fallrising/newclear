@@ -88,5 +88,6 @@ SQLite 使用 WAL；服務執行中只複製 `glyph.sqlite` 可能漏掉已提�
 - AC-1 headless browser 截圖：`docs/screenshots/`。
 - AC-2 WS transcript：`docs/evidence/ac2-ws-transcript.json`。
 - Recovery proof follow-up：`docs/evidence/recovery-proof.md`。
+- Post-command crash transcript：`docs/evidence/post-command-crash-transcript.json`。
 - AC-3 封包、回放與 snapshot 對照：`docs/packets-and-replay.md`。
 - 可執行回放 fixture：`docs/replay/ac1-two-player.json`。

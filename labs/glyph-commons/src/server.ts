@@ -82,7 +82,7 @@ function handleCommand(ws: WebSocket, msg: CommandMessage): void {
   if (!session) return send(ws, reject(msg.id, 'INVALID_TOKEN'));
   if (!validCommandId(msg.id)) return send(ws, reject(msg.id, 'BAD_REQUEST'));
   const result = db.apply(session.room, session.actorId, msg);
-  if (FAIL_AFTER_CMD_ID === msg.id) {
+  if (FAIL_AFTER_CMD_ID === msg.id && result.ok && !result.duplicate) {
     process.kill(process.pid, 'SIGKILL');
     return;
   }

@@ -2,7 +2,7 @@
 
 Date: 2026-11-30
 
-This follow-up closes the evidence gaps called out after the first playable merge. Secrets remain redacted; no joinId or token values are logged.
+This follow-up closes the evidence gaps called out after the first playable merge. Runtime secrets remain redacted; no real joinId or token values are logged. Replay fixtures use synthetic joinIds.
 
 ## New automated coverage
 
@@ -20,7 +20,7 @@ Observed locally on Node v23.11 with `--experimental-sqlite`:
 
 New WS/process tests in `test/ws-e2e.test.ts` cover:
 
-1. **Command crash window:** `GLYPH_FAIL_AFTER_CMD_ID` kills the process after `db.apply` commits and before ack/snapshot. A `build` command is recovered after restart; replay returns the original rev with bridge fixed and wood consumed once; changed payload returns `ID_CONFLICT`.
+1. **Command crash window:** `GLYPH_FAIL_AFTER_CMD_ID` kills the process after `db.apply` commits and before ack/snapshot. A `build` command is recovered after restart; replay returns the original rev with bridge fixed and wood consumed once; changed payload returns `ID_CONFLICT`. Redacted before/after snapshots are recorded in `post-command-crash-transcript.json`.
 2. **Resource replay:** the same post-commit crash window around `give` conserves total wood after restart/replay.
 3. **Harvest contention:** two sockets adjacent to the same tree send `harvest` without waiting; exactly one ack and one `TREE_EMPTY` are observed, total wood is 1, both clients converge to the same snapshot.
 4. **Executable replay:** `docs/replay/ac1-two-player.json` is replayed over WS on a clean DB; every ack rev and snapshot matches the fixture and final rev is 14.

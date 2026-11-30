@@ -7,10 +7,13 @@ export const UNITS = {
 } as const;
 export type Rank = 1 | 2;
 export const PROMOTION = { copies: 3, hpMultiplier: 3, damageMultiplier: 2 } as const;
-export function statsFor(kind: Kind, rank: Rank = 1) {
+export const CHARM = {name:'苔晶護符', hp:6, damage:1} as const;
+export function statsFor(kind: Kind, rank: Rank = 1, charm=false) {
   const base = UNITS[kind];
-  if (rank === 1) return base;
-  return {...base, hp: base.hp * PROMOTION.hpMultiplier, damage: base.damage * PROMOTION.damageMultiplier};
+  if (rank === 1 && !charm) return base;
+  const hp=base.hp*(rank===2 ? PROMOTION.hpMultiplier : 1);
+  const damage=base.damage*(rank===2 ? PROMOTION.damageMultiplier : 1);
+  return {...base,hp:hp+(charm ? CHARM.hp : 0),damage:damage+(charm ? CHARM.damage : 0)};
 }
 
 type Round = { name:string; shop:Kind[]; enemies:[Kind, number][] };

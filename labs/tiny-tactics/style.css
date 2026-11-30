@@ -658,14 +658,14 @@ dialog::backdrop {
   position: absolute;
   inset: 3px;
   background:
-    linear-gradient(#294a3f, #294a3f) top left / 13px 3px,
-    linear-gradient(#294a3f, #294a3f) top left / 3px 13px,
-    linear-gradient(#294a3f, #294a3f) top right / 13px 3px,
-    linear-gradient(#294a3f, #294a3f) top right / 3px 13px,
-    linear-gradient(#294a3f, #294a3f) bottom left / 13px 3px,
-    linear-gradient(#294a3f, #294a3f) bottom left / 3px 13px,
-    linear-gradient(#294a3f, #294a3f) bottom right / 13px 3px,
-    linear-gradient(#294a3f, #294a3f) bottom right / 3px 13px;
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) top left / 13px 3px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) top left / 3px 13px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) top right / 13px 3px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) top right / 3px 13px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) bottom left / 13px 3px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) bottom left / 3px 13px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) bottom right / 13px 3px,
+    linear-gradient(var(--aim-ink,#294a3f), var(--aim-ink,#294a3f)) bottom right / 3px 13px;
   background-repeat: no-repeat;
   pointer-events: none;
 }
@@ -784,3 +784,23 @@ dialog::backdrop {
 #campaign-history th, #campaign-history td { padding: 4px 2px; text-align: center; border-bottom: 1px solid var(--line); }
 
 .ridge .fieldtop { background: #3e5963; }
+
+.enemy-target { --aim-ink: #923e2c; }
+.scouted-enemy::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px dashed #853625;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.scout-mark {
+  position: absolute;
+  top: 3%; right: 4%;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #733323;
+  color: #fff4dd;
+  font-size: .75rem;
+  font-weight: 700;
+}

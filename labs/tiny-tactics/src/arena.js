@@ -155,7 +155,7 @@ export function createArena(host, onResize) {
     parent.add(mark);
     return mark;
   }
-  function path(from, to, incoming) {
+  function path(from, to, enemySource) {
     const a = position(from), direction = position(to).sub(a);
     const length = direction.length();
     direction.normalize();
@@ -166,7 +166,7 @@ export function createArena(host, onResize) {
     group.position.z -= direction.x * .07;
     group.rotation.y = Math.atan2(direction.x, direction.z);
     const end = length - .34;
-    if (incoming) {
+    if (enemySource) {
       for (let z=.32; z<end; z+=.22) {
         markSegment(group, brick, z, Math.min(.13, end-z), .047);
       }
@@ -174,18 +174,18 @@ export function createArena(host, onResize) {
       markSegment(group, ink, .32, end-.32, .052);
     }
     for (const sign of [-1,1]) {
-      const tip=markSegment(group,incoming?brick:ink,end-.11,.15,.043,sign*.65);
+      const tip=markSegment(group,enemySource?brick:ink,end-.11,.15,.043,sign*.65);
       tip.position.x=-sign*.045;
     }
     paths.add(group);
   }
   function intent(focus) {
-    const key = focus ? [focus.unit.cell,focus.target?.cell,...focus.threats.map(f=>f.cell)].join('/') : '';
+    const key = focus ? [focus.unit.side,focus.unit.cell,focus.target?.cell,...focus.threats.map(f=>f.cell)].join('/') : '';
     if (key === pathKey) return;
     pathKey = key;
     paths.clear();
-    if (focus?.target) path(focus.unit.cell,focus.target.cell,false);
-    if (focus) for (const enemy of focus.threats) path(enemy.cell,focus.unit.cell,true);
+    if (focus?.target) path(focus.unit.cell,focus.target.cell,focus.unit.side==='enemy');
+    if (focus) for (const source of focus.threats) path(source.cell,focus.unit.cell,source.side==='enemy');
     draw();
   }
   const base=new T.CylinderGeometry(.32,.37,.065,14),ringGeo=new T.RingGeometry(.33,.42,28);

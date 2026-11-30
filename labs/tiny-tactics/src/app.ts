@@ -118,6 +118,7 @@ function render() {
   el('rounds').innerHTML=ROUNDS.map((_,i)=>'<li class="'+(i+1===game.round?'now':i+1<game.round?'past':'')+'">'+(i+1)+'</li>').join('');
   el('phase').textContent=!started?'戰役待命':game.phase==='prep'?'準備部署':game.phase==='battle'?'交戰中':'戰鬥結束';
   el('hint').textContent=message||(!started?'守住五回合，保住最後一點生命。':game.phase==='prep'?'招募夥伴，選取單位後點我方棋格。':game.phase==='battle'?'部署已鎖定，雙方自動攻擊。':'本回合已結算。');
+  el('restart').hidden=!(game.result && !game.result.ending);
   action.disabled=game.phase==='battle';
   action.textContent=!started?'新遊戲':game.phase==='prep'?'開始戰鬥':game.phase==='battle'?'戰鬥中…':game.result?.ending?'再玩一局':'下一回合';
   board();shopAndBench();report();
@@ -141,9 +142,17 @@ function dispatch(cmd:Command) {
   if(next.error){message=next.error;return;}
   game=next.state;
 }
+function restartGame() {
+  clearRoundUI();
+  game=newGame();
+  started=true;
+  render();
+}
+el('restart').onclick=restartGame;
 action.onclick=()=>{
   if(!started || game.result?.ending) {
-    clearRoundUI();game=newGame();started=true;
+    restartGame();
+    return;
   } else if(game.phase==='result') {
     clearRoundUI();dispatch({type:'next'});
   } else if(game.phase==='prep') {

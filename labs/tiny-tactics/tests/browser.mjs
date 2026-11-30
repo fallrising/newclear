@@ -7,7 +7,7 @@ import {chromium} from 'playwright-core';
 const origin='http://127.0.0.1:4173';
 const server=spawn('python3',['-u','-m','http.server','4173','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
 let browser;
-const receipt={browser:'',assets:[],rounds:[],restart:null,fallback:[]};
+const receipt={browser:'',assets:[],rounds:[],restart:null,roundRestart:null,fallback:[]};
 try {
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Could not start game server')})]);
   browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -64,6 +64,17 @@ try {
     deployed:await page.getByRole('button',{name:/我方 .*生命/}).count(),round:await page.locator('#round-label').innerText(),
     phase:await page.locator('#phase').innerText(),combatLog:await page.getByText('交戰紀錄',{exact:true}).count()};
   assert.deepEqual(receipt.restart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,deployed:0,round:'戰役　/　回合 01 — 05',phase:'準備部署',combatLog:0});
+  await page.getByRole('button',{name:/招募岩盾衛士/}).click();
+  await button('開始戰鬥').click();
+  await page.locator('#result').waitFor();
+  assert.equal(await page.locator('#life').innerText(),'8');
+  await button('重新開局').click();
+  receipt.roundRestart={
+    gold:await page.locator('#gold').innerText(),life:await page.locator('#life').innerText(),
+    reserve:await page.locator('#bench-count').innerText(),shop:await page.locator('.card[data-kind]').count(),
+    phase:await page.locator('#phase').innerText(),summary:await page.locator('#result').isVisible()
+  };
+  assert.deepEqual(receipt.roundRestart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,phase:'準備部署',summary:false});
   assert.deepEqual(errors,[]);
   assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));
   for(const file of ['character-male-a.glb','Textures/colormap.png']) {

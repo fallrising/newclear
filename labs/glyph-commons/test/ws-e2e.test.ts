@@ -322,6 +322,50 @@ test('WebSocket protocol rejections preserve rev and report explicit reasons', a
   }
 });
 
+test('WebSocket negative command matrix replays rejects without changing rev', async () => {
+  const server = await startServer();
+  try {
+    const p1 = await openSocket(server.port);
+    const p2 = await openSocket(server.port);
+    await joinActor(p1, 'matrix', 'matrix-p1'.padEnd(32, '1'), 'p1');
+    await joinActor(p2, 'matrix', 'matrix-p2'.padEnd(32, '2'), 'p2');
+
+    let before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=matrix`);
+    await expectReject(p1, { v: 1, type: 'cmd', id: 'matrix-bad-kind', kind: 'dance', args: {} }, 'BAD_REQUEST');
+    await assertRev(server, 'matrix', get(before, 'rev'));
+    await expectReject(p1, { v: 1, type: 'cmd', id: 'matrix-bad-kind', kind: 'dance', args: {} }, 'BAD_REQUEST');
+    await assertRev(server, 'matrix', get(before, 'rev'));
+
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=matrix`);
+    await expectReject(p1, cmd('matrix-give-self', 'give', { actorId: 'p1' }), 'BAD_REQUEST');
+    await assertRev(server, 'matrix', get(before, 'rev'));
+
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=matrix`);
+    await expectReject(p1, cmd('matrix-give-missing', 'give', {}), 'BAD_REQUEST');
+    await assertRev(server, 'matrix', get(before, 'rev'));
+
+    await sendCmd(p1, cmd('matrix-n', 'move', { dir: 'N' }));
+    await sendCmd(p1, cmd('matrix-e', 'move', { dir: 'E' }));
+    await sendCmd(p1, cmd('matrix-harvest', 'harvest'));
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=matrix`);
+    await expectReject(p1, cmd('matrix-harvest-again', 'harvest'), 'TREE_EMPTY');
+    await assertRev(server, 'matrix', get(before, 'rev'));
+
+    await sendCmd(p1, cmd('matrix-w', 'move', { dir: 'W' }));
+    await sendCmd(p1, cmd('matrix-give-ok', 'give', { actorId: 'p2' }));
+    before = await fetchJson(`${server.baseUrl}/admin/snapshot?room=matrix`);
+    await expectReject(p1, cmd('matrix-give-no-wood', 'give', { actorId: 'p2' }), 'NO_WOOD');
+    await assertRev(server, 'matrix', get(before, 'rev'));
+
+    const legal = await sendCmd(p2, cmd('matrix-legal-after-rejects', 'move', { dir: 'E' }));
+    assert.equal(get(legal, 'rev'), Number(get(before, 'rev')) + 1);
+    p1.ws.close();
+    p2.ws.close();
+  } finally {
+    await stopServer(server);
+  }
+});
+
 test('WebSocket invalid token and fifth seat are explicit failures', async () => {
   const server = await startServer();
   try {

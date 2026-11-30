@@ -50,7 +50,7 @@ Server（token 已遮）：
 成功：
 
 ```json
-{ "v": 1, "type": "ack", "id": "a-1", "rev": 1 }
+{ "v": 1, "type": "ack", "id": "a-1", "rev": 2 }
 ```
 
 拒絕（不改 rev）：
@@ -59,7 +59,7 @@ Server（token 已遮）：
 { "v": 1, "type": "reject", "id": "a-1", "reason": "ID_CONFLICT" }
 ```
 
-成功命令 commit 後廣播全量 snapshot。
+成功命令 commit 後廣播全量 snapshot。若此命令在第一位玩家 join 後立即執行，join snapshot 為 rev 1，因此第一個成功 command ack 通常是 rev 2；兩人通關 fixture 中兩人 join 後從 rev 2 起算。
 
 ## 兩人通關回放
 
@@ -101,6 +101,5 @@ Server（token 已遮）：
 
 1. 開 Panel A，按 **Join failpoint**。WS 會在 join commit 後、welcome 前關閉。
 2. 再按 **Join**，同一 localStorage joinId 應認回同一 actor；snapshot players 不增加第二席。
-3. 送一個 command 後先不要清 pending，按 **Resend first pending**，rev 不應增加。
-4. 用同一 id 改 payload 可透過測試或自製 WS client 送出，應回 `ID_CONFLICT`。
-5. 重啟服務：保留 `glyph.sqlite`，按 **Resume**，舊 token 應認回同一 actor。
+3. command replay／`ID_CONFLICT`／post-command crash 使用 `npm test` 的 WS e2e 或自製 WS client 驗證；一般面板收到 ack 後會清 pending，不能作為「ack 已收到後再重送」的手動證據。
+4. 重啟服務：保留 `glyph.sqlite`，按 **Resume**，舊 token 應認回同一 actor。服務端會發新 token，但舊 token 仍保留到房間 reset，以避免 welcome 遺失造成鎖死。

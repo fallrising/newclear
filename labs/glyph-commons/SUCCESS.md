@@ -5,7 +5,7 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-11-30
-source_commit: 45deef269666646509e87e63d173dd40a1939e75
+source_commit: 1758fd8cf569e8247adfcd3ad72e7928e1591825
 ---
 
 ## 主線與範圍

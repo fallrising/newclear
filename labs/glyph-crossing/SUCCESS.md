@@ -71,6 +71,12 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 
 已從 file URL 以 Chromium WebGL2／SwiftShader 對兩版各跑斷橋阻擋、修橋、過關及 R 重置。原版與試用版在開場和重置的截圖逐像素相同，完工時差異集中在一塊橋板。[量測](evidence/plank-trial/result.json) · [同鏡位局部比較](evidence/plank-trial/comparison.png)
 
+## 東岸航標燈洗亮石墩
+
+依固定鏡位做一次局部燈光 A/B。兩版在西岸與點塔前應呈現一致；抵達 (7,3) 後，比較石墩朝向玩家的一面是否接到暖光，並以 320×180 無 HUD 圖檢視。真人 AC-3/4 沿用原條件。
+
+已用 Chromium／SwiftShader 通過兩版的鍵盤流程。開場、點塔前及重置影格逐像素一致。[縮圖、量測與重拍步驟](evidence/beacon-light/README.md)
+
 ## 引航燈靜圖盲測
 
 沿用背料試玩的兩個視覺模型，各用獨立工作階段，只給無註記原圖與引船靠岸的目標。各答一次，限時 100 秒。先定判準：選中畫面上方碼頭的未燃岸燈，且以船的位置、方向或同一水道作依據，記為辨認成功。選擇含糊與服務失敗分別記錄；保存原答後即收尾。

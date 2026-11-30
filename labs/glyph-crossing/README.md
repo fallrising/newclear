@@ -26,3 +26,5 @@ CHROME=/path/to/chrome node experiments/verify-plank.mjs
 ```
 
 可加 SWIFTSHADER=1 重拍軟體 WebGL2 版本。[像素比較與 renderer 紀錄](evidence/plank-trial/result.json)
+
+[航標燈點燃前後的 320×180 對照與重拍方法](evidence/beacon-light/README.md)

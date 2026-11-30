@@ -173,9 +173,20 @@ try {
   assert.match(receipt.rounds[4].result,/戰役勝利/);
   assert.equal(await page.evaluate(()=>audioProbe.lengths.at(-1)),400);
   const beforeRestart=await page.evaluate(()=>audioProbe.lengths.length);
+  const history=page.locator('#campaign-history');
+  await history.locator('summary').press('Enter');
+  const historyRows=await history.locator('tbody tr').allInnerTexts();
+  assert.equal(historyRows.length,5);
+  assert.match(historyRows[0],/1\s+回合勝利\s+2\s+5\s+6\s+10/);
+  assert.match(historyRows[4],/5\s+回合敗北\s+2\s+0\s+26\s+2/);
+  await capture('campaign-history');
+  receipt.history=historyRows;
+  await history.locator('summary').click();
   await capture('ending');await button('再玩一局').click();
   assert.ok(await recapOpen.isHidden());
   assert.equal(await page.locator('#recap-sides tr').count(),0);
+  assert.ok(await history.isHidden());
+  assert.equal(await history.locator('tbody tr').count(),0);
   // Observe the fresh game across more than the longest opening cooldown.
   await page.waitForTimeout(1600);
   assert.equal(await page.evaluate(()=>audioProbe.lengths.length),beforeRestart);

@@ -5,14 +5,14 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: d4f79a24644a167e875282464097e7175b33fe83
+source_commit: d62a4c0fa337855eb88a5c7b4a08d614268197d8
 ---
 
 # Tiny Tactics 成功契約
 
 ## 主線與範圍
 
-單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。每回合結算可查雙方戰報。另有獨立首戰練習，可反覆測試站位與護符的影響。
+單人五回合，三種兵種與固定敵陣。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效。每局有一件可在準備期轉交或收回的苔晶護符。每回合結算可查雙方戰報與整局收支、戰績。另有獨立首戰練習，可反覆測試站位與護符的影響。
 
 ## 驗收條件
 
@@ -38,12 +38,14 @@ source_commit: d4f79a24644a167e875282464097e7175b33fe83
 | AC-18 | Given 一般或最終回合結算，When 玩家開啟戰報，Then 可查雙方輸出、承傷與剩餘生命，下一回合及重開清除。 | passed | [戰報畫面](docs/playtest/recap.png)與[雙模式瀏覽器紀錄](docs/playtest/playthrough.json)。C2 衛士在經典戰承傷 25、剩 5 生命，機動戰承傷 30 後陣亡。 |
 | AC-19 | Given 首輪原始商店，When 比較可負擔的單位與陣形，Then 以正式指令可重現兩個僅改一個決策就翻盤的固定練習。 | passed | [實際開局列舉](scripts/openings.mjs)與[規則測試](tests/rules.test.mjs)檢查兩種模式、購買順序、護符與空陣。兩道練習按原陣皆敗，單次交換或護符轉交後皆勝。 |
 | AC-20 | Given 瀏覽器入口，When 玩家進入練習、調整後重試並返回，Then 可辨認目標和戰果，返回新戰役時資源及陣容重設。 | passed | [練習畫面](docs/playtest/drill.png)、[雙題瀏覽器結果](docs/playtest/playthrough.json)。重試能讀到上次承傷，回到戰役恢復 6 金、10 生命。 |
+| AC-21 | Given 戰役結算，When 換回合或重開，Then 歷次勝負、出戰數、支出、餘額與生命只在該局保留。 | passed | [規則測試](tests/rules.test.mjs)涵蓋招募、刷新、零 tick 與重開；[戰役紀錄](docs/playtest/campaign-history.png)及 [Chrome 回歸](tests/browser.mjs)核對五列戰績。 |
+| AC-22 | Given 同一首輪敵陣，When LLM 依可見介面選擇購買、部署與裝備，Then 可操作五回合，且有逐輪決策、實際戰果及重開證據。 | passed | [兩位模型的逐回合決策與點擊](docs/playtest/agent-campaigns.json)。Opus 5.5 與 Pi GPT Sol 6.2 各完成一局機動戰，分別以 5 金及 6 金、10 生命結束並重開。 |
 
 ## 現況與缺口
 
 本機桌面 Chrome 158.0.8127.88 在 headless 模式完成五回合、兩種重新開局與模型／貼圖失敗回歸。選取 C2 衛士時，實線指向 D1，D1、F2 以虛線標出來襲。交換到 A2 後來襲來源歸零。獨立 WebGL 2 建立測試通過；遊戲回歸採 SwiftShader。
 
-[一般回合重開與完整回歸](https://github.com/fallrising/newclear/actions/runs/46413590081)已通過。首回合留一名衛士在備戰區，以空陣敗北後按「重新開局」，恢復 10 生命、6 金、三張招募卡、空備戰與準備階段。先在[單角色切片](https://github.com/fallrising/newclear/actions/runs/46411373424)驗證模型、商店肖像與棋格控制，再用桌面 Chrome 158（1366 × 900、WebGL 軟體繪圖）走完五回合。首戰花 5 金招募兩人，後續沿用同一陣容，最終 2 生命、26 金；重開時 10 生命、6 金、部署與備戰皆空。角色與貼圖從遊戲本機 HTTP 服務載入。不同裝置效能、真人對陣容選擇與難度曲線的評價尚待實測。
+[一般回合重開與完整回歸](https://github.com/fallrising/newclear/actions/runs/46413590081)已通過。首回合留一名衛士在備戰區，以空陣敗北後按「重新開局」，恢復 10 生命、6 金、三張招募卡、空備戰與準備階段。先在[單角色切片](https://github.com/fallrising/newclear/actions/runs/46411373424)驗證模型、商店肖像與棋格控制，再用桌面 Chrome 158（1366 × 900、WebGL 軟體繪圖）走完五回合。首戰花 5 金招募兩人，後續沿用同一陣容，最終 2 生命、26 金；重開時 10 生命、6 金、部署與備戰皆空。角色與貼圖從遊戲本機 HTTP 服務載入。不同裝置的效能尚待量測。現階段以 LLM agent 進行玩法試玩與策略觀察，真人體驗評估延後。
 
 ## 啟動與驗證
 

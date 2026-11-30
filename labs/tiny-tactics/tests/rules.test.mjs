@@ -100,7 +100,7 @@ test('elimination is immediate including on round five, settlement pays once',()
   }
   const end=act({...newGame(),round:5,life:3},{type:'fight'});
   assert.deepEqual([end.life,end.result.ending],[1,'victory']);
-  assert.deepEqual(newGame(),{phase:'prep',mode:'classic',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
+  assert.deepEqual(newGame(),{history:[],phase:'prep',mode:'classic',seed:0,round:1,life:10,gold:6,nextId:1,refreshes:0,shop:['guard','scout','spark'],roster:[],battle:null,result:null});
 });
 test('opening alternatives are affordable and exchanging front and back changes round outcome',()=>{
   const g=newGame();
@@ -422,4 +422,17 @@ test('opening census includes the empty deployment, both purchase orders and eac
       else assert.equal(scenarios,team.order.includes('+')?72*3:9*2);
     }
   }
+});
+
+test('the campaign ledger includes recruiting and rerolls and appends once per settled round',()=>{
+  let game=act(newGame(),{type:'buy',slot:0});
+  game=act(game,{type:'refresh'});
+  game=act(game,{type:'fight'});
+  const first={round:1,outcome:'loss',deployed:0,spent:5,gold:6,life:8};
+  assert.deepEqual(game.history,[first]);
+  assert.equal(apply(game,{type:'tick'}).state,game);
+  const next=finish(act(act(game,{type:'next'}),{type:'fight'}));
+  assert.deepEqual(next.history,[first,{round:2,outcome:'loss',deployed:0,spent:0,gold:11,life:6}]);
+  assert.deepEqual(game.history,[first]);
+  assert.deepEqual(newGame().history,[]);
 });

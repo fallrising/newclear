@@ -279,6 +279,23 @@ function report(focus: Focus = null) {
     }
   } else summary.textContent='';
 }
+function campaignHistory() {
+  const panel=el<HTMLDetailsElement>('campaign-history');
+  panel.hidden=drill!==null || game.history.length===0;
+  if (panel.hidden) panel.open=false;
+  const rows=el('history-rows');
+  rows.replaceChildren();
+  if (panel.hidden) return;
+  for (const record of game.history) {
+    const row=document.createElement('tr');
+    const round=document.createElement('th');
+    round.scope='row';round.textContent=String(record.round);row.append(round);
+    for (const value of [names[record.outcome],record.deployed,record.spent,record.gold,record.life]) {
+      row.insertCell().textContent=String(value);
+    }
+    rows.append(row);
+  }
+}
 function render() {
   modeSelect.value=game.mode;
   document.body.classList.toggle('practicing',drill!==null);
@@ -307,7 +324,7 @@ function render() {
     if (!message) el('hint').textContent=game.phase==='prep'?'準備好就開始演練。':game.phase==='result'?'打開戰報比較兩軍表現，或重試原陣。':'雙方正在交戰。';
   }
   const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId,game.mode) : null;
-  board(focus);shopAndBench();gear();report(focus);
+  board(focus);shopAndBench();gear();report(focus);campaignHistory();
 }
 function hits(attacks:Hit[],fighters:Fighter[]) {
   if (!attacks.length) return;

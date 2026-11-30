@@ -19,6 +19,10 @@
       <div id="field"><div id="terrain"></div><div id="cells"></div><div id="board-mark">N ↑</div><div id="result" hidden aria-live="polite"></div></div>
       <div class="fieldfoot"><span id="hint" role="status"></span><div class="commands"><button class="quiet" id="drills-open" aria-haspopup="dialog">首戰排陣練習</button><button class="quiet" id="drills-leave" hidden>回主畫面</button><button class="quiet" id="recap-open" aria-haspopup="dialog" hidden>查看戰報</button><button class="quiet" id="restart" hidden>重新開局</button><button class="primary" id="action"></button></div></div>
       <div class="reserve"><div class="sectionhead"><h2>備戰區</h2><span id="bench-count"></span></div><div id="bench"></div></div>
+      <details id="campaign-history" hidden>
+        <summary>戰役紀錄</summary>
+        <table aria-label="逐回合戰績與收支"><thead><tr><th scope="col">回合</th><th scope="col">戰果</th><th scope="col">出戰</th><th scope="col">支出</th><th scope="col">結算金幣</th><th scope="col">生命</th></tr></thead><tbody id="history-rows"></tbody></table>
+      </details>
     </section>
     <aside><section id="drill-goal" hidden aria-labelledby="goal-title"><h2 id="goal-title">練習目標</h2><p id="goal-copy"></p><p id="previous-result" hidden></p></section><div class="shophead"><div class="awning" aria-hidden="true"></div><div class="sectionhead"><h2>招募商店</h2><button id="refresh" class="quiet" type="button" aria-describedby="refresh-shortfall"></button></div><p id="refresh-shortfall" hidden></p></div>
       <div id="shop"></div>

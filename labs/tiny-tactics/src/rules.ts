@@ -8,7 +8,9 @@ export type BattleMode = 'classic'|'maneuver';
 export type Outcome = 'win'|'loss'|'draw';
 export type Move = { id:number; from:number; to:number };
 export type Battle = { moves:Move[]; tick:number; fighters:Fighter[]; hits:Hit[] };
+export type RoundRecord = {round:number; outcome:Outcome; deployed:number; spent:number; gold:number; life:number};
 export type Game = {
+  history:RoundRecord[];
   phase:'prep'|'battle'|'result'; mode:BattleMode; seed:number; round:number; life:number; gold:number;
   nextId:number; refreshes:number; shop:(Kind|null)[]; roster:Piece[]; battle:Battle|null;
   result:{outcome:Outcome; lost:number; ending:'victory'|'defeat'|null}|null;
@@ -33,7 +35,7 @@ function refreshedShop(round:number, seed:number, refreshes:number):Kind[] {
   });
 }
 export function newGame(seed=0, mode:BattleMode='classic'):Game {
-  return {phase:'prep',mode,seed,round:1,life:GAME.life,gold:GAME.gold,nextId:1,refreshes:0,
+  return {history:[],phase:'prep',mode,seed,round:1,life:GAME.life,gold:GAME.gold,nextId:1,refreshes:0,
     shop:shop(1,seed),roster:[],battle:null,result:null};
 }
 export function enemies(round:number):Fighter[] {
@@ -155,7 +157,11 @@ function battleState(g:Game,battle:Battle):Game {
   const lost=result==='loss'?GAME.loss:result==='draw'?GAME.draw:0;
   const life=Math.max(0,g.life-lost);
   const ending=life===0?'defeat':g.round===GAME.rounds?'victory':null;
-  return {...g,phase:'result',battle,gold:g.gold+GAME.income,life,result:{outcome:result,lost:g.life-life,ending}};
+  const gold=g.gold+GAME.income;
+  const openingGold=g.history.at(-1)?.gold ?? GAME.gold;
+  const record={round:g.round,outcome:result,deployed:battle.fighters.filter(f=>f.side==='ally').length,
+    spent:openingGold-g.gold,gold,life};
+  return {...g,phase:'result',battle,gold,life,history:[...g.history,record],result:{outcome:result,lost:g.life-life,ending}};
 }
 // Board cells in row order, followed by bench slots from left to right.
 function formationOrder(piece: Piece) {

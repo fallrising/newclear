@@ -1,20 +1,53 @@
-import {chromium} from 'playwright-core';
+import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
-const browser=await chromium.launch({channel:'chrome'});
+import { mkdir, writeFile, rename } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+
+const dir=fileURLToPath(new URL('evidence/3d/',import.meta.url));
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({channel:process.env.CHROME ? undefined : 'chrome',
+  executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});
 try {
-  const page=await browser.newPage({viewport:{width:960,height:740}});
-  const errors=[];page.on('pageerror', e=>errors.push(e.message));
-  await page.goto(new URL('index.html',import.meta.url).href);
-  const keys=async(...seq)=>{for(const k of seq)await page.keyboard.press(k);};
-  const expect=async(re)=>assert.match(await page.locator('output').innerText(),re);
-  await mkdir('evidence',{recursive:true});
-  const capture=name=>page.screenshot({path:`evidence/${name}.png`});
+  const viewport={width:1280,height:720};
+  const context=await browser.newContext({viewport,deviceScaleFactor:1,recordVideo:{dir,size:viewport}});
+  const page=await context.newPage(), errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const url=new URL('index.html?seed=7&t=12&hud=0&dpr=1',import.meta.url);
+  await page.goto(url.href);
+  assert.equal(await page.locator('#fallback').isVisible(),false);
+  assert.equal(await page.locator('footer').isVisible(),false);
+  const gpu=await page.locator('canvas').evaluate(c=>{
+    const gl=c.getContext('webgl2');
+    const ext=gl.getExtension('WEBGL_debug_renderer_info');
+    return {api:gl.getParameter(gl.VERSION),renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};
+  });
+  async function keys(...seq){
+    for(const key of seq){await page.keyboard.press(key);await page.waitForTimeout(380);}
+  }
+  const expect=async re=>assert.match(await page.locator('output').textContent(),re);
+  const capture=async name=>{await page.waitForTimeout(850);assert.equal(await page.locator('#fallback').isVisible(),false);
+    assert.equal(await page.locator('canvas').evaluate(c=>c.getContext('webgl2').isContextLost()),false);
+    await page.screenshot({path:dir+name+'.png'});};
   await expect(/1,3.*木材 0.*中斷/);await capture('start');
   await keys('ArrowRight','ArrowRight','ArrowRight');await expect(/不能通行.*3,3/);
+  await keys('e');await expect(/3,3.*木材 0.*中斷/);
   await keys('ArrowLeft','ArrowUp','e','e');await expect(/2,2.*木材 1/);
   await keys('ArrowDown','ArrowRight','e');await expect(/3,3.*木材 0.*已修/);await capture('bridge');
   await keys(...Array(4).fill('ArrowRight'));await expect(/第一關完成.*7,3/);await capture('finish');
-  await keys('r');await expect(/1,3.*木材 0.*中斷/);assert.deepEqual(errors,[]);
-  console.log('PASS blocked crossing, harvest, bridge, exit, reset;',browser.version());
+  await keys('r');await expect(/1,3.*木材 0.*中斷/);
+  await keys('ArrowRight','ArrowRight','ArrowRight');await expect(/不能通行.*3,3/);
+  await keys('ArrowLeft','ArrowUp','e');await expect(/2,2.*木材 1/);
+  assert.deepEqual(errors,[]);
+  const video=page.video();
+  await context.close();
+  await rename(await video.path(),dir+'playthrough.webm');
+  const hash=createHash('sha256');
+  for(const name of ['index.html','vendor/three-r170.js','scene.js','rules.js','play.js'])
+    hash.update(await readFile(new URL(name,import.meta.url)));
+  const report={entry:'index.html'+url.search,viewport,browser:browser.version(),...gpu,runtimeSha256:hash.digest('hex'),errors};
+  await writeFile(dir+'run.json',JSON.stringify(report,null,2)+'\n');
+  console.log('PASS AC-1/2',report);
 } finally {await browser.close();}

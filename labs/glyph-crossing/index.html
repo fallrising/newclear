@@ -1,1 +1,13 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>霧渡口 · The Salt Archive</title><style>*{box-sizing:border-box}body{background:#0c1720;color:#efe2c2;font:16px/1.5 system-ui;margin:0}main{max-width:860px;margin:3vh auto;padding:16px}small{letter-spacing:.22em;color:#75c9bd}h1{margin:.1em 0;font-size:2.2rem}canvas{width:100%;background:#142430;border:1px solid #47616a;border-radius:10px}output{display:block;color:#ffd289;margin:8px 0}button{background:#263c47;color:white;border:1px solid #6d8386;padding:8px 14px;border-radius:4px;cursor:pointer}</style><main><small>THE SALT ARCHIVE　/　CHAPTER 01</small><h1>霧渡口</h1><p>你是最後一位守燈人。採一束枯木，修好河中央的斷橋，前往東岸燈塔。</p><canvas width="820" height="365" aria-label="渡口地圖，@ 是旅人，藍色是河，東岸星號是燈塔"></canvas><output aria-live="polite"></output><nav aria-label="操作"></nav><p>方向鍵移動 · E 在相鄰的樹或斷橋施工 · R 重新開始</p></main><script src="game.js"></script></html>
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霧渡口 · The Salt Archive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d27;color:#f1e2c8;font:16px/1.5 system-ui}canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated}header,footer,#fallback{position:fixed;left:4vw}header{top:4vh}h1{margin:0;font:600 clamp(28px,4vw,52px) serif;letter-spacing:.12em}footer{bottom:3vh;background:#101d27e8;padding:.55em 1em;border-left:2px solid #dfad68}button{font:inherit;color:inherit;background:#21333b;border:1px solid #75827d;padding:.15em .6em;cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.3em}#fallback{top:35%;padding:1em;background:#101d27}a{color:#ffd797}
+</style>
+<canvas aria-label="霧渡口立體場景"></canvas>
+<header><h1>霧渡口</h1></header>
+<footer><output aria-live="polite"></output><nav aria-label="操作"></nav><small id="software" hidden>軟體 WebGL2 · <a href="reference-2d.html">使用 2D 對照版</a></small></footer>
+<p id="fallback" hidden>3D 場景無法顯示。<a href="reference-2d.html">開啟 Canvas 2D 規則對照版</a></p>
+<script src="vendor/three-r170.js"></script><script src="scene.js"></script><script src="rules.js"></script><script src="play.js"></script>
+</html>

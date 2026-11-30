@@ -5,30 +5,30 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2026-11-30
-source_commit: 2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45
+source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 ---
 
 ## 主線與範圍
 
-見[項目設計與非目標](SDD.md)。
+交付固定鏡頭、可操作的 WebGL2 單人第一關。以指定 Cinderwatch 影格為標竿，先驗灰模構圖，再以同一鏡位驗收採木、架橋與點塔。保留原 9×7 規則與 2D 對照。多人、後續關卡另案。[設計](SDD.md)
 
 ## 驗收條件
 
 | ID | Given/When/Then | 狀態 | 證據／原因 |
 |---|---|---|---|
-| AC-1 | Given 斷橋 When 嘗試渡河 Then 保持西岸座標 | pending | [2D 基線已測](verify.mjs)，新 3D 入口待測 |
-| AC-2 | Given 新局 When 採木修橋抵達燈塔並重玩 Then 過關後還原 | pending | [2D 終點](evidence/finish.png)，3D 全程待測 |
-| AC-3 | Given 初見玩家 When 無提示試玩 Then 多數能解釋互動 | pending | Chrome 鍵盤測試已過；仍缺初見真人試玩。 |
-| AC-4 | Given 固定標竿 When 審閱無 HUD 三階段圖與實機錄影 Then 兩位非實作者五項皆通過 | pending | 尚無 3D 場景或視覺審核 |
+| AC-1 | Given 斷橋 When 嘗試渡河 Then 保持西岸座標 | passed | Chrome 鍵盤在 (3,3) 連走向東仍受阻，無木材施工維持中斷。[測試](verify.mjs) |
+| AC-2 | Given 新局 When 採木修橋抵達燈塔並重玩 Then 過關後還原 | passed | 重複採木仍為一份、修橋扣木、(7,3) 完成；R 後再驗阻擋與採木。[錄影](evidence/3d/playthrough.webm) · [執行紀錄](evidence/3d/run.json) |
+| AC-3 | Given 3–5 名初見玩家 When 無攻略、無口頭提示試玩 Then 多數獨立完成並說出採木與架橋的變化 | pending | 尚無初見者紀錄。 |
+| AC-4 | Given 固定標竿 When 各自審閱無 HUD 三階段圖及實機錄影 Then 兩位非實作者五項皆通過 | pending | [標竿、三階段與評審表](evidence/3d/README.md)已備，尚缺兩份獨立人審。 |
 
 ## 現況與缺口
 
-目前可執行的只有 2D 規則對照；3D 美術、鍵盤驗收與真人試玩均待辦。
+3D 鍵盤流程已驗。初見者試玩與兩份獨立視覺判定待收集。
 
 ## 啟動與驗證
 
-直接以桌面 Chrome 開啟 `index.html`（不需 server）。自動驗證：在此目錄 `npm install --no-save --package-lock=false playwright-core@1.65.1` 後 `node verify.mjs`，需已安裝 Chrome。
+[遊戲入口與控制](README.md) · [環境、版本、重跑命令](evidence/3d/README.md)
 
 ## 可用版本
 
-無 release。
+主線待真人驗收，無 usable tag。

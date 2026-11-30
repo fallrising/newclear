@@ -151,3 +151,11 @@
 [產品決策與修正前後的瀏覽器結果](../../SUCCESS.md#2d-對照版鍵盤操作)
 
 [程式與驗證 PR #1162](https://github.com/fallrising/newclear/pull/1162) 已合併。
+
+## T-0016　無 WebGL 時切換 2D
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 隱藏失效的 3D 操作列，以鍵盤進入 2D 完成第一關 | AC-1/2，備用入口 | in_progress | 2026-11-30T16:09:23Z | — | 2026-11-30T16:09:23Z |
+
+[無 WebGL 瀏覽器驗證](../../experiments/verify-fallback.mjs)以 Chromium 的停用 WebGL 參數從 3D 首頁出發，用 Tab、Enter 進入 2D 對照版，採木、鋪板、到塔並重置。

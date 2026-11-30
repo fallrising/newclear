@@ -1,0 +1,39 @@
+name: Tiny Tactics
+on:
+  pull_request:
+    paths:
+      - 'labs/tiny-tactics/**'
+      - '.github/workflows/tiny-tactics-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'labs/tiny-tactics/**'
+      - '.github/workflows/tiny-tactics-ci.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tiny-tactics-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: labs/tiny-tactics
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tiny-tactics-play
+          path: labs/tiny-tactics/evidence/
+          retention-days: 14

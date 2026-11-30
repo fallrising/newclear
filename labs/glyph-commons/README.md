@@ -81,11 +81,22 @@ SQLite 使用 WAL；服務執行中只複製 `glyph.sqlite` 可能漏掉已提�
 1. 先乾淨停止服務，再一起複製 `glyph.sqlite`、`glyph.sqlite-wal`、`glyph.sqlite-shm`；或
 2. 在沒有 writer 活動時，用 SQLite backup 工具 / `VACUUM INTO` 產生一致副本。
 
-本 lab 不提供公開 backup HTTP endpoint。
+本 lab 不提供公開 backup HTTP endpoint。可用本地腳本建立一致性副本並跑 `PRAGMA integrity_check`：
+
+```bash
+npm run backup -- ./glyph.sqlite ./backups/glyph.sqlite
+```
+
+需要本機 Chrome 時，可重跑兩個真 browser context 同時採集證據：
+
+```bash
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run evidence:browser-race
+```
 
 ## 證據
 
 - AC-1 headless browser 截圖：`docs/screenshots/`。
+- AC-1 browser concurrent harvest race：`docs/evidence/browser-harvest-race.json`、`docs/screenshots/05-race-final-panel-a.png`、`docs/screenshots/06-race-final-panel-b.png`。
 - AC-2 WS transcript：`docs/evidence/ac2-ws-transcript.json`。
 - Recovery proof follow-up：`docs/evidence/recovery-proof.md`。
 - Post-command crash transcript：`docs/evidence/post-command-crash-transcript.json`。

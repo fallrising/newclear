@@ -1,0 +1,83 @@
+{
+  "project": "labs/glyph-commons",
+  "date": "2026-11-30",
+  "case": "AC-1 two real browser contexts concurrent harvest",
+  "room": "racebrowser",
+  "before": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 6,
+    "players": [
+      {
+        "id": "p1",
+        "x": 2,
+        "y": 2,
+        "wood": 0
+      },
+      {
+        "id": "p2",
+        "x": 1,
+        "y": 1,
+        "wood": 0
+      }
+    ],
+    "tree": "standing",
+    "bridge": "broken",
+    "beacon": "off"
+  },
+  "afterA": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 7,
+    "players": [
+      {
+        "id": "p1",
+        "x": 2,
+        "y": 2,
+        "wood": 1
+      },
+      {
+        "id": "p2",
+        "x": 1,
+        "y": 1,
+        "wood": 0
+      }
+    ],
+    "tree": "stump",
+    "bridge": "broken",
+    "beacon": "off"
+  },
+  "afterB": {
+    "v": 1,
+    "type": "snapshot",
+    "rev": 7,
+    "players": [
+      {
+        "id": "p1",
+        "x": 2,
+        "y": 2,
+        "wood": 1
+      },
+      {
+        "id": "p2",
+        "x": 1,
+        "y": 1,
+        "wood": 0
+      }
+    ],
+    "tree": "stump",
+    "bridge": "broken",
+    "beacon": "off"
+  },
+  "totalWood": 1,
+  "ackCount": 1,
+  "treeEmptyCount": 1,
+  "pass": true,
+  "screenshots": [
+    "docs/screenshots/05-race-final-panel-a.png",
+    "docs/screenshots/06-race-final-panel-b.png"
+  ],
+  "notes": "Two headless Chrome browser contexts clicked Harvest without awaiting either result; token/joinId values are not recorded.",
+  "logAExcerpt": "4:05:03 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":7,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":1},{\"id\":\"p2\",\"x\":1,\"y\":1,\"wood\":0}],\"tree\":\"stump\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:03 PM <= {\"v\":1,\"type\":\"ack\",\"id\":\"a-mx2zg89y-3\",\"rev\":7}\n4:05:03 PM => {\"v\":1,\"type\":\"cmd\",\"id\":\"a-mx2zg89y-3\",\"kind\":\"harvest\",\"args\":{}}\n4:05:03 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":6,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":1,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:02 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":5,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":2,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:02 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":4,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":3,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:02 PM <= {\"v\":1,\"type\":\"ack\",\"id\":\"a-mx2zg7r2-2\",\"rev\":4}\n4:05:02 PM => {\"v\":1,\"type\":\"cmd\",\"id\":\"a-mx2zg7r2-2\",\"kind\":\"move\",\"args\":{\"dir\":\"E\"}}\n4:05:02 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":3,\"players\":[{\"id\":\"p1\",\"x\":1,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":3,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:02 PM <= {\"v\":1,\"",
+  "logBExcerpt": "4:05:03 PM <= {\"v\":1,\"type\":\"reject\",\"id\":\"b-mx2zg89z-3\",\"reason\":\"TREE_EMPTY\"}\n4:05:03 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":7,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":1},{\"id\":\"p2\",\"x\":1,\"y\":1,\"wood\":0}],\"tree\":\"stump\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:03 PM => {\"v\":1,\"type\":\"cmd\",\"id\":\"b-mx2zg89z-3\",\"kind\":\"harvest\",\"args\":{}}\n4:05:03 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":6,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":1,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:03 PM <= {\"v\":1,\"type\":\"ack\",\"id\":\"b-mx2zg83o-2\",\"rev\":6}\n4:05:03 PM => {\"v\":1,\"type\":\"cmd\",\"id\":\"b-mx2zg83o-2\",\"kind\":\"move\",\"args\":{\"dir\":\"N\"}}\n4:05:02 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":5,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":2,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:02 PM <= {\"v\":1,\"type\":\"ack\",\"id\":\"b-mx2zg7x9-1\",\"rev\":5}\n4:05:02 PM => {\"v\":1,\"type\":\"cmd\",\"id\":\"b-mx2zg7x9-1\",\"kind\":\"move\",\"args\":{\"dir\":\"N\"}}\n4:05:02 PM <= {\"v\":1,\"type\":\"snapshot\",\"rev\":4,\"players\":[{\"id\":\"p1\",\"x\":2,\"y\":2,\"wood\":0},{\"id\":\"p2\",\"x\":1,\"y\":3,\"wood\":0}],\"tree\":\"standing\",\"bridge\":\"broken\",\"beacon\":\"off\"}\n4:05:02 PM <= {\"v\":1,\"type\":\"sn"
+}

@@ -10,7 +10,9 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --experimental-sqlite dist/src/server.js",
     "dev": "tsx --experimental-sqlite src/server.ts",
-    "test": "node --experimental-sqlite --test dist/test/*.test.js"
+    "test": "node --experimental-sqlite --test dist/test/*.test.js",
+    "backup": "node --experimental-sqlite scripts/backup.mjs",
+    "evidence:browser-race": "node --experimental-sqlite scripts/browser-harvest-race.mjs"
   },
   "dependencies": {
     "ws": "^8.18.0"

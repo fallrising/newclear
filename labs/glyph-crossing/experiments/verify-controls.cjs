@@ -8,6 +8,57 @@ const names = ['向左移動', '向上移動', '向下移動', '向右移動', '
 const keys = ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight', 'e', 'r'];
 const selector = i => `::-p-aria([name="${names[i]}"][role="button"])`;
 
+async function verifyShortcutKeys(page) {
+  const { keyboard } = page;
+  const read = () => page.$eval('output', el => el.textContent);
+  await page.evaluate(() => document.activeElement?.blur());
+  await keyboard.press('ArrowRight');
+  await keyboard.press('ArrowUp');
+  const before = await read();
+  assert.match(before, /座標 2,2.*木材 0/);
+
+  for (const [key, modifier] of [
+    ['r', 'ctrlKey'], ['e', 'metaKey'], ['ArrowRight', 'altKey'],
+  ]) {
+    const allowed = await page.evaluate((key, modifier) =>
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        key, [modifier]: true, bubbles: true, cancelable: true,
+      })), key, modifier);
+    assert.equal(allowed, true, `${modifier}+${key} was canceled`);
+    assert.equal(await read(), before, `${modifier}+${key} changed output`);
+  }
+
+  async function heldE(expected) {
+    await keyboard.down('e');
+    const success = await read();
+    assert.match(success, expected);
+    await keyboard.down('e');
+    assert.equal(await read(), success, 'Repeated E changed output');
+    await keyboard.up('e');
+  }
+
+  await heldE(/取得枯木.*木材 1/);
+  await keyboard.press('e');
+  assert.match(await read(), /無法施工/);
+  await keyboard.press('ArrowDown');
+  await keyboard.press('ArrowRight');
+  await heldE(/橋板已鋪好.*木材 0.*已修/);
+
+  await keyboard.down('r');
+  assert.match(await read(), /座標 1,3.*木材 0.*中斷/);
+  await keyboard.down('ArrowRight');
+  assert.match(await read(), /座標 2,3/);
+  await keyboard.down('ArrowRight');
+  await keyboard.up('ArrowRight');
+  const moved = await read();
+  assert.match(moved, /座標 3,3/);
+  await keyboard.down('r');
+  assert.equal(await read(), moved, 'Repeated R reset the game');
+  await keyboard.up('r');
+  await keyboard.press('r');
+  assert.match(await read(), /座標 1,3.*木材 0.*中斷/);
+}
+
 async function verify(page, entry, errors) {
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto(pathToFileURL(path.resolve(__dirname, '..', entry)).href);
@@ -106,6 +157,7 @@ async function verify(page, entry, errors) {
       box.y >= 0 && box.y + box.height <= 700,
     `${names[i]} outside 320×700 viewport: ${JSON.stringify(box)}`);
   }
+  await verifyShortcutKeys(page);
   assert.deepEqual(errors, [], 'Page JavaScript errors');
 }
 

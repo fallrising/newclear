@@ -33,5 +33,5 @@ function draw(){
   }
 }
 mountCrossingControls(document.querySelector('nav'),act);
-window.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;if(Object.hasOwn(crossingButtons,key)){e.preventDefault();act(key);}});
+bindCrossingKeyboard(act);
 act('r');

@@ -43,13 +43,6 @@
     document.querySelector('output').textContent=state.message+'　座標 '+state.x+','+state.y+'　木材 '+state.wood+'　橋 '+(state.bridge?'已修':'中斷');
   }
   const interactButton=mountCrossingControls(document.querySelector('nav'),act);
-  window.addEventListener('keydown',event=>{
-    if(event.ctrlKey || event.metaKey || event.altKey)return;
-    const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(!Object.hasOwn(crossingButtons,key))return;
-    event.preventDefault();
-    if(event.repeat && (key==='e' || key==='r'))return;
-    act(key);
-  });
+  bindCrossingKeyboard(act);
   act('r');
 })();

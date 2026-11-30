@@ -394,8 +394,8 @@ function makeCrossing(canvas, options, materialFactory) {
         board.rotation.z=-.47*(1-progress);
       }
     }
-    renderer.render(scene,camera);requestAnimationFrame(render);
+    renderer.render(scene,camera);
   }
-  requestAnimationFrame(render);
+  renderer.setAnimationLoop(render);
   return {update};
 }

@@ -99,3 +99,11 @@
 | 1 | 製作一座靜態繫纜樁，檢查開場縮圖及鍵盤通關、重置 | AC-1/2，AC-4 試拍 | in_progress | 2026-11-30T15:37:00Z | — | 2026-11-30T15:46:07Z |
 
 [兩版實拍與判讀](../../evidence/mooring/README.md)。Opus 與 Neon 決定保留原版西岸。
+
+## T-0011　WebGL 恢復後續玩
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 持木時中斷繪圖，恢復後續玩、修橋點塔並重置 | AC-1/2 | in_progress | 2026-11-30T15:48:18Z | — | 2026-11-30T15:49:00Z |
+
+依[Opus 的審查紀錄](../../evidence/bridge-site/opus-review.md)處理 WebGL 恢復。從元件目錄執行 `node experiments/verify-context.mjs`（與 verify.mjs 共用 Playwright、CHROME 設定）。Chromium 159.0.8154.6 在兩種 HUD 模式各中斷與恢復兩次；中斷期間按 R 和方向鍵均保有木料與位置，恢復後固定時間影格逐位元相同，並能修橋、到塔、重置。三項規則測試通過。此測試由 WebGL 擴充觸發中斷。

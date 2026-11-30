@@ -86,6 +86,17 @@ export function applyCommand(world: MutableWorld, actorId: string, cmd: CommandM
     case 'move': return applyMove(world, actor, cmd.args);
     case 'gather': return applyGather(world, actor, cmd.args);
     case 'attack': return applyAttack(world, actor, cmd.args);
+    case 'giveHerb': {
+      const targetId = targetIdFromArgs(cmd.args);
+      if (!targetId || targetId === actor.id) return { ok: false, reason: 'BAD_REQUEST' };
+      const recipient = world.players.find(p => p.id === targetId);
+      if (!recipient) return { ok: false, reason: 'UNKNOWN_ACTOR' };
+      if (manhattan(actor, recipient) > 1) return { ok: false, reason: 'NOT_ADJACENT' };
+      if (actor.inventory.herb < 1) return { ok: false, reason: 'NO_ITEM' };
+      actor.inventory.herb--;
+      recipient.inventory.herb++;
+      return bump(world);
+    }
     case 'craft': return applyCraft(world, actor, cmd.args);
     case 'say': return applySay(world, actor, cmd.args);
     default: return { ok: false, reason: 'BAD_REQUEST' };

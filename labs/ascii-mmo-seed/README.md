@@ -101,6 +101,12 @@ Recovery evidence：
 
 本輪補上非法配方、攻擊缺少 targetId 的 WS 拒絕測試（共 17 tests pass）。開發中只做 agent 玩家試驗；[真人盲測計畫](docs/product-review.md) 留到開發結束後。
 
+### 雙人交付藥草
+
+採集者可以在同格或四鄰選擇同房隊友，交付一份藥草。`giveHerb` 只接收 `targetId`；兩份背包與 command receipt 在同一筆 SQLite transaction 提交。不做通用交易、市集或任意數量轉帳。
+
+選跑 `node scripts/agent-relay.mjs --handoff`（環境與費用同下段）：B 採集後由模型自行走回 A 旁並點交付。[初次嘗試](docs/evidence/agent-handoff-first-attempt.json) 因模型輸出不是合法 JSON 而停止；[重跑紀錄](docs/evidence/agent-handoff.json) 雙端在 `rev=13` 一致，A/B 藥草數為 1/0。瀏覽器驗收到交付為止；另由 `test/handoff.test.ts` 驗證重開 SQLite 後重送不重複結算、拒絕無效交付，以及 A 用收到的藥草和自己的 slime gel 製藥。
+
 ### 雙 agent 同房：偵察與採集
 
 產品決策：先讓玩家看得到隊友的訊息，不新增職業或擴地圖。兩個面板從 server snapshot 以純文字呈現隊伍通訊，不必翻 debug log。開發期只用 agent 試玩。

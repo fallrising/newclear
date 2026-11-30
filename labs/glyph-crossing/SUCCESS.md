@@ -34,3 +34,7 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 ## 可用版本
 
 主線待真人驗收，無 usable tag。
+
+## 代理試玩研究
+
+三個 pi 模型路由依相同終點、按鍵與觀察預算進行 HUD／純畫面試玩。驗收此研究以可重跑的程式、逐格結果及可追溯的設計決策為準。[實驗方法](experiments/README.md)

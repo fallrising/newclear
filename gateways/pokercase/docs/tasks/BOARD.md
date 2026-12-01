@@ -6,9 +6,21 @@ Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance a
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1293-1 | One local read and correlated result | TOOL-1 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
-| T-1293-2 | Same target, two attempts and final text | TOOL-2 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
-| T-1293-3 | RED and reviewed delivery | TOOL-3 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
+| T-1293-1 | One local read and correlated result | TOOL-1 | done | 2026-12-01T10:12:16Z | 2026-12-01T13:40:17Z | 2026-12-01T13:40:17Z |
+| T-1293-2 | Same target, two attempts and final text | TOOL-2 | done | 2026-12-01T10:12:16Z | 2026-12-01T13:40:17Z | 2026-12-01T13:40:17Z |
+| T-1293-3 | RED and reviewed delivery | TOOL-3 | done | 2026-12-01T10:12:16Z | 2026-12-01T13:40:17Z | 2026-12-01T13:40:17Z |
+
+[PR #1298](https://github.com/fallrising/newclear/pull/1298) merged as `1919839989c28f2c1790f82c51222d916312fd80`; named Claude Code review, final-head CI and remote readback passed.
+
+## T-1300 — Pi Antigravity account/model matrix
+
+[#1300](https://github.com/fallrising/newclear/issues/1300), [scope and evidence](T-1300-pi-antigravity-matrix.md).
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1300-1 | Explicit Pi connection/model matrix | MATRIX-1 | in_progress | 2026-12-01T13:42:39Z | | 2026-12-01T13:42:39Z |
+| T-1300-2 | Dispatch and ledger attribution | MATRIX-2 | in_progress | 2026-12-01T13:42:39Z | | 2026-12-01T13:42:39Z |
+| T-1300-3 | Regression checks and independent review | MATRIX-3 | in_progress | 2026-12-01T13:42:39Z | | 2026-12-01T13:42:39Z |
 
 ## T-1289 — Pi CLI × Antigravity text stream
 

@@ -94,6 +94,7 @@ async fn run_pi(
     home: &Path,
     node: &Path,
     cli: &Path,
+    model: &str,
     tools: &[&str],
     system: &str,
 ) -> (std::process::ExitStatus, Vec<Value>) {
@@ -103,7 +104,7 @@ async fn run_pi(
         config.join("models.json"),
         json!({"providers":{"fixture-gateway":{
             "baseUrl":h.url("/v1"),"api":"openai-completions","apiKey":"$PI_FIXTURE_KEY",
-            "models":[{"id":MODEL,"input":["text"],"maxTokens":64,
+            "models":[{"id":model,"input":["text"],"maxTokens":64,
                 "compat":{"supportsFinishReason":true,"maxTokensField":"max_tokens"}}]
         }}})
         .to_string(),
@@ -136,7 +137,7 @@ async fn run_pi(
                 "--provider",
                 "fixture-gateway",
                 "--model",
-                MODEL,
+                model,
                 "--thinking",
                 "off",
                 "--system-prompt",
@@ -172,6 +173,7 @@ async fn pi_text_stream() {
             home.path(),
             &node,
             &cli,
+            MODEL,
             &["--no-tools"],
             "Text-only synthetic fixture.",
         )
@@ -319,6 +321,7 @@ async fn pi_read_round_trip() {
         home.path(),
         &node,
         &cli,
+        MODEL,
         &["--tools", "read"],
         "Read fixture.txt using read exactly once.",
     )
@@ -389,6 +392,120 @@ async fn pi_read_round_trip() {
         "accounting_validated":ledger_ok,"attempts":rows.iter().map(attempt_report).collect::<Vec<_>>(),"cleanup":cleanup})
     );
     assert!(pass, "Pi tool round-trip acceptance failed");
+}
+
+pub(super) fn matrix_stream(prompt: u64, completion: u64) -> Response {
+    let event = json!({"response":{
+        "candidates":[{"index":0,"content":{"role":"model","parts":[{"text":"matrix verified"}]},"finishReason":"STOP"}],
+        "usageMetadata":{"promptTokenCount":prompt,"candidatesTokenCount":completion}
+    }});
+    (
+        [("content-type", "text/event-stream")],
+        Body::from(format!("data: {event}\n\n")),
+    )
+        .into_response()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires pinned Pi and Node and a loopback-only network namespace"]
+async fn pi_account_model_matrix() {
+    let (node, cli) = verified_pi().await;
+    let h = Harness::new().await;
+    let accounts = [
+        ("matrix-a", OLD, "fixture-project-a"),
+        ("matrix-b", FRESH, "fixture-project-b"),
+    ];
+    let mut ids = Vec::new();
+    for (name, access, project) in accounts {
+        let imported = h
+            .admin_json(
+                reqwest::Method::POST,
+                "/admin/api/connections/oauth/import",
+                Some(json!({
+                    "name":name,"provider":"agy","access_token":access,"expires_at":"4102444800",
+                    "default_model":"not-selected","meta":json!({"project":project}).to_string()
+                })),
+            )
+            .await;
+        ids.push(imported["connection"]["id"].as_str().unwrap().to_owned());
+    }
+    assert_ne!(ids[0], ids[1]);
+    h.fixture.witness_reservations.store(true, Ordering::SeqCst);
+    let mut reports = Vec::new();
+    for (slot, (account, model, prompt, completion)) in [
+        (0, "fixture-one", 11, 2),
+        (0, "fixture-two", 23, 3),
+        (1, "fixture-two", 37, 5),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let (name, access, project) = accounts[account];
+        let explicit = format!("{name}/{model}");
+        let mut step = Step::inference(Reply::PiMatrix { prompt, completion }).streaming();
+        step.access = access;
+        step.model = model;
+        step.project = project;
+        let start = h.plan(vec![step]);
+        let home = tempfile::tempdir().unwrap();
+        let (exit, events) = run_pi(
+            &h,
+            home.path(),
+            &node,
+            &cli,
+            &explicit,
+            &["--no-tools"],
+            "Text-only matrix fixture.",
+        )
+        .await;
+        let assistants: Vec<_> = events
+            .iter()
+            .filter(|e| e["type"] == "message_end" && e["message"]["role"] == "assistant")
+            .map(|e| &e["message"])
+            .collect();
+        assert!(exit.success() && assistants.len() == 1);
+        assert_eq!(assistants[0]["stopReason"], "stop");
+        assert_eq!(
+            assistants[0]["content"],
+            json!([{"type":"text","text":"matrix verified"}])
+        );
+        h.completed(start, &["inference"]);
+        let mut rows = settled_rows(&h, &explicit, 1).await;
+        let row = rows.pop().unwrap();
+        assert_eq!(h.store.recent_usage(1000).unwrap().len(), slot + 1);
+        assert_eq!(row.connection_id.as_deref(), Some(ids[account].as_str()));
+        assert_eq!(row.upstream_model.as_deref(), Some(model));
+        assert_eq!(
+            (row.prompt_tokens, row.completion_tokens),
+            (Some(prompt as i64), Some(completion as i64))
+        );
+        assert_eq!(
+            (row.outcome.as_str(), row.usage_status.as_str()),
+            ("succeeded", "complete")
+        );
+        assert_eq!(row.status, Some(200));
+        assert_eq!(row.estimated_cost_usd, None);
+        let reserved = h.fixture.reserved_attempts.lock().unwrap();
+        assert_eq!(reserved.len(), slot + 1);
+        assert_eq!(row.attempt_id.as_deref(), Some(reserved[slot].as_str()));
+        let upstream = h.fixture.records.lock().unwrap()[start].clone();
+        assert!(upstream["destination"]
+            .as_str()
+            .unwrap()
+            .ends_with("/v1internal:streamGenerateContent?alt=sse"));
+        reports.push(
+            json!({"case":explicit,"passed":true,"connection":name,"model":model,
+            "pi":{"exit_code":exit.code(),"terminal":"stop","text":"matrix verified"},
+            "upstream":upstream,"accounting":attempt_report(&row)}),
+        );
+    }
+    reconcile_attempt_surfaces(&h).await;
+    let cleanup = h.close().await;
+    for mut report in reports {
+        report["cleanup"] = cleanup.clone();
+        report["surfaces_verified"] = json!(["sqlite", "admin_json", "admin_csv"]);
+        println!("PI_ANTIGRAVITY_REPORT={report}");
+    }
 }
 
 #[tokio::test]

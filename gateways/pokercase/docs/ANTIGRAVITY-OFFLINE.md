@@ -178,3 +178,14 @@ assistant call in the supplied transcript; the gateway does not execute tools or
 authenticate past conversation contents. This fixture only exercises an unsigned
 call with an explicit ID; it does not establish live provider compatibility, a
 second account, arbitrary tooling or billing. See [the tool acceptance record](tasks/T-1293-pi-antigravity-tool.md).
+
+## Explicit two-connection Pi matrix (#1300)
+
+Run the same launcher with `--scenario matrix` and a separate report file. The
+pinned Pi CLI sends one text turn each to `matrix-a/fixture-one`,
+`matrix-a/fixture-two`, and `matrix-b/fixture-two`, with tools and retries off.
+The closed fake validates account-specific synthetic auth and project metadata,
+selected upstream models, and exactly one send per case. Distinct raw token
+counters must match the finalized selected connection/model rows and admin
+JSON/CSV, with no estimated costs. This is separate from tool round-trip scope,
+real account limits and provider qualification. See [the matrix record](tasks/T-1300-pi-antigravity-matrix.md).

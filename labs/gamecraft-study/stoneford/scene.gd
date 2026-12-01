@@ -4,6 +4,7 @@ const Encounter = preload("res://encounter.gd")
 const Sound = preload("res://sound.gd")
 const MAGE = preload("res://content/mage.png")
 const Content = preload("res://content.gd")
+const Creek = preload("res://creek.gd")
 const ART_MAGE := preload("res://content/art-pass/mage.png")
 const ART_GUARD := preload("res://content/art-pass/guard.png")
 const ART_SLIME := preload("res://content/art-pass/slime.png")
@@ -15,10 +16,11 @@ const MOTION_CELL := 64
 const ART_ACTOR_SIZE := Vector2(48, 48)
 const ART_ACTOR_ANCHOR := Vector2(24, 44) # (32, 58) scaled to 48, snapped to pixels
 var pack: Dictionary
+var creek: Creek
 var spawn: Vector2i
 var gate: Vector2i
 var game: Encounter
-var sound := Sound.new()
+var sound: Sound
 var font := ThemeDB.fallback_font
 var hud := true
 var art_pass := true
@@ -36,8 +38,17 @@ func _ready() -> void:
 		return
 	spawn = Content.point(pack, "spawn")
 	gate = Content.point(pack, "gate")
+	creek = Creek.new()
+	add_child(creek)
+	if not creek.configure():
+		push_error("Invalid Creek Woods route")
+		set_physics_process(false)
+		set_process_unhandled_key_input(false)
+		get_tree().quit(1)
+		return
 	game = Encounter.new(spawn.x)
 	texture_filter = TEXTURE_FILTER_NEAREST
+	sound = Sound.new()
 	add_child(sound)
 	flush_events()
 
@@ -45,26 +56,57 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
+		KEY_R: restart()
+		KEY_H:
+			hud = not hud
+			creek.hud = hud
+		KEY_M: sound.set_muted(not sound.muted)
+		KEY_E: _use_exit()
+	if creek.visible:
+		return
+	match event.keycode:
 		KEY_SPACE: cast = true
 		KEY_LEFT, KEY_A: steer = -1
 		KEY_RIGHT, KEY_D: steer = 1
-		KEY_R: restart()
-		KEY_H: hud = not hud
-		KEY_M: sound.set_muted(not sound.muted)
 		KEY_V:
 			art_pass = not art_pass
 			queue_redraw()
 
+func _gate_approach_x() -> int:
+	return clampi(gate.x - 32, 78, 212)
+
+func _can_exit_gate() -> bool:
+	return game.hit and absi(game.mage - _gate_approach_x()) <= 12
+
+func _use_exit() -> void:
+	if creek.visible:
+		if not creek.route.at_entrance():
+			return
+		creek.leave()
+		print("stoneford route.returned")
+	elif _can_exit_gate():
+		creek.enter()
+		print("stoneford route.entered")
+	else:
+		return
+	steer = 0
+	cast = false
+	queue_redraw()
+
 func restart() -> void:
 	print("stoneford run.reset")
+	creek.leave()
 	game = Encounter.new(spawn.x)
 	shown_events = 0
 	steer = 0
 	cast = false
 	sound.reset_effects()
 	flush_events()
+	queue_redraw()
 
 func _physics_process(_delta: float) -> void:
+	if creek.visible:
+		return
 	var direction := int(Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - int(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	advance(steer if steer != 0 else direction, cast)
 	steer = 0
@@ -96,7 +138,7 @@ func pine(x: int, y: int, height: int, tone: String) -> void:
 		poly([Vector2(x, tip), Vector2(x - w, tip + 22), Vector2(x + w + 2, tip + 17)], tone)
 
 func _draw() -> void:
-	if not game:
+	if not game or creek.visible:
 		return
 	for n in 8:
 		draw_rect(Rect2(0, n * 15, 480, 16), Color("#13162e").lerp(Color("#353452"), n / 7.0))
@@ -123,6 +165,8 @@ func _draw() -> void:
 		slab(x, 221 + (i * 13) % 15, 15, 2, "#394c4b")
 	pine(39, 235, 53, "#192630")
 	pine(443, 244, 60, "#192630")
+	if game.hit:
+		draw_arc(Vector2(_gate_approach_x(), spawn.y), 10, 0, TAU, 20, Color("#ffcc88"), 1)
 	_draw_actors()
 	if hud:
 		_draw_hud()
@@ -293,7 +337,7 @@ func _draw_hud() -> void:
 	if game.active:
 		message = "YOU ARE ON WATCH   |   A/D or arrows: move   SPACE: cast"
 	if game.hit:
-		message = "GATE SAFE   |   Slime hit   R: replay"
+		message = "GATE SAFE   |   E: enter Creek Woods   R: replay" if _can_exit_gate() else "GATE SAFE   |   Move to the gate marker   R: replay"
 	draw_string(font, Vector2(22, 254), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#e9dceb"))
 	var audio_hint := "M: sound off" if sound.muted else "M: sound on"
 	var view_hint := "V: Art pass" if art_pass else "V: Original"

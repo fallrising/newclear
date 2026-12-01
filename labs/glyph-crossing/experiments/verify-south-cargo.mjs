@@ -4,7 +4,9 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const game=process.env.PASSAGE_GAME_DIR || fileURLToPath(new URL('../',import.meta.url));
+const trialRoot=process.env.SOUTH_TRIAL_DIR;
+const game=trialRoot ? resolve(trialRoot,'fog-ferry') :
+  process.env.PASSAGE_GAME_DIR || fileURLToPath(new URL('../',import.meta.url));
 const url=(entry,south=true)=>pathToFileURL(resolve(game,entry+'.html')).href+(south?'?via=ferry':'');
 const shots=process.env.SOUTH_CARGO_SHOTS;
 if(shots) await mkdir(shots,{recursive:true});
@@ -32,11 +34,17 @@ try {
       assert.match(await page.locator('#location').textContent(),/兩側吃水齊平/);
       assert(await page.locator('#next-reef').isHidden());
     }
-    await page.goto(url('ballast',false));
-    assert.deepEqual(await types('#dock-cargo'),['#small','#small','#large']);
-    assert.deepEqual(await types('#cargo'),[]);
-    await page.goto(url('harbour'));
-    await move('ArrowDown','e');
+    const entry=trialRoot ? pathToFileURL(resolve(trialRoot,'開始.html')).href : url('harbour');
+    console.log('Opening',entry);
+    await page.goto(entry);
+    await page.waitForURL(url('harbour'));
+    assert(await page.locator('.fish-seal').first().isVisible());
+    if(shots && mobile) await page.screenshot({path:join(shots,'harbour-start.png')});
+    await move('ArrowUp','e');
+    assert.match(await page.locator('output').textContent(),/另一側/);
+    assert(await page.locator('#next').isHidden());
+    assert.equal(page.url(),url('harbour'));
+    await move('ArrowDown','ArrowDown','e');
     await page.locator('#next').waitFor({state:'visible'});
     await move('e');
     await page.waitForURL(url('ballast'));
@@ -80,6 +88,9 @@ try {
     }else{
       await page.locator('#next-reef').click();
       await page.waitForURL(url('reef'));
+      await move('e');
+      await page.waitForFunction(()=>document.querySelector('output').textContent.includes('碰上礁石'));
+      assert.match(await page.locator('#reef-progress').textContent(),/第 1／3 渡/);
       for(const [index,direction] of [left,right,left].entries()){
         await move(direction,'e');
         await page.waitForFunction(index=>document.querySelector('#reef-progress').textContent.includes(
@@ -90,6 +101,9 @@ try {
       await verifyOpening();
     }
     console.log('PASS',mobile?'320px touch':'desktop keyboard','south load, return, reset and sail');
+    await page.goto(url('ballast',false));
+    assert.deepEqual(await types('#dock-cargo'),['#small','#small','#large']);
+    assert.deepEqual(await types('#cargo'),[]);
     await page.close();
   }
   assert.deepEqual(errors,[]);

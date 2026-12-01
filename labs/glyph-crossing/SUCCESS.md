@@ -339,6 +339,14 @@ Neon 依 320px 實拍設計黃銅橋緣、扣件與三盞定位燈，審看最�
 
 本次使用 `fallrising/kernel` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，版本 `eb1a66633d2f1ad3a0a4d3171c60e57713b06eef`。
 
+## 南泊位初見試玩
+
+玩家完整解壓後從「開始.html」進入南側引航燈。以斷網 Chromium 操作至第三關配艙、第四關過礁，驗證固定版本可重建。主持人能分別記下途中求助、首次成功及失誤後的下一次選擇。
+
+實際玩家包的 40 個遊戲與授權檔案逐一符合固定版本。斷網 Chromium 158 以桌面鍵盤從南泊位登船，試過偏載退箱、重新配艙、碰礁、改線通過三渡及返回原船；320px 觸控驗過搬箱與重返南泊位。另以解壓後的第四關驗過鍵盤與觸控的碰礁、出界及重試。這輪真人試玩為零。[主持人觀察表與重跑](docs/south-first-play.md)
+
+分工依據為 `fallrising/kernel` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，版本 `eb1a66633d2f1ad3a0a4d3171c60e57713b06eef`。
+
 ## 第一關渡口地景
 
 T-0001 第 5 項以第一關開場為交付範圍。在固定 seed、時間與鏡位取得桌面及窄螢幕改前／改後畫面。Neon 審實拍，Opus 5.5 審畫面、程式與回歸結果。解壓重建的十關包重跑兩條路線及重置。初見玩家與獨立人審繼續延期。

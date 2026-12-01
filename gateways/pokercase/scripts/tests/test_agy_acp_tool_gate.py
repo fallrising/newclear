@@ -11,7 +11,7 @@ class PermissionGateTests(unittest.TestCase):
     def setUp(self):
         self.params = {
             "sessionId": "session",
-            "toolCall": {"toolCallId": "call", "title": "mcp(fixture/read_fixture)", "rawInput": {"path": "fixture.txt"}},
+            "toolCall": {"toolCallId": "call", "name": "mcp_fixture_read_fixture", "title": "Display text", "rawInput": {"path": "fixture.txt", "toolSummary": "Display summary"}},
             "options": [
                 {"kind": "allow_always", "optionId": "always"},
                 {"kind": "allow_once", "optionId": "once"},
@@ -29,10 +29,10 @@ class PermissionGateTests(unittest.TestCase):
 
     def test_wrong_session_identity_or_model_supplied_labels(self):
         for updates in (
-            {"title": "run_command mcp(fixture/read_fixture)"},
-            {"title": "fixture/read_fixture", "name": "other/read_fixture"},
-            {"title": "fixture/other", "rawInput": {"path": "fixture.txt", "name": "fixture/read_fixture"}},
-            {"title": None},
+            {"name": "run_command mcp(fixture/read_fixture)"},
+            {"name": "other/read_fixture", "title": "mcp_fixture_read_fixture"},
+            {"name": None, "rawInput": {"path": "fixture.txt", "toolSummary": "mcp_fixture_read_fixture"}},
+            {"toolName": "other/read_fixture"},
             {"toolCallId": []},
         ):
             with self.subTest(updates=updates):
@@ -42,7 +42,15 @@ class PermissionGateTests(unittest.TestCase):
         self.assertIsNone(self.permit({**self.params, "sessionId": "other"}))
 
     def test_input_and_options_fail_closed(self):
-        for raw in ({"path": "../fixture.txt"}, {"path": "fixture.txt", "recursive": True}, 'fixture.txt', None):
+        for raw in (
+            {"path": "../fixture.txt", "toolSummary": "fixture.txt"},
+            {"path": "fixture.txt"},
+            {"path": "fixture.txt", "toolSummary": "x", "recursive": True},
+            {"path": "fixture.txt", "toolSummary": []},
+            {"path": "fixture.txt", "toolSummary": "x" * 4097},
+            'fixture.txt',
+            None,
+        ):
             with self.subTest(raw=raw):
                 self.assertIsNone(self.permit({**self.params, "toolCall": {**self.params["toolCall"], "rawInput": raw}}))
         for options in (

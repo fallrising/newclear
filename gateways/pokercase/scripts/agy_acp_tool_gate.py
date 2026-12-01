@@ -1,6 +1,6 @@
 """Test-only permission rule for one synthetic AGY MCP tool. Not a gateway policy."""
 
-TOOL_LABELS = {"mcp(fixture/read_fixture)", "fixture/read_fixture", "mcp_fixture_read_fixture"}
+TOOL_NAME = "mcp_fixture_read_fixture"
 ARGS = {"path": "fixture.txt"}
 
 
@@ -20,11 +20,15 @@ def permit_fixture_once(params, session_id, announced_call_ids, already_approved
     call_id = tool.get("toolCallId")
     if not opaque_id(call_id) or call_id not in announced_call_ids:
         return None
-    # Labels must come from the ACP tool envelope, never its model-authored args.
-    labels = [tool[key] for key in ("title", "name", "toolName") if key in tool]
-    if not labels or not all(isinstance(label, str) and label in TOOL_LABELS for label in labels):
+    # ACP supplies name separately from the display title and model-authored args.
+    if tool.get("name") != TOOL_NAME or ("toolName" in tool and tool["toolName"] != TOOL_NAME):
         return None
-    if tool.get("rawInput") != ARGS:
+    raw = tool.get("rawInput")
+    if not isinstance(raw, dict) or set(raw) != {"path", "toolSummary"} or raw["path"] != ARGS["path"]:
+        return None
+    # AGY adds a display summary to permission input; never parse it as identity
+    # or use it as MCP input. The actual callback validates its own arguments.
+    if not isinstance(raw["toolSummary"], str) or len(raw["toolSummary"]) > 4096:
         return None
     options = params.get("options")
     if not isinstance(options, list) or not all(isinstance(item, dict) for item in options):

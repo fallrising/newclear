@@ -194,7 +194,7 @@ Opus 5.5 已對最終程式、實機截圖及測試證據完成唯讀複審，�
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 配對試玩、逐輪收支與重播 | AC-30 | in_progress | 2026-12-01T06:14:17Z | — | 2026-12-01T06:21:25Z |
+| 1 | 配對試玩、逐輪收支與重播 | AC-30 | in_progress | 2026-12-01T06:14:17Z | — | 2026-12-01T06:22:53Z |
 
 基準 f2e2772bfb635cdb92730e0cb5a6cc8a81c88045。Codex 預先固定 seed 0、兩條路線、兩種模式、兩種站位與兩種開局。先買斥候，再買術士或衛士；斥候與搭檔輪流站 C2、A2。全員不戴護符。次輪補衛士 C1、三輪補術士 B1、四輪補斥候 B3，末輪保留金幣。以相同後續操作比較八對五回合戰績、支出與剩餘生命，收集 Chrome 可見紀錄。沿用遊戲數值。依 kernel eb1a66633d2f1ad3a0a4d3171c60e57713b06eef 的 agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md，Codex 負責試玩及實作，Claude Code Opus 5.5 唯讀審查重播方法及證據，每次一輪、最多 150 秒，必要時一次複審。
 

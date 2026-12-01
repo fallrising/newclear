@@ -78,3 +78,6 @@ Acceptance: focused navigation-plan contracts, actual network-none loopback demo
 ## T-0001 示範操作交接與圖文手冊
 
 目標是在同一分頁完成多張申請的追蹤、切換身分接手與嚴重事件定位。以相同服務的兩張申請驗證固定追蹤、刷新還原及情境目標一致；以待審申請驗證 Ops 重新授權後取得同一編號，批准與交付仍為獨立操作；以有、無嚴重事件兩種首頁驗證行動入口。繁中使用手冊以候選版本的 headless Chromium 畫面對應實際步驟。驗證採元件檢查、針對性的回歸案例，以及瀏覽器操作與截圖。
+
+
+T-0001 的 [圖解手冊](docs/USER-GUIDE.md) 包含同一分頁操作的五張 Chromium 截圖。[截圖工作](https://github.com/fallrising/newclear/actions/runs/46712921208) 以候選程式建立 A 與 B，驗證重新整理後仍追蹤 A、Ops 接手相同編號、核准後另行啟動交付，以及首頁事件連結與告警證據編號一致。手機畫面使用 390 × 844。程式候選 c817710b 在 [元件檢查](https://github.com/fallrising/newclear/actions/runs/46712954798) 通過 lint、型別與 430 個單元測試；該次文件檢查記錄了圖片入庫前缺少的五個檔案。完整瀏覽器回歸與跨瀏覽器套件未於本次重跑。最終檢查與合併狀態見 [PR #1309](https://github.com/fallrising/newclear/pull/1309)。

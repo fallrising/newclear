@@ -39,7 +39,7 @@ export async function inspectFirstPlay(browser, origin) {
     await button(/^查看戰報$/).click();
     await page.locator('#recap-events summary').click();
     const lines=await page.locator('#recap-lines li').allInnerTexts();
-    assert.match(lines[0],/0.6 秒/);assert.ok(lines.some(line=>line.includes('陣亡')));
+    assert.match(lines[0],/0.5 秒.*移動/);assert.ok(lines.some(line=>line.includes('陣亡')));
     await button(/^關閉戰報$/).click();await button(/^下一回合$/).click();
     await page.locator('#campaign-history summary').click();
     await button('查看第 1 回合戰報').click();

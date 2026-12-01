@@ -852,3 +852,30 @@ dialog::backdrop {
 .cell.hit::after { bottom:45%; right:6%; }
 
 .dragging-unit .drop-invalid { outline:3px dashed #a44d42; background:#b9554222; }
+
+/* Shield bash: a directional sweep ends at a light-edged contact burst. */
+.shield-impact {
+  --edge: #146861;
+  --trail: #57e7c3;
+  position: absolute;
+  aspect-ratio: 1.55;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #44351e);
+}
+.shield-impact[data-side="enemy"] { --edge: #ae4029; --trail: #ff9672; }
+.shield-impact::before,
+.shield-impact::after {
+  content: "";
+  position: absolute;
+}
+.shield-impact::before {
+  inset: 9% 27% 6% 0;
+  background: linear-gradient(155deg, var(--edge) 22%, var(--trail) 51%, #fff6cc 57%, var(--trail) 67%, var(--edge) 84%);
+  clip-path: polygon(0 0, 36% 24%, 76% 29%, 100% 43%, 96% 61%, 52% 69%, 9% 100%, 36% 60%, 66% 48%, 31% 42%);
+}
+.shield-impact::after {
+  inset: 10% 0 10% 57%;
+  background: radial-gradient(circle at 43% 52%, white 13%, #fff1bc 28%, var(--trail) 43%, var(--edge) 78%);
+  clip-path: polygon(43% 32%, 55% 0, 57% 32%, 95% 12%, 71% 46%, 100% 54%, 68% 61%, 84% 91%, 54% 71%, 40% 100%, 37% 68%, 5% 83%, 25% 56%, 0 40%, 34% 41%, 19% 9%);
+}

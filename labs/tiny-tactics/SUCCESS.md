@@ -5,7 +5,7 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: 0dab25d582dae0af1e90dd2e6aabc944d1ecef1a
+source_commit: a798e1505d81e3caf125ed128795d9a5841a2da9
 ---
 
 # Tiny Tactics 成功契約
@@ -49,6 +49,7 @@ source_commit: 0dab25d582dae0af1e90dd2e6aabc944d1ecef1a
 | AC-29 | Given 角色載入中或戰鬥中的 3D 棋盤，When WebGL context 中斷，Then 顯示平面棋盤與提示，玩家可完成同一回合、查看戰報並重開。 | passed | [Chrome 中斷測試](tests/context-loss-browser.mjs)以 WEBGL_lose_context 實際中斷模型載入、肖像繪製與交戰。0.6 秒的棋格、生命、金幣與時鐘保留，6.0 秒戰報與正常機動戰相符。[畫面](docs/playtest/context-loss.png)及[試玩收據](docs/playtest/playthrough.json)。 |
 | AC-30 | Given 相同種子與後續部署，When 透過遊戲入口跑完雙路線、雙模式、兩種站位的配對開局，Then 可以重現逐回合勝負、支出、金幣與生命。 | passed | [16 局逐輪收支](docs/playtest/campaign-pairs.tsv)與[Pi 的開局選擇](docs/playtest/paired-player.json)。相同補員及種子下比較八對，以[重播程式](scripts/campaign-pairs.mjs)核對；另用正常時鐘核對 Pi 選擇的一局。[瀏覽器驗收入口](tests/browser.mjs)供本機及 CI 逐列比對戰績。 |
 | AC-31 | Given 首次遊玩的玩家，When 從一般入口招募、點選或拖放、開戰及結算，Then 可循畫面提示操作、分辨三兵種、看見交手及回顧時序。 | passed | [首局操作測試](tests/first-play-browser.mjs)、[交戰畫面](docs/playtest/first-play-battle.png)與[結算](docs/playtest/first-play-result.png)。以滑鼠購買、拖放、調位、回查上一輪事件，另以窄螢幕 Chrome 觸控部署。 |
+| AC-32 | Given 首次進入一般戰役，When 衛士接近射程與出手，Then 可見逐格接敵、沿目標方向近戰及命中回饋，並可選用經典規則。 | passed | [Chrome 驗收](tests/melee-browser.mjs)與[首戰實錄](docs/playtest/shield-bash.gif)。未切換規則時 0.5 秒衛士由 C2 至 C1，1.2 秒盾擊 D1。平面減少動態模式顯示靜態擊中標記。經典戰另由暫停及五回合測試覆蓋。 |
 
 ## 現況與缺口
 

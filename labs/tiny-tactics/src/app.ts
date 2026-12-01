@@ -29,9 +29,9 @@ refresh.textContent='刷新商店 · '+GAME.refreshCost+' 金';
 el('refresh-cost').textContent=String(GAME.refreshCost);
 const kinds=Object.keys(UNITS) as Kind[];
 const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
-let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
+let game:Game=newGame(0,'maneuver'), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
 type DrillId = keyof typeof DRILLS;
-let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']='classic', lobbyRoute:Route='shore';
+let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']=game.mode, lobbyRoute:Route='shore';
 type Focus = ReturnType<typeof openingFocus>;
 let focusId: number | null = null;
 let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
@@ -44,7 +44,9 @@ function guide() {
   const reserves=game.roster.filter(p=>p.cell<0);
   const deployed=game.roster.length-reserves.length;
   let title='招募小隊，排陣守過五回合';
-  let copy='單人自走棋：用金幣招募，開戰前決定誰站前排。棋子會自動攻擊最近的敵人，第五回合結束仍有生命就通關。';
+  let copy=game.mode==='maneuver'
+    ? '單人自走棋。衛士會走到敵人身邊盾擊，斥候和術士進入射程就停下攻擊。排好前後排，守過五回合。'
+    : '單人自走棋。經典陣地戰中，棋子從部署格攻擊最近的敵人。讓前排承傷，守過五回合。';
   if (started) {
     if (!game.roster.length) {
       title='先招募你的第一名棋子';
@@ -489,14 +491,38 @@ function render() {
   const focus=currentFocus();
   board(focus);shopAndBench();gear();report(focus);campaignHistory();
 }
+// Anchor contact to the facing edge of the target, above the life bar.
+function shieldImpact(source:HTMLElement,target:HTMLElement,side:Fighter['side']) {
+  const dx=target.offsetLeft-source.offsetLeft, dy=target.offsetTop-source.offsetTop;
+  const distance=Math.max(1,Math.hypot(dx,dy));
+  const mark=document.createElement('span');
+  mark.className='shield-impact';
+  mark.dataset.side=side;
+  mark.setAttribute('aria-hidden','true');
+  const width=target.offsetWidth;
+  mark.style.left=(target.offsetLeft-dx/distance*width*.19-dy/distance*width*.14)+'px';
+  mark.style.top=(target.offsetTop-target.offsetHeight*.45-dy/distance*width*.12+dx/distance*width*.14)+'px';
+  mark.style.width=width*.85+'px';
+  mark.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
+  el('field').append(mark);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frames=reduced ? [{opacity:1},{opacity:1}] : [
+    {opacity:0,scale:'.58',offset:0}, {opacity:0,scale:'.58',offset:.20},
+    {opacity:1,scale:'1.06',offset:.36}, {opacity:1,scale:'1',offset:.60},
+    {opacity:0,scale:'1.15',offset:1}
+  ];
+  mark.animate(frames,{duration:460,fill:'both'}).onfinish=()=>mark.remove();
+}
 function hits(attacks:Hit[],fighters:Fighter[]) {
   if (!attacks.length) return;
   lastStrike=performance.now();arena?.hits(attacks,fighters);
   for(const h of attacks) {
     const src=fighters.find(f=>f.id===h.from)!, dst=fighters.find(f=>f.id===h.to)!;
-    if (!arena && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (src.kind==='guard') shieldImpact(cells[src.cell],cells[dst.cell],src.side);
+    const distant=game.mode==='classic' && distance(src.cell,dst.cell)>1;
+    if (!arena && (src.kind!=='guard' || distant) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const source=cells[src.cell], target=cells[dst.cell];
-      const shot=document.createElement('span');shot.className='flat-shot '+src.side;
+      const shot=document.createElement('span');shot.className='flat-shot '+src.side;shot.dataset.kind=src.kind;
       el('field').append(shot);
       const from='translate('+source.offsetLeft+'px,'+source.offsetTop+'px)';
       const to='translate('+target.offsetLeft+'px,'+target.offsetTop+'px)';
@@ -578,7 +604,7 @@ stepButton.onclick=()=>{
 };
 function clearRoundUI() {
   el('recap-sides').replaceChildren();el('recap-lines').replaceChildren();
-  for (const shot of document.querySelectorAll('.flat-shot')) shot.remove();
+  for (const shot of document.querySelectorAll('.flat-shot,.shield-impact')) shot.remove();
   el('recap-summary').textContent='';
   el('recap-stage').textContent='';
   el('recap-title').textContent='回合戰報';

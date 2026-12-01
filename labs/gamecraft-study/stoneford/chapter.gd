@@ -34,6 +34,7 @@ func _ready() -> void:
 	game = Rules.new(creek.route)
 	sound = Sound.new()
 	add_child(sound)
+	print("chapter playtest.ready")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not game or not event is InputEventKey or not event.pressed or event.echo:

@@ -248,7 +248,13 @@ pub fn cli_args(model: &str, workspace: &std::path::Path, prompt: &str) -> Vec<S
 }
 
 /// The request as one text prompt (same rendering as Claude Code's first message).
-/// Err when it has something the CLI cannot take.
+/// Err when it has something this adapter cannot take.
+// TODO(#700): Qualify a pinned Cursor ACP version for inline image blocks and
+// a client-tool round trip via one explicitly approved MCP server before
+// lifting these refusals. Print's own Read/tool events are not client tool
+// calls, and --resume is not a result channel. Do not rely on the hidden
+// --image flag, grant all MCP servers, or silently switch to Cursor's backend
+// protocol (the separate Magpie plugin approach).
 pub fn render(chat: &Value) -> Result<String, &'static str> {
     if crate::claude_code::has_tools(chat) {
         return Err("cursor (Cursor Agent CLI) does not bridge client tools yet");

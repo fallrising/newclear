@@ -1,6 +1,8 @@
 mod admin;
 mod agy;
 #[cfg(test)]
+mod agy_acp_wire;
+#[cfg(test)]
 mod antigravity_test_transport;
 mod borrowed;
 mod cancel;

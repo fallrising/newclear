@@ -16,6 +16,10 @@
 
 預設以新版美術開場，按 `V` 即時切回原版（不重置關卡）。新版已有法師抬杖、對比火球、史萊姆受擊和守衛步態，見[靜音實跑 GIF 與動作畫面](docs/motion.md)。另有[靜態美術 A/B 對照](docs/art-pass.md)與[原型的重播驗證](docs/stoneford.md)。仍是單場景原型，不是 Godot Web 匯出，也沒有公開部署。
 
+## 可接著走到溪谷森林
+
+擊中史萊姆後往右走到城門標記，按 `E` 進入第二個區域；用 `WASD` 或方向鍵過橋。西側入口按 `E` 返回石渡鎮，`R` 整局重置。見[原生畫面與完整操作](docs/creek.md)。
+
 ## 離線網頁素材預覽
 
 從 `stoneford/` 執行 `python3 web/build.py --output /tmp/stoneford.html` 後直接開啟 HTML。可切換待機與施法姿勢，查看同一出生點、城門與腳底錨點；不含戰鬥。見[內容契約、跨端比對與實際截圖](docs/portable-content.md)。

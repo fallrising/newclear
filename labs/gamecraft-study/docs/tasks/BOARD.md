@@ -52,3 +52,11 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 基準 `fallrising/newclear@8755710269501b2ae41d4d0d6257843726af32b7`。沿用上列 cli-team prompt 與固定 SHA；主控實作與驗證；Claude Code 獨立程式審查，agy / gemini-4-neon-high 檢視原生動畫畫面。
 
 [PR #1327](https://github.com/fallrising/newclear/pull/1327) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46724569749)、兩種獨立審查與[原生動畫實測／回歸](../motion.md)，合併為 `7960987bd7f8bf8d31a9880e1642b391192a542b`，已回讀 `main`。只結案單幕動態回饋，未交新規則、關卡或 Web 動畫。
+
+## T-1329
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1329-08 | 石渡鎮至溪谷森林可玩路段 | AC-08 | in_progress | 2026-12-01T19:19:25Z | — | 2026-12-01T19:26:13Z |
+
+基準 `fallrising/newclear@cbcd544dc60a01c8e9bf66384f56d4927b870b03`。沿用上列 cli-team 路由與固定 SHA；主控製作與執行，Claude Code 程式審查，agy / gemini-4-neon-high 看實際畫面與路線辨識。

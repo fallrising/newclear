@@ -63,3 +63,19 @@ for (const scope of ['pool', 'all'] as const) {
     }
   })
 }
+
+test('a long environment name keeps the request number, state and current action visible on mobile', async ({ page }) => {
+  const name = 'checkout-' + 'staging-'.repeat(8) + 'east'
+  const id = await submitRequest(page, name)
+  await page.goto('guide')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const select = page.getByRole('combobox', { name: '追蹤申請' })
+  await select.selectOption(id)
+  await expect(select.locator('option:checked')).toHaveText(`${id} · 待審核 · ${name}`)
+  const action = page.getByRole('link', { name: '開啟待審申請', exact: true })
+  await expect(select).toBeInViewport({ ratio: 1 })
+  await expect(action).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await action.click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${name} · 待審核`)
+})

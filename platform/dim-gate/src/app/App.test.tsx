@@ -112,10 +112,17 @@ describe('M0 role centers and session controls', () => {
   it('restores an explicitly tracked Guide request on remount and clears it on return to automatic selection', async () => {
     const requests = [{ id: 'request-b', environmentName: '草稿 B', state: 'draft' }, { id: 'request-a', environmentName: '申請 A', state: 'submitted' }]
     const baseline = await client.getGuide()
-    client.getGuide.mockImplementation(async (requestId?: string) => ({ ...baseline, requests, requestId: requestId ?? 'request-b' }))
+    client.getGuide.mockImplementation(async (requestId?: string) => ({
+      ...baseline, requests, requestId: requestId ?? 'request-b',
+      steps: ['request', 'provision'].map(id => ({ id, title: id === 'request' ? '提交環境申請' : '批准並交付',
+        description: '', persona: id === 'request' ? 'rd' : 'ops', completed: id === 'request' && requestId === 'request-a',
+        route: '/rd/requests/' + (requestId ?? 'request-b') })),
+    }))
     const first = mount('/guide')
     fireEvent.change(await screen.findByLabelText('追蹤申請'), { target: { value: 'request-a' } })
-    expect(await screen.findByText('此分頁固定追蹤 request-a · 待審核')).toBeVisible()
+    expect(await screen.findByRole('link', { name: '開啟待審申請' })).toHaveAttribute('href', '/rd/requests/request-a')
+    expect(screen.getAllByTestId('guide-step-provision')).toHaveLength(1)
+    expect(screen.getByText('演示準備與稽核').parentElement).not.toHaveAttribute('open')
     expect(screen.getByRole('button', { name: '注入發布後延遲' })).toBeDisabled()
     expect(screen.queryByLabelText('情境環境')).not.toBeInTheDocument()
     first.unmount()
@@ -125,11 +132,35 @@ describe('M0 role centers and session controls', () => {
     expect(selector).not.toHaveFocus()
     selector.focus()
     fireEvent.change(selector, { target: { value: 'request-b' } })
-    expect(await screen.findByText('此分頁固定追蹤 request-b · 草稿')).toBeVisible()
+    expect(await screen.findByRole('link', { name: '查看申請草稿' })).toHaveAttribute('href', '/rd/requests/request-b')
     expect(screen.getByLabelText('追蹤申請')).toHaveFocus()
     fireEvent.change(screen.getByLabelText('追蹤申請'), { target: { value: '' } })
     expect(await screen.findByText('目前自動顯示 request-b · 草稿')).toBeVisible()
     expect(sessionStorage.getItem('dim-gate.guide.session-test')).toBeNull()
+  })
+
+  it.each(['rejected', 'cancelled', 'fulfilled', 'unavailable'])('keeps %s outside the featured request step', async state => {
+    const baseline = await client.getGuide()
+    const visible = state !== 'unavailable'
+    sessionStorage.setItem('dim-gate.guide.session-test', 'request-a')
+    client.getGuide.mockResolvedValue({
+      ...baseline, requestId: visible ? 'request-a' : null,
+      requests: visible ? [{ id: 'request-a', environmentName: '申請 A', state }] : [],
+      steps: [{ id: 'provision', title: '批准並交付', description: '', persona: 'ops',
+        completed: state === 'fulfilled', route: visible ? '/rd/requests/request-a' : null }],
+    })
+    try {
+      mount('/guide')
+      await screen.findByLabelText('追蹤申請')
+      expect(screen.queryByRole('region', { name: '目前步驟' })).not.toBeInTheDocument()
+      expect(screen.getByTestId('guide-step-provision')).toBeVisible()
+      if (!visible) {
+        expect(screen.getByLabelText('追蹤申請')).toHaveValue('unavailable')
+        expect(screen.queryByText(/request-a/)).not.toBeInTheDocument()
+      }
+    } finally {
+      sessionStorage.removeItem('dim-gate.guide.session-test')
+    }
   })
 
   it('keeps the stored clock after a failed command and exposes the request ID', async () => {

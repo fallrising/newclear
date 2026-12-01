@@ -481,6 +481,10 @@ input, textarea { font: inherit; color: var(--foreground); background: var(--car
 .guide-story .step-number { flex-shrink: 0; }
 .guide-story p { color: var(--muted); margin: 6px 0 12px; }
 .guide-tracking { margin: 18px 0; }
+.guide-picker-heading, .guide-current-step h3 { display: flex; align-items: center; gap: 8px; }
+.guide-current-step { padding: 14px 16px; margin: 14px 0; background: var(--muted-surface); border: 1px solid var(--border); border-inline-start: 3px solid var(--primary); border-radius: 6px; }
+.guide-current-step p { margin: 4px 0 10px; }
+.guide-setup summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
 .guide-tracking label { display: block; font-weight: 600; }
 .guide-tracking select { max-width: 100%; margin-top: 6px; padding: 8px; }
 .guide-scenarios { margin: 24px 0; }

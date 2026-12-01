@@ -134,3 +134,7 @@ RD 服務詳情新增 `/rd/apps/:appId/monitoring` 與 `/alerts`，以合法 `en
 ## W5 platform governance delta (2026-09-23)
 
 [W5 integration contract](../W5-INTEGRATION-CONTRACT.md) revision 1 fixes the implementation boundary for this section. W5 adds Admin governance tasks for Demo Users/Teams, feature cohort, registered adapter routes and notification metadata. The RD alerts flow gains scoped subscriptions; Ops alerting gains recipient-safe attempts and retry. Every state distinguishes draft, active, disabled, unknown, failed and Mock-only success. A stored User does not become a login persona; team membership does not imply a grant. All new pages retain keyboard, focus, light/dark and 1440/768/390 behavior.
+
+### 固定申請的 Guide
+
+固定申請後，選單顯示環境、編號與狀態。草稿、待審、已核准、交付中與交付失敗各自對應既有步驟；將該步驟移到選單後方，入口只導覽。交付中可定位到時鐘。已交付保留完整旅程；終止與失去可見範圍時顯示原有說明。固定時收合演示準備，仍可用鍵盤展開。

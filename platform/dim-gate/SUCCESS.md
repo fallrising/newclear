@@ -81,3 +81,9 @@ Acceptance: focused navigation-plan contracts, actual network-none loopback demo
 
 
 T-0001 的 [圖解手冊](docs/USER-GUIDE.md) 包含同一分頁操作的五張 Chromium 截圖。[截圖工作](https://github.com/fallrising/newclear/actions/runs/46712921208) 以候選程式建立 A 與 B，驗證重新整理後仍追蹤 A、Ops 接手相同編號、核准後另行啟動交付，以及首頁事件連結與告警證據編號一致。手機畫面使用 390 × 844。程式候選 c817710b 在 [元件檢查](https://github.com/fallrising/newclear/actions/runs/46712954798) 通過 lint、型別與 430 個單元測試；該次文件檢查記錄了圖片入庫前缺少的五個檔案。完整瀏覽器回歸與跨瀏覽器套件未於本次重跑。最終檢查與合併狀態見 [PR #1309](https://github.com/fallrising/newclear/pull/1309)。
+
+## T-0002 手機導覽中的追蹤申請與下一步
+
+已固定的申請在 390 × 844 畫面須能直接辨識目標與狀態，並從可見範圍內的入口繼續處理。以同一服務的 A、B 兩張申請驗證切換、刷新、鍵盤焦點與 RD／Ops 的導航，另核對不可見、終止與已交付狀態。行動入口只導向既有操作，批准與交付仍須由使用者分別決定。使用相同情境與尺寸重拍手冊、檢查第一屏的入口並保留前後依據。
+
+本輪本機以 Chromium 比較相同 A/B 情境。390 × 844 首屏完整顯示追蹤選單與「開啟待審申請」，以 Tab 可到達入口。申請核准後連回同一張 Ops 單，交付中連結定位到時鐘；交付後恢復完整步驟。434 個單元測試、建置與元件靜態檢查通過；5 個 Chromium 交接、權限、長名稱與事件案例通過。額外的 M5 純鍵盤全旅程在 macOS Chromium 首次切換 Admin 時未成功；原版本 ca39dff7 以相同測試重現。完整跨瀏覽器套件未重跑。前後畫面請見 #1309 的手冊及本版[圖解手冊](docs/USER-GUIDE.md)。

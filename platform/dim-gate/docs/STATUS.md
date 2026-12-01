@@ -169,3 +169,7 @@ Variant fe-round2，T-0380 FE2-2：原批准 DESIGN M1–M3 的 review-only pers
 ## T-0001 申請交接與圖文手冊
 
 [操作手冊](USER-GUIDE.md)涵蓋指定申請、RD 交接 Ops、嚴重事件入口及手機畫面。瀏覽器實跑與核對範圍見 [SUCCESS](../SUCCESS.md) 和 [PR #1309](https://github.com/fallrising/newclear/pull/1309)。
+
+## T-0002 手機追蹤申請
+
+固定申請後，Guide 在選單下顯示對應的交付步驟；單號和狀態優先顯示，演示準備可展開。見[圖解手冊](USER-GUIDE.md)與[驗證紀錄](../SUCCESS.md)。

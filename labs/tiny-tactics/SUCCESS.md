@@ -5,7 +5,7 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: c85cfe9275919425161fdc2bc19a25d5c519e481
+source_commit: 11c754cfd977f9c4a5b08ca9df43bec07e037cb0
 ---
 
 # Tiny Tactics 成功契約

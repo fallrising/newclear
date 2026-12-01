@@ -76,3 +76,7 @@ Neon 最後看過[出生](last-spoke-start.png)、[蛾](last-spoke-moth.png)、�
 - `npm run verify:spoke` 通過。驗證全程只送玩家能做的鍵盤操作，讀取可見互動提示、面板及原生 pointer lock。兩種結果各自完成並重開；另驗露天失手、空前叉、取回、靜音切換、Esc 暫停與恢復、洗衣所折返會再引來蛾、簷下不按 E 等候也能脫身。
 - 640×360 已知路線有聲錄影期間取 75 個動畫幀間隔，中位 116.6 ms，p95 150.0 ms。當時同機也執行盲玩錄影；這是軟體渲染負載下的量測。玩家移動到結束的 87.6 秒來自另一段自主遊玩錄影。
 - 相依與來源基線包含 newclear 根 README、AGENTS、labs/street-alley 下的規約、README、SUCCESS、MILESTONES、PLAYTEST、ART、舊實作與正式建置回歸，以及 docs/proposals/street-alley 的 SDD／技術設計／調研，皆見本頁開頭的 main SHA。2026-12-01 UTC 回讀參考站。repo 根必要檢查為 `python3 scripts/check_indexes.py`（依 CI 安裝 opencc-python-reimplemented 0.1.7）與 `git diff --cached --check`。
+
+錄影、截圖與幀時間對應程式提交 `cc662bc1874d7d5d1872d3c8520399c342cf4ec4`。其後僅將乾區西界限制在實體帆布簷內；程式候選 `672eef03024651770fc75c1a34526f95f9d52d2b` 以全新 git archive 重建並完整通過雙路回歸。上述兩次早期構圖審查、舊版圖與失敗首幀各自屬於文中標示的階段。
+
+Claude Code 在最後程式候選複審給出 **ACCEPT**，六個先前意見已處理。仍有固定按鍵時長使回歸對移速／碰撞調整較敏感的低風險。審查同意在最新 CI 通過後合併獨立預覽；一般初見玩家能否在 60–90 秒內完成，以及是否願意重玩，仍待真人觀察。這次為 owner 直接交辦，進度在 MILESTONES、SUCCESS 和單一里程碑 PR 追蹤。

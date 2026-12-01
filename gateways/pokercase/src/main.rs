@@ -1,5 +1,10 @@
 mod admin;
 mod agy;
+#[cfg(unix)]
+mod agy_acp_process;
+mod agy_acp_route;
+#[cfg(unix)]
+mod agy_acp_wire;
 #[cfg(test)]
 mod antigravity_test_transport;
 mod borrowed;
@@ -96,6 +101,9 @@ struct ServeArgs {
         value_delimiter = ','
     )]
     provider_base_overrides: Vec<String>,
+    /// Absolute trusted launcher for the opt-in AGY ACP text route (loopback only).
+    #[arg(long)]
+    agy_acp_launcher: Option<std::path::PathBuf>,
     /// Claude Code CLI used by the `claude` provider (default: `claude` on PATH)
     #[arg(long, env = "THINROUTER_CLAUDE_BIN")]
     claude_bin: Option<String>,
@@ -237,6 +245,7 @@ async fn main() -> Result<()> {
                 token_saver_max_chars,
                 allowed_hosts,
                 provider_base_overrides,
+                agy_acp_launcher,
                 claude_bin,
                 claude_mode,
                 claude_max_runs,
@@ -261,6 +270,7 @@ async fn main() -> Result<()> {
             cfg.allow_keyless_bootstrap = allow_keyless_bootstrap;
             cfg.allowed_hosts = allowed_hosts;
             cfg.set_provider_base_overrides(&provider_base_overrides)?;
+            cfg.agy_acp_launcher = agy_acp_launcher;
             cfg.claude_bin = claude_bin;
             cfg.claude_mode = claude_mode;
             cfg.claude_max_runs = claude_max_runs;

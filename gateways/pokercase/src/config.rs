@@ -27,6 +27,7 @@ pub struct AppConfig {
     /// Operator-only upstream base overrides `provider=url`, accepted in addition to
     /// the provider's official hosts (local mocks, egress proxies). CLI/env only.
     pub provider_base_overrides: Vec<(String, String)>,
+    pub agy_acp_launcher: Option<PathBuf>,
     /// Claude Code binary for the `claude` provider (`--claude-bin`).
     pub claude_bin: Option<String>,
     /// Explicit Claude execution transport; no implicit print fallback.
@@ -83,6 +84,7 @@ impl AppConfig {
             token_saver_max_chars: token_saver_max_chars.unwrap_or(2_000),
             allowed_hosts: Vec::new(),
             provider_base_overrides: Vec::new(),
+            agy_acp_launcher: None,
             claude_bin: None,
             claude_mode: crate::claude_code::Mode::Tui,
             claude_max_runs: 2,

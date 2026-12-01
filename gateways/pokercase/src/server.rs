@@ -84,6 +84,7 @@ pub async fn run(mut cfg: AppConfig) -> Result<()> {
         .map_err(|_| anyhow::anyhow!("usage_store_in_use"))?;
     let store = Store::open(&cfg.db_path(), cfg.secrets_key.clone())?;
     store.recover_stream_attempts()?;
+    crate::agy_acp_route::configure(&cfg, &store)?;
     let http = http_client::build_http_client()?;
 
     let state = AppState {
@@ -251,6 +252,21 @@ async fn chat_completions(State(state): State<AppState>, body: Bytes) -> AppResu
 
     let (public_model, stream) = proxy::extract_model_and_stream(&body)?;
     let resolved = resolve::resolve_targets(&state.store, &public_model)?;
+    if crate::agy_acp_route::selected(&public_model, &resolved) {
+        #[cfg(unix)]
+        return crate::agy_acp_route::route(
+            &state.cfg,
+            state.store.clone(),
+            public_model,
+            resolved,
+            body,
+            stream,
+            guard,
+            cancel,
+        );
+        #[cfg(not(unix))]
+        return Err(crate::agy_acp_route::unsupported());
+    }
     proxy::handle_chat_with_fallback(
         &state.proxy,
         &public_model,
@@ -268,6 +284,9 @@ async fn anthropic_messages(State(state): State<AppState>, body: Bytes) -> AppRe
 
     let (public_model, stream) = claude::extract_anthropic_model_stream(&body)?;
     let resolved = resolve::resolve_targets(&state.store, &public_model)?;
+    if crate::agy_acp_route::selected(&public_model, &resolved) {
+        return Err(crate::agy_acp_route::unsupported());
+    }
     proxy::handle_anthropic_messages(
         &state.proxy,
         &public_model,
@@ -286,6 +305,9 @@ async fn openai_responses(State(state): State<AppState>, body: Bytes) -> AppResu
 
     let (public_model, stream) = responses::extract_responses_model_stream(&body)?;
     let resolved = resolve::resolve_targets(&state.store, &public_model)?;
+    if crate::agy_acp_route::selected(&public_model, &resolved) {
+        return Err(crate::agy_acp_route::unsupported());
+    }
     proxy::handle_responses(
         &state.proxy,
         &public_model,

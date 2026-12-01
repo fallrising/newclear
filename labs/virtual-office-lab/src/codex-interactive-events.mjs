@@ -21,8 +21,8 @@ const isId = value => typeof value === 'string' && value.length > 0 && value.len
 const isRpcId = value => isId(value) || Number.isSafeInteger(value);
 
 export function observeTurns(emit) {
-  // A turn is authorized for observation by a fresh turn/start on this TUI
-  // connection. Ignore broadcast notifications, saved turns and child turns.
+  // The TUI supplies both fields for a submitted user message. Its internal
+  // title and recap requests also use turn/start, with neither field set.
   const starts = new Map();
   let active;
   let closed = false;
@@ -43,11 +43,13 @@ export function observeTurns(emit) {
   return {
     client(message) {
       if (closed || !isRpcId(message?.id)) return;
-      if (message.method === 'turn/start' && isId(message.params?.threadId)) {
-        if (starts.size < 32) starts.set(message.id, message.params.threadId);
+      const {method, params, id} = message;
+      if (method === 'turn/start' && params?.turnTrigger === 'user' &&
+          isId(params.clientUserMessageId) && isId(params.threadId)) {
+        if (starts.size < 32) starts.set(id, params.threadId);
       } else if (!Object.hasOwn(message, 'method') &&
           (Object.hasOwn(message, 'result') || Object.hasOwn(message, 'error'))) {
-        resolveApproval(message.id);
+        resolveApproval(id);
       }
     },
     server(message) {

@@ -5,7 +5,8 @@ import {createPublisher, invocation} from '../bin/office-codex-interactive.mjs';
 import {inspectWebSocket, observeTurns} from '../src/codex-interactive-events.mjs';
 
 const request = (threadId, id = 1) => ({
-  method: 'turn/start', id, params: {threadId, input: [{type: 'text', text: 'PRIVATE-PROMPT'}]},
+  method: 'turn/start', id, params: {threadId, turnTrigger: 'user',
+    clientUserMessageId: `message-${id}`, input: [{type: 'text', text: 'PRIVATE-PROMPT'}]},
 });
 const turn = (method, threadId, id, status, error = null) => ({
   method, params: {threadId, turn: {id, status, error, items: [{text: 'PRIVATE-ANSWER'}]}},
@@ -45,6 +46,31 @@ test('only TUI-requested native turns and their own activity change the seat', (
   events.end();
   assert.deepEqual(reported, ['thinking', 'terminal', 'coding', 'browsing', 'needs-you', 'done',
     'thinking', 'error', 'thinking', 'error']);
+});
+
+test('native temporary title and recap requests cannot replace a foreground turn', () => {
+  const reported = [];
+  const events = observeTurns(status => reported.push(status));
+  events.client(request('foreground'));
+  events.server(turn('turn/started', 'foreground', 't1', 'inProgress'));
+
+  for (const [threadId, id, fields] of [
+    ['title-thread', 'temporary-structured-turn-1', {}],
+    ['recap-thread', 'temporary-structured-turn-2', {turnTrigger: null, clientUserMessageId: null}],
+    ['automation-thread', 2, {turnTrigger: 'internal', clientUserMessageId: 'message-2'}],
+    ['unknown-thread', 3, {turnTrigger: 'user', clientUserMessageId: null}],
+  ]) {
+    events.client({id, method: 'turn/start', params: {threadId, ...fields}});
+    events.server(turn('turn/started', threadId, 'temporary-turn', 'inProgress'));
+    events.server(turn('turn/completed', threadId, 'temporary-turn', 'completed'));
+  }
+  events.client({id: 4, method: 'turn/start', params: {threadId: 'unstarted-title'}});
+  events.server({id: 4, error: {message: 'PRIVATE-TITLE-ERROR'}});
+
+  events.server(item('foreground', 't1', 'commandExecution'));
+  events.server(turn('turn/completed', 'foreground', 't1', 'completed'));
+  events.end();
+  assert.deepEqual(reported, ['thinking', 'terminal', 'done']);
 });
 
 test('a reply restores active work and a later approval can be visible again', () => {

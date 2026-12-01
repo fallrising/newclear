@@ -22,5 +22,5 @@ codex
 - 兩個席位各自允許一個前景工作，與使用相同 lock 的單次任務入口共用席位。不同席位可以並行。
 - 裸命令、單一啟動提示及常用 TUI 參數可上報。例如 `claude --model MODEL` 或 `codex --model MODEL --sandbox read-only`。呼叫沿用原有的登入與工具權限，不另外選擇模型。CLI 子命令、print/exec 工作、pipe、IDE 啟動及其他未支援的參數交給原始執行檔。需要單次上報時請使用[單次宿主入口](LOCAL-HOSTS.md)。
 - Claude 使用該次啟動的 Hook 設定，每次提示分別對應原生工具事件與 Stop。對於缺少 Stop 的 Esc，附屬程序只讀所啟動 PID 的原生工作狀態，匹配同一 session 與輪次，觀察到 busy 回到 idle、短暫等候後仍缺少完成訊號才上報異常結束。若 native 狀態缺失或關閉，活躍中斷可能要等 session 結束才能確認。強制殺死所有程序時依既有 stale 規則顯示。
-- Codex 在使用者私有臨時目錄透過 Unix socket 連接本次 TUI 與其本機 app server，觀測前景 `turn/start` 對應的原生 turn 與工具事件。完成、取消與失敗都依宿主結果上報；既有非互動 JSONL 接入仍可獨立使用。
+- Codex 在使用者私有臨時目錄透過 Unix socket 連接本次 TUI 與其本機 app server，只觀測帶有使用者提交標記的前景 turn 與工具事件，自動標題及摘要回合不會更新席位。完成、取消與失敗都依宿主結果上報；既有非互動 JSONL 接入仍可獨立使用。
 - 宿主的提示、對話、原始 RPC 和工具輸出留在本機與宿主自己的服務之間。Office API 只接收既有固定類別和匿名席位資訊。觀察器不搜尋過往對話檔。正常退出會清理本次的附屬程序及暫存資料；同帳戶原本的宿主歷史仍由各 CLI 自行管理。

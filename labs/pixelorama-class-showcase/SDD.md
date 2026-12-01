@@ -2,7 +2,7 @@
 
 - 日期：2026-10-31（Asia/Singapore）
 - 需求：[issue #834](https://github.com/fallrising/newclear/issues/834)
-- 狀態：**設計提案／文件基線；未實作、未實跑**。
+- 狀態：四職業主線仍未完成；已有 AC-01／02／06 的魔法師本機切片，見[驗收紀錄](docs/acceptance.md)。
 - 依據：owner 要求用 Pixelorama 做遊戲實驗，先寫 SDD，以魔法師、騎士、射手、治療師的能力值頁作 Demo。
 - 方案中的尺寸、影格、數值、技術棧由本 SDD 提出，不是 Pixelorama 限制，也不是 owner 已確認的美術定稿。
 
@@ -10,7 +10,7 @@
 
 驗證 Pixelorama 能否作為可編輯、可重新匯出的角色素材來源，並讓一個小型網頁 Demo 穩定消費產物。主要結果是「改原生素材 → 重匯出 → 頁面呈現更新」，不是畫一張像素風截圖。
 
-本輪交付 SDD、素材契約、驗收與任務板。後續 P0 是可互動單頁；不以 SDD 合併代表 P0 完成。
+SDD 基線交付素材契約、驗收與任務板。魔法師切片使用標準庫 Python 包裝 DOM／Canvas 為離線單檔 HTML，不引入完整 P0 的前端建置鏈；其餘 P0 規格不變。
 
 不做：完整 RPG／MMORPG、ASCII glyph 世界、後端或 OAuth、戰鬥結算、AI NPC、裝備與成長經濟、多人同步、付費工具／素材、公網部署。既有 OpenMMO lab 不受本實驗修改。
 

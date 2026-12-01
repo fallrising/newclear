@@ -1,5 +1,14 @@
 # 驗收紀錄
 
+## 2026-12-01：魔法師本機切片
+
+- 基準：`fallrising/newclear@f2e2772bfb635cdb92730e0cb5a6cc8a81c88045`，工作範圍 `labs/pixelorama-class-showcase/` 及生成的 `PROJECTS.md`。[共用交付契約](https://github.com/fallrising/desk/blob/09aa008a66383c0326f08f9b1cc699e4b07afcf7/docs/delivery-and-handoff.md)。
+- 素材為本輪原創程式繪製 seed（MIT），由 Pixelorama GUI 匯入、加上 idle/skill 標籤並原生儲存；一個像素圖層，10 格。原稿 SHA-256 `c0a134ed3b11e5123ac172f25eebc369b76eac8c8a6eb9ce39d27e31f7fb445b`。
+- 工具：[官方 Pixelorama v1.2.4 Linux x86-64](https://github.com/Orama-Interactive/Pixelorama/releases/tag/v1.2.4)。下載包 SHA-256 `692473e44fe90ea02de49048343d6b3cb86749b7beb166286dbc3a308c568e0b`，binary `2cb27aee3f7fdf763d0ae16972f6975606959a071f4cd33f6ef1429eb8385049`。GUI 在 Xvfb／GL 跑；CLI 開檔匯出 exit 0，有 Godot shader／重複 signal 診斷，未掩蓋，不視為其他平台已驗證。
+- 從 lab 根目錄匯出：先建立獨立暫存輸出目錄，設定 `PIXELORAMA_BIN` 指向上述 binary，執行 `"$PIXELORAMA_BIN" --headless --quit -- --export --spritesheet --json --direction 0 --output "$EXPORT_DIR/mage.png" "$PWD/assets/source/mage.pxo"`。JSON 只將輸出目錄欄位的本機絕對路徑替換為 `assets/raw-export`；CLI JSON 遺漏 tag，adapter 驗證 `.pxo` 原生 tag，不補寫假匯出欄位。
+- 連續兩次匯出：Pillow 13.0.0 比對解碼 RGBA 完全相同；兩份 PNG SHA-256 皆為 `ae07af2759757e91dc0e072c741c698762f33aee33ab44ed8b6ebdf17cbffedc`。在 GUI 把第 1 格法杖像素 `(29,17)` 改成 `#ffb45e` 後另存／重匯出，只有該像素改變。改動版本只作對照，不取代原稿。
+- Python 3.12.3：`python3 preview/build.py --output /tmp/mage-preview.html`。Playwright 1.65.2／Chromium 159.0.8154.6 實跑：390×844、透明角落、待機、火球畫素、播完回待機、減少動態之火球關鍵影格、HTML 回讀改後色值，無未捕捉錯誤或 HTTP 請求。修改版使用 `--source`／`--raw` 指向對照檔。未跑 Firefox／WebKit、其他職業、完整產品 AC、owner 視覺驗收或獨立審查；不部署。
+
 ## 2026-10-31：SDD 基線
 
 - 需求：issue #834；範圍為 owner 允許先寫 SDD 的文件里程碑。

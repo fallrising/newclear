@@ -283,7 +283,8 @@ try {
     expectedRevision: 0, eventId: '14a3aff1-ab7c-4cfd-a690-ae12c2fea5c3'}, Date.parse(nightTime));
   snapshot = publicState(localState, hosts, Date.parse(nightTime));
   await nextPoll(mobile);
-  const pi = row(mobile, 'pi');
+  const pi = mobile.locator('#agents li[data-agent="pi"][data-status="done"]');
+  await pi.waitFor();
   assert.equal(await pi.locator('.agent-state').innerText(), 'CLI 程序 · 程序已退出（0）');
   await pi.locator('.agent-trigger').click();
   assert.equal(await mobile.locator('#detail-status').innerText(), '程序已退出（0）');

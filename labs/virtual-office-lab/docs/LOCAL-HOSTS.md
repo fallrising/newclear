@@ -16,7 +16,7 @@
 
 ## 設定
 
-使用 Node 22.13 以上。依 [RUNBOOK](RUNBOOK.md) 為每個公開 ID 配置獨立的憑證。在**新環境**執行手冊的產生器時，把名冊檔選為 `local-hosts.json`。既有環境應保留原本的 token 與雜湊，僅加入缺少的席位。將 token 放在專案外的私人目錄，權限設為 0600。用固定的 `OFFICE_ID` 保留同一間辦公室的歷史。
+使用 Node 22.13 以上。依 [RUNBOOK](RUNBOOK.md) 為每個公開 ID 配置獨立的憑證。在**新環境**執行手冊的產生器時，把名冊檔選為 `local-hosts.json`。既有環境應保留原本的 token 與雜湊，僅加入缺少的席位。Grok CLI 必須在 `AGENT_TOKEN_HASHES` 新增 `grok-cli` 的獨立雜湊。將 token 放在專案外的私人目錄，權限設為 0600。用固定的 `OFFICE_ID` 保留同一間辦公室的歷史。
 
 ```sh
 npm ci --ignore-scripts

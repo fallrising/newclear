@@ -395,17 +395,32 @@ function markerRect(px, py, width, height, maxX, maxY, occupied) {
   const candidates = [
     [-width / 2, -height - 10], [10, -height - 10], [-width - 10, -height - 10],
     [-width / 2, 10], [10, 10], [-width - 10, 10], [-width / 2, -2 * height - 15], [-width / 2, height + 15],
-    [10, -2 * height - 15], [-width - 10, -2 * height - 15], [10, height + 15], [-width - 10, height + 15],
   ];
+  const clear = (x, y) => occupied.every(rect => x + width + 4 <= rect.x || rect.x + rect.width + 4 <= x
+    || y + height + 4 <= rect.y || rect.y + rect.height + 4 <= y);
   for (const [offsetX, offsetY] of candidates) {
     const x = clamp(Math.round(px + offsetX), 5, maxX - width - 5);
     const y = clamp(Math.round(py + offsetY), 5, maxY - height - 5);
-    if (occupied.every(rect => x + width + 4 <= rect.x || rect.x + rect.width + 4 <= x
-      || y + height + 4 <= rect.y || rect.y + rect.height + 4 <= y)) {
-      return {x, y, width, height};
+    if (clear(x, y)) return {x, y, width, height};
+  }
+
+  // In a crowded viewport, find the nearest free position beside existing labels.
+  const xs = [px - width / 2, ...occupied.flatMap(rect => [rect.x - width - 4, rect.x + rect.width + 4])];
+  const ys = [py - height / 2, ...occupied.flatMap(rect => [rect.y - height - 4, rect.y + rect.height + 4])];
+  let closest = null;
+  let bestDistance = Infinity;
+  for (const left of xs) {
+    const x = clamp(Math.round(left), 5, maxX - width - 5);
+    for (const top of ys) {
+      const y = clamp(Math.round(top), 5, maxY - height - 5);
+      const distance = Math.hypot(x + width / 2 - px, y + height / 2 - py);
+      if (distance < bestDistance && clear(x, y)) {
+        closest = {x, y, width, height};
+        bestDistance = distance;
+      }
     }
   }
-  return null;
+  return closest;
 }
 
 export function createOfficeScene(stage, selectAgent) {

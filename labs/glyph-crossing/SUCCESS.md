@@ -338,3 +338,11 @@ Chromium 159 從十關離線包走通 3D／2D × 鋪橋／救船四種接關；�
 Neon 依 320px 實拍設計黃銅橋緣、扣件與三盞定位燈，審看最終畫面時辨認出守橋人已站在第三盞燈外的東岸。Claude Code Opus 5.5 審查玩法與程式，確認走橋期間即可接關；依其意見把重置測試固定在實際 CSS 動畫的中點。Pi 的 GPT-6.2 Sol 參與守橋人圖形與動態檢查。Chromium 158 驗過橋板錯配、三段接合、走到半途重玩、減少動態與完整離線包接關。真人初見觀察待收。[實拍與設計決策](docs/fog-harbour.md)
 
 本次使用 `fallrising/kernel` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，版本 `eb1a66633d2f1ad3a0a4d3171c60e57713b06eef`。
+
+## 第一關渡口地景
+
+T-0001 第 5 項以第一關開場為交付範圍。在固定 seed、時間與鏡位取得桌面及窄螢幕改前／改後畫面。Neon 審實拍，Opus 5.5 審畫面、程式與回歸結果。解壓重建的十關包重跑兩條路線及重置。初見玩家與獨立人審繼續延期。
+
+西岸下游新增木輪絞盤。初稿的跨河纜索在窄螢幕遮住船身；降低後 Opus 仍讀成通路。定稿把木輪、滑輪及收起的索眼放在同一岸，讓船頭與斷橋之間露出水面。Neon 實際看過 1280×720 與 320×640 兩張定稿，辨出斷橋、帶斧記的枯樹及東岸未點燃的號燈，給 PASS。Claude Code Opus 5.5 審圖與程式後給 ACCEPT，提醒橘色滑輪可能讓人想互動，留待初見試玩觀察。
+
+[桌面前後對照](evidence/shore-winch/desktop.jpg) · [手機前後對照](evidence/shore-winch/mobile.jpg)，皆左舊右新。固定 seed 7、t 12、DPR 1，關閉 HUD。[開場](evidence/shore-winch/start.png) · [修橋](evidence/shore-winch/bridge.png) · [點燈](evidence/shore-winch/finish.png) · [原速操作](evidence/shore-winch/playthrough.webm) · [實機環境與版本](evidence/shore-winch/run.json)。Chromium 159 從十關包重跑 AC-1/2、兩入口 × 兩條航線接關，以及直式救船近景、WebGL 還原與重置。

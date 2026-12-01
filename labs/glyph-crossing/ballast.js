@@ -3,13 +3,19 @@ const output=document.querySelector('output');
 const whistle=createDepartureWhistle(get('departure-whistle'));
 const names=['碼頭','右艙','左艙'];
 const xAt=[820,548,280];
+const fromSouth=new URLSearchParams(location.search).get('via')==='ferry';
+if(fromSouth){
+  get('old-holds').setAttribute('visibility','visible');
+  get('next-reef').href='reef.html?via=ferry';
+  get('replay').href='harbour.html?via=ferry';
+}
 let stacks,place,hand,phase,timer,slide;
 function reset(){
   whistle.stop();
   clearTimeout(timer);
   if(slide){slide.onfinish=null;slide.cancel();slide=null;}
-  stacks=[[1,1,2],[],[]];place=0;hand=0;phase='loading';
-  output.textContent='北岸貨棧。船夫示意：把箱子全裝上船，讓兩邊一樣重。';
+  stacks=fromSouth ? [[2],[1],[1]] : [[1,1,2],[],[]];place=0;hand=0;phase='loading';
+  output.textContent=fromSouth ? '南泊位。船上兩只小箱也能搬。把岸上的大箱一起送過河。' : '北岸貨棧。船夫示意：把箱子全裝上船，讓兩邊一樣重。';
   render();
 }
 function loadDifference(){
@@ -39,7 +45,9 @@ function render(){
   const tilt=difference*3.75;
   get('boat').style.transform='rotate('+tilt+'deg)';
   get('voyage').ownerSVGElement.classList.toggle('departing',phase==='sailed');
-  get('crew').setAttribute('transform','translate('+xAt[place]+' 0)');
+  // At the old berth, stand beside the double-banded crate so its weight is visible.
+  const crewX=xAt[place]+(fromSouth && place===0 ? 54 : 0);
+  get('crew').setAttribute('transform','translate('+crewX+' 0)');
   get('cargo').replaceChildren();
   const returning=get('returning-cargo');
   returning.replaceChildren();

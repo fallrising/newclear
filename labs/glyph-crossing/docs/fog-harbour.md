@@ -54,7 +54,7 @@ Neon 將六塊鏡牌移到鏡面的左上方，使鏡名避開光路。在 320px
 
 完整解壓後，開啟 `fog-ferry/index.html` 從霧渡口出發，也可直接開啟個別關卡。在桌面 Chromium 158 實測從第一關到終章，最後循連結回到第一關；另在 320px 觸控模擬由第五關連玩到終章。兩條路線都在停用網路的狀態下走完。
 
-[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `1cc94bd656d0f190ef20047e33435e3f55f7376ba6e3fee4aeedfed9062b8b1b`。
+[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `ccaa37e3e057b4efc333af444bbb4e7c73662a116d0e48a47eda87c970691950`。
 
 從 `labs/glyph-crossing` 重建與驗證：
 

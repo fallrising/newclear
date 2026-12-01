@@ -1,4 +1,4 @@
-//! Executable ACP contract tests for one isolated, text-only turn (#1322).
+//! Run one text-only ACP turn under the caller's trusted launcher (#1322).
 //! A gateway route must still supply credential/workspace isolation and own the ledger.
 
 use crate::agy_acp_wire::{self as wire, Event, WireError};
@@ -11,7 +11,7 @@ use tokio::{
 use tokio_util::sync::CancellationToken;
 
 #[derive(Debug, PartialEq, Eq)]
-enum TurnError {
+pub(super) enum TurnError {
     Launch,
     Wire(WireError),
     Protocol,
@@ -20,6 +20,7 @@ enum TurnError {
     Cancelled,
     Deadline,
     Cleanup,
+    Downstream,
 }
 
 struct Process {
@@ -93,20 +94,20 @@ impl Pipes {
     }
 }
 
-struct TextTurn<'a> {
-    cwd: &'a Path,
-    model: &'a str,
-    prompt: &'a str,
-    deadline: Duration,
-    cancel: &'a CancellationToken,
+pub(super) struct TextTurn<'a> {
+    pub cwd: &'a Path,
+    pub model: &'a str,
+    pub prompt: &'a str,
+    pub deadline: Duration,
+    pub cancel: &'a CancellationToken,
 }
 
 impl TextTurn<'_> {
-    async fn run(
+    pub(super) async fn run(
         &self,
         command: &mut Command,
         before_prompt: impl FnOnce() -> Result<(), TurnError>,
-        mut emit: impl FnMut(String),
+        mut emit: impl FnMut(String) -> Result<(), TurnError>,
     ) -> Result<(), TurnError> {
         if self.cancel.is_cancelled() {
             return Err(TurnError::Cancelled);
@@ -192,7 +193,7 @@ impl TextTurn<'_> {
                     |delta| {
                         if !delta.is_empty() {
                             saw_text = true;
-                            emit(delta);
+                            emit(delta)?;
                         }
                         Ok(())
                     },
@@ -252,6 +253,7 @@ mod tests {
                 |delta| {
                     assert_eq!(reserve.get(), 1);
                     text.borrow_mut().push_str(&delta);
+                    Ok(())
                 }
             )
             .await,
@@ -315,6 +317,7 @@ mod tests {
                         if cancel_after_prompt {
                             cancel.cancel();
                         }
+                        Ok(())
                     },
                 )
                 .await;

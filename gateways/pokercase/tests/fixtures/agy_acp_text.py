@@ -45,7 +45,12 @@ if not line:
 frame = json.loads(line)
 Path("prompt-seen").write_text(str(os.getpid()), encoding="ascii")
 assert scenario != "wrong-selection"
-assert frame == {"jsonrpc": "2.0", "method": "session/prompt", "id": 4, "params": {"sessionId": session, "prompt": [{"type": "text", "text": "fixture input"}]}}
+expected = "fixture input"
+if scenario == "gateway":
+    expected = frame["params"]["prompt"][0]["text"]
+    assert expected.startswith("System instruction:\nFixture system.")
+    assert expected.endswith("\n\nfixture input")
+assert frame == {"jsonrpc": "2.0", "method": "session/prompt", "id": 4, "params": {"sessionId": session, "prompt": [{"type": "text", "text": expected}]}}
 for text in ["fixture ", "OK"]:
     send(method="session/update", params={"sessionId": session, "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": text}}})
 if scenario == "stall":

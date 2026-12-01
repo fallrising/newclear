@@ -1,7 +1,7 @@
 {
   "operator": "Chrome 操作器依模型選擇招募及部署，後續按配對試玩的固定計畫補員。",
   "clock": "瀏覽器一般時鐘",
-  "decisionInputs": "任務只提供下列初始畫面、兩種站位與搭檔選項、固定補員計畫及存活目標。",
+  "decisionInputs": "任務只提供下列初始畫面、兩種站位與搭檔選項、固定補員計畫、存活目標，以及經典戰原地攻擊最近敵人、同距依單位 ID 和不佩戴護符的條件。",
   "model": "openai/gpt-6.2-sol",
   "route": "ridge",
   "mode": "classic",

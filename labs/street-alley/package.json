@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "verify:demo": "node demo-preview.mjs"
+    "verify:demo": "node demo-preview.mjs",
+    "verify:spoke": "node verify-spoke.mjs"
   },
   "keywords": [],
   "author": "",

@@ -36,3 +36,7 @@ source_commit: 3e76c397ae3dd8b8c64ef80a3878e4d9b14d1da2
 ## M4 對抗循環
 
 方向與 AC 見 [SDD 修訂](../../docs/proposals/street-alley/SDD.md)。技術驗收：`node routes.mjs`。初見者是否理解風險、選路原因與重玩意願，仍需真人記錄。
+
+## 末班修車舖獨立預覽
+
+本輪驗收看[場景提案與實機證據](evidence/last-spoke.md)。要求無 HUD 可辨識出發店面與招手目的地、同一虛構遭遇的兩個回應、交輪收工與重試，以及正式產物的連續遊玩紀錄。初見時長與體驗另外觀察。

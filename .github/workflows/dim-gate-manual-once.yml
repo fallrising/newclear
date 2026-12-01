@@ -1,45 +1,25 @@
-name: DimGate manual screenshots
+name: Read captured DimGate manual images
 on:
   push:
     branches: [docs/dim-gate-capture-20261202]
 permissions:
-  contents: read
+  actions: read
 jobs:
-  capture:
+  read-image:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: platform/dim-gate
+    timeout-minutes: 3
+    strategy:
+      matrix:
+        image: [01-request, 02-tracking, 03-ops-handoff, 04-critical, 05-mobile]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-        with:
-          node-version-file: platform/dim-gate/.node-version
-      - run: npm install --global pnpm@11.18.0
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build --mode demo
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Ensure Traditional Chinese glyphs are available
+      - name: Read verified documentation image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ matrix.image }}
         run: |
-          if [ -z "$(fc-list :lang=zh-tw | head -1)" ]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y fonts-noto-cjk
-          fi
-          fc-match :lang=zh-tw
-      - name: Capture the demo with headless Chromium
-        run: |
-          pnpm preview --port 4173 --strictPort > "$RUNNER_TEMP/dim-gate-preview.log" 2>&1 &
-          preview=$!
-          trap 'kill "$preview" 2>/dev/null || true' EXIT
-          curl --retry 12 --retry-delay 1 --retry-connrefused --fail --silent --show-error http://127.0.0.1:4173/dim-gate/ -o /dev/null
-          node scripts/capture-user-guide.mjs
-          sha256sum docs/images/guide/*.png
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: dim-gate-user-guide
-          path: platform/dim-gate/docs/images/guide/*.png
-          if-no-files-found: error
-          retention-days: 5
+          gh api repos/fallrising/newclear/actions/artifacts/15522884325/zip > "$RUNNER_TEMP/manual.zip"
+          echo "4875c67daa6125e7cd7bd556a9995e8a2473511a0168e394b2f20d2dc1d6e555  $RUNNER_TEMP/manual.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/manual.zip" "${IMAGE_NAME}.png" > "$RUNNER_TEMP/image.png"
+          test -s "$RUNNER_TEMP/image.png"
+          sha256sum "$RUNNER_TEMP/image.png"
+          base64 -w 4096 "$RUNNER_TEMP/image.png" | sed 's/^/IMAGE_BYTES /'

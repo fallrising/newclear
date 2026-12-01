@@ -166,7 +166,7 @@ X-Demo-Session: session-example
 | --- | --- |
 | `GET /personas` | 固定可用 persona 摘要，讓導覽選擇角色；不聲稱為登入頁 |
 | `POST /persona` | `{personaId}`；更新 identityEpoch，清 query cache；不修改 domain grants |
-| `GET /guide` | 當前 scenario 的 prerequisites／completed steps，由 domain selectors 判定 |
+| `GET /guide` | 可選 `requestId` 固定追蹤。回傳當前可讀申請摘要、選中 ID 與同一環境的故事進度。省略時使用最近的有效申請，若無則使用初始示範。指定不可見或不存在的 ID 均回空故事、無目標與同一份授權清單。已拒絕或撤回的申請保留其歷史，停止後續操作。 |
 | `POST /scenarios` | `{scenarioKey,environmentId?,runId?,jobId?,releaseId?,poolId?}`；只接受已列舉 faults，有目標與前置條件檢查 |
 | `POST /reset` | `{confirm:true}`；新 session generation、seed、timer/cache 清理 |
 | `POST /clock/advance` | `{ticks:1..60}`；測試與明示「快轉演示」使用，不向業務頁暴露一般時鐘編輯 |

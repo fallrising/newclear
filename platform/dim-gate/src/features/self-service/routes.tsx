@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Boxes, CheckCircle2, Clock3, Gauge, Play, RefreshCw, Send } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, queryKey } from '../../api/client'
+import { requestLabel } from '../../components/shared/request-label'
 import type { Capacity, CreateRequestInput, RequestState } from '../../api/clients/self-service'
 import { PageHeading } from '../../components/shared/page-heading'
 import { ErrorState, LoadingState } from '../../components/shared/states'
@@ -11,10 +12,6 @@ import type { Provider, Request, SessionView } from '../../domain/schemas'
 
 const providerLabel: Record<Provider, string> = { aws: 'AWS', aliyun: 'Aliyun', onprem: 'On-prem IDC' }
 const stageLabel = { dev: '開發', staging: '預備', prod: '正式' } as const
-const requestLabel: Record<RequestState, string> = {
-  draft: '草稿', submitted: '待審核', approved: '已核准', rejected: '已拒絕', cancelled: '已撤回',
-  provisioning: '交付中', fulfilled: '已完成', failed: '交付失敗',
-}
 const jobLabel = { queued: '等待啟動', running: '執行中', succeeded: '成功', failed: '失敗', cancelled: '已取消' } as const
 
 function isNotFound(error: unknown) { return typeof error === 'object' && error !== null && (error as { status?: number }).status === 404 }
@@ -102,7 +99,7 @@ export function RequestListPage({ center, session }: { center: 'rd' | 'ops'; ses
 type RequestAction = 'submit' | 'approve' | 'reject' | 'cancel' | 'provision' | 'retry'
 function actionText(action: RequestAction) { return { submit: '提交申請', approve: '核准並保留容量', reject: '拒絕申請', cancel: '撤回申請', provision: '啟動交付', retry: '建立重試作業' }[action] }
 
-export function RequestDetailPage({ center }: { center: 'rd' | 'ops' }) {
+export function RequestDetailPage({ center, onDemoHandoff }: { center: 'rd' | 'ops'; onDemoHandoff?: (requestId: string) => void }) {
   const { requestId = '' } = useParams()
   const detail = useQuery({ queryKey: queryKey('request', requestId), queryFn: () => api.getRequest(requestId), enabled: Boolean(requestId), refetchInterval: (query) => query.state.data?.request.state === 'provisioning' ? 1_000 : false })
   const [reason, setReason] = useState('已確認 scope、容量與申請用途')
@@ -126,6 +123,10 @@ export function RequestDetailPage({ center }: { center: 'rd' | 'ops' }) {
   return <>
     <PageHeading eyebrow={`${center.toUpperCase()} · REQUEST DETAIL`} title={`${request.environmentName} · ${requestLabel[request.state]}`} description={`同一 request / correlation 身分串連審批、job、environment 與最終 CI。`} action={<Button asChild variant="outline"><Link to={`/${center}/requests`}><ArrowLeft size={16} aria-hidden="true" />申請清單</Link></Button>} />
     {notice && <div className="success-state" role="status"><CheckCircle2 size={18} aria-hidden="true" />{notice}</div>}
+    {center === 'rd' && request.state === 'submitted' && onDemoHandoff && <section className="panel request-handoff" aria-label="示範交接">
+      <div><h2>下一步由 Ops 審核</h2><p>切換示範身分後可查看這張申請。核准與啟動交付各自需要確認。</p></div>
+      <Button disabled={mutate.isPending} onClick={() => onDemoHandoff(request.id)}>示範：切換 Ops 審批這張申請<ArrowRight size={16} aria-hidden="true" /></Button>
+    </section>}
     <div className="detail-status-grid"><section className="panel"><div className="panel-title"><h2>申請摘要</h2><span className={`status request-${request.state}`}>{requestLabel[request.state]}</span></div><dl className="detail-list"><div><dt>Request ID</dt><dd><code>{request.id}</code></dd></div><div><dt>Correlation</dt><dd><code>{request.correlationId}</code></dd></div><div><dt>Application</dt><dd><code>{request.applicationId}</code></dd></div><div><dt>Stage</dt><dd>{stageLabel[request.stage]}</dd></div><div><dt>Provider / pool</dt><dd>{providerLabel[request.provider]} · <code>{request.poolId}</code></dd></div><div><dt>規格</dt><dd>{request.cpu} vCPU · {request.memoryMiB} MiB</dd></div><div><dt>Environment ID</dt><dd>{request.environmentId ? <code>{request.environmentId}</code> : '尚未配置'}</dd></div><div><dt>用途</dt><dd>{request.purpose}</dd></div></dl></section><section className="panel"><div className="panel-title"><Clock3 size={20} aria-hidden="true" /><h2>操作與審批</h2></div>{request.approval ? <p className="approval-note">由 <code>{request.approval.actorId}</code> 核准：{request.approval.reason}</p> : <p className="muted">尚無核准紀錄。</p>}{actions.some((action) => !['submit', 'provision'].includes(action)) && <label className="reason-field">操作理由<textarea rows={3} minLength={1} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>}<div className="request-actions">{actions.map((action) => <Button key={action} variant={action === 'reject' || action === 'cancel' ? 'destructive' : 'default'} disabled={mutate.isPending || (!['submit', 'provision'].includes(action) && !reason.trim())} onClick={() => void run(action, request)}>{action === 'provision' ? <Play size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}{mutate.isPending ? '處理中…' : actionText(action)}</Button>)}</div>{request.state === 'provisioning' && <p className="field-hint">交付已排程；前往示範導覽推進 5 ticks，這個頁面會每秒重新讀取狀態。</p>}{mutate.isError && <ErrorState error={mutate.error} title="操作未完成" />}</section></div>
     <section className="panel"><div className="panel-title"><h2>交付作業歷史</h2><span className="tag">{detail.data.jobs.length} attempts</span></div>{detail.data.jobs.length === 0 ? <p className="muted">申請核准前不會建立交付作業。</p> : <div className="table-scroll"><table><caption>此申請的 provisioning job attempts</caption><thead><tr><th scope="col">Job</th><th scope="col">Attempt</th><th scope="col">狀態</th><th scope="col">Planned CI</th><th scope="col">時間</th></tr></thead><tbody>{detail.data.jobs.map((job) => <tr key={job.id}><th scope="row">{center === 'ops' ? <Link to={`/ops/jobs/${job.id}`}>{job.id}</Link> : <code>{job.id}</code>}</th><td>{job.attempt}</td><td>{jobLabel[job.state]}</td><td>{job.plannedCiIds.map((id) => <code key={id}>{id}</code>)}</td><td>{job.completedAt ? new Date(job.completedAt).toLocaleString('zh-TW') : job.startedAt ? '已啟動' : '等待啟動'}</td></tr>)}</tbody></table></div>}</section>
   </>

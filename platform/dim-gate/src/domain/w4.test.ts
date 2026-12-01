@@ -24,12 +24,12 @@ const infraMonitor = { target: { kind: 'infrastructure' as const, ciId: 'ci-idc-
 const infraRule = (monitorPolicyId: string) => ({ monitorPolicyId, metric: 'cpuUtilization' as const, aggregation: 'last' as const,
   windowSeconds: 120, comparator: 'gt' as const, threshold: 0.8, unit: 'fraction' as const,
   requiredConsecutiveSamples: 2, severity: 'warning' as const, channelRef: 'demo-ops' as const, enabled: true })
-async function activeInfra(h: ReturnType<typeof harness>) {
+async function activeInfra(h: ReturnType<typeof harness>, severity: 'warning' | 'critical' = 'warning') {
   const monitor = await h.command('/monitor-policies', { spec: infraMonitor, reason: 'Monitor CI' })
   await h.action('monitor-policies', monitor.entityId, 'validate')
   await h.action('monitor-policies', monitor.entityId, 'submit')
   await h.action('monitor-policies', monitor.entityId, 'activate')
-  const rule = await h.command('/alert-rules', { spec: infraRule(monitor.entityId), reason: 'Alert CI' })
+  const rule = await h.command('/alert-rules', { spec: { ...infraRule(monitor.entityId), severity }, reason: 'Alert CI' })
   await h.action('alert-rules', rule.entityId, 'validate')
   await h.action('alert-rules', rule.entityId, 'submit')
   await h.action('alert-rules', rule.entityId, 'activate')
@@ -90,6 +90,22 @@ describe('W4 monitoring canonical domain', () => {
     expect(h.engine.getSnapshot().entities.notificationDeliveries[0].status).toBe('delivered')
     expect(integrityErrors(h.engine.getSnapshot())).toEqual([])
     expect(() => createEngine(h.engine.getSnapshot(), () => undefined)).not.toThrow()
+  })
+
+  it('DG-INCIDENT: selects only active critical incidents inside the Ops home scope', async () => {
+    const h = harness(), { ruleId } = await activeInfra(h, 'critical')
+    const home = (filter = '') => h.read<{ workspace: { criticalIncidentId?: string; incidents: { total: number } } }>(
+      '/dashboard', 'user-ops', `center=ops&${filter}`).workspace
+    expect(home().criticalIncidentId).toBeUndefined()
+    await h.command('/scenarios', { scenarioKey: 'alert-breach', ruleId })
+    const incident = h.engine.getSnapshot().entities.infrastructureIncidents[0]
+    expect(home('poolId=pool-idc-sg')).toMatchObject({ criticalIncidentId: incident.id, incidents: { total: 1 } })
+    expect(home('provider=aws').criticalIncidentId).toBeUndefined()
+    await h.command(`/incidents/${incident.id}/acknowledge`, { expectedVersion: incident.version })
+    expect(home().criticalIncidentId).toBe(incident.id)
+    await h.command('/scenarios', { scenarioKey: 'alert-recovery', ruleId })
+    expect(h.engine.getSnapshot().entities.infrastructureIncidents[0].state).toBe('resolved')
+    expect(home().criticalIncidentId).toBeUndefined()
   })
 
   it('suppresses queued dispatch without changing incident/evidence, then restores future notification after expiry', async () => {

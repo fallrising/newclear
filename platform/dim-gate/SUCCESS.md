@@ -74,3 +74,7 @@ pnpm test:e2e
 Approved DESIGN M1–M3 only: correct demo/base-path capture configuration, add same-tab persona/theme capture and read-only runtime-detail discovery, synchronize review documentation. Product, demo/API, existing e2e, dependencies and CI remain unchanged. Existing workflow correctness stays with native e2e; this unit adds no duplicate workflow assertions.
 
 Acceptance: focused navigation-plan contracts, actual network-none loopback demo launch/capture, three personas × two actual UI themes × three viewports, loaded-page/session preservation and owned cleanup; native lint/typecheck/unit/docs/contracts/CI/demo-build/e2e gates. Preserve browser-health/axe findings as observations without claiming Round3 or product-mainline acceptance. targets is true for the passed original R2 local evidence; final independent review/CI/delivery remain pending.
+
+## T-0001 示範操作交接與圖文手冊
+
+目標是在同一分頁完成多張申請的追蹤、切換身分接手與嚴重事件定位。以相同服務的兩張申請驗證固定追蹤、刷新還原及情境目標一致；以待審申請驗證 Ops 重新授權後取得同一編號，批准與交付仍為獨立操作；以有、無嚴重事件兩種首頁驗證行動入口。繁中使用手冊以候選版本的 headless Chromium 畫面對應實際步驟。驗證採元件檢查、針對性的回歸案例，以及瀏覽器操作與截圖。

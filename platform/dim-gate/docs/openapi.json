@@ -11753,7 +11753,18 @@
         "x-implementation-status": "implemented",
         "x-milestone": "M0",
         "x-demo-only": true,
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Authorized successful result",
@@ -49966,6 +49977,11 @@
                     ],
                     "additionalProperties": false
                   },
+                  "criticalIncidentId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
                   "failures": {
                     "type": "object",
                     "properties": {
@@ -50638,6 +50654,60 @@
       "GuideView": {
         "type": "object",
         "properties": {
+          "requestId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terminalReason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "environmentName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "submitted",
+                    "approved",
+                    "rejected",
+                    "cancelled",
+                    "provisioning",
+                    "fulfilled",
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "environmentName",
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          },
           "applicationId": {
             "anyOf": [
               {
@@ -50749,6 +50819,8 @@
           }
         },
         "required": [
+          "requestId",
+          "requests",
           "applicationId",
           "environmentId",
           "steps",
@@ -56288,6 +56360,17 @@
           "data",
           "meta"
         ],
+        "additionalProperties": false
+      },
+      "getGuideQuery": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
         "additionalProperties": false
       },
       "getGuideResponse": {

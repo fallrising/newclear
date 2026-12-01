@@ -48,6 +48,15 @@ export function WorkspaceHome({ center, session }: { center: Center; session: Se
   const filters: DashboardFilters = Object.fromEntries(['projectId', 'environmentId', 'provider', 'poolId', 'workOwner'].flatMap(key => params.get(key) ? [[key, params.get(key)!]] : []))
   const dashboard = useQuery({ queryKey: queryKey('dashboard', center, filters), queryFn: () => api.getDashboard(center, filters) })
   const details = centerDetails[center]
+  const workspace = dashboard.data?.workspace
+  const criticalIncident = workspace?.kind === 'ops' && workspace.criticalIncidentId
+    ? workspace.incidents.items.find(item => item.sourceId === workspace.criticalIncidentId) : undefined
+  const actions = {
+    rd: { route: '/rd/catalog', label: '申請環境' },
+    ops: criticalIncident ? { route: criticalIncident.route, label: '處理嚴重事件' } : { route: '/ops/requests', label: '查看審批' },
+    admin: { route: '/admin/catalog', label: '管理服務目錄' },
+  }
+  const primary = actions[center]
   const scope = dashboard.data?.scope
   const inaccessibleScope = scope && ((filters.projectId && !scope.projects.some(project => project.id === filters.projectId)) || (filters.environmentId && !scope.environments.some(environment => environment.id === filters.environmentId)) || (filters.poolId && !scope.pools.some(pool => pool.id === filters.poolId)))
   const setScope = (key: string, value: string) => {
@@ -59,7 +68,10 @@ export function WorkspaceHome({ center, session }: { center: Center; session: Se
     setParams(next)
   }
   return <>
-    <PageHeading eyebrow={`${details.short} WORKSPACE`} title={details.name} description={details.purpose} action={<Button asChild><Link to={center === 'rd' ? '/rd/catalog' : center === 'ops' ? '/ops/requests' : '/admin/catalog'}>{center === 'rd' ? '申請環境' : center === 'ops' ? '查看審批' : '管理服務目錄'}<ArrowRight size={16} aria-hidden="true" /></Link></Button>} />
+    <PageHeading eyebrow={`${details.short} WORKSPACE`} title={details.name} description={details.purpose} action={<div className="home-heading-actions">
+      <Button asChild><Link to={primary.route}>{primary.label}<ArrowRight size={16} aria-hidden="true" /></Link></Button>
+      {criticalIncident && <Button asChild variant="outline"><Link to="/ops/requests">查看審批</Link></Button>}
+    </div>} />
     <div className="scope-summary"><Shield size={15} aria-hidden="true" /><span>依目前身分授權範圍顯示</span><strong>{session.user.displayName}</strong><span>{details.responsibility}</span></div>
     <div className="home-scope" aria-label="首頁範圍">
       <label>專案<select aria-label="首頁專案" value={params.get('projectId') ?? ''} disabled={!scope} onChange={event => setScope('projectId', event.target.value)}><option value="">全部已授權專案</option>{scope?.projects.map(project => <option value={project.id} key={project.id}>{project.name}</option>)}</select></label>

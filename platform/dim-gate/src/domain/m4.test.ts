@@ -325,6 +325,43 @@ describe('M4 observation, incident and recovery domain', () => {
     expect(h.read<DashboardView>('/dashboard', rd, 'center=rd&environmentId=env-checkout-dev').activeIncidentCount).toBe(1)
   })
 
+  it('keeps the pinned delivery separate from a newer draft and rechecks current scope', async () => {
+    const h = harness()
+    const create = (environmentName: string) => h.command('/requests', { applicationId: 'app-checkout', environmentName, stage: 'staging',
+      catalogItemId: 'catalog-web', catalogRevision: 1, provider: 'aws', poolId: 'pool-aws-sg', cpu: 2, memoryMiB: 2048, purpose: 'Guide tracking' })
+    const a = (await create('guide-a')).entityId
+    await h.command(`/requests/${a}/submit`, { expectedVersion: 1 })
+    await h.command(`/requests/${a}/approve`, { expectedVersion: 2, reason: 'Deliver A' }, ops)
+    await h.command(`/requests/${a}/provision`, { expectedVersion: 3 }, ops)
+    await h.advance(5)
+    const read = (id: string, actor = rd) => h.read<GuideView>('/guide', actor, `requestId=${id}`)
+    const environmentId = read(a).environmentId!
+    await h.success('stable-a', environmentId)
+    const b = (await create('guide-b')).entityId
+    expect(h.read<GuideView>('/guide').requestId).toBe(b)
+    expect(read(a)).toMatchObject({ requestId: a, applicationId: 'app-checkout', environmentId })
+    expect(read(a).requests.map(r => r.id)).toEqual([b, a])
+    expect(read(a).steps.filter(s => s.completed).map(s => s.id)).toEqual(['request', 'provision', 'stable-release'])
+    expect(read(a).steps[0].route).toBe(`/rd/requests/${a}`)
+    expect(read(a, ops).steps[1].route).toBe(`/ops/requests/${a}`)
+    expect(read(a).steps.find(s => s.id === 'observe')?.route).toContain(environmentId)
+    expect(read(b).environmentId).toBeNull()
+    expect(read(b).steps.slice(2).every(s => !s.completed && !s.route)).toBe(true)
+    const hidden = read(a, data)
+    expect(hidden).toEqual(read('unknown', data))
+    expect(hidden.requests).toHaveLength(0)
+    expect(hidden.steps.every(s => !s.completed && !s.route)).toBe(true)
+    expect(JSON.stringify(hidden)).not.toContain(a)
+    await h.command(`/requests/${b}/cancel`, { expectedVersion: 1, reason: 'Draft withdrawn' })
+    expect(read(b)).toMatchObject({ requestId: b, environmentId: null, terminalReason: 'Draft withdrawn' })
+    expect(read(b).steps.every(s => !s.completed)).toBe(true)
+    const c = (await create('guide-c')).entityId
+    await h.command(`/requests/${c}/submit`, { expectedVersion: 1 })
+    await h.command(`/requests/${c}/reject`, { expectedVersion: 2, reason: 'Budget declined' }, ops)
+    expect(read(c)).toMatchObject({ requestId: c, environmentId: null, terminalReason: 'Budget declined' })
+    expect(read(c).steps.filter(s => s.completed).map(s => s.id)).toEqual(['request'])
+  })
+
   it('stable time sorting, filtering and pagination preserve totals and never duplicate adjacent pages', async () => {
     const h = harness(); await h.success('stable'); await h.scenario(); await h.scenario('recovery-samples')
     const first = h.read<Page<Trace>>('/observability/traces', rd, h.window(undefined, 'sort=durationMs&order=desc&pageSize=2&page=1'))

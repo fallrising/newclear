@@ -45,7 +45,7 @@ const MonitoringPage = lazy(() => import('../../features/alerting').then(module 
 const ServiceAlertsPage = lazy(() => import('../../features/alerting').then(module => ({ default: module.ServiceAlertsPage })))
 const OpsAlertingPage = lazy(() => import('../../features/alerting').then(module => ({ default: module.OpsAlertingPage })))
 
-export function AppRoutes({ session }: { session: SessionView }) {
+export function AppRoutes({ session, onRequestHandoff }: { session: SessionView; onRequestHandoff?: (requestId: string) => void }) {
   return <Suspense fallback={<LoadingState label="正在載入工作區…" />}><Routes>
     <Route path="/" element={<Navigate to={`/${session.centers[0] ?? 'guide'}`} replace />} />
     <Route path="/rd" element={<CenterLayout routeKey="rd.overview" center="rd" session={session}><CenterOverview key={`${session.identityEpoch}:rd`} center="rd" session={session} /></CenterLayout>} />
@@ -55,7 +55,7 @@ export function AppRoutes({ session }: { session: SessionView }) {
     <Route path="/rd/catalog" element={<CenterLayout routeKey="rd.catalog" center="rd" session={session}><CatalogPage /></CenterLayout>} />
     <Route path="/rd/catalog/:itemId/request" element={<CenterLayout routeKey="rd.catalog-request" center="rd" session={session}><RequestWizard /></CenterLayout>} />
     <Route path="/rd/requests" element={<CenterLayout routeKey="rd.requests" center="rd" session={session}><WorkItemsPage center="rd" session={session} /></CenterLayout>} />
-    <Route path="/rd/requests/:requestId" element={<CenterLayout routeKey="rd.request-detail" center="rd" session={session}><RequestDetailPage center="rd" /></CenterLayout>} />
+    <Route path="/rd/requests/:requestId" element={<CenterLayout routeKey="rd.request-detail" center="rd" session={session}><RequestDetailPage center="rd" onDemoHandoff={onRequestHandoff} /></CenterLayout>} />
     <Route path="/rd/pipelines" element={<CenterLayout routeKey="rd.pipelines" center="rd" session={session}><PipelineListPage session={session} /></CenterLayout>} />
     <Route path="/rd/pipelines/:runId" element={<CenterLayout routeKey="rd.pipeline-detail" center="rd" session={session}><PipelineDetailPage session={session} /></CenterLayout>} />
     <Route path="/rd/releases/:releaseId" element={<CenterLayout routeKey="rd.release-detail" center="rd" session={session}><ReleaseDetailPage session={session} /></CenterLayout>} />

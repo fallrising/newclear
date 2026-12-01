@@ -9,7 +9,7 @@ import { centerDetails } from './center-details'
 const GuidePage = lazy(() => import('./GuidePage').then(module => ({ default: module.Guide })))
 export { WorkspaceHome as CenterOverview } from './WorkspaceHome'
 export function Guide({ session }: { session: SessionView }) {
-  return <Suspense fallback={<LoadingState label="正在載入示範導覽…" />}><GuidePage session={session} /></Suspense>
+  return <Suspense fallback={<LoadingState label="正在載入示範導覽…" />}><GuidePage key={session.sessionId} session={session} /></Suspense>
 }
 
 export function ForbiddenCenter({ center }: { center: Center }) {

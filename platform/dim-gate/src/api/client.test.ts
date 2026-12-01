@@ -41,6 +41,13 @@ describe('typed API client and cache identity', () => {
     expect(reset.logicalClock).toBe(0)
   })
 
+  it('sends the tracked Guide request through the demo adapter', async () => {
+    const guide = await client.api.getGuide('missing-or-inaccessible')
+    expect(guide).toMatchObject({ requestId: null, requests: [], applicationId: null, environmentId: null })
+    expect(guide.steps.every(step => !step.route && !step.completed)).toBe(true)
+    await expect(client.api.getGuide('')).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 422 })
+  })
+
   it('throws structured non-retryable forbidden and validation errors', async () => {
     await expect(client.api.getDashboard('admin')).rejects.toMatchObject({ code: 'FORBIDDEN', status: 403, retryable: false, requestId: expect.stringMatching(/^http-/) })
     await expect(client.api.advanceClock(61)).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 422, retryable: false })

@@ -100,11 +100,19 @@ export function workspaceDashboard(s: Snapshot, policy: Policy, center: Center, 
     })
     const pools = authorizedPools.filter(p => valid && (!provider || p.provider === provider) && (!poolId || p.id === poolId)
       && (!projectId || p.scopeProjectIds.includes(projectId)) && (!environmentId || cis.some(ci => ci.poolId === p.id)))
+    const scopedPoolCis = new Map(cis.filter(ci => policy.poolIds.includes(ci.poolId)).map(ci => [ci.id, ci]))
+    const activeIncidents = [
+      ...incidents.filter(i => opsEnvironment(i.environmentId)),
+      ...s.entities.infrastructureIncidents.filter(i => i.state !== 'resolved' && scopedPoolCis.has(i.ciId)),
+    ].toSorted((a, b) => Number(b.severity === 'critical') - Number(a.severity === 'critical')
+      || Number(b.state === 'open') - Number(a.state === 'open') || a.updatedAt.localeCompare(b.updatedAt) || byId(a, b))
+    const firstIncident = activeIncidents[0]
     workspace = {
-      kind: 'ops', incidents: section('優先事件', incidents.filter(i => opsEnvironment(i.environmentId))
-        .toSorted((a, b) => Number(b.severity === 'critical') - Number(a.severity === 'critical') || Number(b.state === 'open') - Number(a.state === 'open') || a.updatedAt.localeCompare(b.updatedAt) || byId(a, b))
-        .map(i => ({ sourceType: 'incident', sourceId: i.id, title: envLabel(i.environmentId), state: i.state,
-          route: `/ops/incidents/${encoded(i.id)}`, dataAsOf: i.updatedAt, detail: `${i.severity} · ${i.ruleKey}` }))),
+      kind: 'ops', ...(firstIncident?.severity === 'critical' ? { criticalIncidentId: firstIncident.id } : {}),
+      incidents: section('優先事件', activeIncidents.map(i => ({ sourceType: 'incident', sourceId: i.id,
+        title: 'ciId' in i ? scopedPoolCis.get(i.ciId)!.name : envLabel(i.environmentId), state: i.state,
+        route: `/ops/incidents/${encoded(i.id)}`, dataAsOf: i.updatedAt,
+        detail: `${i.severity} · ${'ciId' in i ? i.ruleId : i.ruleKey}` }))),
       failures: section('失敗作業與發布', [...services.filter(row=>row.state==='failed').map(serviceItem), ...failures, ...releases.filter(r => r.state === 'failed' && opsEnvironment(r.environmentId)).map(releaseItem), ...changes.filter(c => c.state === 'failed').map(changeItem)].toSorted(recent)),
       approvals: section('待審批與交付', [...services.filter(row=>serviceActions(s,policy,row).includes('approve')).map(serviceItem), ...actionableRequests.map(requestItem), ...actionableReleases.map(releaseItem), ...changes.filter(c => c.state === 'submitted' && rp.operate(c) || c.state === 'approved' && rp.canExecute(c)).map(changeItem)].toSorted(recent)),
       capacity: section('實體資源池容量', pools.map(p => {
@@ -158,7 +166,7 @@ export function workspaceDashboard(s: Snapshot, policy: Policy, center: Center, 
   ])
   return {
     center, title: { rd: '研發中心', ops: '維運中心', admin: '平台管理' }[center], applicationCount: appIds.size,
-    environmentCount: scopedEnvs.length, ciCount: cis.length, activeIncidentCount: incidents.length,
+    environmentCount: scopedEnvs.length, ciCount: cis.length, activeIncidentCount: workspace.kind === 'ops' ? workspace.incidents.total : incidents.length,
     providers: (['aws', 'aliyun', 'onprem'] as const).map(provider => ({ provider, count: cis.filter(ci => ci.provider === provider).length })),
     pendingItems: notifications(s, policy, s.events.length).filter(n => pendingIds.has(`${n.entityType}:${n.entityId}`))
       .filter((n, index, items) => items.findIndex(other => other.entityType === n.entityType && other.entityId === n.entityId) === index).slice(0, 20),

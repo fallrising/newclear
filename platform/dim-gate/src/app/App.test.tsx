@@ -46,13 +46,14 @@ beforeEach(() => {
   client.clock = 7
   client.commandCount = 1
   localStorage.clear()
+  sessionStorage.clear()
   client.getSession.mockImplementation(async () => structuredClone(client.session))
   client.getPersonas.mockResolvedValue([{ id: 'user-rd-commerce', displayName: 'Commerce 研發', description: '商務專案', centers: ['rd'] }, { id: 'user-rd-data', displayName: 'Data 研發', description: '資料專案', centers: ['rd'] }])
   client.getNotifications.mockResolvedValue({ items: [] })
   client.getNavigation.mockResolvedValue([])
   client.listApplications.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 100 })
   client.getDashboard.mockResolvedValue(dashboard())
-  client.getGuide.mockImplementation(async () => ({ logicalClock: client.clock, storeRevision: client.commandCount, sessionId: 'session-test', applicationId: null, environmentId: null, steps: [], seedVersion: 'dim-gate-m4-v1', schemaVersion: 1, pendingTasks: 0, commandCount: client.commandCount }))
+  client.getGuide.mockImplementation(async () => ({ logicalClock: client.clock, storeRevision: client.commandCount, sessionId: 'session-test', requestId: null, requests: [], applicationId: null, environmentId: null, steps: [], seedVersion: 'dim-gate-m4-v1', schemaVersion: 1, pendingTasks: 0, commandCount: client.commandCount }))
   client.setPersona.mockImplementation(async (id: string) => { client.session = makeSession(id, 2); notify(); return structuredClone(client.session) })
   client.advanceClock.mockImplementation(async (ticks: number) => { client.clock += ticks; client.commandCount++; notify(); return { entityType: 'session', entityId: 'session-test', entityVersion: 2, correlationId: 'corr-test', changed: [] } })
   client.reset.mockImplementation(async () => { client.clock = 0; client.commandCount = 0; client.session = { ...makeSession(), identityEpoch: 2, generation: 2 }; notify(); return structuredClone(client.session) })
@@ -106,6 +107,23 @@ describe('M0 role centers and session controls', () => {
     await act(async () => { resolveOld(dashboard(999)) })
     expect(screen.getByText('Data 研發', { selector: 'strong' })).toBeVisible()
     expect(screen.queryByText('999')).not.toBeInTheDocument()
+  })
+
+  it('restores an explicitly tracked Guide request on remount and clears it on return to automatic selection', async () => {
+    const requests = [{ id: 'request-b', environmentName: '草稿 B', state: 'draft' }, { id: 'request-a', environmentName: '申請 A', state: 'submitted' }]
+    const baseline = await client.getGuide()
+    client.getGuide.mockImplementation(async (requestId?: string) => ({ ...baseline, requests, requestId: requestId ?? 'request-b' }))
+    const first = mount('/guide')
+    fireEvent.change(await screen.findByLabelText('追蹤申請'), { target: { value: 'request-a' } })
+    expect(await screen.findByText('此分頁固定追蹤 request-a · 待審核')).toBeVisible()
+    expect(screen.getByRole('button', { name: '注入發布後延遲' })).toBeDisabled()
+    expect(screen.queryByLabelText('情境環境')).not.toBeInTheDocument()
+    first.unmount()
+    mount('/guide')
+    expect(await screen.findByLabelText('追蹤申請')).toHaveValue('request-a')
+    fireEvent.change(screen.getByLabelText('追蹤申請'), { target: { value: '' } })
+    expect(await screen.findByText('目前自動顯示 request-b · 草稿')).toBeVisible()
+    expect(sessionStorage.getItem('dim-gate.guide.session-test')).toBeNull()
   })
 
   it('keeps the stored clock after a failed command and exposes the request ID', async () => {

@@ -1,12 +1,20 @@
 ---
 project: labs/glyph-crossing
 purpose: 霧渡口：單人字元 RPG 第一關
-kind: lab
-mainline: incomplete
+kind: archived
+mainline: not-applicable
 usable_tag: none
-reviewed: 2026-11-30
-source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
+reviewed: 2026-12-01
+source_commit: 5cf2924a03ff87663aa42f99abba82c4c9e882f6
 ---
+
+## 封存回顧
+
+2026-12-01，owner 決定結束《霧渡口》實驗，停止排入新關卡、美術打磨及真人驗收。原始問題是多個智能體能否合作做出可玩的遊戲。此次留下十關離線原型、可重跑的瀏覽器操作、實拍，以及程式與美術的跨模型審查紀錄。[任務與里程碑](docs/tasks/BOARD.md)
+
+Owner 對當時提供的試玩版形容為「像是 PPT」：畫面和素材尚可，但玩起來缺少劇情、讓人想解的謎題，以及能記住的特色。從第一關看，測試可以證明玩家沿預定路線採木、修橋、過河，卻回答不了玩家為什麼想過河、途中有沒有形成自己的猜想。這次意見記為產品回饋。AC-3 的初見玩家觀察與 AC-4 的兩份獨立美術評審在封存時均未完成。[當時提供的試玩版](https://raw.githack.com/fallrising/newclear/de526782bed3a18bf003c5515af6e93246fc55c8/labs/glyph-crossing/index.html)
+
+供下次實驗參考的假設是按遊戲職能分工，讓不同智能體各持一份能指導決策的 skill。例：系統設計提出玩家要反覆做的選擇，敘事與關卡設計把選擇放進有動機、有後果的場景，試玩觀察者記下玩家實際採取的行動，讓設計者據此修訂。類型模板也可以問不同的問題：RPG 問角色為何行動、選擇如何影響關係；即時戰略問有限情報與資源如何改變決策；射擊遊戲問玩家如何讀懂場面、移動並獲得操作回饋。這些是供新專案驗證的想法。
 
 ## 主線與範圍
 
@@ -25,7 +33,7 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 
 ## 現況與缺口
 
-3D 鍵盤流程已驗。依 owner 指示，AC-3 初見者試玩與 AC-4 兩份獨立人審延期。恢復時沿用原驗收條件。 已授權的擴充可從引航燈、壓艙一路玩到過礁靠岸。[三關候選版、已驗範圍與兩項待驗工作](docs/candidate.md)
+封存時保留 AC-1/2 的執行紀錄及 AC-3/4 的證據缺口；兩項待驗均已停止排程。[候選版與歷史驗收條件](docs/candidate.md)
 
 ## 啟動與驗證
 
@@ -33,7 +41,7 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 
 ## 可用版本
 
-主線待真人驗收，無 usable tag。
+封存保留十關包與重建腳本。此包包含試玩連結提供後已合併的第四關「礁外的鈴船」。SHA-256 為 `ccaa37e3e057b4efc333af444bbb4e7c73662a116d0e48a47eda87c970691950`。正式產品驗收停在上表，usable tag 為 none。[固定版本十關 ZIP](https://raw.githubusercontent.com/fallrising/newclear/5cf2924a03ff87663aa42f99abba82c4c9e882f6/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)
 
 ## 代理試玩研究
 

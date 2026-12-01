@@ -1,6 +1,8 @@
 # 霧渡口
 
-[下載十關離線遊戲（ZIP）](https://github.com/fallrising/newclear/raw/main/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)。完整解壓後以桌面 Chrome 開啟 `fog-ferry/index.html`。打完一關即可繼續下一關，各章也能單獨重玩。[後半航程實拍與設計決策](docs/fog-harbour.md)
+**實驗已於 2026-12-01 封存。** 十關原型、素材、測試和決策紀錄留供重玩與研究。[封存回顧](SUCCESS.md#封存回顧) · [當時提供給 owner 的試玩版](https://raw.githack.com/fallrising/newclear/de526782bed3a18bf003c5515af6e93246fc55c8/labs/glyph-crossing/index.html)
+
+[下載十關離線遊戲（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/5cf2924a03ff87663aa42f99abba82c4c9e882f6/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)。完整解壓後以桌面 Chrome 開啟 `fog-ferry/index.html`。打完一關即可繼續下一關，各章也能單獨重玩。[後半航程實拍與設計決策](docs/fog-harbour.md)
 
 第四關的白標外有艘斷槳小艇。聽到鈴聲時可以轉舵，在兩道礁脊間拖它回港。完整離線包內開啟 `reef.html`，選「轉舵尋聲」。[實際操舵錄影](evidence/bell-run/rescue.webm) · [斷纜灣的玩法與結局](docs/reef.md#斷纜灣)
 

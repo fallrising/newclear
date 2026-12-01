@@ -209,6 +209,7 @@ try {
   }
   const codexLabel = await sceneLabel(desktop, 'codex', '[data-zone="meeting"][data-moving="false"]');
   await codexLabel.click();
+  await desktop.getByRole('heading', {name: 'Codex', exact: true}).and(desktop.locator('#detail-name')).waitFor();
   assert.equal(await desktop.locator('#detail-name').innerText(), 'Codex');
   await desktop.locator('#detail-close').click();
 

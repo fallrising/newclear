@@ -88,6 +88,9 @@ function pickCell(cell:number) {
   }
   render();
 }
+function currentFocus() {
+  return game.phase==='prep' && focusId!==null ? openingFocus(units(),focusId,game.mode) : null;
+}
 function layoutCells() {
   for(let cell=0;cell<cells.length;cell++) {
     const p=arena?.point(cell)??{left:9+cell%6*16.4,top:18+Math.floor(cell/6)*31,width:15.5,height:29};
@@ -386,7 +389,7 @@ function render() {
     el('phase').textContent='已暫停';
     if (!message) el('hint').textContent='點棋子查看生命，或前進到下一個行動。';
   }
-  const focus=game.phase==='prep' && focusId!==null ? openingFocus(units(), focusId,game.mode) : null;
+  const focus=currentFocus();
   board(focus);shopAndBench();gear();report(focus);campaignHistory();
 }
 function hits(attacks:Hit[],fighters:Fighter[]) {
@@ -558,14 +561,28 @@ action.onclick=()=>{
 };
 el('rules-open').onclick=()=>el<HTMLDialogElement>('rules').showModal();
 el('rules-close').onclick=()=>el<HTMLDialogElement>('rules').close();
+function useFlatBoard(warning:string) {
+  arena?.dispose();
+  arena=null;
+  el('terrain').replaceChildren();
+  el('field').classList.add('flat');
+  el('asset-warning').textContent=warning;
+  layoutCells();
+  board(currentFocus());
+}
 async function init() {
   try {
-    arena=createArena(el('terrain'),layoutCells);
-    await arena.load();portraits=arena.portraits;
-    if(arena.missing.length) el('asset-warning').textContent='角色素材載入失敗，已用替代棋子顯示：'+arena.missing.join('、')+'。';
+    const scene=createArena(el('terrain'),layoutCells,()=>{
+      useFlatBoard('3D 顯示中斷，已切換至平面棋盤。');
+    });
+    arena=scene;
+    await scene.load();
+    if (arena!==scene) return;
+    portraits=scene.portraits;
+    if(scene.missing.length) el('asset-warning').textContent='角色素材載入失敗，已用替代棋子顯示：'+scene.missing.join('、')+'。';
   } catch {
-    arena=null;el('terrain').replaceChildren();el('field').classList.add('flat');
-    el('asset-warning').textContent='目前無法顯示 3D 場景，已改用平面棋盤與替代棋子。';
+    if (!el('field').classList.contains('flat')) useFlatBoard('目前無法顯示 3D 場景，已改用平面棋盤與替代棋子。');
+    return;
   }
   layoutCells();render();
 }

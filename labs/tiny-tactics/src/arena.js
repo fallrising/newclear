@@ -58,7 +58,7 @@ function scenery(scene) {
     const rock=add(scene,solid(new T.DodecahedronGeometry(r),0x97a093),x,0,z);rock.scale.y=.7;
   }
 }
-export function createArena(host, onResize) {
+export function createArena(host, onResize, onContextLost) {
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   host.append(renderer.domElement);
@@ -67,6 +67,7 @@ export function createArena(host, onResize) {
   camera.position.set(0,8,6);
   camera.lookAt(0,0.18,0);
   const templates=new Map(), pieces=new Map(), portraits={}, missing=[];
+  let disposed=false;
   let trails=[], frame=0, pulseAt=0, sources=new Set();
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   function paint() {
@@ -88,6 +89,7 @@ export function createArena(host, onResize) {
   }
   function draw(){if(!frame) paint();}
   function resize(){
+    if (disposed) return;
     const w=host.clientWidth,h=host.clientHeight;
     const span=Math.max(7.55,3.53*w/h);
     camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
@@ -99,11 +101,17 @@ export function createArena(host, onResize) {
       let unit;
       try { unit=await loadFigure(spec.file); }
       catch { unit=fallback(kind);missing.push(spec.name); }
+      if (disposed) return;
       const decorated=new T.Group();
       decorated.add(unit);decorate(decorated,kind);
       templates.set(kind,decorated);
     }));
-    for(const [kind,unit] of templates) portraits[kind]=portrait(renderer,unit);
+    if (disposed || renderer.getContext().isContextLost()) return;
+    const images={};
+    for(const [kind,unit] of templates) images[kind]=portrait(renderer,unit);
+    // Loss can precede the DOM event. Publish only a complete set of valid portraits.
+    if (renderer.getContext().isContextLost()) return;
+    Object.assign(portraits,images);
     resize();
   }
   function sync(fighters,selected,mobile) {
@@ -208,6 +216,15 @@ export function createArena(host, onResize) {
     const z1=position(cell);z1.z+=1.03;z1.y=.12;z1.project(camera);
     return {left:(p.x+1)*50,top:(1-p.y)*50,width:98/(camera.right-camera.left),height:Math.abs(z1.y-p.y)*50};
   }
-  new ResizeObserver(resize).observe(host);
-  return {load,sync,hits,intent,point,portraits,missing};
+  const observer=new ResizeObserver(resize);
+  observer.observe(host);
+  renderer.domElement.addEventListener('webglcontextlost',onContextLost);
+  function dispose() {
+    disposed=true;
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    renderer.domElement.removeEventListener('webglcontextlost',onContextLost);
+    renderer.dispose();
+  }
+  return {load,sync,hits,intent,point,portraits,missing,dispose};
 }

@@ -200,5 +200,12 @@
       },
       "result": "回合勝利 · 6.0 秒"
     }
+  },
+  "contextLoss": {
+    "lostAt": "0.6 秒",
+    "result": "回合勝利 · 6.0 秒",
+    "loadingBenchPurchase": true,
+    "partialPortraitsPublished": false,
+    "restartGold": 6
   }
 }

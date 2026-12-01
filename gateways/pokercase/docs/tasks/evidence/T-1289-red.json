@@ -1,0 +1,134 @@
+{
+  "source_tree": "8386266f5798c08dcf9ef3bafa294eb6c647a341",
+  "test_sha256": "e115431982c2981ad461fdbba21ba05aabcceccbd90a44d0fd12fa420c5309c8",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "pi_cli_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "pi_version": "1.7.0",
+  "node_version": "24.14.0",
+  "test": "proxy::agy_http_tests::pi_tests::pi_text_stream",
+  "status": "failed",
+  "cases": [
+    {
+      "accounting": {
+        "attempt_id": "086e1143-d67a-4d73-bf97-ef6eadd874ac",
+        "case": "pi-fixture/fixture-model",
+        "completion_tokens": null,
+        "error": null,
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T10:03:05.533953869+00:00",
+        "first_output_ms": null,
+        "headers_ms": 0,
+        "outcome": "unknown",
+        "prompt_tokens": null,
+        "request_id": "62be8723-f90f-4e38-ab7f-acee30b5e5b9",
+        "status": 200,
+        "total_observed_ms": 123,
+        "usage_source": "antigravity_opaque_v1",
+        "usage_status": "unknown"
+      },
+      "case": "normal",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 1,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "passed": false,
+      "pi": {
+        "assembled_text": null,
+        "deltas": [],
+        "exit_code": 0,
+        "terminal": "error"
+      },
+      "route": {
+        "connection": "pi-fixture",
+        "public_model": "pi-fixture/fixture-model",
+        "upstream_model": "fixture-model"
+      },
+      "upstream": [
+        {
+          "destination": "loopback/v1internal:loadCodeAssist",
+          "method": "POST",
+          "operation": "discovery",
+          "sequence": 1,
+          "stream_requested": false,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        },
+        {
+          "destination": "loopback/v1internal:generateContent",
+          "method": "POST",
+          "operation": "inference",
+          "sequence": 2,
+          "stream_requested": true,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        }
+      ]
+    },
+    {
+      "accounting": {
+        "attempt_id": "db840983-de7c-4316-9e4f-328fafa355af",
+        "case": "pi-fixture/fixture-model",
+        "completion_tokens": null,
+        "error": null,
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T10:03:05.896396344+00:00",
+        "first_output_ms": null,
+        "headers_ms": 0,
+        "outcome": "unknown",
+        "prompt_tokens": null,
+        "request_id": "90b53340-41a9-46db-aafd-a210fa968e5b",
+        "status": 200,
+        "total_observed_ms": 124,
+        "usage_source": "antigravity_opaque_v1",
+        "usage_status": "unknown"
+      },
+      "case": "truncated",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 1,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "passed": false,
+      "pi": {
+        "assembled_text": null,
+        "deltas": [],
+        "exit_code": 0,
+        "terminal": "error"
+      },
+      "route": {
+        "connection": "pi-fixture",
+        "public_model": "pi-fixture/fixture-model",
+        "upstream_model": "fixture-model"
+      },
+      "upstream": [
+        {
+          "destination": "loopback/v1internal:loadCodeAssist",
+          "method": "POST",
+          "operation": "discovery",
+          "sequence": 1,
+          "stream_requested": false,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        },
+        {
+          "destination": "loopback/v1internal:generateContent",
+          "method": "POST",
+          "operation": "inference",
+          "sequence": 2,
+          "stream_requested": true,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        }
+      ]
+    }
+  ],
+  "native_exit_code": 101,
+  "reason": "fixture assertions or sandbox startup failed"
+}

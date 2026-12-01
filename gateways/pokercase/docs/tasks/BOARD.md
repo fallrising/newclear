@@ -6,9 +6,9 @@ Issue [#1289](https://github.com/fallrising/newclear/issues/1289); [acceptance a
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1289-1 | Sealed pinned CLI fixture | PI-1 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T09:47:53Z |
-| T-1289-2 | Pi text and terminal/accounting evidence | PI-2 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T09:47:53Z |
-| T-1289-3 | Regression checks and guarded delivery | PI-3 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T09:47:53Z |
+| T-1289-1 | Sealed pinned CLI fixture | PI-1 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T10:05:10Z |
+| T-1289-2 | Pi text and terminal/accounting evidence | PI-2 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T10:05:10Z |
+| T-1289-3 | Regression checks and guarded delivery (waiting for authorized Claude Code review) | PI-3 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T10:05:10Z |
 
 ## T-0426 — Renewed dynamic Claude trial
 

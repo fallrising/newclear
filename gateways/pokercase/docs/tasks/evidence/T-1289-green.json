@@ -1,0 +1,139 @@
+{
+  "source_tree": "1049a50c58e10ff4f6c50920e80e72c04b6826af",
+  "test_sha256": "80b3933011df6adbfc632082ed98a6ffe7b8d8abf8593d0234774d3da9f23e31",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "pi_cli_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "pi_version": "1.7.0",
+  "node_version": "24.14.0",
+  "test": "proxy::agy_http_tests::pi_tests::pi_text_stream",
+  "status": "passed",
+  "cases": [
+    {
+      "accounting": {
+        "attempt_id": "a54f05f5-c588-4cce-8a18-0ea53dfd6f57",
+        "case": "pi-fixture/fixture-model",
+        "completion_tokens": null,
+        "error": null,
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T10:03:45.513148236+00:00",
+        "first_output_ms": 0,
+        "headers_ms": 0,
+        "outcome": "succeeded",
+        "prompt_tokens": null,
+        "request_id": "b9da7b00-c1d7-46f1-9096-72bd65d9199e",
+        "status": 200,
+        "total_observed_ms": 122,
+        "usage_source": "antigravity_stream_generate_content_v1",
+        "usage_status": "missing"
+      },
+      "case": "normal",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 1,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "passed": true,
+      "pi": {
+        "assembled_text": "thinrouter 串流 OK",
+        "deltas": [
+          "thinrouter ",
+          "串流 OK"
+        ],
+        "exit_code": 0,
+        "terminal": "stop"
+      },
+      "route": {
+        "connection": "pi-fixture",
+        "public_model": "pi-fixture/fixture-model",
+        "upstream_model": "fixture-model"
+      },
+      "upstream": [
+        {
+          "destination": "loopback/v1internal:loadCodeAssist",
+          "method": "POST",
+          "operation": "discovery",
+          "sequence": 1,
+          "stream_requested": false,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        },
+        {
+          "destination": "loopback/v1internal:streamGenerateContent?alt=sse",
+          "method": "POST",
+          "operation": "inference",
+          "sequence": 2,
+          "stream_requested": true,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        }
+      ]
+    },
+    {
+      "accounting": {
+        "attempt_id": "269e290d-a766-43b7-849b-807b3eaaec0a",
+        "case": "pi-fixture/fixture-model",
+        "completion_tokens": null,
+        "error": "stream_incomplete",
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T10:03:45.856096191+00:00",
+        "first_output_ms": 0,
+        "headers_ms": 0,
+        "outcome": "failed",
+        "prompt_tokens": null,
+        "request_id": "7c009de5-058e-4ad4-afeb-0c0244419c8b",
+        "status": 200,
+        "total_observed_ms": 122,
+        "usage_source": "antigravity_stream_generate_content_v1",
+        "usage_status": "missing"
+      },
+      "case": "truncated",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 1,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "passed": true,
+      "pi": {
+        "assembled_text": "thinrouter 串流 OK",
+        "deltas": [
+          "thinrouter ",
+          "串流 OK"
+        ],
+        "exit_code": 0,
+        "terminal": "error"
+      },
+      "route": {
+        "connection": "pi-fixture",
+        "public_model": "pi-fixture/fixture-model",
+        "upstream_model": "fixture-model"
+      },
+      "upstream": [
+        {
+          "destination": "loopback/v1internal:loadCodeAssist",
+          "method": "POST",
+          "operation": "discovery",
+          "sequence": 1,
+          "stream_requested": false,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        },
+        {
+          "destination": "loopback/v1internal:streamGenerateContent?alt=sse",
+          "method": "POST",
+          "operation": "inference",
+          "sequence": 2,
+          "stream_requested": true,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        }
+      ]
+    }
+  ],
+  "native_exit_code": 0
+}

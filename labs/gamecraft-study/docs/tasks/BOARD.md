@@ -1,0 +1,14 @@
+# 任務板
+
+## T-1302 — 建立 Cinderwatch 研究與場景模板基線
+
+[Issue #1302](https://github.com/fallrising/newclear/issues/1302)；owner 直接交辦。這一輪只交 AC-01／02；AC-03／04 是原型候選，待另行授權。來源基準為 `fallrising/newclear@5d1f95012571f205ef5c0a566ff7ed56632a78a5`，`agent/cinderwatch-study` 只改 `labs/gamecraft-study/` 與根導航／inventory／產生的索引。
+
+本次主控直接整理，沒有產品程式或新畫面實作，未派工。依 `fallrising/kernel@5be3bff146e455506bef9ca2ae10ab840aaa1504` 的 `agents/cli-workers/skills/cli-team/SKILL.md` 與 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`。共用[交付契約](https://github.com/fallrising/desk/blob/09aa008a66383c0326f08f9b1cc699e4b07afcf7/docs/delivery-and-handoff.md)。
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| T-1302-01 | 固定上游、重建、瀏覽器 smoke 與邊界紀錄 | AC-01 | in_progress | 2026-12-01T13:54:50Z | — | 2026-12-01T13:57:53Z |
+| T-1302-02 | 建立 lab、場景模板與可驗收的原創實例設計 | AC-02 | in_progress | 2026-12-01T13:54:50Z | — | 2026-12-01T13:57:53Z |
+| T-1302-03 | 石渡鎮的 Godot 接手／命中／重播（待另行授權） | AC-03 | todo | — | — | — |
+| T-1302-04 | 網頁讀取同一圖集及標記（待另行授權） | AC-04 | todo | — | — | — |

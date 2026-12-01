@@ -80,6 +80,7 @@ Boundaries between components are recorded in [PORTFOLIO.md](https://github.com/
 ## Optional
 
 - [labs/tiny-tactics](https://github.com/fallrising/newclear/blob/main/labs/tiny-tactics/README.md): Local single-player tactical board game, TypeScript and Three.js.
+- [labs/gamecraft-study](https://github.com/fallrising/newclear/blob/main/labs/gamecraft-study/README.md): **ungraded** — reproducible game studies and portable scene templates. First case: Cinderwatch; Godot-first original prototype pending.
 - [labs/retro-economy](https://github.com/fallrising/newclear/blob/main/labs/retro-economy/README.md): **ungraded** — original retro RPG economy and human-play experiment. Spec-only: professions, gathering, crafting, orders, trade and recurring demand; no game server or MMO-scale claim.
 - [labs/handwired-learning](https://github.com/fallrising/newclear/blob/main/labs/handwired-learning/README.md): **ungraded** — spec-only bounded numerical-programming experiment comparing ordinary JavaScript with a fixed FP32 graph. No general JavaScript compiler, runtime or benchmark delivered.
 

@@ -39,6 +39,23 @@ test('never-reported live tools keep their seats and show no activity', () => {
   assert.equal(sim.unreported, false);
   assert.equal(sim.label, '空閒');
 });
+test('process states describe CLI lifecycle, including the last reported outcome', () => {
+  const examples = [
+    ['terminal', '程序執行中', '終端中'],
+    ['done', '程序已退出（0）', '已完成'],
+    ['error', '程序執行失敗', '出錯'],
+  ];
+  for (const [status, processLabel, defaultLabel] of examples) {
+    const process = bot('a', {status, reportedStatus: status, role: 'CLI 程序'});
+    assert.equal(present(state([process])).bots[0].label, processLabel);
+    const stale = present(state([{...process, status: 'idle', stale: true}])).bots[0];
+    assert.equal(stale.label, `上次回報：${processLabel}`);
+    assert.ok(stale.badges.includes('資料過期'));
+    for (const role of ['原生 Hook', 'CLI 原生 JSONL 事件', '總調度']) {
+      assert.equal(present(state([{...process, role}])).bots[0].label, defaultLabel);
+    }
+  }
+});
 test('one-sided collaborators cannot move peers; stable reciprocal pairs fit four seats', () => {
   assert.equal(present(state([bot('a', {collaborators: ['b']}), bot('b')])).bots[0].zone, 'desk');
   const bots = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => bot(id, {collaborators: ['a', 'b', 'c', 'd', 'e', 'f'].filter(peer => peer !== id)}));

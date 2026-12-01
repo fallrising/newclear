@@ -1,6 +1,6 @@
 {
   "bots": [
-    {"id": "grok", "name": "Grok CLI", "role": "CLI 程序", "color": "#00D1FF", "seat": "director", "recordId": "local-agents:grok"},
+    {"id": "grok-cli", "name": "Grok CLI", "role": "CLI 程序", "color": "#00D1FF", "seat": "director"},
     {"id": "content", "name": "Claude Code", "role": "原生 Hook", "color": "#FF6B9D", "seat": "desk-1"},
     {"id": "codex", "name": "Codex", "role": "CLI 原生 JSONL 事件", "color": "#7CFF6B", "seat": "desk-2"},
     {"id": "cursor", "name": "Cursor Agent", "role": "CLI 程序", "color": "#FFD93D", "seat": "desk-3"},

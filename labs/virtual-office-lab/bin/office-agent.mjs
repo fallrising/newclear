@@ -21,7 +21,7 @@ const hosts = new Map([
   ['opencode', {binary: 'opencode', modes: ['run'], options: {
     '--model': value, '--agent': value, '--format': ['default', 'json'], '--pure': false,
   }}],
-  ['grok', {binary: 'grok', modes: ['-p', '--single'], options: {
+  ['grok', {binary: 'grok', seat: 'grok-cli', modes: ['-p', '--single'], options: {
     '--model': value, '--permission-mode': ['default', 'plan', 'dontAsk'], '--tools': value,
     '--disallowed-tools': value, '--deny': value, '--no-subagents': false,
     '--sandbox': ['read-only', 'strict'],
@@ -38,6 +38,7 @@ function executable(id, binary, env) {
   // npm installs can place Pi alongside Node even when Node is exposed by a symlink.
   if (id === 'pi') dirs.push(dirname(process.execPath));
   for (const dir of dirs) {
+    if (!isAbsolute(dir)) continue;
     const file = resolve(dir, binary);
     try {
       if (!statSync(file).isFile()) continue;
@@ -124,7 +125,7 @@ export async function main(argv, env = process.env, output = console) {
     output.error(`office-agent: ${host.binary} executable not found`);
     return 127;
   }
-  const result = await runLifecycle([id, '--', binary, ...providerArgs(id, mode, options, prompt)], env);
+  const result = await runLifecycle([host.seat ?? id, '--', binary, ...providerArgs(id, mode, options, prompt)], env);
   if (result.heartbeatFailed) output.error('office-agent: heartbeat interrupted; final lifecycle report succeeded');
   if (!result.reported) output.error('office-agent: lifecycle report failed; public state may be stale');
   return result.exitCode;

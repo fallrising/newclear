@@ -82,7 +82,7 @@ test('each host launches its one-shot command and reports only the scoped proces
   let reports = [];
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     if (url.endsWith('/state')) {
-      return Response.json({mode: 'live', bots: examples.map(([id]) => ({id, revision: reports.length}))});
+      return Response.json({mode: 'live', bots: examples.map(([id]) => ({id: id === 'grok' ? 'grok-cli' : id, revision: reports.length}))});
     }
     assert.ok(url.endsWith('/report'));
     const body = JSON.parse(init.body);
@@ -97,7 +97,7 @@ test('each host launches its one-shot command and reports only the scoped proces
     assert.deepEqual(reports.map(body => body.status), ['terminal', exit ? 'error' : 'done']);
     for (const [index, body] of reports.entries()) {
       assert.deepEqual(Object.keys(body).sort(), ['agentId', 'collaborators', 'eventId', 'expectedRevision', 'status', 'taskType']);
-      assert.equal(body.agentId, id);
+      assert.equal(body.agentId, id === 'grok' ? 'grok-cli' : id);
       assert.equal(body.taskType, 'general');
       assert.equal(body.expectedRevision, index);
       assert.deepEqual(body.collaborators, []);

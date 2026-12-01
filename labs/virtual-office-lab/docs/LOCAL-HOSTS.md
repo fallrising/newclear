@@ -9,7 +9,7 @@
 | Cursor Agent | `cursor` | `cursor-agent` 的一次前景 print 程序 |
 | Antigravity CLI | `agy` | `agy` 的一次前景 print 程序 |
 | OpenCode | `opencode` | `opencode run` 的一次前景程序 |
-| Grok CLI | `grok` | `grok --single` 的一次前景程序，與傳統名冊 Grok Bot 的狀態分開保存 |
+| Grok CLI | `grok-cli` | `grok --single` 的一次前景程序，獨立於傳統 Grok Bot 的 ID、憑證與歷史 |
 | Pi | `pi` | `pi --print` 的一次前景程序 |
 
 五種程序接入使用 `terminal` 表示啟動，`done` 表示程序退出碼為 0，`error` 表示失敗或被取消。供應商可能用退出碼 0 回傳額度或模型錯誤。需在本機檢查宿主回覆，才能確認模型真的完成該次工作。辦公室不收集回覆、工具輸出、提示或命令。

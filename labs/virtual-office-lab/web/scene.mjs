@@ -395,6 +395,7 @@ function markerRect(px, py, width, height, maxX, maxY, occupied) {
   const candidates = [
     [-width / 2, -height - 10], [10, -height - 10], [-width - 10, -height - 10],
     [-width / 2, 10], [10, 10], [-width - 10, 10], [-width / 2, -2 * height - 15], [-width / 2, height + 15],
+    [10, -2 * height - 15], [-width - 10, -2 * height - 15], [10, height + 15], [-width - 10, height + 15],
   ];
   for (const [offsetX, offsetY] of candidates) {
     const x = clamp(Math.round(px + offsetX), 5, maxX - width - 5);

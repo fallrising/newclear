@@ -26,9 +26,11 @@ test('local roster retains Claude history and isolates Grok CLI from alias histo
   const store = new Store();
   await invoke(report({status: 'error'}), {}, store);
   await invoke(report({agentId: 'content', status: 'coding', collaborators: ['xstats']}), {auth: other}, store);
-  const readLocal = async () => (await handle(request(undefined, {method: 'GET', path: '/state'}), env, store, localHosts, now)).json();
+  const cliToken = 'c'.repeat(40);
+  const localEnv = {...env, AGENT_TOKEN_HASHES: JSON.stringify({...JSON.parse(env.AGENT_TOKEN_HASHES), 'grok-cli': await digest(cliToken)})};
+  const readLocal = async () => (await handle(request(undefined, {method: 'GET', path: '/state'}), localEnv, store, localHosts, now)).json();
   const initial = await readLocal();
-  assert.deepEqual(initial.bots.map(bot => bot.id), ['grok', 'content', 'codex', 'cursor', 'agy', 'opencode', 'pi']);
+  assert.deepEqual(initial.bots.map(bot => bot.id), ['grok-cli', 'content', 'codex', 'cursor', 'agy', 'opencode', 'pi']);
   const [grok, claude] = initial.bots;
   assert.equal(grok.revision, 0);
   assert.equal(grok.lastSeen, null);
@@ -38,14 +40,18 @@ test('local roster retains Claude history and isolates Grok CLI from alias histo
   assert.equal(claude.reportedStatus, 'coding');
   assert.equal(claude.revision, 1);
   assert.deepEqual(claude.collaborators, []);
-  const data = report({status: 'done'});
-  const response = await handle(request(data), env, store, localHosts, now);
+  const data = report({agentId: 'grok-cli', status: 'done'});
+  const rejected = await handle(request(data), localEnv, store, localHosts, now);
+  assert.equal(rejected.status, 401);
+  const response = await handle(request(data, {auth: cliToken}), localEnv, store, localHosts, now);
   assert.deepEqual(await response.json(), {ok: true, duplicate: false, revision: 1});
   const projected = (await readLocal()).bots[0];
   assert.equal(projected.status, 'done');
   assert.equal(projected.revision, 1);
-  assert.ok(!Object.hasOwn(projected, 'recordId'));
+  assert.equal(projected.summary, '一般任務：CLI 程序以代碼 0 退出');
   assert.equal(publicState(store.read(), roster, now).bots[0].status, 'error');
+  const stale = publicState(store.read(), localHosts, now + 1800000).bots[0];
+  assert.equal(stale.summary, '上次回報：CLI 程序以代碼 0 退出');
 });
 test('eight states and seven task types accepted', () => {
   for (const status of STATES) for (const taskType of TASKS) assert.equal(validateReport(report({status, taskType}), roster).status, status);

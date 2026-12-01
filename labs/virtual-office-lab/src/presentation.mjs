@@ -1,5 +1,6 @@
 /** Renderer-neutral public projection. Never interprets strings as HTML. */
 const labels = Object.freeze({coding: '寫程式', terminal: '終端中', browsing: '瀏覽網頁', thinking: '思考中', 'needs-you': '需要你', error: '出錯', idle: '空閒', done: '已完成'});
+const processLabels = {terminal: '程序執行中', done: '程序已退出（0）', error: '程序執行失敗'};
 export const localAgentDesks = Object.freeze({
   'desk-4': Object.freeze([9.5, 11.4]),
   'desk-5': Object.freeze([13.1, 11.4]),
@@ -55,8 +56,12 @@ export function present(state, {nightEnabled = false, connected = true} = {}) {
         else if (bot.status === 'idle') { zone = 'rest'; position = rest[index % rest.length]; }
       }
       const visibleStatus = ['needs-you', 'error'].includes(bot.reportedStatus) ? bot.reportedStatus : bot.status;
+      const processLabel = bot.role === 'CLI 程序' ? processLabels[bot.reportedStatus] : undefined;
+      let label = labels[visibleStatus];
+      if (unreported) label = '尚無回報';
+      else if (processLabel) label = stale ? `上次回報：${processLabel}` : processLabel;
       return {id: bot.id, name: bot.name, role: bot.role, summary: unreported ? '' : bot.summary,
-        status: bot.status, reportedStatus: bot.reportedStatus, label: unreported ? '尚無回報' : labels[visibleStatus],
+        status: bot.status, reportedStatus: bot.reportedStatus, label,
         unreported, stale, alert: needsAttention, zone, position: position ? [...position] : null,
         movable: connected && !unreported && !stale && !needsAttention,
         badges: [...(state.simulated ? ['模擬資料'] : []), ...(!connected ? ['連線中斷'] : []), ...(stale ? ['資料過期'] : []), ...(needsAttention ? ['需要注意'] : [])]};

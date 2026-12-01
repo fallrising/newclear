@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 import {preview} from '../bin/office-preview.mjs';
-import {initialState, publicState} from '../src/core.mjs';
+import {applyReport, initialState, publicState} from '../src/core.mjs';
 
 const chrome = process.env.OFFICE_CHROME;
 if (!chrome) throw new Error('set OFFICE_CHROME to a local Chrome/Chromium executable');
@@ -278,8 +278,18 @@ try {
     assert.equal(await label.locator('.agent-label-state').innerText(), '尚無回報');
   }
   assert.equal(await mobile.locator('#agents li').count(), 7);
+  const localState = initialState();
+  applyReport(localState, {agentId: 'pi', status: 'done', taskType: 'general', collaborators: [],
+    expectedRevision: 0, eventId: '14a3aff1-ab7c-4cfd-a690-ae12c2fea5c3'}, Date.parse(nightTime));
+  snapshot = publicState(localState, hosts, Date.parse(nightTime));
+  await nextPoll(mobile);
+  const pi = row(mobile, 'pi');
+  assert.equal(await pi.locator('.agent-state').innerText(), 'CLI 程序 · 程序已退出（0）');
+  await pi.locator('.agent-trigger').click();
+  assert.equal(await mobile.locator('#detail-status').innerText(), '程序已退出（0）');
+  assert.equal(await mobile.locator('#detail-summary').innerText(), '一般任務：CLI 程序以代碼 0 退出');
   assert.deepEqual(errors, []);
-  console.log('PASS: Chrome mobile local roster, all seven desk labels and honest first-report state');
+  console.log('PASS: Chrome mobile local roster, seven desk labels, first-report state and CLI process exit');
 } finally {
   try {
     await browser?.close();

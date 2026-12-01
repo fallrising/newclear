@@ -248,7 +248,7 @@ export function createArena(host, onResize, onContextLost) {
         const shot=from.kind==='scout'
           ? solid(new T.ConeGeometry(.055,.38,5),color)
           : solid(new T.OctahedronGeometry(.15),from.side==='ally'?0x55d2b9:0xfa89af);
-        shot.position.copy(a);shot.userData.flight={from:a,to:b};
+        shot.position.copy(reducedMotion.matches?b:a);shot.userData.flight={from:a,to:b};
         shot.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
         scene.add(shot);trails.push(shot);
       }

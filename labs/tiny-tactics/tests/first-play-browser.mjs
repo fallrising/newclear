@@ -44,6 +44,44 @@ export async function inspectFirstPlay(browser, origin) {
     await page.locator('#campaign-history summary').click();
     await button('查看第 1 回合戰報').click();
     assert.deepEqual(await page.locator('#recap-lines li').allTextContents(),lines);
-    return {story,events:lines.length,first:lines[0],last:lines.at(-1)};
+    // A drag from the lobby can start a campaign directly after a completed drill.
+    await page.clock.install();
+    await page.goto(origin);await page.locator('.card img').nth(2).waitFor();
+    await button('首戰排陣練習').click();await button('誰來守前排？').click();
+    await button('開始演練').click();await page.clock.fastForward(61000);
+    await button('回主畫面').click();
+    await drag(button(/^招募岩盾衛士/),button(/^C2 我方 空格/));
+    await drag(button(/^招募風羽斥候/),button(/^A2 我方 空格/));
+    await button(/^開始戰鬥$/).click();await page.clock.fastForward(61000);
+    await button(/^查看戰報$/).click();
+    assert.deepEqual(await page.locator('#recap-lines li').allTextContents(),lines);
+    await inspectTouch(browser,origin);
+    return {story,drillExitReplay:true,touchDeployed:'C2',events:lines.length,first:lines[0],last:lines.at(-1)};
   } finally {await page.close();}
+}
+
+
+async function inspectTouch(browser,origin) {
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try {
+    const button=name=>page.getByRole('button',{name});
+    await page.goto(origin);await page.locator('.card img').nth(2).waitFor();
+    await button('新遊戲').tap();await button('前往招募商店').tap();await button(/^招募岩盾衛士/).tap();
+    const source=button(/^備戰格 1 岩盾衛士/);
+    await source.evaluate(node=>node.scrollIntoView({block:'end'}));
+    const a=await source.boundingBox(),b=await button(/^C2 我方 空格/).boundingBox();
+    const from={x:a.x+a.width/2,y:a.y+a.height/2};
+    const to={x:b.x+b.width/2,y:b.y+b.height/2};
+    assert.ok([from.y,to.y].every(y=>y>0 && y<844));
+    const client=await page.context().newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});
+    for (let step=1;step<=8;step++) {
+      const fraction=step/8;
+      const point={x:from.x+(to.x-from.x)*fraction,y:from.y+(to.y-from.y)*fraction};
+      await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+    }
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await button(/^C2 我方 岩盾衛士/).waitFor();
+    assert.equal(await page.locator('#gold').innerText(),'3');
+  } finally { await page.close(); }
 }

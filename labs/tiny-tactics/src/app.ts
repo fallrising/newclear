@@ -290,11 +290,12 @@ installDrag((source,cell)=>{
     message=fromShop?'招募卡請拖到空的我方綠格，尚未扣款。':'請拖到我方棋格或備戰格。';
   } else {
     if (!source.isConnected) {message='陣形已更新，請重新拖曳。';render();return;}
-    let next=game;
+    let next=game, promoted=false;
     let id=Number(source.dataset.unitId);
     if (fromShop) {
       const purchase=apply(game,{type:'buy',slot:Number(source.dataset.slot)});
       if (purchase.error) {message=purchase.error;render();return;}
+      promoted=Boolean(purchase.promoted);
       id=purchase.promoted?.id??game.nextId;
       next=purchase.state;
     }
@@ -303,7 +304,7 @@ installDrag((source,cell)=>{
     else {
       started=true;game=placed.state;selection=null;focusId=cell>=0?id:null;
       inspected=game.roster.find(p=>p.id===id)??null;
-      message=(fromShop?'已招募並部署':'已調位')+'：'+cellName(cell)+' '+(inspected?unitName(inspected):'')+'。';
+      message=(promoted?'三合一！已升二星並部署':fromShop?'已招募並部署':'已調位')+'：'+cellName(cell)+' '+(inspected?unitName(inspected):'')+'。';
     }
   }
   render();
@@ -376,7 +377,7 @@ function report(focus: Focus = null) {
     const rows=roundReport(game), ours=rows.filter(f=>f.side==='ally');
     const alive=ours.filter(f=>f.remainingHp>0).length;
     const lead=ours.reduce<typeof ours[number]|undefined>((top,f)=>!top || f.damageDealt>top.damageDealt?f:top,undefined);
-    el('story-copy').textContent=lead?'交戰 '+secondsAt(game.battle.tick)+'，我方 '+alive+'／'+ours.length+' 名存活。'+cellName(lead.cell)+' '+unitName(lead)+' 造成 '+lead.damageDealt+' 點有效傷害。可開啟戰報查看每次交手。':'本回合無人上場。下回合把棋子從備戰區拖到我方棋格。';
+    el('story-copy').textContent=lead?'交戰 '+secondsAt(game.battle.tick)+'，我方 '+alive+'／'+ours.length+' 名存活。'+cellName(lead.cell)+' '+unitName(lead)+' 造成 '+lead.damageDealt+' 點有效傷害。可開啟戰報查看每次交手。':'本回合無人上場。棋子必須從備戰區部署到我方棋格才能出戰。';
   }
   const clock=el('battle-time');
   clock.hidden=game.phase!=='battle';
@@ -621,7 +622,7 @@ for (const id of Object.keys(DRILLS) as DrillId[]) {
   el('drill-choices').append(choice);
 }
 el('drills-leave').onclick=()=>{
-  clearRoundUI();
+  clearRoundUI();roundEvents.clear();
   drill=null;
   previousResult='';
   game=newGame(0,lobbyMode,lobbyRoute);

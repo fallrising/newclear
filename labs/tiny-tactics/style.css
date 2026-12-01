@@ -850,3 +850,5 @@ dialog::backdrop {
 }
 .side-mark { bottom:13%; right:6%; padding:1px 5px; font-size:10px; line-height:1.2; }
 .cell.hit::after { bottom:45%; right:6%; }
+
+.dragging-unit .drop-invalid { outline:3px dashed #a44d42; background:#b9554222; }

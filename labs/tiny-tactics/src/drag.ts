@@ -4,9 +4,14 @@ export function installDrag(onDrop:(source:HTMLElement, destination:number|null)
   let target:HTMLElement|null=null;
   let suppressClick=false, scrollFrame=0, pointerX=0, pointerY=0;
   function showTarget() {
-    target?.classList.remove('drop-target');
+    target?.classList.remove('drop-target','drop-invalid');
     target=document.elementFromPoint(pointerX,pointerY)?.closest<HTMLElement>('[data-cell]')??null;
-    target?.classList.add('drop-target');
+    if (target && gesture) {
+      const cell=Number(target.dataset.cell);
+      const fromShop=gesture.source.dataset.slot!==undefined;
+      const invalid=cell>=0 && cell%6>=3 || fromShop && (cell<0 || target.dataset.unitId!==undefined);
+      target.classList.add(invalid?'drop-invalid':'drop-target');
+    }
   }
   function scrollEdge() {
     scrollFrame=0;
@@ -20,7 +25,7 @@ export function installDrag(onDrop:(source:HTMLElement, destination:number|null)
   function finish() {
     cancelAnimationFrame(scrollFrame);scrollFrame=0;
     gesture?.ghost?.remove();
-    target?.classList.remove('drop-target');
+    target?.classList.remove('drop-target','drop-invalid');
     document.body.classList.remove('dragging-unit');
     target=null;
     gesture=null;

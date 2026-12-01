@@ -6,6 +6,8 @@
 
 [三關候選版、剩餘兩項真人驗收與自動化交接](docs/candidate.md)
 
+[南泊位初見試玩（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/main/labs/glyph-crossing/evidence/playtest/fog-ferry-f2e2772b.zip)。完整解壓，用桌面 Chrome 開啟最外層的「開始.html」，即可從第二關接到第三、四關。[南泊位主持人觀察表](docs/south-first-play.md)
+
 [第三、四關玩家試玩包（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/main/labs/glyph-crossing/evidence/playtest/fog-ferry-b28ecb73.zip) · [主持人觀察表與重建方法](docs/ballast-reef-playtest.md)
 
 直接用桌面 Chrome 開啟 [index.html](index.html)。方向鍵移動，E 互動，R 重玩。畫面下方也有操作按鈕。瀏覽器無法建立 WebGL2 時，入口會顯示 [Canvas 2D 對照版](reference-2d.html)連結。遊戲資產隨專案提供，可離線遊玩。 勾選操作列下方的「霧鐘」後，到塔點燈時會響一聲。[試聽通關鐘聲](evidence/harbor-bell/victory.webm)

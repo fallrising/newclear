@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock3, RotateCcw } from 'lucide-react'
 import { api, queryKey } from '../../api/client'
@@ -21,7 +21,15 @@ export function Guide({ session }: { session: SessionView }) {
     } catch { return '' }
   })
   const [storageNotice, setStorageNotice] = useState('')
-  const selectRequest = (id: string) => {
+  const focusAfterSelection = useRef(false)
+  const restoreSelectorFocus = useCallback((selector: HTMLSelectElement | null) => {
+    if (!selector || !focusAfterSelection.current) return
+    focusAfterSelection.current = false
+    if (document.activeElement === document.body) selector.focus({ preventScroll: true })
+  }, [])
+  const selectRequest = (selector: HTMLSelectElement) => {
+    const id = selector.value
+    focusAfterSelection.current = document.activeElement === selector
     setTrackedId(id)
     try {
       if (id) sessionStorage.setItem(preferenceKey, id)
@@ -40,7 +48,11 @@ export function Guide({ session }: { session: SessionView }) {
     await cache.invalidateQueries()
     return receipt
   } })
-  const reset = useMutation({ mutationFn: () => api.reset() })
+  const reset = useMutation({ mutationFn: async () => {
+    const next = await api.reset()
+    try { sessionStorage.removeItem(preferenceKey) } catch { /* The new session ID also isolates the reset Guide. */ }
+    return next
+  } })
   const advanceClock = async () => {
     if (cache.isMutating({ mutationKey: demoClockMutationKey }) || cache.isMutating({ mutationKey: serviceDeliveryMutationKey })) return
     setClockNotice('')
@@ -53,7 +65,7 @@ export function Guide({ session }: { session: SessionView }) {
   return <>
     <PageHeading eyebrow="DEMO GUIDE" title="示範導覽" description="用一個可重置的 session，探索三種角色的工作邊界。" />
     <div className="guide-layout">
-      {guide.isPending ? <LoadingState label="正在讀取故事進度…" /> : guide.isError ? <ErrorState error={guide.error} onRetry={() => void guide.refetch()} /> : <Suspense fallback={<LoadingState label="正在讀取故事進度…" />}><GuideStory key={`${session.sessionId}:${session.identityEpoch}:${session.policyVersion}:${trackedId}:${guide.data.requestId}`} data={guide.data} session={session} pinned={!!trackedId} onTrack={selectRequest} storageNotice={storageNotice} /></Suspense>}
+      {guide.isPending ? <LoadingState label="正在讀取故事進度…" /> : guide.isError ? <ErrorState error={guide.error} onRetry={() => void guide.refetch()} /> : <Suspense fallback={<LoadingState label="正在讀取故事進度…" />}><GuideStory key={`${session.sessionId}:${session.identityEpoch}:${session.policyVersion}:${trackedId}:${guide.data.requestId}`} data={guide.data} session={session} pinned={!!trackedId} onTrack={selectRequest} selectorRef={restoreSelectorFocus} storageNotice={storageNotice} /></Suspense>}
       <section className="panel session-panel"><div className="panel-title"><Clock3 size={20} aria-hidden="true" /><h2>Session 控制</h2></div>{guide.isPending ? <LoadingState label="正在讀取演示進度…" /> : guide.isError ? <ErrorState error={guide.error} onRetry={() => void guide.refetch()} /> : <>
         <div className="clock-display"><span>演示時鐘</span><strong data-testid="logical-clock">{guide.data.logicalClock}<small>ticks</small></strong><p>只推進模擬時間，不影響真實環境。</p></div>
         <form className="clock-form" onSubmit={(event) => { event.preventDefault(); void advanceClock() }}><label htmlFor="clock-ticks">前進幅度</label><div><select id="clock-ticks" value={ticks} disabled={clockPending || serviceCommandPending} onChange={(event) => setTicks(Number(event.target.value))}><option value={1}>1 tick</option><option value={5}>5 ticks</option><option value={10}>10 ticks</option><option value={60}>60 ticks</option></select><Button type="submit" disabled={clockPending || serviceCommandPending || reset.isPending}><Clock3 size={16} aria-hidden="true" />{clockPending ? '正在前進…' : '前進演示時鐘'}</Button></div></form>

@@ -32,19 +32,34 @@ test('DG-HANDOFF: explicit handoff re-reads the selected request and leaves the 
   await expect(page.getByRole('button', { name: '啟動交付' })).toBeEnabled()
 })
 
-test('DG-HANDOFF: loss of Ops pool access falls back to home without request details', async ({ page }) => {
-  const requestId = await submitRequest(page, 'handoff-private')
-  await become(page, 'user-admin')
-  await page.goto('admin/access')
-  const grant = page.getByRole('row', { name: /grant-ops-aws/ })
-  await grant.getByRole('button', { name: '撤銷' }).click()
-  await expect(grant).toHaveCount(0)
-  await become(page, 'user-rd-commerce')
-  await page.goto(`rd/requests/${requestId}`)
-  await handoff(page).click()
-  await expect(page).toHaveURL(/\/ops$/)
-  await expect(page.getByText(/目前無法讀取交接的申請/)).toBeVisible()
-  await expect(page.locator('main')).not.toContainText('handoff-private')
-  await expect(page.locator('main')).not.toContainText(requestId)
-  await expect(page.getByRole('link', { name: '查看審批', exact: true })).toHaveClass(/button-primary/)
-})
+for (const scope of ['pool', 'all'] as const) {
+  test(`DG-HANDOFF: loss of ${scope} Ops grants reports unavailable without request details`, async ({ page }) => {
+    const requestId = await submitRequest(page, 'handoff-private')
+    await become(page, 'user-admin')
+    await page.goto('admin/access')
+    const assignments = page.getByRole('table', { name: '固定角色與資源範圍' })
+    await expect(assignments).toBeVisible()
+    const grants = scope === 'pool' ? ['grant-ops-aws'] : await assignments.getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: 'user-ops', exact: true }) }).getByRole('rowheader').allTextContents()
+    expect(grants.length).toBeGreaterThan(0)
+    for (const id of grants) {
+      const row = assignments.getByRole('row').filter({ has: page.getByRole('rowheader', { name: id, exact: true }) })
+      await row.getByRole('button', { name: '撤銷' }).click()
+      await expect(row).toHaveCount(0)
+    }
+    await become(page, 'user-rd-commerce')
+    await page.goto(`rd/requests/${requestId}`)
+    await handoff(page).click()
+    await expect(page).toHaveURL(scope === 'pool' ? /\/ops$/ : /\/guide$/)
+    await expect(page.getByRole('combobox', { name: '示範身分' })).toHaveValue('user-ops')
+    await expect(page.getByText(/目前無法讀取交接的申請/)).toBeVisible()
+    await expect(page.locator('main')).not.toContainText('handoff-private')
+    await expect(page.locator('main')).not.toContainText(requestId)
+    if (scope === 'pool') {
+      await expect(page.getByRole('link', { name: '查看審批', exact: true })).toHaveClass(/button-primary/)
+    } else {
+      await expect(page.getByText(/目前身分沒有 Ops 工作區授權/)).toBeVisible()
+      await expect(page.getByRole('heading', { name: '目前沒有已授權工作區' })).toBeVisible()
+    }
+  })
+}

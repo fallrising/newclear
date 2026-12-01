@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BookOpen, ChevronRight, FlaskConical, Menu, Moon, Sun, X } from 'lucide-react'
 import { api, getClientIdentity, queryKey } from '../../api/client'
+import { identityOf, sameIdentity } from '../../api/core/identity'
 import { demoClockMutationKey, serviceDeliveryMutationKey } from '../../api/query-definitions'
 import type { Center, SessionView } from '../../domain/schemas'
 import { Brand } from '../../components/shared/brand'
@@ -103,18 +104,24 @@ export function AppShell({ session }: { session: SessionView }) {
     try {
       const next = await personaMutation.mutateAsync(id)
       const home = `/${next.centers[0] ?? 'guide'}`
-      if (requestId && next.centers.includes('ops')) {
+      if (requestId) {
+        const expected = identityOf(next)
+        const stillCurrent = () => {
+          const current = getClientIdentity()
+          return current && sameIdentity(current, expected)
+        }
+        if (!stillCurrent()) return
+        if (!next.centers.includes('ops')) {
+          navigate(home, { replace: true, state: { handoffUnavailable: true } })
+          return
+        }
         try {
           await cache.fetchQuery({ queryKey: queryKey('request', requestId), queryFn: () => api.getRequest(requestId), staleTime: 0, retry: false })
         } catch {
-          // Discard the destination if a newer identity took over during the read.
-          const current = getClientIdentity()
-          if (current?.sessionId === next.sessionId && current.actorId === next.user.id
-            && current.generation === next.generation && current.identityEpoch === next.identityEpoch) {
-            navigate('/ops', { replace: true, state: { handoffUnavailable: true } })
-          }
+          if (stillCurrent()) navigate('/ops', { replace: true, state: { handoffUnavailable: true } })
           return
         }
+        if (!stillCurrent()) return
         navigate(`/ops/requests/${encodeURIComponent(requestId)}`, { replace: true })
       } else {
         navigate(home, { replace: true })
@@ -158,7 +165,7 @@ export function AppShell({ session }: { session: SessionView }) {
       <div className="demo-banner" role="note"><FlaskConical size={16} aria-hidden="true" /><span><strong>示範資料</strong><span className="demo-description"> · 所有資源與操作均為模擬，未連接真實雲端。</span></span><Link to="/guide">Session 控制<ArrowRight size={14} aria-hidden="true" /></Link></div>
       {session.storageMode === 'memory' && <div className="memory-banner" role="status">目前使用暫存記憶體模式；重新整理後，這次的變更會遺失。</div>}
       <main id="main-content" className="main-content" tabIndex={-1}>
-        {location.pathname === '/ops' && location.state?.handoffUnavailable && <p className="workspace-notice" role="status">已切換為 Ops。目前無法讀取交接的申請，請從審批清單確認可見項目。</p>}
+        {location.state?.handoffUnavailable && <p className="workspace-notice" role="status">示範身分已切換。目前無法讀取交接的申請。{session.centers.includes('ops') ? '請從審批清單確認可見項目。' : '目前身分沒有 Ops 工作區授權。'}</p>}
         {notice && <p className="workspace-notice" role="status" aria-live="polite">{notice}</p>}
         {crossWorkspace && <aside className="workspace-context"><Link to={stored?.returnPath ?? `/${activeWorkspace ?? 'guide'}`}>← 返回{activeWorkspace ? workspaceNames[activeWorkspace] : '示範導覽'}</Link><p>跨工作區診斷視圖 · 依既有讀取授權顯示；此連結不新增列表或操作權限。</p></aside>}
         {!activeWorkspace && <section className="panel"><h1>目前沒有已授權工作區</h1><p>組織成員身分不等於操作授權。可由頁首「Demo · 體驗其他角色」選擇示範身分。</p></section>}

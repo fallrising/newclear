@@ -10,8 +10,9 @@ import { requestLabel } from '../../components/shared/request-label'
 import { Button } from '../../components/ui/button'
 import { ErrorState, LoadingState } from '../../components/shared/states'
 
-export function GuideStory({ data, session, pinned, onTrack, storageNotice }: {
-  data: GuideView; session: SessionView; pinned: boolean; onTrack: (id: string) => void; storageNotice: string
+export function GuideStory({ data, session, pinned, onTrack, selectorRef, storageNotice }: {
+  data: GuideView; session: SessionView; pinned: boolean; onTrack: (selector: HTMLSelectElement) => void
+  selectorRef: (selector: HTMLSelectElement | null) => void; storageNotice: string
 }) {
   const client = useQueryClient()
   const request = data.requests.find(item => item.id === data.requestId)
@@ -42,7 +43,7 @@ export function GuideStory({ data, session, pinned, onTrack, storageNotice }: {
     <div className="panel-title"><h2>發布與恢復故事</h2><span className="tag">依資料判定進度</span></div>
     <p className="muted">依下列角色完成同一條交付流程。完成標記來自已保存的狀態與稽核，切換身分不會直接完成步驟。</p>
     <div className="guide-tracking"><label htmlFor="guide-tracked-request">追蹤申請</label>
-      <select id="guide-tracked-request" value={pinned ? request?.id ?? 'unavailable' : ''} disabled={clockPending} onChange={event => onTrack(event.target.value)}>
+      <select ref={selectorRef} id="guide-tracked-request" value={pinned ? request?.id ?? 'unavailable' : ''} disabled={clockPending} onChange={event => onTrack(event.currentTarget)}>
         <option value="">自動顯示最近的有效申請</option>
         {unavailable && <option value="unavailable" disabled>原追蹤申請不可用</option>}
         {data.requests.map(item => <option key={item.id} value={item.id}>{item.environmentName} · {item.id} · {requestLabel[item.state]}</option>)}

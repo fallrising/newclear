@@ -13,3 +13,13 @@ agy 1.5.20 透過 Gemini 4 Neon High 提出的美術方向是「冷霧鐵木天�
 搬箱前，操作鈕會顯示貨位最上層的箱子大小；手持貨箱時則顯示可以放下的箱子。空位可用「查看貨位 E」確認。[右艙手持大箱的 320 像素寬畫面](../evidence/voyage/cargo-action-mobile.png)
 
 三箱配平後，碼頭上的跳板先抬起，船才駛離。agy Neon 提議以岸端為軸轉 85°、用三道防滑木棱和淺色板緣辨認木板。我們採用 0.65 秒收板，等板抬定才出現尾浪、船向左離岸。啟用減少動態效果時直接顯示離岸結果。兩段動作中按 R 都可立即重新裝貨。[412 × 750 出航畫面](../evidence/voyage/castoff-mobile.png)
+
+## 南泊位的回程貨
+
+獲救船夫在南泊位接旅人上船時，兩邊艙內各載一只小箱。岸上的大箱也要送過河。若直接把大箱壓在任一邊，這一箱會滑回碼頭；玩家可把兩只小箱放在同一艙，把另一艙留給大箱。兩種左右配置均能出航。沿用來向連結，重整、R 重玩或從過礁回到壓艙都能重建同一艘船的起始貨位。
+
+[手機開場](../evidence/south-cargo/mobile.png) · [小箱換艙後的吃水](../evidence/south-cargo/redistribute.png)。從第二關南水道登船即可玩到這個配置。直接開啟 `ballast.html` 會從北岸開始。
+
+Neon 看過 320px 初稿後，指出平甲板難以分辨兩個置貨處，且人物與大箱重疊。修訂後沿船身加兩個深底淺邊的艙框，人物移到岸箱旁。Neon 實際讀取修訂截圖後接受。Opus 5.5 審查程式、測試結果與實拍，給 ACCEPT，並建議補測左艙退箱及失衡後直接補救。這兩條路徑已加入測試；真人能否從畫面自行推斷搬法仍待觀察。
+
+從元件目錄可用 `CHROME=/path/to/chrome PASSAGE_GAME_DIR=/path/to/fog-ferry node experiments/verify-south-cargo.mjs` 重跑。指定 `SOUTH_CARGO_SHOTS` 可保存實拍。

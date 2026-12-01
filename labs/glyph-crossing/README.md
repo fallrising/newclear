@@ -2,7 +2,7 @@
 
 [下載十關離線遊戲（ZIP）](https://github.com/fallrising/newclear/raw/main/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)。完整解壓後以桌面 Chrome 開啟 `fog-ferry/index.html`。打完一關即可繼續下一關，各章也能單獨重玩。[後半航程實拍與設計決策](docs/fog-harbour.md)
 
-第一關的木材只夠用一次。你可以鋪好斷橋，或把木頭遞給卡在橋下的船夫，坐船過河。[鋪橋實機畫面](evidence/log-choice/bridge.png) · [橋下實機畫面](evidence/log-choice/ferry.png) · [兩條路線錄影與重跑](evidence/log-choice/README.md) 救船後可在第二關循魚印找到南泊位。[水道與手機實拍](docs/ferry-lights.md#第一關選擇延續到泊位)
+第一關的木材只夠用一次。你可以鋪好斷橋，或把木頭遞給卡在橋下的船夫，坐船過河。[鋪橋實機畫面](evidence/log-choice/bridge.png) · [橋下實機畫面](evidence/log-choice/ferry.png) · [兩條路線錄影與重跑](evidence/log-choice/README.md) 救船後可在第二關循魚印找到南泊位。[水道與手機實拍](docs/ferry-lights.md#第一關選擇延續到泊位) 從南泊位登船後，兩只小箱已在船上，先重配兩艙再裝岸上的大箱。[第三關手機實拍](evidence/south-cargo/mobile.png)
 
 [三關候選版、剩餘兩項真人驗收與自動化交接](docs/candidate.md)
 

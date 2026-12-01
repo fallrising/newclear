@@ -66,7 +66,7 @@ try {
     assert(board.y<end.y+end.height && board.y+board.height>end.y,'gangplank and ferry share a lane');
     if(capture && south && !mobile) await page.screenshot({path:join(capture,'south-docked.png')});
     await press(['e']);
-    await page.waitForURL('**/ballast.html');
+    await page.waitForURL(pathToFileURL(resolve(game,'ballast.html')).href+(south?'?via=ferry':''));
     await page.close();
     console.log('PASS',entry,south?'rescued ferry, south berth':'bridge, north berth');
   }

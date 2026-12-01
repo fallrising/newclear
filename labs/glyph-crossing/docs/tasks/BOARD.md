@@ -383,7 +383,15 @@
 
 [第一關雙路線 PR #1262](https://github.com/fallrising/newclear/pull/1262) 已合併。十關包重建與主線回讀的 SHA-256 相同。兩條路線錄影、手機鏡位與真人待驗項目見[交接紀錄](../../evidence/log-choice/README.md)。
 
-## T-0040　鏡室桌面選鏡與鏡牌
+## T-0040　魚印引航
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 第一關救船改走南水道，辨認魚印並接續登船 | 魚印引航 | done | 2026-12-01T02:47:48Z | 2026-12-01T02:54:06Z | 2026-12-01T02:54:06Z |
+
+[魚印引航 PR #1264](https://github.com/fallrising/newclear/pull/1264) 已合併。十關包重建、GitHub 下載與 main 回讀的雜湊一致。[實拍與驗證紀錄](../ferry-lights.md#第一關選擇延續到泊位)
+
+## T-0041　鏡室桌面選鏡與鏡牌
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|

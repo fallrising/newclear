@@ -7,7 +7,7 @@ function act(key){
   if(state.won && key==='e'){nextChapter.click();return;}
   state=reduceCrossing(state,key);
   const {x,y,wood,bridge,won,message}=state;
-  nextChapter.hidden=!won;
+  updateHarbourExit(nextChapter,state);
   interactButton.textContent=crossingAction(state);
   draw();
   statusLine.textContent=`${message}　座標 ${x},${y}　木材 ${wood}　橋 ${bridge?'已修':'中斷'}`;

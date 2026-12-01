@@ -25,7 +25,7 @@ A **thin** OpenAI-compatible LLM API proxy in Rust, inspired by [9router](https:
 
 **In scope:** `/v1/chat/completions`, `/v1/messages`, `/v1/responses`, routes + fallback/RR, **OAuth/session token import** (personal subscriptions), optional token-saver, web admin, TUI, SQLite.
 
-**Architecture:** Layer A = this gateway; Layer B = your multi-agent “team” apps calling only Layer A. See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).  
+**架構圖與資料流：** [ARCHITECTURE.md](docs/ARCHITECTURE.md) 說明最終目標、服務角色與憑證邊界，並提供 Pi 工具往返循序圖、路由與記帳流程圖。Layer A 是 gateway；Layer B 是可替換的客戶端／團隊應用。
 **Providers:** siwc (OpenAI models) · claude · cursor-agent CLI (`cursor` ID) · grok · opencode · agy — [docs/PROVIDERS.md](./docs/PROVIDERS.md)
 **Claude 订阅原理：** [docs/CLAUDE_SUBSCRIPTION.md](./docs/CLAUDE_SUBSCRIPTION.md)
 

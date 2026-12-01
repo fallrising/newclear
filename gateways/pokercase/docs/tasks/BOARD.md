@@ -18,9 +18,20 @@ Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance a
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1300-1 | Explicit Pi connection/model matrix | MATRIX-1 | in_progress | 2026-12-01T13:42:39Z | | 2026-12-01T13:42:39Z |
-| T-1300-2 | Dispatch and ledger attribution | MATRIX-2 | in_progress | 2026-12-01T13:42:39Z | | 2026-12-01T13:42:39Z |
-| T-1300-3 | Regression checks and independent review | MATRIX-3 | in_progress | 2026-12-01T13:42:39Z | | 2026-12-01T13:42:39Z |
+| T-1300-1 | Explicit Pi connection/model matrix | MATRIX-1 | done | 2026-12-01T13:42:39Z | 2026-12-01T13:51:55Z | 2026-12-01T13:51:55Z |
+| T-1300-2 | Dispatch and ledger attribution | MATRIX-2 | done | 2026-12-01T13:42:39Z | 2026-12-01T13:51:55Z | 2026-12-01T13:51:55Z |
+| T-1300-3 | Regression checks and independent review | MATRIX-3 | done | 2026-12-01T13:42:39Z | 2026-12-01T13:51:55Z | 2026-12-01T13:51:55Z |
+
+[PR #1301](https://github.com/fallrising/newclear/pull/1301) merged as `5d1f95012571f205ef5c0a566ff7ed56632a78a5`; cross-model review, exact-head CI and remote readback passed.
+
+## T-1303 — 架構圖與請求生命週期
+
+[#1303](https://github.com/fallrising/newclear/issues/1303)；[架構圖](../ARCHITECTURE.md)；只改文件，不補列真實上游驗收。
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1303-1 | 目標、元件角色、信任邊界、資料流 | ARCH-1 | in_progress | 2026-12-01T13:56:41Z | | 2026-12-01T13:58:20Z |
+| T-1303-2 | 工具循序、路由／終態流程、離線與真實驗收邊界 | ARCH-2 | in_progress | 2026-12-01T13:56:41Z | | 2026-12-01T13:58:20Z |
 
 ## T-1289 — Pi CLI × Antigravity text stream
 

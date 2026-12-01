@@ -37,6 +37,8 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1319-06 | Godot 場內美術切換與原生驗證 | AC-06 | in_progress | 2026-12-01T18:47:47Z | — | 2026-12-01T18:50:37Z |
+| T-1319-06 | Godot 場內美術切換與原生驗證 | AC-06 | done | 2026-12-01T18:47:47Z | 2026-12-01T18:51:20Z | 2026-12-01T18:51:20Z |
 
 基準 `fallrising/newclear@371a8ae47a413ffd1ffccc0cb92ff8322187a636`。沿用上列 cli-team prompt 與固定 SHA，主控實作，Claude Code 局部程式審查；agy / gemini-4-neon-high 實際看原生對照與動畫優先序。
+
+[PR #1320](https://github.com/fallrising/newclear/pull/1320) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46719506702)、程式與視覺審查以及[原生 A/B 與行為回歸](../art-pass.md)，合併為 `5b6a11ad113ec3a01259e59c4b9d81dbcc1c5f6f`，已回讀 `main`。僅完成靜態美術整合，動畫未做。

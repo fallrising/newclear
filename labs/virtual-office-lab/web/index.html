@@ -1,3 +1,93 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Virtual Office — 狀態清單</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><h1>Virtual Office</h1><p>唯讀狀態清單 · 尚無 3D 場景 · done 不代表交付驗收</p><p id="connection" role="status" aria-live="polite">尚未連線</p><p id="last-success">尚無成功更新</p><ul id="agents" aria-label="Agent 工作狀態"></ul><noscript>請啟用 JavaScript 讀取狀態；此頁不會顯示模擬替代資料。</noscript></main><script type="module" src="/app.mjs"></script></body></html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Virtual Office Lab · 虛擬辦公室</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#roster-title">跳到 Agent 清單</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Virtual Office Lab</div>
+      <span class="read-only">唯讀工作狀態</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title" lang="en">Virtual Office<span>.</span></h1>
+        <p>在同一間辦公室查看 Agent 的工作與協作狀態。</p>
+      </div>
+      <div class="feed">
+        <p id="connection" role="status" data-connection="waiting">尚未連線</p>
+        <p id="data-mode" hidden></p>
+        <p id="last-success">尚無成功更新</p>
+      </div>
+    </section>
+    <div class="workspace">
+      <section id="office-stage" class="panel office" aria-labelledby="office-title" data-scene="loading">
+        <header class="panel-header">
+          <div class="office-title">
+            <h2 id="office-title">辦公室</h2>
+            <span class="plan-size">24 × 16</span>
+          </div>
+          <label class="night-option" title="Asia/Singapore 22:00–08:00">
+            <input id="night-overlay" type="checkbox">
+            夜間模式
+          </label>
+        </header>
+        <div id="scene-viewport">
+          <div id="scene-message">
+            <span aria-hidden="true" class="plan-icon"></span>
+            <p id="scene-status" role="status">正在載入 3D 場景</p>
+            <a href="#roster-title">查看文字狀態</a>
+          </div>
+          <div id="scene-labels"></div>
+          <div class="camera-controls" role="group" aria-label="相機控制" hidden>
+            <button type="button" data-camera="left" aria-label="向左旋轉" title="向左旋轉">↶</button>
+            <button type="button" data-camera="right" aria-label="向右旋轉" title="向右旋轉">↷</button>
+            <button type="button" data-camera="closer" aria-label="放大" title="放大">+</button>
+            <button type="button" data-camera="farther" aria-label="縮小" title="縮小">−</button>
+            <button type="button" data-camera="reset" aria-label="重設視角" title="重設視角">⌂</button>
+          </div>
+        </div>
+        <footer class="office-key">
+          <ul aria-label="場景區域">
+            <li class="zone-director">總監室</li>
+            <li class="zone-meeting">會議室</li>
+            <li class="zone-work">工位區</li>
+            <li class="zone-lounge">休息區</li>
+            <li class="zone-coffee">茶水間／出口</li>
+          </ul>
+          <span class="camera-hint">拖曳旋轉 · 雙指縮放</span>
+        </footer>
+      </section>
+      <section class="panel roster" aria-labelledby="roster-title">
+        <header class="panel-header">
+          <h2 id="roster-title" tabindex="-1">Agent 狀態</h2>
+          <span id="agent-count" class="agent-count"></span>
+        </header>
+        <p id="roster-empty" class="roster-empty">等待第一次狀態更新。</p>
+        <ul id="agents" aria-label="Agent 工作狀態"></ul>
+        <section id="agent-details" hidden aria-labelledby="detail-name">
+          <div class="detail-heading">
+            <h3 id="detail-name" tabindex="-1"></h3>
+            <button id="detail-close" type="button" aria-label="關閉 Agent 詳情">×</button>
+          </div>
+          <p id="detail-role"></p>
+          <p id="detail-status"></p>
+          <p id="detail-summary"></p>
+          <p id="detail-badges"></p>
+          <p id="detail-seen"></p>
+        </section>
+      </section>
+    </div>
+    <footer class="page-note">已完成表示 Agent 回報的工作狀態。交付驗收由任務系統記錄。</footer>
+    <noscript>請啟用 JavaScript 讀取狀態。</noscript>
+  </main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

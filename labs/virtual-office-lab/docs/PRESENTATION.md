@@ -1,4 +1,8 @@
-# 前端共用呈現模型（T-0006）
+# 前端共用呈現模型
+
+Three.js 場景使用這份共用狀態模型。靜態家具和導航共用碰撞範圍，角色目標改變會從實際位置規劃路徑。瀏覽器與驗收結果見 [主線驗收](../SUCCESS.md)。
+
+## T-0006 呈現模型歷史驗證
 
 `src/presentation.mjs` 的 `present(publicState, options)` 接受 `/state` 公開格式，輸出 banner 與排序後的 bot 文本／zone／position／badges。零 runtime 依賴，不讀網路、不讀秘密、不改輸入。
 

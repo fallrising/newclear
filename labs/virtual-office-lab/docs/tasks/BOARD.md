@@ -1,5 +1,21 @@
 # Virtual Office 任務板
 
+## T-0008 — 真實宿主、3D 辦公室及正式環境驗收
+
+依 owner 指示完成現有主線。以本次 newclear main `1919839989c28f2c1790f82c51222d916312fd80` 為基準，沿用 SDD、SUCCESS 及 RUNBOOK。先以真實宿主產生白名單事件，經本機 workerd 在頁面觀察；Three.js 與文字清單共用狀態、斷線及警示。owner 已指定本輪完成本機與 PR，正式部署另行批准。
+分工偏好來源版本 `5be3bff146e455506bef9ca2ae10ab840aaa1504`，路徑 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`。主控整合、執行驗證並交付。開發葉節點使用 GPT-6.2-Sol，各自獨立工作區，深度 1、無再分派。Neon 審閱畫面，Claude Code 審查邏輯，各以限時單次審閱為一輪，需修正才複審。供應商額度依實際帳戶。
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-0008-1 | 復核重啟、版本與去重證據 | AC-03 | in_progress | 2026-12-01T13:42:48Z | | 2026-12-01T14:07:22Z |
+| T-0008-2 | 驗證整合分支、CI 與合併收據 | AC-05 | in_progress | 2026-12-01T13:42:48Z | | 2026-12-01T14:07:22Z |
+| T-0008-3 | 3D 場景、文字清單、移動及實機回歸 | AC-06 | in_progress | 2026-12-01T13:42:48Z | | 2026-12-01T14:07:22Z |
+| T-0008-4 | 單一真宿主自動回報，核對畫面與狀態版本 | AC-07 | in_progress | 2026-12-01T13:42:48Z | | 2026-12-01T14:07:22Z |
+| T-0008-5 | 準備正式資產，等 owner 核准部署與演練條件 | AC-08 | todo | | | 2026-12-01T13:42:48Z |
+
+驗證採用 Node check/test、真 workerd、Chrome 桌面與行動視窗、獨立模型審查、全倉索引及 GitHub CI。
+
+
 ## T-0007 — 瀏覽器文字狀態頁
 
 範圍：唯讀 HTML 文字 fallback、15 秒 jitter 單一請求輪詢／隱藏暫停／失敗退避、斷線與最後成功時間、安全文字節點、限定靜態根的本機 preview。預定 Node/Chrome/review/CI。不部署、不冒充 Three.js 或完整 AC-06。

@@ -7,11 +7,13 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0010-1 | 本機互動啟用、兩種宿主完成及中斷的可信狀態 | AC-07 | in_progress | 2026-12-01T19:19:56Z | | 2026-12-01T19:40:17Z |
+| T-0010-1 | 本機互動啟用、兩種宿主完成及中斷的可信狀態 | AC-07 | done | 2026-12-01T19:19:56Z | 2026-12-01T19:42:58Z | 2026-12-01T19:43:32Z |
 
 真 PTY 使用普通 `claude`、`codex` 分別開啟同一個持續工作的終端。兩種宿主各完成一道無工具問題、中斷下一輪，然後在原 session 成功完成新問題。Tailscale `/state` 依序上報 thinking、done、thinking、error、thinking、done，並逐次核對兩個模型各自的原生回覆。Claude Code 實測版本 2.1.333、Sonnet 5.5（Pro），Codex CLI 0.172.0、GPT-6.2-Sol（ChatGPT 登入、read-only）。Claude 另一個原生選擇提示實測 waiting / needs-you，按 Esc 後 office 改為 error；Ctrl-Z 與 fg 在原生及接入兩條路徑都能暫停和繼續。Codex 依釘選上游 `openai/codex@3d86e43b075adeba2193ec5c22ac92f55afd82e6` 的 app-server turn 及 approval 協定辨識狀態。現有八狀態使用 error 表示沒有正常完成的一輪。
 
 首次 Codex 提問還會在不同的暫時 thread 自動產生標題。已在真 PTY 重現並過濾這些內部回合：單一無工具前景提示只增加兩次 revision（thinking、done）；中斷及恢復各自再增加兩次。Claude Code Opus 5.5 獨立審查接受核准恢復、等待時中斷、按輪標記回報失敗及這項過濾修正。經 owner 授權，本機 Bash 保留原設定並於新終端自動啟用；普通命令各自取得真實模型回覆。每個席位的連線只在前景終端工作時維持。
+
+[PR #1333](https://github.com/fallrising/newclear/pull/1333) 於 2026-12-01T19:42:58Z 合併。已回讀遠端 main 的合併提交 `69c32ac4f7547f905e21ed9d606422c648ac3a53`。104 項 Node 測試全部通過；[Office CI（Chrome、workerd）](https://github.com/fallrising/newclear/actions/runs/46728973549) 與[全倉驗證](https://github.com/fallrising/newclear/actions/runs/46728973627) 均通過。
 
 ## T-0009 — 本機已安裝的 Agent
 

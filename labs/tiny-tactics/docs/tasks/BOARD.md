@@ -212,7 +212,7 @@ Opus 5.5 複審接受配對、支出、終局解讀與重播方法。已補記 P
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 招募提示、觸控與滑鼠部署、交戰演出與回顧 | AC-31 | in_progress | 2026-12-01T09:28:10Z | — | 2026-12-01T09:28:10Z |
+| 1 | 招募提示、觸控與滑鼠部署、交戰演出與回顧 | AC-31 | in_progress | 2026-12-01T09:28:10Z | — | 2026-12-01T09:38:52Z |
 
 基準 30372280b644b307e0060a981606f8b11a890d4c。依 kernel 的 cli-team/references/owner-routing-prompt.md（eb1a66633d2f1ad3a0a4d3171c60e57713b06eef），Codex 實作與驗收，agy gemini-4-neon-high 就實機畫面各做一次首局設計及候選美術審閱，Claude Code Opus 5.5 獨立審查互動與戰鬥邏輯。每次唯讀、最多 150 秒，Opus 如需修正最多再複審一次。
 

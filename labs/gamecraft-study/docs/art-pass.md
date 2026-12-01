@@ -2,7 +2,7 @@
 
 ![同一鏡頭的原版和美術版：上為原版、下為美術版](../evidence/stoneford/art-pass/compare.png)
 
-在 **Godot 4.5.1** 開啟 `stoneford/project.godot`，按 **F5**。預設新版，按 **V** 切換（維持本輪進度）；原本的 `A/D`／方向鍵、`Space`、`R`、`M`、`H` 不變。`R` 重置關卡但保留美術模式。
+在 **Godot 4.5.1** 開啟 `stoneford/project.godot`，再開啟 `main.tscn` 並按 **F6**。預設新版，按 **V** 切換（維持本輪進度）；原本的 `A/D`／方向鍵、`Space`、`R`、`M`、`H` 不變。`R` 重置關卡但保留美術模式。
 
 - **新版**：換入前一批的法師、守衛、史萊姆、旅店、城門、瞭望塔。都還是靜態圖；同一邏輯畫面中三個角色使用 48px 顯示格及足點錨定。守衛會巡邏、史萊姆仍會靠近，但沒有步態；法師用火球及命中光圈提供玩法回饋，暫無蓄力姿勢。想看原圖集動畫可按 V 回原版。
 - **場景證據**：[原版全畫面](../evidence/stoneford/art-pass/original.png)｜[新版全畫面](../evidence/stoneford/art-pass/art.png)｜[新版火球飛行](../evidence/stoneford/art-pass/art-cast.png)｜[新版命中](../evidence/stoneford/art-pass/art-hit.png)｜[重置](../evidence/stoneford/art-pass/art-reset.png)。對照圖裁取同一鏡頭，兩張開場都在實際按 R 後約一秒抓圖；不是同一物理 tick 的像素差分。

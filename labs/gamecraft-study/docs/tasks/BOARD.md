@@ -62,3 +62,11 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 基準 `fallrising/newclear@cbcd544dc60a01c8e9bf66384f56d4927b870b03`。沿用上列 cli-team 路由與固定 SHA；主控製作與執行，Claude Code 程式審查，agy / gemini-4-neon-high 看實際畫面與路線辨識。
 
 [PR #1330](https://github.com/fallrising/newclear/pull/1330) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46726381200)、獨立審查與[原生去回、固定驗證和回歸](../creek.md)，合併為 `3c271c2da63a2fa933d8a10304974d4bcdd6b66d`、已回讀 `main`。只結案溪谷路段，沒有第三區、發版或部署。
+
+## T-1332
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1332-09 | 〈溪林失蹤者〉可玩章節 | AC-09 | in_progress | 2026-12-01T19:31:16Z | — | 2026-12-01T19:38:12Z |
+
+基準 `fallrising/newclear@161e22e57fab1bec890623afc52c9128e581c3ea`。沿用上列 cli-team 路由與固定 SHA；主控實作，Claude Code 審查玩法與狀態，agy / gemini-4-neon-high 審查實際畫面。未招募真人，不以模型審查取代盲測。

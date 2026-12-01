@@ -2,7 +2,7 @@
 
 [看原生視窗錄成的靜音 GIF](../evidence/stoneford/motion/motion.gif) ｜ [同一輪的關鍵畫面](../evidence/stoneford/motion/sequence.png)
 
-新版預設開啟。Godot 4.5.1 開 `stoneford/project.godot` → F5 → `A/D` 或方向鍵接手 → `Space` → `R` 重置；`M` 靜音，`V` 比較原版，可在途中切換。
+新版預設開啟。Godot 4.5.1 開 `stoneford/project.godot` → 開啟 `main.tscn` 並按 F6 → `A/D` 或方向鍵接手 → `Space` → `R` 重置；`M` 靜音，`V` 比較原版，可在途中切換。
 
 - **法師**：抬杖與亮點從施法被接受的**同一 tick**開始，接著轉成伸杖釋放和收杖；沒有新增一段會延後發射的蓄力時間。火球仍從原本的位置出發，短暫閃線把杖尖和火球連起來；青色外緣和尾跡讓它經過暖黃門燈時較容易看見。
 - **史萊姆**：行進會升降和縮伸，命中短暫壓扁、淡出，再留光圈與亮粒子。特效不擴張判定範圍。

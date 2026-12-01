@@ -5,6 +5,7 @@ const Mage := preload("res://content/art-pass/mage.png")
 const FONTSIZE := 11
 var route := Route.new()
 var hud := true
+var terrain_only := false
 
 func configure() -> bool:
 	hide()
@@ -95,6 +96,8 @@ func _draw() -> void:
 	for y in Route.ROWS:
 		for x in Route.COLS:
 			_tile(Route.ORIGIN + Vector2(x, y) * Route.CELL, route.rows[y][x], x, y)
+	if terrain_only:
+		return
 	_marker(route.entrance, route.at_entrance())
 	_marker(route.overlook, route.reached)
 	if route.reached:

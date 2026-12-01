@@ -16,7 +16,7 @@
 ```sh
 godot --headless --editor --path . --import --quit
 godot --headless --path . --script res://verify.gd
-godot --path .
+godot --path . res://main.tscn
 ```
 
 - **固定輸入**：真 Godot 實例載入正式場景，逐 tick 用同一個遊戲入口餵命令（seed 1302、60 Hz），兩次都在 `0 / 121 / 138 / 167` 出現 `scene.open / input.takeover / spell.released / target.hit`。反向發射落空並回收；重置回自動，靜音重播事件相同且不派發音效。Master bus 捕捉到非零施法 PCM，峰值約 0.275。這個測試直接餵逐 tick 命令，原生鍵盤另外驗證。

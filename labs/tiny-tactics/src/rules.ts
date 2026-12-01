@@ -8,7 +8,7 @@ export type BattleMode = 'classic'|'maneuver';
 export type Outcome = 'win'|'loss'|'draw';
 export type Move = { id:number; from:number; to:number };
 export type Battle = { moves:Move[]; tick:number; fighters:Fighter[]; hits:Hit[] };
-export type RoundRecord = {round:number; outcome:Outcome; deployed:number; spent:number; gold:number; life:number};
+export type RoundRecord = {round:number; outcome:Outcome; deployed:number; spent:number; gold:number; life:number; tick:number; units:ReturnType<typeof reportUnits>};
 export type Game = {
   history:RoundRecord[];
   phase:'prep'|'battle'|'result'; mode:BattleMode; route:Route; seed:number; round:number; life:number; gold:number;
@@ -143,13 +143,15 @@ export function step(b:Battle, mode:BattleMode='classic'):Battle {
   return {tick,hits,moves,fighters:b.fighters.map(f=>({...f,cell:destinations.get(f.id)??f.cell,
     damageDealt:(f.damageDealt??0)+(dealt.get(f.id)??0),hp:f.hp-(damage.get(f.id)??0)}))};
 }
-export function roundReport(g:Game) {
-  if (!g.result || !g.battle) return [];
-  const final=new Map(g.battle.fighters.map(f=>[f.id,f]));
+function reportUnits(g:Game,battle:Battle) {
+  const final=new Map(battle.fighters.map(f=>[f.id,f]));
   return [...allies(g),...enemies(g.round,g.route)].sort((a,b)=>a.cell-b.cell).map(start=>{
     const end=final.get(start.id)!;
     return {...start, damageDealt:end.damageDealt??0, damageTaken:start.hp-end.hp, remainingHp:end.hp};
   });
+}
+export function roundReport(g:Game) {
+  return g.result && g.battle ? reportUnits(g,g.battle) : [];
 }
 function battleState(g:Game,battle:Battle):Game {
   const result=outcome(battle);
@@ -160,7 +162,7 @@ function battleState(g:Game,battle:Battle):Game {
   const gold=g.gold+GAME.income;
   const openingGold=g.history.at(-1)?.gold ?? GAME.gold;
   const record={round:g.round,outcome:result,deployed:battle.fighters.filter(f=>f.side==='ally').length,
-    spent:openingGold-g.gold,gold,life};
+    spent:openingGold-g.gold,gold,life,tick:battle.tick,units:reportUnits(g,battle)};
   return {...g,phase:'result',battle,gold,life,history:[...g.history,record],result:{outcome:result,lost:g.life-life,ending}};
 }
 // Board cells in row order, followed by bench slots from left to right.

@@ -117,6 +117,11 @@
     "4\t回合敗北\t2\t0\t21\t4",
     "5\t回合敗北\t2\t0\t26\t2"
   ],
+  "archived": {
+    "first": "回合勝利 · 5.4 秒",
+    "fromRound": 5,
+    "upgraded": "回合敗北 · 5.2 秒"
+  },
   "promotion": {
     "cell": "C2",
     "rank": 2,

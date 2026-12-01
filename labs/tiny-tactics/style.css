@@ -746,7 +746,7 @@ dialog::backdrop {
   gap: 8px;
 }
 .recap-head h2 { margin: 0; }
-#recap-summary { margin: 4px 0 18px; color: var(--muted); }
+.recap-meta { margin: 4px 0 18px; color: var(--muted); }
 #recap table {
   margin-bottom: 18px;
   width: 100%;
@@ -808,3 +808,16 @@ dialog::backdrop {
 
 #battle-time { margin-inline-start: .6em; font-variant-numeric: tabular-nums; }
 #event-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+#history-rows button {
+  min-width: 2.8em;
+  min-height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #f9f7ec;
+  color: #294b3b;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+#history-rows button:disabled { opacity: .6; }

@@ -1,0 +1,44 @@
+[
+  {
+    "model": "claude-opus-5-5",
+    "mode": "classic",
+    "picks": [
+      {
+        "button": "查看第 1 回合戰報"
+      },
+      {
+        "stage": "苔岸前哨",
+        "opening": "C2",
+        "dealt": 16,
+        "taken": 25,
+        "remaining": 5,
+        "next": "C2",
+        "reason": "上一戰衛士在 C2 承下敵軍全部 25 點傷害，讓 A2 斥候無傷輸出 27 點並獲勝，故移回 C2 前排，期望再次替 A2 斥候吸引火力。"
+      }
+    ],
+    "result": "第 2 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 11",
+    "secondGuard": "C2 岩盾衛士\t8\t30\t陣亡 0/30",
+    "reset": true
+  },
+  {
+    "model": "openai/gpt-6.2-sol",
+    "mode": "classic",
+    "picks": [
+      {
+        "button": "查看第 1 回合戰報"
+      },
+      {
+        "stage": "苔岸前哨",
+        "opening": "C2",
+        "dealt": 16,
+        "taken": 25,
+        "remaining": 5,
+        "next": "C3",
+        "reason": "移到 C3 讓衛士前移迎接 F3 的敵方斥候，同時讓我方斥候留在 A2 輸出。"
+      }
+    ],
+    "result": "第 2 回合 · 戰鬥結算\n回合敗北\n\n生命 −2 → 8　金幣 +5 → 11",
+    "secondGuard": "C3 岩盾衛士\t8\t30\t陣亡 0/30",
+    "reset": true
+  }
+]

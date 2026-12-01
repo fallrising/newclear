@@ -85,10 +85,11 @@ test('empty sides, timeout, and decisive last tick have explicit outcomes',()=>{
   assert.equal(outcome({...battle,fighters:[fighter(1,'ally',2)]}),'win');
   assert.equal(act(source,{type:'fight'}).result.outcome,'loss');
   const fighters=[fighter(1,'ally',2,100),fighter(100,'enemy',3,100)];
-  const live={...source,phase:'battle',battle:{tick:599,hits:[],fighters}};
+  const started=act(opening(),{type:'fight'});
+  const live={...started,battle:{...started.battle,tick:599}};
   const draw=act(live,{type:'tick'});
   assert.equal(draw.battle.tick,GAME.limit);
-  assert.deepEqual([draw.result.outcome,draw.life,draw.gold],['draw',9,11]);
+  assert.deepEqual([draw.result.outcome,draw.life,draw.gold],['draw',9,started.gold+GAME.income]);
   assert.equal(outcome({tick:600,hits:[],fighters:[fighters[0]]}),'win');
 });
 test('elimination is immediate including on round five, settlement pays once',()=>{
@@ -430,11 +431,12 @@ test('the campaign ledger includes recruiting and rerolls and appends once per s
   game=act(game,{type:'refresh'});
   game=act(game,{type:'fight'});
   const first={round:1,outcome:'loss',deployed:0,spent:5,gold:6,life:8};
-  assert.deepEqual(game.history,[first]);
+  const ledger=state=>state.history.map(({tick,units,...economy})=>economy);
+  assert.deepEqual(ledger(game),[first]);
   assert.equal(apply(game,{type:'tick'}).state,game);
   const next=finish(act(act(game,{type:'next'}),{type:'fight'}));
-  assert.deepEqual(next.history,[first,{round:2,outcome:'loss',deployed:0,spent:0,gold:11,life:6}]);
-  assert.deepEqual(game.history,[first]);
+  assert.deepEqual(ledger(next),[first,{round:2,outcome:'loss',deployed:0,spent:0,gold:11,life:6}]);
+  assert.deepEqual(ledger(game),[first]);
   assert.deepEqual(newGame().history,[]);
 });
 
@@ -506,5 +508,32 @@ test('equal distance selects the lower ally ID from the enemy perspective',()=>{
   for(const order of [players,[...players].reverse()]) {
     assert.equal(openingFocus(order,100).target.id,1);
     assert.deepEqual(openingFocus(order,100).threats.map(f=>f.id),[4,1]);
+  }
+});
+
+test('later upgrades, transfers and deployments preserve the settled round report',()=>{
+  for (const mode of ['classic','maneuver']) {
+    let prep={...opening(),mode};
+    prep=act(prep,{type:'charm',id:1});
+    const first=finish(act(prep,{type:'fight'}));
+    const snapshot=structuredClone(first.history[0]);
+    assert.equal(snapshot.tick,first.battle.tick);
+    assert.deepEqual(snapshot.units,roundReport(first));
+    let next=act(first,{type:'next'});
+    next=act(next,{type:'charm',id:2});
+    next=act(next,{type:'place',id:1,cell:0});
+    for (const round of [2,3]) {
+      next=act(next,{type:'buy',slot:next.shop.indexOf('guard')});
+      next=finish(act(next,{type:'fight'}));
+      if (round===2) next=act(next,{type:'next'});
+    }
+    assert.equal(next.roster.find(p=>p.id===1).rank,2);
+    assert.deepEqual(next.history[0],snapshot);
+    const old=snapshot.units.find(u=>u.id===1);
+    assert.deepEqual([old.cell,old.rank??1,old.charm,old.hp],[8,1,true,36]);
+    const promoted=next.history[2].units.find(u=>u.id===1);
+    assert.deepEqual([promoted.cell,promoted.rank,promoted.charm,promoted.hp],[0,2,undefined,90]);
+    assert.deepEqual(next.history.map(r=>r.units.find(u=>u.id===100).cell),[11,3,3]);
+    assert.deepEqual(next.history.map(r=>r.units.find(u=>u.id===100).kind),['guard','scout','guard']);
   }
 });

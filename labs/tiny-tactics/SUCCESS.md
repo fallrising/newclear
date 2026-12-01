@@ -5,14 +5,14 @@ kind: lab
 mainline: complete
 usable_tag: none
 reviewed: 2026-12-01
-source_commit: 65b8ff27124c0fe57d11f0cfcd8f1522a50eb394
+source_commit: c85cfe9275919425161fdc2bc19a25d5c519e481
 ---
 
 # Tiny Tactics 成功契約
 
 ## 主線與範圍
 
-單人五回合，三種兵種與兩條可選的固定敵陣路線。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效、暫停及逐次查看行動。每局有一件可在準備期轉交或收回的苔晶護符。部署時可偵察敵軍開場目標，每回合結算可查雙方戰報與整局收支、戰績。另有獨立首戰練習，可反覆測試站位與護符的影響。
+單人五回合，三種兵種與兩條可選的固定敵陣路線。P1 包含同兵種一星三合一與花費遊戲金幣刷新商店。可選的機動戰含射程與格上尋路。兩種模式均可切換音效、暫停及逐次查看行動。每局有一件可在準備期轉交或收回的苔晶護符。部署時可偵察敵軍開場目標，每回合結算可查雙方戰報，亦可從戰役紀錄回查歷回合戰報與收支。另有獨立首戰練習，可反覆測試站位與護符的影響。
 
 ## 驗收條件
 
@@ -35,7 +35,7 @@ source_commit: 65b8ff27124c0fe57d11f0cfcd8f1522a50eb394
 | AC-15 | Given 每局一枚護符，When 配戴、轉交、升星或進入戰鬥，Then 裝備唯一且保留，加成在升星後套用，鎖定期拒絕更動。 | passed | [規則測試](tests/rules.test.mjs)驗證唯一持有者、轉交收回、鎖定、替代合成素材繼承，兩種模式均以 96 生命、9 傷害實戰。 |
 | AC-16 | Given 玩家從正常入口開局，When 在備戰區或場上指派裝備，Then 標記與能力可見，復員與重開正確。 | passed | [配戴畫面](docs/playtest/gear.png)與[試玩紀錄](docs/playtest/playthrough.json)。Chrome 經選單轉交、收回與三合一，第四回合滿血復位，重開後清空。 |
 | AC-17 | Given 雙方同時出手，When 回合結束，Then 個別有效輸出和敵方實際扣血守恆，機動戰保留開場格，備戰棋子不入表。 | passed | [規則測試](tests/rules.test.mjs)覆蓋同刻互殺、整數餘數分配、反轉出手順序、零 tick 空陣、二星裝備與重新計算。 |
-| AC-18 | Given 一般或最終回合結算，When 玩家開啟戰報，Then 可查雙方輸出、承傷與剩餘生命，下一回合及重開清除。 | passed | [戰報畫面](docs/playtest/recap.png)與[雙模式瀏覽器紀錄](docs/playtest/playthrough.json)。C2 衛士在經典戰承傷 25、剩 5 生命，機動戰承傷 30 後陣亡。 |
+| AC-18 | Given 一般或最終回合結算，When 玩家開啟戰報，Then 可查雙方輸出、承傷與剩餘生命，下一回合收起當前戰報，重開清除全局紀錄。 | passed | [戰報畫面](docs/playtest/recap.png)與[雙模式瀏覽器紀錄](docs/playtest/playthrough.json)。C2 衛士在經典戰承傷 25、剩 5 生命，機動戰承傷 30 後陣亡。 |
 | AC-19 | Given 首輪原始商店，When 比較可負擔的單位與陣形，Then 以正式指令可重現兩個僅改一個決策就翻盤的固定練習。 | passed | [實際開局列舉](scripts/openings.mjs)與[規則測試](tests/rules.test.mjs)檢查兩種模式、購買順序、護符與空陣。兩道練習按原陣皆敗，單次交換或護符轉交後皆勝。 |
 | AC-20 | Given 瀏覽器入口，When 玩家進入練習、調整後重試並返回，Then 可辨認目標和戰果，返回新戰役時資源及陣容重設。 | passed | [練習畫面](docs/playtest/drill.png)、[雙題瀏覽器結果](docs/playtest/playthrough.json)。重試能讀到上次承傷，回到戰役恢復 6 金、10 生命。 |
 | AC-21 | Given 戰役結算，When 換回合或重開，Then 歷次勝負、出戰數、支出、餘額與生命只在該局保留。 | passed | [規則測試](tests/rules.test.mjs)涵蓋招募、刷新、零 tick 與重開；[戰役紀錄](docs/playtest/campaign-history.png)及 [Chrome 回歸](tests/browser.mjs)核對五列戰績。 |
@@ -45,6 +45,7 @@ source_commit: 65b8ff27124c0fe57d11f0cfcd8f1522a50eb394
 | AC-25 | Given 敵軍開場陣形，When 查看敵棋，Then 可辨認目標、我方瞄準來源與機動戰接敵意圖，計算沿用戰鬥規則。 | passed | [規則測試](tests/rules.test.mjs)逐回合比對雙方預覽與實戰選敵，另涵蓋同距離、無目標與機動爭格。 |
 | AC-26 | Given 正常與平面棋盤，When 點選敵棋、調位再偵察與開戰，Then 標記與文字正確更新並清除，LLM 可依預覽作決策。 | passed | [Chrome 回歸](tests/browser.mjs)驗證滑鼠、鍵盤、調位與平面棋盤。[兩位模型的決策與首擊](docs/playtest/enemy-preview.json)均由可見介面取得。 |
 | AC-27 | Given 戰鬥進行中，When 暫停、逐次行動及繼續，Then 可查看同刻交戰，部署維持鎖定，結算與連續播放一致。 | passed | [Chrome 操作測試](tests/pause-browser.mjs)比對完整戰報與精確結算時間，暫停時可查看同刻四筆攻擊。[兩位 LLM 玩家](docs/playtest/paused-agents.json)各自讀出首批攻擊並完成結算與重開。 |
+| AC-28 | Given 已結算回合，When 從戰役紀錄查看舊戰報，Then 原回合秒數、開場棋格、等級、護符與傷害資料保留至重開。 | passed | [規則測試](tests/rules.test.mjs)比對後續升星、換裝與移位前後的資料。[Chrome 回歸](tests/browser.mjs)從第五回合回看首戰，核對兩路線、鍵盤焦點與重開。[兩位玩家的試玩](docs/playtest/archived-agents.json)。 |
 
 ## 現況與缺口
 

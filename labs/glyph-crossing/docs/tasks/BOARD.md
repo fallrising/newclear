@@ -399,7 +399,15 @@
 
 [鏡室 PR #1267](https://github.com/fallrising/newclear/pull/1267) 已合併。[手機實拍與設計決策](../fog-harbour.md)。
 
-## T-0042　吊橋合龍
+## T-0042　南泊位的回程貨
+
+| ID | 任務 | AC | 狀態 | start | end | last_activity |
+|---|---|---|---|---|---|---|
+| 1 | 帶南泊位來向登船，重配回程貨並驗證兩解、退箱與接關 | 南泊位的回程貨 | done | 2026-12-01T03:49:16Z | 2026-12-01T03:57:03Z | 2026-12-01T03:57:03Z |
+
+[玩法 PR #1271](https://github.com/fallrising/newclear/pull/1271) 已合併。GitHub 下載、主線回讀與瀏覽器測試使用的十關包 SHA-256 一致。[配艙決策與驗證](../ballast.md) · [手機實拍](../../evidence/south-cargo/mobile.png)。
+
+## T-0043　吊橋合龍
 
 | ID | 任務 | AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|

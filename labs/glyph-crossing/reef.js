@@ -15,6 +15,7 @@ const reefOutput = document.querySelector('output');
 const reefProgress = document.querySelector('#reef-progress');
 const reefCourse = document.querySelector('#reef-course');
 const reefReturn = document.querySelector('#return-ballast');
+if(new URLSearchParams(location.search).get('via')==='ferry') reefReturn.href='ballast.html?via=ferry';
 const reefToken = reefBoard.querySelector('#ferry-token');
 const reefMarker = reefBoard.querySelector('#marker-pair');
 const reefArrows = reefBoard.querySelector('#flow-arrows');

@@ -8,6 +8,7 @@ const lamps=['north',null,'south'];
 const berthNames=['北',null,'南'];
 const wrongLamp=southApproach ? 'north' : 'south';
 if(southApproach){
+  get('next').href='ballast.html?via=ferry';
   const scene=document.querySelector('svg.stage');
   scene.classList.add('south-approach');
   scene.setAttribute('aria-label','船夫在石堤南側舉燈。船身與南泊位都掛著舊渡口的魚印。');

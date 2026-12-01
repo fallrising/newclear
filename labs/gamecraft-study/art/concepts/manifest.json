@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "actors": {
+    "mage": {
+      "image": "actors/mage.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "003a0900e08c911c0ea3ca3fd01df9b443436e4468a457d2716e0c6697ddb61d",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "knight": {
+      "image": "actors/knight.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7e0156d3734d114ccb93e2fe0faf98f36573e404c836d755904f086f13509609",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "ranger": {
+      "image": "actors/ranger.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "b74ffeb71502bf5de55df052e88a9fec27f3e3addc94ddb726185495db400329",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "healer": {
+      "image": "actors/healer.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "987c74251237173733418d3584b2b367bf83aac3c8e4766a41190222bc7c0590",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "guard": {
+      "image": "actors/guard.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "51737adb47b38697fdaf648599e3ddf1f02588e114a18e5b8be08a77eb21eb5d",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "smith": {
+      "image": "actors/smith.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "90210a75adc976d13e935bceae080ee0d19bda1a60ac9569dd269d29b3cd8f5f",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "herbalist": {
+      "image": "actors/herbalist.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "1250111a13db599a489a683b1ec5634589882e8a2834926323d93e894d346e52",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "ferryman": {
+      "image": "actors/ferryman.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c2bdcaae8f9c5a428e9e10f15bda650e2db08584ad9c95dc54b670c72d765171",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "innkeeper": {
+      "image": "actors/innkeeper.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "dd141e49ad1865e9637989e16ac26a0d1565beae335078eab0613e879ae804d4",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "slime": {
+      "image": "actors/slime.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "dcce7d6c92e25a344451ff444fea00a569ddc62c38d270e39b147896c58a59ab",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "wolf": {
+      "image": "actors/wolf.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "6ec76e1d953b496e24e2f723eda2b1d1a998a87357906725b983f53f9a4345e5",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "skeleton": {
+      "image": "actors/skeleton.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0a92ff080e6def6dcb8e60c6bd1af1faea8253d20242a3745f3bdc77450c0762",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "wisp": {
+      "image": "actors/wisp.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "5e749b56e71f986c2417699fddc2dd21eda4a7b04c046efbd817d1bcdeb055e4",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "mine-beetle": {
+      "image": "actors/mine-beetle.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "da37bf4cdb984d061694dfad1e088f5a5cbdbb16f34102584d23730ad4ae0fd1",
+      "anchor": [
+        32,
+        58
+      ]
+    },
+    "ruin-golem": {
+      "image": "actors/ruin-golem.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "17bb572a6edf1e22f3b5365f832dcf3c975eef4e6dc82236e19d40276bbf2709",
+      "anchor": [
+        32,
+        58
+      ]
+    }
+  },
+  "structures": {
+    "gate": {
+      "image": "structures/gate.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "55da56e06dbc021b15cffe805de74155c28191f680d142aa81934e9cb4eee40a",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "inn": {
+      "image": "structures/inn.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "86bb2c6d3014e074dbbfe0930c25a089cf4bb2fb7fbc83ab5d740382702e095f",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "smithy": {
+      "image": "structures/smithy.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "1cbe8d67491af7ae9be257ab7198487eba97de87fc7010f5700ed0d69c10c395",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "bridge": {
+      "image": "structures/bridge.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "ace2637e2c7585e5fbace04252cf16c29876ffc80db54c4e41aa76dd63895df0",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "shrine": {
+      "image": "structures/shrine.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "7341ffb6b6e5390e1444c8f77a86ef906dec9ac7ee15a14e0be6ef3b2f522102",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "mine-mouth": {
+      "image": "structures/mine-mouth.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "255a695152adef62258611fbfff220b463bc4a69652df1715d062341c22a511c",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "watchtower": {
+      "image": "structures/watchtower.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "b78fa628d7ae840525822ec730425ee710d559d60636e8ac25cb046dd272ff30",
+      "anchor": [
+        64,
+        92
+      ]
+    },
+    "keep": {
+      "image": "structures/keep.png",
+      "size": [
+        128,
+        104
+      ],
+      "sha256": "8775ca5c43353e135288091cd076249699d212b5af804bd496d3a96a5de0a1c5",
+      "anchor": [
+        64,
+        92
+      ]
+    }
+  },
+  "maps": {
+    "town-square": {
+      "image": "maps/town-square.png",
+      "size": [
+        224,
+        112
+      ],
+      "sha256": "4bd88fc107fc1a635cc8d2687cced20430bff65139e29a735eb4c99db00a496e",
+      "grid": [
+        "######...#####",
+        "#..hh.+.hh...#",
+        "#.....+......#",
+        "A+++++++++++B#",
+        "#.h...+...h..#",
+        "#.....+......#",
+        "##############"
+      ]
+    },
+    "creek-woods": {
+      "image": "maps/creek-woods.png",
+      "size": [
+        224,
+        112
+      ],
+      "sha256": "9fa3b430032f4859a07c72e9dfdee3849cd90913054ffced29ff29b4b4e421f1",
+      "grid": [
+        "^^^^^^~~~~^^^^",
+        "^^...+~~~~^^^B",
+        "A+++++====++++",
+        "^^..^^~~~~^+^^",
+        "^^^^^^~~~~^+^^",
+        "^^^^^^~~~~...^",
+        "^^^^^^~~~~^^^^"
+      ]
+    },
+    "woodland-shrine": {
+      "image": "maps/woodland-shrine.png",
+      "size": [
+        224,
+        112
+      ],
+      "sha256": "de459f8d873b3038d81e937b70d6cee3eb46a4a52abb84bf80177edf077a648d",
+      "grid": [
+        "^^^^^..^^^^^^^",
+        "^^...hh...^^^^",
+        "A++++++...^^^^",
+        "^^...+....^^^^",
+        "^^^^.+...^^^^^",
+        "^^^^.+++++++B^",
+        "^^^^^^^^^^^^^^"
+      ]
+    },
+    "abandoned-mine": {
+      "image": "maps/abandoned-mine.png",
+      "size": [
+        224,
+        112
+      ],
+      "sha256": "2d2e1a6f953340810b94df3b6abc8061ef5c3b9a4ef5c2787e582cd80ade5b57",
+      "grid": [
+        "#####..#######",
+        "##...+++++B###",
+        "A++++++..#####",
+        "#.~~...+.#####",
+        "#.~~...+....##",
+        "####...++++.##",
+        "##############"
+      ]
+    },
+    "castle-forecourt": {
+      "image": "maps/castle-forecourt.png",
+      "size": [
+        224,
+        112
+      ],
+      "sha256": "45ea8370745dc7ad968e8f113ab10b21bcace9a9276e0919ea16e8d5df615184",
+      "grid": [
+        "#######...####",
+        "#....hhhhh..B#",
+        "#......++++++#",
+        "A+++++++.....#",
+        "#.h.........h#",
+        "#............#",
+        "##############"
+      ]
+    }
+  }
+}

@@ -20,6 +20,10 @@
 
 從 `stoneford/` 執行 `python3 web/build.py --output /tmp/stoneford.html` 後直接開啟 HTML。可切換待機與施法姿勢，查看同一出生點、城門與腳底錨點；不含戰鬥。見[內容契約、跨端比對與實際截圖](docs/portable-content.md)。
 
+## 靜態美術批次
+
+[石渡鎮原創美術提案](art/README.md)可一次檢視 15 張角色與敵人、8 組建築結構、5 區路線與一張夜景樣板，並取用原始程式、透明 PNG 與 manifest。先比較輪廓、比例與路線，尚未匯入遊戲。
+
 ## 與鄰近 lab 的分工
 
 - [`glyph-crossing`](../glyph-crossing/) 已拿 Cinderwatch 當特定關卡的畫質標竿；[`glyph-optics`](../glyph-optics/) 驗證渲染與材質。此處不另建它們的 renderer 或場景。

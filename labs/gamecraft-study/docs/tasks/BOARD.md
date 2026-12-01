@@ -22,3 +22,11 @@ Owner 另交辦續作 AC-03。主控負責原型與實際引擎驗收，程式�
 Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903c01d98ec7`，分支 `agent/gamecraft-stoneford-web`，只改本 lab 與必要根導航。主控實作，Claude Code 程式審查；沿用上列 `owner-routing-prompt.md` 路徑與固定 SHA。
 
 [PR #1313](https://github.com/fallrising/newclear/pull/1313) 通過[契約](https://github.com/fallrising/newclear/actions/runs/46716416501)及[導航 CI](https://github.com/fallrising/newclear/actions/runs/46716417209)、獨立審查及[兩端 runtime 實測](../portable-content.md)，合併為 `ea163683759505e27f97936eeeacd5540a31ab41`，已回讀 `main`。無公開部署或 Godot Web 匯出。
+
+## T-1315
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1315-05 | 靜態素材、路線草圖與夜景樣板 | AC-05 | in_progress | 2026-12-01T18:38:12Z | — | 2026-12-01T18:44:31Z |
+
+基準 `fallrising/newclear@8e5b7113f6fd76dcea51a7417f61d9eb59fa4de3`。沿用上列 cli-team 路由 prompt 與固定 SHA；主控製作，視覺候選走 agy / gemini-4-neon-high，不替換產品審查角色。

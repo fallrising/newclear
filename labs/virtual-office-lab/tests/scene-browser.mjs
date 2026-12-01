@@ -201,6 +201,12 @@ try {
   await sceneLabel(desktop, 'codex', '[data-zone="meeting"][data-moving="true"]');
   await sceneLabel(desktop, 'claude', '[data-zone="meeting"]');
   await waitForProjectionChange(desktop, 'codex', codexDesk);
+  // The scene caps elapsed time per frame. Drive its installed test clock in
+  // frame-sized steps so software WebGL speed does not set the arrival deadline.
+  const movingCodex = desktop.locator(labelSelector('codex') + '[data-moving="true"]');
+  for (let frame = 0; frame < 240 && await movingCodex.count(); frame++) {
+    await desktop.clock.fastForward(50);
+  }
   const codexLabel = await sceneLabel(desktop, 'codex', '[data-zone="meeting"][data-moving="false"]');
   await codexLabel.click();
   assert.equal(await desktop.locator('#detail-name').innerText(), 'Codex');

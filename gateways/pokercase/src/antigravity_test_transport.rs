@@ -11,6 +11,7 @@ use reqwest::{Client, Method, RequestBuilder};
 
 pub(crate) const GENERATE_URL: &str =
     "https://cloudcode-pa.googleapis.com/v1internal:generateContent";
+const STREAM_PATH: &str = "/v1internal:streamGenerateContent?alt=sse";
 pub(crate) const LOAD_URL: &str = "https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist";
 pub(crate) const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 pub(crate) const CLIENT_ID: &str = "synthetic-agy-client-id";
@@ -53,6 +54,7 @@ impl AntigravityTestTransport {
             .no_proxy()
             .proxy(reqwest::Proxy::all(&base).map_err(|e| e.to_string())?)
             .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
             .timeout(Duration::from_secs(10))
             .connect_timeout(Duration::from_secs(1))
             .build()
@@ -83,15 +85,14 @@ impl AntigravityTestTransport {
         if method != Method::POST {
             return Err("sealed Antigravity transport rejects method".into());
         }
-        let operation = match logical_url {
-            GENERATE_URL => Operation::GenerateContent,
-            LOAD_URL => Operation::LoadCodeAssist,
-            TOKEN_URL => Operation::GoogleToken,
+        let path = match logical_url {
+            GENERATE_URL => Operation::GenerateContent.path(),
+            crate::agy::STREAM_URL => STREAM_PATH,
+            LOAD_URL => Operation::LoadCodeAssist.path(),
+            TOKEN_URL => Operation::GoogleToken.path(),
             _ => return Err("sealed Antigravity transport rejects destination".into()),
         };
-        Ok(self
-            .http
-            .request(method, format!("{}{}", self.base, operation.path())))
+        Ok(self.http.request(method, format!("{}{path}", self.base)))
     }
 
     /// Independent fake-side guard, including requests made with a raw client
@@ -106,6 +107,9 @@ impl AntigravityTestTransport {
     ) -> Result<Operation, String> {
         if method != "POST" || upgrade || host != Some(self.authority.as_str()) {
             return Err("fixture rejected method, upgrade or authority".into());
+        }
+        if target == STREAM_PATH || target == format!("{}{STREAM_PATH}", self.base) {
+            return Ok(Operation::GenerateContent);
         }
         for operation in [
             Operation::GenerateContent,
@@ -196,12 +200,13 @@ mod tests {
     }
 
     #[test]
-    fn ai_transport_closed_map_covers_all_three_original_destinations() {
+    fn ai_transport_closed_map_covers_all_destinations() {
         let transport = transport();
-        for (logical, operation) in [
-            (GENERATE_URL, Operation::GenerateContent),
-            (LOAD_URL, Operation::LoadCodeAssist),
-            (TOKEN_URL, Operation::GoogleToken),
+        for (logical, path) in [
+            (GENERATE_URL, Operation::GenerateContent.path()),
+            (crate::agy::STREAM_URL, STREAM_PATH),
+            (LOAD_URL, Operation::LoadCodeAssist.path()),
+            (TOKEN_URL, Operation::GoogleToken.path()),
         ] {
             let request = transport
                 .request(Method::POST, logical)
@@ -210,7 +215,7 @@ mod tests {
                 .unwrap();
             assert_eq!(
                 request.url().as_str(),
-                format!("http://127.0.0.1:32123{}", operation.path())
+                format!("http://127.0.0.1:32123{path}")
             );
             assert_eq!(request.method(), Method::POST);
         }
@@ -226,6 +231,7 @@ mod tests {
             format!("{GENERATE_URL}?alt=sse"),
             format!("{GENERATE_URL}#fragment"),
             GENERATE_URL.replace("generateContent", "streamGenerateContent"),
+            format!("{}&extra=1", crate::agy::STREAM_URL),
             GENERATE_URL.replace("https://", "http://"),
             GENERATE_URL.replace("googleapis.com/", "googleapis.com:443/"),
             GENERATE_URL.replace("https://", "https://synthetic@"),
@@ -260,6 +266,23 @@ mod tests {
                 );
             }
         }
+        for target in [
+            STREAM_PATH.to_owned(),
+            format!("{}{STREAM_PATH}", transport.base),
+        ] {
+            assert_eq!(
+                transport.validate_fixture_request("POST", &target, Some("127.0.0.1:32123"), false),
+                Ok(Operation::GenerateContent)
+            );
+        }
+        assert!(transport
+            .validate_fixture_request(
+                "POST",
+                &format!("{STREAM_PATH}&extra=1"),
+                Some("127.0.0.1:32123"),
+                false
+            )
+            .is_err());
         for (method, target, host, upgrade) in [
             ("CONNECT", "127.0.0.1:32123", Some("127.0.0.1:32123"), false),
             ("GET", "/models", Some("127.0.0.1:32123"), false),
@@ -354,8 +377,11 @@ mod tests {
                             "synthetic",
                             body,
                             false,
-                            targets,
-                            "ordered",
+                            crate::resolve::ResolveResult {
+                                targets,
+                                strategy: "ordered".into(),
+                                explicit_connection_model: false,
+                            },
                             cancel,
                             guard,
                         )

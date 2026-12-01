@@ -16,7 +16,13 @@
   const centers = [300, 480, 660];
   const harbor = 1;
   const river = 3;
-  const prompt = '船在港口等候。先對齊港口和閘室的水位，再開入口閘。';
+  const arrivalParams = new URLSearchParams(location.search);
+  const tender = arrivalParams.get('tender') === '1';
+  if (arrivalParams.get('run') === 'bell') onward.href = 'reef.html?run=bell' + (arrivalParams.get('via') === 'ferry' ? '&via=ferry' : '');
+  if (tender) {
+    document.querySelector('#tender-at-gate').setAttribute('visibility','visible');
+  }
+  const prompt = tender ? '掌閘人提著銅鈴走上岸。「你留在水輪。水位齊了就搖鈴，入口交給我。」' : '船在港口等候。先對齊港口和閘室的水位，再開入口閘。';
   const actions = mountCrossingControls(nav, act);
   const [left, up, down, right] = nav.querySelectorAll('button[aria-label]');
   left.setAttribute('aria-label', '走向左側');
@@ -55,7 +61,7 @@
     actions.disabled = won;
     actions.textContent = won ? '已過閘' :
       station === 0 ? (entryOpen ? '關入口閘 E' : '開入口閘 E') :
-      station === 1 ? '看水尺 E' : '開出口閘 E';
+      station === 1 ? (tender && !aboard && chamberLevel === harbor ? '搖鈴接船 E' : '看水尺 E') : '開出口閘 E';
   }
 
   function adjustWater(direction) {
@@ -72,6 +78,10 @@
     chamberLevel = next;
     render();
     const target = aboard ? river : harbor;
+    if (tender && !aboard && chamberLevel === harbor) {
+      output.textContent = '水位齊了。掌閘人已在入口等你的鈴聲。';
+      return;
+    }
     output.textContent = chamberLevel === target ? `水位齊了。去${aboard ? '右側開出口' : '左側開入口'}閘。` :
       `閘室水位${direction > 0 ? '升' : '降'}了一格。`;
   }
@@ -79,7 +89,12 @@
   function interact() {
     if (station === 1) {
       const target = aboard ? river : harbor;
-      if (entryOpen) {
+      if (tender && !aboard && chamberLevel === harbor) {
+        aboard = true;
+        entryOpen = false;
+        output.textContent = '你搖了一聲鈴。她提閘接船，再落閘回了兩聲。你仍在水輪旁，可以升水了。';
+        render();
+      } else if (entryOpen) {
         output.textContent = '先關入口閘，才能轉動水輪。';
       } else if (chamberLevel === target) {
         output.textContent = aboard ? '閘室和內河水位齊平。去右側開出口閘。' : '閘室和港口水位齊平。去左側開入口閘。';
@@ -96,9 +111,10 @@
         output.textContent = aboard ? '入口兩側水位不齊。船已進閘室，接著對齊內河水位。' :
           '入口兩側水位不齊，閘門推不動。讓閘室水位對齊港口。';
       } else {
-        entryOpen = true;
+        entryOpen = !(tender && !aboard);
         output.textContent = aboard ? '入口閘再次抬起，船還在閘室。開出口前要先關入口。' :
           '入口閘抬起，渡船進了閘室。再按 E 關閘。';
+        if (!entryOpen) output.textContent = '你的船剛過門檻，掌閘人就放下閘板，敲了兩聲鈴。水輪交給你。';
         aboard = true;
       }
       render();

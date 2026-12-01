@@ -821,3 +821,61 @@ dialog::backdrop {
   text-underline-offset: .15em;
 }
 #history-rows button:disabled { opacity: .6; }
+
+#guide { margin:0 0 14px; padding:15px 20px; border:1px solid #becdbb; border-left:5px solid #376653; background:#eaf0e4; border-radius:8px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#guide[hidden], #round-story[hidden] { display:none; }
+#guide h2, #round-story h2 { margin:0; font-size:18px; color:#244c3e; }
+#guide p, #story-copy { margin:4px 0 0; line-height:1.55; }
+#round-story { background:#e9eee2; padding:12px 18px; border-bottom:1px solid var(--line); }
+#round-story h2 { font-size:15px; }
+#recap-events { padding:10px 0; }
+#recap-events summary { cursor:pointer; font-weight:700; }
+#recap-lines { max-height:15rem; overflow:auto; font-size:.85rem; padding-left:1.8rem; }
+#recap-lines li { padding:3px 0; }
+[data-drag-name] { touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+[data-drag-name] img { -webkit-user-drag:none; }
+.drag-ghost { position:fixed; z-index:20; pointer-events:none; transform:translate(-50%,-120%); white-space:nowrap; padding:6px 12px; color:#fff7da; background:#284d40; border:2px solid #e4bb72; border-radius:8px; box-shadow:0 4px 10px #18372955; }
+.dragging-unit .drop-target { outline:3px solid #edbe5d; background:#fff0b64d; }
+.cell.hit::after { bottom:25%; font-size:15px; box-shadow:0 2px 3px #51332377; }
+.card .pic { border-radius:8px; background:radial-gradient(ellipse at 50% 76%,#b7b69966,transparent 70%); }
+#empty-army { max-width:min(28rem,90vw); }
+@media(max-width:650px) { #guide { flex-wrap:wrap; padding:12px; } #guide p { font-size:14px; } .heading { flex-wrap:wrap; } .game-options { justify-content:flex-start; } }
+.can-deploy { outline:2px dashed #35694b99; outline-offset:-5px; }
+.bench-placeholder { font-size:11px; font-weight:600; color:#687666; }
+.flat-shot { pointer-events:none; position:absolute; left:0; top:0; z-index:3; width:11px; height:11px; border-radius:50%; background:#f8c34c; box-shadow:0 0 6px #fff9b6; }
+.flat-shot.enemy { background:#eb7256; }
+.piece-grip { position:absolute; width:58%; height:80%; left:21%; bottom:48%; }
+@media(max-width:650px) {
+  #hint.mobile-note { position:fixed; z-index:8; left:12px; right:12px; bottom:8px; padding:9px 12px; border-radius:7px; color:white; background:#284c40f5; box-shadow:0 2px 7px #172a2240; pointer-events:none; }
+}
+.side-mark { bottom:13%; right:6%; padding:1px 5px; font-size:10px; line-height:1.2; }
+.cell.hit::after { bottom:45%; right:6%; }
+
+.dragging-unit .drop-invalid { outline:3px dashed #a44d42; background:#b9554222; }
+
+/* Shield bash: a directional sweep ends at a light-edged contact burst. */
+.shield-impact {
+  --edge: #146861;
+  --trail: #57e7c3;
+  position: absolute;
+  aspect-ratio: 1.55;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #44351e);
+}
+.shield-impact[data-side="enemy"] { --edge: #ae4029; --trail: #ff9672; }
+.shield-impact::before,
+.shield-impact::after {
+  content: "";
+  position: absolute;
+}
+.shield-impact::before {
+  inset: 9% 27% 6% 0;
+  background: linear-gradient(155deg, var(--edge) 22%, var(--trail) 51%, #fff6cc 57%, var(--trail) 67%, var(--edge) 84%);
+  clip-path: polygon(0 0, 36% 24%, 76% 29%, 100% 43%, 96% 61%, 52% 69%, 9% 100%, 36% 60%, 66% 48%, 31% 42%);
+}
+.shield-impact::after {
+  inset: 10% 0 10% 57%;
+  background: radial-gradient(circle at 43% 52%, white 13%, #fff1bc 28%, var(--trail) 43%, var(--edge) 78%);
+  clip-path: polygon(43% 32%, 55% 0, 57% 32%, 95% 12%, 71% 46%, 100% 54%, 68% 61%, 84% 91%, 54% 71%, 40% 100%, 37% 68%, 5% 83%, 25% 56%, 0 40%, 34% 41%, 19% 9%);
+}

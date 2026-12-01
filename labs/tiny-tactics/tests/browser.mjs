@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {installAudioProbe,saveCombatAudio} from './audio-browser.mjs';
 import {inspectPausedBattle} from './pause-browser.mjs';
+import {inspectMelee} from './melee-browser.mjs';
+import {inspectFirstPlay} from './first-play-browser.mjs';
 import {inspectContextLoss} from './context-loss-browser.mjs';
+import {replayCampaignPairs} from '../scripts/campaign-pairs.mjs';
 import {chromium} from 'playwright-core';
 
 const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
@@ -71,6 +74,8 @@ try {
     assert.ok(await trigger.evaluate(el=>el===document.activeElement));
     return {summary,tables};
   }
+  assert.equal(await page.locator('#battle-mode').inputValue(),'maneuver');
+  await page.locator('#battle-mode').selectOption('classic');
   const refresh=button('刷新商店 · 2 金');
   assert.ok(await refresh.isDisabled());
   const route=page.getByRole('combobox',{name:'戰役路線'});
@@ -258,6 +263,7 @@ try {
   assert.deepEqual(receipt.restart,{gold:'6',life:'10',reserve:'0 / 6 格',shop:3,deployed:0,round:'戰役　/　回合 01 — 05',phase:'準備部署',combatLog:0});
   await page.getByRole('button',{name:/招募岩盾衛士/}).click();
   await button('開始戰鬥').click();
+  await button('空陣仍出戰').click();
   await page.locator('#result').waitFor();
   assert.equal(await page.locator('#life').innerText(),'8');
   const empty=await inspectRecap(1);
@@ -276,6 +282,7 @@ try {
   for (let i=0;i<2;i++) {
     await buyGuard.click();
     await button('開始戰鬥').click();
+    await button('空陣仍出戰').click();
     await button('下一回合').click();
   }
   await page.getByRole('button',{name:'備戰格 2 岩盾衛士',exact:true}).click();
@@ -303,6 +310,7 @@ try {
   // Two regular guards plus one from a paid refresh can merge in round two.
   await buyGuard.click();
   await button('開始戰鬥').click();
+  await button('空陣仍出戰').click();
   assert.ok(await refresh.isDisabled());
   await button('下一回合').click();
   await buyGuard.click();
@@ -325,6 +333,7 @@ try {
   assert.equal(await page.locator('#gold').innerText(),'0');
   receipt.refresh={round:2,before,after,goldAfterMerge:0,bench:await page.locator('#bench-count').innerText()};
   await button('開始戰鬥').click();
+  await button('空陣仍出戰').click();
   await button('重新開局').click();
   assert.equal(await page.locator('#gold').innerText(),'6');
   assert.equal(await page.locator('#bench-count').innerText(),'0 / 6 格');
@@ -333,6 +342,7 @@ try {
   assert.deepEqual(await offers(),['spark','scout','scout']);
   // Start a fresh campaign from the settlement screen and select maneuver rules.
   await button('開始戰鬥').click();
+  await button('空陣仍出戰').click();
   await button('重新開局').click();
   const mode=page.getByRole('combobox',{name:'戰鬥規則'});
   await mode.selectOption({label:'機動戰'});
@@ -395,6 +405,7 @@ try {
   assert.equal(await page.locator('.charm-mark').count(),0);
   await holder.selectOption({label:'備戰格 1 · 岩盾衛士'});
   await button('開始戰鬥').click();
+  await button('空陣仍出戰').click();
   assert.ok(await holder.isDisabled());
   await button('下一回合').click();
   await buyGuard.click();
@@ -473,6 +484,7 @@ try {
   });
   await flat.goto(origin);
   await flat.locator('.flat').waitFor();
+  await flat.locator('#battle-mode').selectOption('classic');
   await flat.getByRole('button',{name:'音效',exact:true}).click();
   assert.ok(await flat.getByRole('button',{name:'音效',exact:true}).isDisabled());
   await flat.getByRole('button',{name:'新遊戲',exact:true}).click();
@@ -501,7 +513,12 @@ try {
     receipt.pause[mode]=await inspectPausedBattle(browser,origin,mode,receipt.recap[mode]);
     assert.equal(receipt.pause[mode].result,automaticReports[mode]);
   }
+  receipt.melee=[await inspectMelee(browser,origin),await inspectMelee(browser,origin,true)];
+  receipt.firstPlay=await inspectFirstPlay(browser,origin);
   receipt.contextLoss=await inspectContextLoss(browser,origin,receipt.recap.maneuver);
   await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));
+  const campaigns = await replayCampaignPairs(browser,origin);
+  await writeFile('evidence/campaign-pairs.tsv',campaigns);
+  assert.equal(campaigns,await readFile('docs/playtest/campaign-pairs.tsv','utf8'));
 } finally {await browser?.close();server.kill();}

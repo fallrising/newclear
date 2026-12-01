@@ -8,6 +8,43 @@ use uuid::Uuid;
 use crate::error::{AppError, AppResult};
 use crate::http_client;
 
+#[path = "agy_stream.rs"]
+mod stream;
+pub(crate) use stream::stream_text_response;
+
+pub(crate) const STREAM_URL: &str =
+    "https://cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse";
+
+pub(crate) fn validate_text_request(body: &[u8]) -> AppResult<()> {
+    let value: Value = serde_json::from_slice(body)?;
+    let text_messages = value["messages"].as_array().is_some_and(|messages| {
+        messages.iter().all(|message| {
+            matches!(
+                message["role"].as_str(),
+                Some("system" | "user" | "assistant")
+            ) && message.get("tool_calls").is_none()
+                && message.get("function_call").is_none()
+                && (message["content"].is_string()
+                    || message["content"].as_array().is_some_and(|parts| {
+                        parts
+                            .iter()
+                            .all(|part| part["type"] == "text" && part["text"].is_string())
+                    }))
+        })
+    });
+    let no_tools = ["tools", "functions"].iter().all(|key| {
+        value
+            .get(key)
+            .is_none_or(|v| v.is_null() || v.as_array().is_some_and(Vec::is_empty))
+    });
+    if !text_messages || !no_tools || value.get("n").is_some_and(|n| n.as_u64() != Some(1)) {
+        return Err(AppError::BadRequest(
+            "Antigravity streaming supports one text-only response without tools".into(),
+        ));
+    }
+    Ok(())
+}
+
 const LOAD_URL: &str = "https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist";
 
 /// Discover `cloudaicompanionProject` via loadCodeAssist.

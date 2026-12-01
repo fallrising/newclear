@@ -489,6 +489,29 @@ function makeCrossing(canvas, options, materialFactory) {
       const obj=new THREE.Mesh(geo,mat);obj.castShadow=true;obj.receiveShadow=true;scene.add(obj);
     }
   }
+  // A hauled-in ferry winch stands on the west bank, clear of the active slip.
+  const gantry=group(1.95,0,5.75,fixed);
+  const cedar=0x875638, fadedLine=0xe4d3ae, hardware=0x45535a;
+  for(const x of [0,.90]){
+    for(const z of [-.24,.24]){
+      rod(gantry,[x,.02,z],[x,1.07,0],.08,.055,cedar);
+    }
+    box(x,.34,0,.14,.08,.42,cedar,gantry);
+  }
+  box(.45,1.07,0,1.24,.12,.17,cedar,gantry);
+  const wheel=group(0,.52,.24,gantry);
+  mesh(new THREE.TorusGeometry(.44,.062,5,8),cedar,0,0,0,wheel);
+  for(let i=0;i<4;i++){
+    const angle=i*Math.PI/4, x=.42*Math.cos(angle), y=.42*Math.sin(angle);
+    rod(wheel,[-x,-y,0],[x,y,0],.032,.032,fadedLine);
+  }
+  rod(wheel,[0,0,-.31],[0,0,.11],.09,.09,hardware);
+  // The line from the drum bends over a pulley and ends in a hanging eye.
+  rod(gantry,[0,.64,.04],[.79,1.04,.04],.029,.029,fadedLine);
+  rod(gantry,[.79,1.02,-.05],[.79,1.02,.09],.115,.115,0xc45c31,8);
+  rod(gantry,[.88,.99,.05],[.88,.47,.05],.031,.031,fadedLine);
+  mesh(new THREE.TorusGeometry(.082,.025,5,8),hardware,.88,.40,.05,gantry);
+
   batch(fixed);
   let previous, wonAt=0, builtAt=0;
   const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');

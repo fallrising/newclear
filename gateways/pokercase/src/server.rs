@@ -256,8 +256,7 @@ async fn chat_completions(State(state): State<AppState>, body: Bytes) -> AppResu
         &public_model,
         body,
         stream,
-        resolved.targets,
-        &resolved.strategy,
+        resolved,
         cancel,
         guard,
     )

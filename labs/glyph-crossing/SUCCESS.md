@@ -1,12 +1,22 @@
 ---
 project: labs/glyph-crossing
 purpose: 霧渡口：單人字元 RPG 第一關
-kind: lab
-mainline: incomplete
+kind: archived
+mainline: not-applicable
 usable_tag: none
-reviewed: 2026-11-30
-source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
+reviewed: 2026-12-01
+source_commit: 5cf2924a03ff87663aa42f99abba82c4c9e882f6
 ---
+
+## 封存回顧
+
+2026-12-01，owner 決定結束《霧渡口》實驗，停止排入新關卡、美術打磨及真人驗收。原始問題是多個智能體能否合作做出可玩的遊戲。此次留下十關離線原型、可重跑的瀏覽器操作、實拍，以及程式與美術的跨模型審查紀錄。[任務與里程碑](docs/tasks/BOARD.md)
+
+Owner 對當時提供的試玩版形容為「像是 PPT」：畫面和素材尚可，但玩起來缺少劇情、讓人想解的謎題，以及能記住的特色。從第一關看，測試可以證明玩家沿預定路線採木、修橋、過河，卻回答不了玩家為什麼想過河、途中有沒有形成自己的猜想。這次意見記為產品回饋。AC-3 的初見玩家觀察與 AC-4 的兩份獨立美術評審在封存時均未完成。[當時提供的試玩版](https://raw.githack.com/fallrising/newclear/de526782bed3a18bf003c5515af6e93246fc55c8/labs/glyph-crossing/index.html)
+
+最後試玩〈斷纜灣〉時，owner 覺得即時操舵和拖船讓畫面更有動感，遊戲性也稍有提升。整段航程仍缺少能讓人投入的劇情，也缺少競技遊戲裡可運用的道具和有特色的賽道，玩起來仍像在翻投影片。十關原型就此封存。[〈斷纜灣〉實機錄影](evidence/bell-run/rescue.webm)
+
+供下次實驗參考的假設是按遊戲職能分工，讓不同智能體各持一份能指導決策的 skill。例：系統設計提出玩家要反覆做的選擇，敘事與關卡設計把選擇放進有動機、有後果的場景，試玩觀察者記下玩家實際採取的行動，讓設計者據此修訂。類型模板也可以問不同的問題：RPG 問角色為何行動、選擇如何影響關係；即時戰略問有限情報與資源如何改變決策；射擊遊戲問玩家如何讀懂場面、移動並獲得操作回饋。這些是供新專案驗證的想法。
 
 ## 主線與範圍
 
@@ -25,7 +35,7 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 
 ## 現況與缺口
 
-3D 鍵盤流程已驗。依 owner 指示，AC-3 初見者試玩與 AC-4 兩份獨立人審延期。恢復時沿用原驗收條件。 已授權的擴充可從引航燈、壓艙一路玩到過礁靠岸。[三關候選版、已驗範圍與兩項待驗工作](docs/candidate.md)
+封存時保留 AC-1/2 的執行紀錄及 AC-3/4 的證據缺口；兩項待驗均已停止排程。[候選版與歷史驗收條件](docs/candidate.md)
 
 ## 啟動與驗證
 
@@ -33,7 +43,7 @@ source_commit: d8e8a527ceab07f679256215e4c0882cdffddc1b
 
 ## 可用版本
 
-主線待真人驗收，無 usable tag。
+封存保留十關包與重建腳本。此包包含試玩連結提供後已合併的第四關「礁外的鈴船」。SHA-256 為 `ccaa37e3e057b4efc333af444bbb4e7c73662a116d0e48a47eda87c970691950`。正式產品驗收停在上表，usable tag 為 none。[固定版本十關 ZIP](https://raw.githubusercontent.com/fallrising/newclear/5cf2924a03ff87663aa42f99abba82c4c9e882f6/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)
 
 ## 代理試玩研究
 
@@ -338,3 +348,27 @@ Chromium 159 從十關離線包走通 3D／2D × 鋪橋／救船四種接關；�
 Neon 依 320px 實拍設計黃銅橋緣、扣件與三盞定位燈，審看最終畫面時辨認出守橋人已站在第三盞燈外的東岸。Claude Code Opus 5.5 審查玩法與程式，確認走橋期間即可接關；依其意見把重置測試固定在實際 CSS 動畫的中點。Pi 的 GPT-6.2 Sol 參與守橋人圖形與動態檢查。Chromium 158 驗過橋板錯配、三段接合、走到半途重玩、減少動態與完整離線包接關。真人初見觀察待收。[實拍與設計決策](docs/fog-harbour.md)
 
 本次使用 `fallrising/kernel` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，版本 `eb1a66633d2f1ad3a0a4d3171c60e57713b06eef`。
+
+## 南泊位初見試玩
+
+玩家完整解壓後從「開始.html」進入南側引航燈。以斷網 Chromium 操作至第三關配艙、第四關過礁，驗證固定版本可重建。主持人能分別記下途中求助、首次成功及失誤後的下一次選擇。
+
+實際玩家包的 40 個遊戲與授權檔案逐一符合固定版本。斷網 Chromium 158 以桌面鍵盤從南泊位登船，試過偏載退箱、重新配艙、碰礁、改線通過三渡及返回原船；320px 觸控驗過搬箱與重返南泊位。另以解壓後的第四關驗過鍵盤與觸控的碰礁、出界及重試。這輪真人試玩為零。[主持人觀察表與重跑](docs/south-first-play.md)
+
+分工依據為 `fallrising/kernel` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，版本 `eb1a66633d2f1ad3a0a4d3171c60e57713b06eef`。
+
+## 第一關渡口地景
+
+T-0001 第 5 項以第一關開場為交付範圍。在固定 seed、時間與鏡位取得桌面及窄螢幕改前／改後畫面。Neon 審實拍，Opus 5.5 審畫面、程式與回歸結果。解壓重建的十關包重跑兩條路線及重置。初見玩家與獨立人審繼續延期。
+
+西岸下游新增木輪絞盤。初稿的跨河纜索在窄螢幕遮住船身；降低後 Opus 仍讀成通路。定稿把木輪、滑輪及收起的索眼放在同一岸，讓船頭與斷橋之間露出水面。Neon 實際看過 1280×720 與 320×640 兩張定稿，辨出斷橋、帶斧記的枯樹及東岸未點燃的號燈，給 PASS。Claude Code Opus 5.5 審圖與程式後給 ACCEPT，提醒橘色滑輪可能讓人想互動，留待初見試玩觀察。
+
+[桌面前後對照](evidence/shore-winch/desktop.jpg) · [手機前後對照](evidence/shore-winch/mobile.jpg)，皆左舊右新。固定 seed 7、t 12、DPR 1，關閉 HUD。[開場](evidence/shore-winch/start.png) · [修橋](evidence/shore-winch/bridge.png) · [點燈](evidence/shore-winch/finish.png) · [原速操作](evidence/shore-winch/playthrough.webm) · [實機環境與版本](evidence/shore-winch/run.json)。Chromium 159 從十關包重跑 AC-1/2、兩入口 × 兩條航線接關，以及直式救船近景、WebGL 還原與重置。
+
+## 礁外的鈴船
+
+從第四關進入連續航行的救援水道，玩家能在船行進時轉舵和收放拖索。驗收成功帶船和單船抵閘、兩種抵達對第五關操作的影響、重玩、觸控與十關離線包。
+
+斷網 Chromium 158 實測桌面拖船、320px 模擬觸控獨航，以及對應的第五關入口閘操作。固定的初見試玩包仍可回放其原始版本。新版對趣味性的影響待玩家回饋。[玩法取捨與實機錄影](docs/reef.md#斷纜灣)
+
+分工依據為 `fallrising/kernel` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，版本 `eb1a66633d2f1ad3a0a4d3171c60e57713b06eef`。

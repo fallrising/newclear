@@ -6,7 +6,8 @@
 <link rel="stylesheet" href="voyage.css">
 <body class="reef"><main>
 <header><small>霧渡口 ／ 第四關</small><h1>過礁</h1></header>
-<p>船夫握住舵柄。「過礁時，潮水會把船橫推一線。看準缺口，再選從哪裡出發。」</p>
+<p id="reef-intro">船夫握住舵柄。「過礁時，潮水會把船橫推一線。看準缺口，再選從哪裡出發。」</p>
+<p id="distress-call">白標外有人敲鈴。「我的槳斷了！」 <a id="take-helm" href="reef.html?run=bell">轉舵尋聲 →</a></p>
 <svg class="stage" id="reef-stage" viewBox="0 0 960 480" role="img" aria-label="載貨渡船、潮流與三條礁間航線" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="rc-water" x2=".18" y2="1" gradientUnits="objectBoundingBox">
@@ -52,6 +53,15 @@
   <path fill="none" stroke="#B7CDCA" stroke-width="2" opacity=".65" d="m0 400 29 6 12 12m14 7 20 2 11 11m21 7 24 5 12 10m817-84-36 12-12 11m-15 6-19 5-10 15m-13 7-28 10-14 12"/>
   <path fill="#486B60" d="m27 423 10 1 7 12-10-5-10 2Zm85 40 8-5 13 7-13-2-6 7Zm783-48 12-8 12 1-13 5-6 10Z"/>
   <path fill="none" stroke="#AB8464" stroke-width="3" d="m57 451 17 7m839-19 13-8"/>
+  <g id="run-foam" visibility="hidden" fill="none" stroke="#abd2cf" stroke-width="3" opacity=".42">
+    <path id="run-streaks" d="M92 -36l22 -7m66 36 25 -9m126 -52 28 -4m204 14 23 -6m142 22 27 -8m126 -31 24 -7"/>
+    <use href="#run-streaks" y="92"/>
+<use href="#run-streaks" y="184"/>
+<use href="#run-streaks" y="276"/>
+<use href="#run-streaks" y="368"/>
+<use href="#run-streaks" y="460"/>
+<use href="#run-streaks" y="552"/>
+  </g>
   <g id="reef-left" transform="translate(240 170)"><use href="#rc-basalt"/></g>
   <g id="reef-middle" transform="translate(480 170)" visibility="hidden"><use href="#rc-basalt" transform="scale(-1 .94)"/></g>
   <g id="reef-right" transform="translate(720 170)"><use href="#rc-basalt" transform="rotate(13) scale(.94 1.04)"/></g>
@@ -86,6 +96,25 @@
     <path fill="#E98C4E" d="m682 30-1-8 5 2 5-13 2 9 4-2 1 9-5 6Z"/>
     <path fill="#FFE0A0" d="m687 30-1-5 4-6 1 6 4-2-2 8Z"/>
   </g>
+  <g id="rescue-tackle" visibility="hidden">
+    <path id="rope-shadow" fill="none" stroke="#1b2832" stroke-width="7" stroke-linecap="round"/>
+    <path id="tow-rope" fill="none" stroke="#ffd28b" stroke-width="4" stroke-dasharray="14 3" stroke-linecap="round"/>
+    <g id="run-skiff">
+      <g id="bell-signal" fill="none" stroke="#ffe0a2" stroke-width="5" stroke-linecap="round">
+        <path d="M47-30q13 5 15 18m-12-34q22 6 28 28"/>
+      </g>
+      <g id="stranded-skiff">
+  <path d="M0,-35 L18,-22 L26,0 L22,24 L15,35 L-15,35 L-22,24 L-26,6 L-20,1 L-25,-6 L-18,-22 Z" fill="#4a3425"/>
+  <path d="M0,-35 L18,-22 L26,0 L22,24 L15,35 L10,28 L16,20 L19,0 L13,-17 L0,-26 Z" fill="#916b4a"/>
+  <path d="M0,-26 L13,-17 L19,0 L16,20 L10,28 L-10,28 L-16,20 L-19,5 L-15,1 L-18,-6 L-13,-17 Z" fill="#253c4a"/>
+  <path d="M-18,3 L19,-1 L18,9 L-17,12 Z" fill="#b58d63"/>
+  <path d="M-12,3 L-9,15 L10,15 L14,4 L27,-4 L26,-10 L11,-5 L0,-7 Z" fill="#1b2a38"/>
+  <path d="M5,-3 L1,-8 L-7,-7 L-17,-13 L-31,-11 L-46,-16 L-39,-8 L-45,-2 L-29,-4 L-16,-6 L-6,-1 Z" fill="#ef233c"/>
+  <path d="M-6,-2 L-2,-8 L6,-8 L11,-4 L7,3 L-1,5 L-7,2 Z" fill="#d8cab8"/>
+  <path d="M25,-6 L30,-13 L35,-14 L40,-19 L45,-11 L44,-2 L37,-5 L32,-3 Z" fill="#f4c430"/>
+  <path d="M40,-17 L43,-12 L46,-11 L43,-9 L42,-4 L39,-10 Z" fill="#a36d12"/>
+</g></g>
+  </g>
   <g id="ferry-token" transform="translate(480 360)">
     <path fill="#83B6B3" opacity=".44" d="m-41 26 9 27-8 13 22-10 9 16L0 62l17 15 1-19 22 4-9-15 10-23-20 24-42 1Z"/>
     <path fill="none" stroke="#BDDBD2" stroke-opacity=".72" stroke-width="2" d="m-43 21 6 21 10 11-8 8m70-35-5 17-10 10 8 10"/>
@@ -116,9 +145,19 @@
 <p id="pilot-readout"><span id="reef-progress"></span> <span id="reef-course"></span></p>
 <output aria-live="polite"></output>
 <nav aria-label="操作"></nav>
+<div id="run-controls" hidden role="group" aria-label="掌舵">
+  <button id="sail-run">接舵 E</button>
+  <button id="port" aria-label="向左操舵">← 左舵</button>
+  <button id="starboard" aria-label="向右操舵">右舵 →</button>
+  <button id="cast">拋索 E</button>
+  <button id="brake" aria-pressed="false">收帆 ↓</button>
+  <button id="pause-run">暫停</button>
+  <button id="retry-run">重航 R</button>
+</div>
 <a id="next-chapter" href="lock.html" hidden>前往第五關〈潮閘〉 →</a>
 <a id="return-ballast" href="ballast.html" hidden>返回第三關〈壓艙〉</a>
 </main>
 <script src="controls.js"></script>
+<script src="reef-rescue.js"></script>
 <script src="reef.js"></script>
 </body></html>

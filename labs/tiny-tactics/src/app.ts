@@ -1,3 +1,4 @@
+import {installDrag} from './drag.ts';
 import {DRILLS,beginDrill} from './drills.ts';
 import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
@@ -28,13 +29,49 @@ refresh.textContent='刷新商店 · '+GAME.refreshCost+' 金';
 el('refresh-cost').textContent=String(GAME.refreshCost);
 const kinds=Object.keys(UNITS) as Kind[];
 const names={win:'回合勝利',loss:'回合敗北',draw:'回合平手'};
-let game:Game=newGame(), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
+let game:Game=newGame(0,'maneuver'), started=false, selection:number|null=null, inspected:Pick<Piece,'kind'|'rank'|'charm'>|null=null;
 type DrillId = keyof typeof DRILLS;
-let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']='classic', lobbyRoute:Route='shore';
+let drill:DrillId|null=null, previousResult='', lobbyMode:Game['mode']=game.mode, lobbyRoute:Route='shore';
 type Focus = ReturnType<typeof openingFocus>;
 let focusId: number | null = null;
 let timer:number|undefined, message='', log:string[]=[], lastDamage=new Map<number,number>(), lastStrike=0;
 let eventTick=0;
+const roundEvents=new Map<number,string[]>();
+function guide() {
+  const panel=el('guide');
+  panel.hidden=drill!==null || (started && (game.round!==1 || game.phase!=='prep'));
+  if (panel.hidden) return;
+  const reserves=game.roster.filter(p=>p.cell<0);
+  const deployed=game.roster.length-reserves.length;
+  let title='招募小隊，排陣守過五回合';
+  let copy=game.mode==='maneuver'
+    ? '單人自走棋。衛士會走到敵人身邊盾擊，斥候和術士進入射程就停下攻擊。排好前後排，守過五回合。'
+    : '單人自走棋。經典陣地戰中，棋子從部署格攻擊最近的敵人。讓前排承傷，守過五回合。';
+  if (started) {
+    if (!game.roster.length) {
+      title='先招募你的第一名棋子';
+      copy='你有 6 金。點商店的岩盾衛士（3 金）讓他加入備戰區，也可以把招募卡直接拖到我方綠色棋格。';
+    } else if (reserves.length && !deployed) {
+      title='讓'+unitName(reserves[0])+'上場';
+      copy='把備戰棋子拖到綠色棋格。也可以先點棋子，再點 C2；這個前排格能替後方同伴承傷。';
+    } else {
+      title='已有 '+deployed+' 名棋子出戰';
+      copy=game.roster.some(p=>p.charm)?'點敵棋查看開場目標，或拖曳交換前後排。準備好後按「開始戰鬥」。':'點敵棋查看它會先打誰。也可以在「持有者」配戴免費護符，再按「開始戰鬥」。';
+    }
+  }
+  const jump=el<HTMLButtonElement>('guide-jump');
+  jump.hidden=!started;
+  if (started) {
+    const recruiting=!game.roster.length, placing=!deployed;
+    jump.textContent=recruiting?'前往招募商店':placing?'前往備戰區':'查看陣形';
+    jump.onclick=()=>{
+      const target=recruiting?document.querySelector<HTMLElement>('#shop .card:not(:disabled)'):
+        placing?document.querySelector<HTMLElement>('#bench [data-unit-id]'):cells[game.roster.find(p=>p.cell>=0)!.cell];
+      target?.focus();target?.scrollIntoView({block:'center'});
+    };
+  }
+  el('guide-title').textContent=title;el('guide-copy').textContent=copy;
+}
 let deadline=0, remainingMs=GAME.tickMs;
 const secondsAt=(tick:number)=>(tick*GAME.tickMs/1000).toFixed(1)+' 秒';
 let arena:ReturnType<typeof createArena>|null=null;
@@ -52,7 +89,7 @@ function icon(kind:Kind, cls='') {
   return url?'<img class="'+cls+'" alt="" src="'+url+'">':'<span class="'+cls+'">'+UNITS[kind].emblem+'</span>';
 }
 function pickCell(cell:number) {
-  if (!started) return;
+  if (!started) {message='先按「新遊戲」，或點一張招募卡開始。';render();return;}
   if (game.phase!=='prep') {
     const fighter=units().find(f=>f.hp>0 && f.cell===cell);
     if (fighter) {
@@ -84,7 +121,7 @@ function pickCell(cell:number) {
       }
     } else if (occupant) {
       selection=occupant.id;focusId=cell>=0?occupant.id:null;inspected=occupant;message='已選取'+UNITS[occupant.kind].name+'，點目的格部署或交換。';
-    } else {focusId=null;inspected=null;message='先點選備戰區或棋盤上的我方單位。';}
+    } else {focusId=null;inspected=null;message=cell<0?'這是備戰空位。點商店的招募卡新增棋子。':'先點選備戰區或棋盤上的我方單位。';}
   }
   render();
 }
@@ -119,11 +156,16 @@ function board(focus: Focus = null) {
     btn.classList.toggle('enemy-target',scouting && target);
     const marks = (observed?' 偵察中':'') + (f?.charm?' '+CHARM.name:'') + (target ? ' 開場目標' : '') + (threat ? ' 來襲來源' : '');
     btn.setAttribute('aria-label',cellName(i)+' '+((f ? f.side==='ally' : i%6<3)?'我方':'敵軍')+(f?' '+unitName(f)+' '+f.hp+' 生命':' 空格')+marks);
-    btn.disabled=!started || (drill!==null && game.phase==='prep' && i%6<3 && (drill==='charm' || !f)) || (game.phase!=='prep' && !f);
+    btn.disabled=(drill!==null && game.phase==='prep' && i%6<3 && (drill==='charm' || !f)) || (game.phase!=='prep' && !f);
+    btn.classList.toggle('can-deploy',selection!==null && i%6<3 && game.phase==='prep' && !drill);
+    if (started && game.phase==='prep' && !drill && f?.side==='ally') {
+      btn.dataset.dragName=unitName(f);btn.dataset.unitId=String(f.id);
+    } else {delete btn.dataset.dragName;delete btn.dataset.unitId;}
     btn.innerHTML='<small>'+cellName(i)+'</small>'+(f?
       (!arena?'<b class="token">'+UNITS[f.kind].emblem+'</b>':'')+
       '<span class="hp '+(f.side==='enemy'?'enemy-hp':'')+'"><i style="width:'+100*f.hp/statsFor(f.kind,f.rank,f.charm).hp+'%"></i></span>':'');
-    if (f && game.battle && game.mode==='maneuver') {
+    if (f && arena) btn.insertAdjacentHTML('beforeend','<span class="piece-grip" aria-hidden="true"></span>');
+    if (f) {
       const side=document.createElement('span');
       side.className='side-mark '+f.side;
       side.textContent=f.side==='ally'?'我':'敵';
@@ -182,10 +224,12 @@ function shopAndBench() {
   shortfall.textContent=shortfall.hidden ? '' : '刷新尚差 '+(GAME.refreshCost-game.gold)+' 金';
   const shop=el('shop');shop.replaceChildren();
   game.shop.forEach((kind,slot)=>{
-    const b=document.createElement('button');b.className='card';b.disabled=!prep || !kind;
+    const b=document.createElement('button');b.className='card';b.disabled=game.phase!=='prep' || !kind;
     if (kind) {
-      const u=UNITS[kind];b.dataset.kind=kind;b.setAttribute('aria-label','招募'+u.name+'，'+u.price+' 金');
-      b.innerHTML='<span class="pic">'+icon(kind)+'</span><span><small class="role">'+u.role+'</small><b class="cardname">'+u.name+'</b><small class="stats">'+u.hp+' 生命 · '+u.damage+' 傷害</small></span><b class="cost">'+u.price+' 金</b>';
+      const u=UNITS[kind];b.dataset.kind=kind;
+      if (!b.disabled && !drill) {b.dataset.slot=String(slot);b.dataset.dragName=u.name;}
+      b.setAttribute('aria-label','招募'+u.name+'，'+u.price+' 金');
+      b.innerHTML='<span class="pic">'+icon(kind)+'</span><span><small class="role">'+u.role+'</small><b class="cardname">'+u.name+'</b><small class="stats">'+u.hp+' 生命 · '+u.damage+' 傷害</small></span><b class="cost">'+'招募 · '+u.price+' 金</b>';
       if (game.mode==='maneuver') b.querySelector('.stats')!.append(' · 射程 '+u.range);
       const copies=oneStarCopies(game.roster,kind);
       const count=copies.length;
@@ -203,6 +247,7 @@ function shopAndBench() {
         b.setAttribute('aria-label', b.getAttribute('aria-label')+'，'+note.textContent);
       }
       b.onclick=()=>{
+        if (!started) restartGame();
         const next=apply(game,{type:'buy',slot});
         if (next.error) {
           message=next.error;
@@ -227,12 +272,45 @@ function shopAndBench() {
   for(let i=1;i<=GAME.bench;i++) {
     const p=game.roster.find(u=>u.cell===-i);
     const b=document.createElement('button');b.className='benchslot '+(p?'':'empty')+(p?.id===selection?' selected':'');
-    b.setAttribute('aria-label','備戰格 '+i+' '+(p?unitName(p):'空格')+(p?.charm?' '+CHARM.name:''));b.disabled=!prep;
-    b.innerHTML=p?icon(p.kind)+'<span>'+unitName(p)+'</span>':'＋';
+    b.setAttribute('aria-label','備戰格 '+i+' '+(p?unitName(p):'空格')+(p?.charm?' '+CHARM.name:''));b.disabled=game.phase!=='prep';
+    b.innerHTML=p?icon(p.kind)+'<span>'+unitName(p)+'</span>':'<span class="bench-placeholder">招募入隊</span>';
+    b.dataset.cell=String(-i);
+    if (p && prep && !drill) {b.dataset.unitId=String(p.id);b.dataset.dragName=unitName(p);}
     if (p?.charm) markCharm(b);
-    b.onclick=()=>pickCell(-i);bench.append(b);
+    b.onclick=()=>{
+      if (!p && selection===null) {
+        message='點一張招募卡新增棋子，再從備戰區部署。';render();
+        document.querySelector<HTMLElement>('#shop .card:not(:disabled)')?.focus();
+      } else pickCell(-i);
+    };bench.append(b);
   }
 }
+installDrag((source,cell)=>{
+  if (drill || game.phase!=='prep') return;
+  const fromShop=source.dataset.slot!==undefined;
+  if (cell===null || (cell>=0 && cell%6>=3) || (fromShop && (cell<0 || game.roster.some(p=>p.cell===cell)))) {
+    message=fromShop?'招募卡請拖到空的我方綠格，尚未扣款。':'請拖到我方棋格或備戰格。';
+  } else {
+    if (!source.isConnected) {message='陣形已更新，請重新拖曳。';render();return;}
+    let next=game, promoted=false;
+    let id=Number(source.dataset.unitId);
+    if (fromShop) {
+      const purchase=apply(game,{type:'buy',slot:Number(source.dataset.slot)});
+      if (purchase.error) {message=purchase.error;render();return;}
+      promoted=Boolean(purchase.promoted);
+      id=purchase.promoted?.id??game.nextId;
+      next=purchase.state;
+    }
+    const placed=apply(next,{type:'place',id,cell});
+    if (placed.error) message=placed.error;
+    else {
+      started=true;game=placed.state;selection=null;focusId=cell>=0?id:null;
+      inspected=game.roster.find(p=>p.id===id)??null;
+      message=(promoted?'三合一！已升二星並部署':fromShop?'已招募並部署':'已調位')+'：'+cellName(cell)+' '+(inspected?unitName(inspected):'')+'。';
+    }
+  }
+  render();
+});
 const recap=el<HTMLDialogElement>('recap');
 function openRecap(record:RoundRecord) {
   el('recap-title').textContent='第 '+record.round+' 回合戰報';
@@ -267,6 +345,11 @@ function openRecap(record:RoundRecord) {
     return table;
   });
   el('recap-sides').replaceChildren(...tables);
+  const lines=roundEvents.get(record.round)??[];
+  el<HTMLDetailsElement>('recap-events').open=false;
+  el('recap-lines').replaceChildren(...(lines.length?lines:['沒有發生交手。']).map(text=>{
+    const li=document.createElement('li');li.textContent=text;return li;
+  }));
   recap.showModal();
 }
 el('recap-open').onclick=()=>{
@@ -285,6 +368,18 @@ function report(focus: Focus = null) {
     } else {
       panel.innerHTML='<small>第 '+game.round+' 回合 · '+(ending?names[outcome]:'戰鬥結算')+'</small><strong>'+title+'</strong><p>生命 '+(lost?'−'+lost:'±0')+' → '+game.life+'　金幣 +5 → '+game.gold+'</p>';
     }
+  }
+  const story=el('round-story');
+  story.hidden=!game.result && game.phase!=='battle';
+  if (game.phase==='battle') {
+    const recent=roundEvents.get(game.round)?.at(-1);
+    el('story-copy').textContent=recent??'雙方準備交手。注意受擊棋子的血條與傷害數字。';
+  }
+  if (game.result && game.battle) {
+    const rows=roundReport(game), ours=rows.filter(f=>f.side==='ally');
+    const alive=ours.filter(f=>f.remainingHp>0).length;
+    const lead=ours.reduce<typeof ours[number]|undefined>((top,f)=>!top || f.damageDealt>top.damageDealt?f:top,undefined);
+    el('story-copy').textContent=lead?'交戰 '+secondsAt(game.battle.tick)+'，我方 '+alive+'／'+ours.length+' 名存活。'+cellName(lead.cell)+' '+unitName(lead)+' 造成 '+lead.damageDealt+' 點有效傷害。可開啟戰報查看每次交手。':'本回合無人上場。棋子必須從備戰區部署到我方棋格才能出戰。';
   }
   const clock=el('battle-time');
   clock.hidden=game.phase!=='battle';
@@ -365,6 +460,7 @@ function render() {
   el('rounds').innerHTML=ROUNDS.map((_,i)=>'<li class="'+(i+1===game.round?'now':i+1<game.round?'past':'')+'">'+(i+1)+'</li>').join('');
   el('phase').textContent=!started?'戰役待命':game.phase==='prep'?'準備部署':game.phase==='battle'?'交戰中':'戰鬥結束';
   el('hint').textContent=message||(!started?'守住五回合，保住最後一點生命。':game.phase==='prep'?'招募夥伴，選取單位後點我方棋格。':game.phase==='battle'?'部署已鎖定，雙方自動攻擊。':'本回合已結算。');
+  el('hint').classList.toggle('mobile-note',Boolean(message) && game.phase==='prep');
   el('restart').hidden=!(game.result && !game.result.ending);
   const inBattle=game.phase==='battle';
   const paused=inBattle && timer===undefined;
@@ -389,14 +485,49 @@ function render() {
     el('phase').textContent='已暫停';
     if (!message) el('hint').textContent='點棋子查看生命，或前進到下一個行動。';
   }
+  const actionHost=el(started?'commands':'guide-action');
+  if (action.parentElement!==actionHost) actionHost.append(action);
+  guide();
   const focus=currentFocus();
   board(focus);shopAndBench();gear();report(focus);campaignHistory();
+}
+// Anchor contact to the facing edge of the target, above the life bar.
+function shieldImpact(source:HTMLElement,target:HTMLElement,side:Fighter['side']) {
+  const dx=target.offsetLeft-source.offsetLeft, dy=target.offsetTop-source.offsetTop;
+  const distance=Math.max(1,Math.hypot(dx,dy));
+  const mark=document.createElement('span');
+  mark.className='shield-impact';
+  mark.dataset.side=side;
+  mark.setAttribute('aria-hidden','true');
+  const width=target.offsetWidth;
+  mark.style.left=(target.offsetLeft-dx/distance*width*.19-dy/distance*width*.14)+'px';
+  mark.style.top=(target.offsetTop-target.offsetHeight*.45-dy/distance*width*.12+dx/distance*width*.14)+'px';
+  mark.style.width=width*.85+'px';
+  mark.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
+  el('field').append(mark);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frames=reduced ? [{opacity:1},{opacity:1}] : [
+    {opacity:0,scale:'.58',offset:0}, {opacity:0,scale:'.58',offset:.20},
+    {opacity:1,scale:'1.06',offset:.36}, {opacity:1,scale:'1',offset:.60},
+    {opacity:0,scale:'1.15',offset:1}
+  ];
+  mark.animate(frames,{duration:460,fill:'both'}).onfinish=()=>mark.remove();
 }
 function hits(attacks:Hit[],fighters:Fighter[]) {
   if (!attacks.length) return;
   lastStrike=performance.now();arena?.hits(attacks,fighters);
   for(const h of attacks) {
     const src=fighters.find(f=>f.id===h.from)!, dst=fighters.find(f=>f.id===h.to)!;
+    if (src.kind==='guard') shieldImpact(cells[src.cell],cells[dst.cell],src.side);
+    const distant=game.mode==='classic' && distance(src.cell,dst.cell)>1;
+    if (!arena && (src.kind!=='guard' || distant) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const source=cells[src.cell], target=cells[dst.cell];
+      const shot=document.createElement('span');shot.className='flat-shot '+src.side;shot.dataset.kind=src.kind;
+      el('field').append(shot);
+      const from='translate('+source.offsetLeft+'px,'+source.offsetTop+'px)';
+      const to='translate('+target.offsetLeft+'px,'+target.offsetTop+'px)';
+      shot.animate([{transform:from},{transform:to}],{duration:360}).onfinish=()=>shot.remove();
+    }
     lastDamage.set(dst.cell,(lastDamage.get(dst.cell)??0)+h.damage);
     log.push((src.side==='ally'?'我':'敵')+' '+cellName(src.cell)+' '+unitName(src)+' → '+cellName(dst.cell)+' '+unitName(dst)+' <b class="strike">−'+h.damage+'</b>');
   }
@@ -416,6 +547,13 @@ function advanceTick() {
     const unit=before.find(f=>f.id===move.id)!;
     log.push((unit.side==='ally'?'我方':'敵軍')+unitName(unit)+' 移動 '+cellName(move.from)+' → '+cellName(move.to));
   }
+  const history=roundEvents.get(game.round)??[];
+  for (const line of log) history.push(secondsAt(eventTick)+'　'+line.replace(/<[^>]+>/g,''));
+  for (const f of battle.fighters) {
+    if (f.hp===0 && before.some(old=>old.id===f.id && old.hp>0))
+      history.push(secondsAt(eventTick)+'　'+(f.side==='ally'?'我方 ':'敵軍 ')+cellName(f.cell)+' '+unitName(f)+' 陣亡');
+  }
+  roundEvents.set(game.round,history);
   return true;
 }
 function paintBattle(lastHits:Hit[]) {
@@ -465,7 +603,8 @@ stepButton.onclick=()=>{
   if (game.phase==='battle') el('hint').textContent='點棋子查看生命，或前進到下一個行動。';
 };
 function clearRoundUI() {
-  el('recap-sides').replaceChildren();
+  el('recap-sides').replaceChildren();el('recap-lines').replaceChildren();
+  for (const shot of document.querySelectorAll('.flat-shot,.shield-impact')) shot.remove();
   el('recap-summary').textContent='';
   el('recap-stage').textContent='';
   el('recap-title').textContent='回合戰報';
@@ -477,6 +616,7 @@ function dispatch(cmd:Command) {
   game=next.state;
 }
 function restartGame() {
+  roundEvents.clear();
   clearRoundUI();
   game=newGame(0,game.mode,game.route);
   started=true;
@@ -486,6 +626,7 @@ const drillDialog=el<HTMLDialogElement>('drills');
 el('drills-open').onclick=()=>drillDialog.showModal();
 el('drills-close').onclick=()=>drillDialog.close();
 function startDrill(id:DrillId) {
+  roundEvents.clear();
   clearRoundUI();
   drill=id;
   started=true;
@@ -507,7 +648,7 @@ for (const id of Object.keys(DRILLS) as DrillId[]) {
   el('drill-choices').append(choice);
 }
 el('drills-leave').onclick=()=>{
-  clearRoundUI();
+  clearRoundUI();roundEvents.clear();
   drill=null;
   previousResult='';
   game=newGame(0,lobbyMode,lobbyRoute);
@@ -550,15 +691,20 @@ action.onclick=()=>{
   } else if(game.phase==='result') {
     clearRoundUI();dispatch({type:'next'});
   } else if(game.phase==='prep') {
-    clearRoundUI();dispatch({type:'fight'});
-    if(game.result) audio.settle(game.result);
-    if(game.battle && !game.result) {
-      startClock();
-    }
+    if (!allies(game).length) {el<HTMLDialogElement>('empty-army').showModal();return;}
+    beginFight();return;
   }
   render();
-  if (game.phase==='battle') pauseButton.focus();
 };
+function beginFight() {
+  clearRoundUI();dispatch({type:'fight'});
+  if (game.result) audio.settle(game.result);
+  if (game.battle && !game.result) startClock();
+  render();
+  if (game.phase==='battle') pauseButton.focus();
+}
+el('keep-preparing').onclick=()=>el<HTMLDialogElement>('empty-army').close();
+el('fight-empty').onclick=()=>{el<HTMLDialogElement>('empty-army').close();beginFight();};
 el('rules-open').onclick=()=>el<HTMLDialogElement>('rules').showModal();
 el('rules-close').onclick=()=>el<HTMLDialogElement>('rules').close();
 function useFlatBoard(warning:string) {

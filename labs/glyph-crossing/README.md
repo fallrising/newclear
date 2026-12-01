@@ -1,10 +1,18 @@
 # 霧渡口
 
-[下載十關離線遊戲（ZIP）](https://github.com/fallrising/newclear/raw/main/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)。完整解壓後以桌面 Chrome 開啟 `fog-ferry/index.html`。打完一關即可繼續下一關，各章也能單獨重玩。[後半航程實拍與設計決策](docs/fog-harbour.md)
+**實驗已於 2026-12-01 封存。** 十關原型、素材、測試和決策紀錄留供重玩與研究。[封存回顧](SUCCESS.md#封存回顧) · [當時提供給 owner 的試玩版](https://raw.githack.com/fallrising/newclear/de526782bed3a18bf003c5515af6e93246fc55c8/labs/glyph-crossing/index.html)
+
+[下載十關離線遊戲（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/5cf2924a03ff87663aa42f99abba82c4c9e882f6/labs/glyph-crossing/evidence/passage/fog-ferry-ten.zip)。完整解壓後以桌面 Chrome 開啟 `fog-ferry/index.html`。打完一關即可繼續下一關，各章也能單獨重玩。[後半航程實拍與設計決策](docs/fog-harbour.md)
+
+第四關的白標外有艘斷槳小艇。聽到鈴聲時可以轉舵，在兩道礁脊間拖它回港。完整離線包內開啟 `reef.html`，選「轉舵尋聲」。[實際操舵錄影](evidence/bell-run/rescue.webm) · [斷纜灣的玩法與結局](docs/reef.md#斷纜灣)
 
 第一關的木材只夠用一次。你可以鋪好斷橋，或把木頭遞給卡在橋下的船夫，坐船過河。[鋪橋實機畫面](evidence/log-choice/bridge.png) · [橋下實機畫面](evidence/log-choice/ferry.png) · [兩條路線錄影與重跑](evidence/log-choice/README.md) 救船後可在第二關循魚印找到南泊位。[水道與手機實拍](docs/ferry-lights.md#第一關選擇延續到泊位) 從南泊位登船後，兩只小箱已在船上，先重配兩艙再裝岸上的大箱。[第三關手機實拍](evidence/south-cargo/mobile.png)
 
+第一關西岸保留一座收起纜繩的木絞盤。[桌面改前／改後](evidence/shore-winch/desktop.jpg) · [手機改前／改後](evidence/shore-winch/mobile.jpg)
+
 [三關候選版、剩餘兩項真人驗收與自動化交接](docs/candidate.md)
+
+[南泊位初見試玩（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/main/labs/glyph-crossing/evidence/playtest/fog-ferry-f2e2772b.zip)。完整解壓，用桌面 Chrome 開啟最外層的「開始.html」，即可從第二關接到第三、四關。[南泊位主持人觀察表](docs/south-first-play.md)
 
 [第三、四關玩家試玩包（ZIP）](https://raw.githubusercontent.com/fallrising/newclear/main/labs/glyph-crossing/evidence/playtest/fog-ferry-b28ecb73.zip) · [主持人觀察表與重建方法](docs/ballast-reef-playtest.md)
 

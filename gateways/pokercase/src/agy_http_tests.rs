@@ -10,6 +10,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::Mutex;
 use tempfile::TempDir;
 
+#[path = "agy_pi_tests.rs"]
+mod pi_tests;
+
 const ADMIN: &str = "synthetic-admin";
 const OLD: &str = "synthetic-access";
 const FRESH: &str = "synthetic-fresh-access";
@@ -37,6 +40,7 @@ enum Reply {
     Malformed,
     Stream { hold: bool },
     Opaque(StreamEnd),
+    PiText { truncated: bool },
 }
 
 struct Step {
@@ -127,7 +131,11 @@ async fn fake_endpoint(State(fake): State<Arc<Fixture>>, request: Request) -> Re
             return (StatusCode::BAD_REQUEST, "fixture destination denied").into_response();
         }
     };
-    let destination = format!("http://{}{}", host.unwrap(), request.uri().path());
+    let destination = format!(
+        "http://{}{}",
+        host.unwrap(),
+        request.uri().path_and_query().unwrap()
+    );
     let step = fake.pending.lock().unwrap().pop_front();
     let Some(step) = step else {
         fake.unexpected.fetch_add(1, Ordering::SeqCst);
@@ -243,6 +251,7 @@ async fn fake_endpoint(State(fake): State<Arc<Fixture>>, request: Request) -> Re
             },
         ),
         Reply::Opaque(end) => fixture_stream(&fake, OPAQUE_BYTES, end),
+        Reply::PiText { truncated } => pi_tests::text_stream(&fake, truncated),
     }
 }
 

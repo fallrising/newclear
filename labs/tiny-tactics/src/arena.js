@@ -19,18 +19,35 @@ function add(parent,object,x,y,z) {
   parent.add(object);
   return object;
 }
-function emblem(kind) {
-  if (kind==='guard') return box(0.37,0.44,0.10,0xcba257);
-  if (kind==='scout') return solid(new T.ConeGeometry(0.18,0.36,3),0x56835e);
-  return solid(new T.OctahedronGeometry(0.19),0xa675b4);
+// Layer the heraldry in front of the silhouette so it also reads on the shop portrait.
+function shield(width,height,color) {
+  const shape=new T.Shape();
+  shape.moveTo(0,-height*.52);
+  shape.quadraticCurveTo(-width*.54,-height*.2,-width*.5,height*.32);
+  shape.lineTo(0,height*.52);shape.lineTo(width*.5,height*.32);
+  shape.quadraticCurveTo(width*.54,-height*.2,0,-height*.52);
+  return solid(new T.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false,curveSegments:3}),color);
 }
 function decorate(unit,kind) {
-  const badge=emblem(kind);
-  if (kind==='scout') {
-    add(unit,badge,-0.07,0.98,-0.02).rotation.z=-0.48;
+  if (kind==='guard') {
+    add(unit,shield(.49,.59,0xffd390),-.26,.41,.21);
+    add(unit,shield(.39,.49,0x245a6c),-.26,.42,.25);
+    add(unit,solid(new T.OctahedronGeometry(.068),0xffd390),-.26,.44,.29);
+    add(unit,solid(new T.SphereGeometry(.255,12,6,0,Math.PI*2,0,1.5),0x395968),0,.89,0);
+    add(unit,solid(new T.ConeGeometry(.08,.23,4),0xcf7041),0,1.14,-.02).rotation.x=-.4;
+  } else if (kind==='scout') {
+    add(unit,solid(new T.ConeGeometry(.27,.21,7),0x326547),0,.95,0).rotation.z=-.13;
+    const feather=add(unit,solid(new T.OctahedronGeometry(.13),0xf7d685),.11,1.08,-.03);
+    feather.scale.set(.4,1.45,.4);feather.rotation.z=-.48;
+    const bow=add(unit,solid(new T.TorusGeometry(.22,.025,5,12,Math.PI),0x70472b),.24,.47,.12);
+    bow.rotation.z=-Math.PI/2;bow.scale.x=1.25;
+    add(unit,solid(new T.CylinderGeometry(.008,.008,.54,5),0xefe5b4),.24,.47,.12);
   } else {
-    add(unit,badge,-0.27,kind==='spark'?0.91:0.44,0.12);
-    if (kind==='spark') add(unit,solid(new T.CylinderGeometry(0.027,0.027,0.91,6),0x835f43),-0.27,0.43,0.12);
+    add(unit,solid(new T.CylinderGeometry(.29,.30,.035,10),0x533c6b),0,.84,0);
+    add(unit,solid(new T.ConeGeometry(.23,.43,9),0x73558f),0,1.04,0).rotation.z=-.12;
+    add(unit,solid(new T.CylinderGeometry(.032,.037,.81,7),0x684630),-.27,.43,.16);
+    add(unit,solid(new T.OctahedronGeometry(.145),0x68d9cf),-.27,.92,.16);
+    add(unit,solid(new T.TorusGeometry(.112,.018,5,12),0xfbd392),-.27,.90,.16);
   }
 }
 function fallback(kind) {
@@ -64,28 +81,94 @@ export function createArena(host, onResize, onContextLost) {
   host.append(renderer.domElement);
   const scene=new T.Scene(), camera=new T.OrthographicCamera();
   light(scene); scenery(scene);
-  camera.position.set(0,8,6);
+  camera.position.set(0,5.7,7.5);
   camera.lookAt(0,0.18,0);
   const templates=new Map(), pieces=new Map(), portraits={}, missing=[];
   let disposed=false;
-  let trails=[], frame=0, pulseAt=0, sources=new Set();
+  const trails=[];
+  let frame=0;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  function removeTrail(i) {
+    const [effect]=trails.splice(i,1);
+    scene.remove(effect);
+    effect.geometry.dispose();
+  }
+  function removePiece(id,piece) {
+    scene.remove(piece);
+    piece.traverse(node=>{if(node.isSkinnedMesh) node.skeleton.dispose();});
+    pieces.delete(id);
+  }
   function paint() {
-    const now=performance.now();
-    let sliding=false;
-    for (const piece of pieces.values()) {
-      const slide=piece.userData.slide;
-      if (!slide) continue;
-      const fraction=Math.min(1,(now-slide.start)/220);
-      piece.position.lerpVectors(slide.from,slide.to,fraction);
-      if (fraction===1) piece.userData.slide=null;
-      else sliding=true;
+    const now=performance.now(), motion=!reducedMotion.matches;
+    let animating=false;
+    for (const [id,piece] of pieces) {
+      const model=piece.children[0], pose=piece.userData;
+      if (pose.fallAt!==undefined) {
+        const t=(now-pose.fallAt)/460;
+        if (t>=1 || !motion) {removePiece(id,piece);continue;}
+        piece.scale.setScalar(pose.size*Math.min(1,(1-t)/.38));
+        animating=true;
+      }
+      model.position.set(0,0,0);
+      model.rotation.x=model.rotation.z=0;
+      model.rotation.y=pose.facing;
+      if (pose.slide) {
+        const step=Math.min(1,(now-pose.slide.start)/270);
+        piece.position.lerpVectors(pose.slide.from,pose.slide.to,motion?step:1);
+        if (motion) {
+          model.position.y=.12*Math.sin(Math.PI*step);
+          model.rotation.z=.065*Math.sin(2*Math.PI*step);
+        }
+        if (step===1 || !motion) pose.slide=null;
+        else animating=true;
+      }
+      piece.position.y=.09;
+      if (pose.bash) {
+        const t=(now-pose.bash.start)/460;
+        if (t>=1 || !motion) pose.bash=null;
+        else {
+          // Pull back behind the shield, drive forward, then regain the stance.
+          const reach=t<.22 ? -.11*t/.22 : t<.37 ? -.11+.55*(t-.22)/.15
+            : .44*Math.pow((1-t)/.63,2);
+          const {dx,dz}=pose.bash;
+          const turn=Math.atan2(dx,dz)-pose.facing;
+          const weight=Math.min(1,t/.22,(1-t)/.46);
+          model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*weight;
+          model.position.x+=dx*reach;
+          model.position.z+=dz*reach;
+          model.position.y+=Math.max(0,reach)*.18;
+          model.rotation.z-=dx*reach*.65;
+          model.rotation.x+=dz*reach*.65;
+          animating=true;
+        }
+      }
+      if (pose.release!==undefined) {
+        const t=(now-pose.release)/390;
+        if (t>=1 || !motion) delete pose.release;
+        else {model.position.y+=Math.sin(t*Math.PI)*.13;animating=true;}
+      }
+      if (pose.recoil) {
+        const t=(now-pose.recoil.start-115)/300;
+        if (t>=1 || !motion) pose.recoil=null;
+        else {
+          const push=t>0?.16*Math.sin(Math.PI*t)*(1-t):0;
+          model.position.x+=pose.recoil.dx*push;
+          model.position.z+=pose.recoil.dz*push;
+          model.rotation.z-=pose.recoil.dx*push;
+          animating=true;
+        }
+      }
     }
-    const progress=Math.min((performance.now()-pulseAt)/360,1);
-    for(const [id,piece] of pieces) piece.position.y=.09+(sources.has(id)?Math.sin(progress*Math.PI)*.15:0);
-    for(const line of trails) line.visible=progress<1;
+    for(let i=trails.length-1;i>=0;i--) {
+      const effect=trails[i], {from,to,start}=effect.userData;
+      const progress=(now-start)/400;
+      if (progress>=1) {removeTrail(i);continue;}
+      effect.position.lerpVectors(from,to,motion?progress:1);
+      if (motion) effect.position.y+=Math.sin(progress*Math.PI)*.32;
+      animating=true;
+    }
     renderer.render(scene,camera);
-    frame=progress<1 || sliding?requestAnimationFrame(paint):0;
+    frame=animating?requestAnimationFrame(paint):0;
   }
   function draw(){if(!frame) paint();}
   function resize(){
@@ -116,11 +199,13 @@ export function createArena(host, onResize, onContextLost) {
   }
   function sync(fighters,selected,mobile) {
     for(const [id,mesh] of pieces) {
-      const f=fighters.find(v=>v.id===id && v.hp>0);
-      if (!f || mesh.userData.kind!==f.kind || mesh.userData.ready!==templates.has(f.kind)) {
-        scene.remove(mesh);
-        mesh.traverse(n=>{if(n.isSkinnedMesh)n.skeleton.dispose();});
-        pieces.delete(id);
+      const f=fighters.find(v=>v.id===id);
+      if (f && f.hp<=0 && (mesh.userData.recoil || mesh.userData.fallAt!==undefined) && !reducedMotion.matches) {
+        mesh.userData.fallAt ??= mesh.userData.recoil.start;
+        continue;
+      }
+      if (!f || f.hp<=0 || mesh.userData.kind!==f.kind || mesh.userData.ready!==templates.has(f.kind)) {
+        removePiece(id,mesh);
       }
     }
     for(const f of fighters.filter(v=>v.hp>0)) {
@@ -128,8 +213,15 @@ export function createArena(host, onResize, onContextLost) {
       if (!mesh) {
         mesh=new T.Group();mesh.userData={kind:f.kind,ready:templates.has(f.kind)};
         const model=templates.has(f.kind)?instance(templates.get(f.kind)):fallback(f.kind);
-        model.rotation.y=f.side==='ally'?.78:-.78;
+        mesh.userData.facing=f.side==='ally'?.56:-.56;
+        model.rotation.order='XZY';
+        model.rotation.y=mesh.userData.facing;
         mesh.add(model);
+        // A team-coloured shoulder cape follows the facing of the character.
+        const cape=add(model,shield(.41,.43,f.side==='ally'?0x22645c:0x983e38),0,.49,-.18);
+        cape.rotation.x=.18;
+        add(model,shield(.29,.25,f.side==='ally'?0x22645c:0x983e38),.015,.51,.16);
+        add(model,solid(new T.OctahedronGeometry(.045),0xffda83),.065,.59,.20);
         add(mesh,solid(base,f.side==='ally'?0x426e55:0x9a5945),0,.028,0);
         const ring=add(mesh,solid(ringGeo,0xffd268),0,.064,0);
         ring.rotation.x=-Math.PI/2;mesh.userData.ring=ring;
@@ -143,7 +235,8 @@ export function createArena(host, onResize, onContextLost) {
       }
       mesh.userData.cell=f.cell;
       mesh.userData.ring.visible=f.id===selected;
-      mesh.scale.setScalar(f.rank===2 ? 1.08 : 1);
+      mesh.userData.size=f.rank===2 ? 1.08 : 1;
+      mesh.scale.setScalar(mesh.userData.size);
     }
     draw();
   }
@@ -198,16 +291,38 @@ export function createArena(host, onResize, onContextLost) {
   }
   const base=new T.CylinderGeometry(.32,.37,.065,14),ringGeo=new T.RingGeometry(.33,.42,28);
   function hits(attacks,fighters) {
-    for(const mesh of trails){scene.remove(mesh);mesh.geometry.dispose();}
-    trails=[];sources=new Set(attacks.map(h=>h.from));pulseAt=attacks.length?performance.now():0;
+    const start=performance.now();
+    if (!attacks.length) {
+      while (trails.length) removeTrail(trails.length-1);
+      for (const [id,piece] of pieces) {
+        if (piece.userData.fallAt!==undefined) {removePiece(id,piece);continue;}
+        delete piece.userData.release;
+        piece.userData.bash=null;
+        piece.userData.recoil=null;
+      }
+    }
     for(const hit of attacks) {
       const from=fighters.find(f=>f.id===hit.from),to=fighters.find(f=>f.id===hit.to);
       const a=position(from.cell),b=position(to.cell);
-      a.y=.57;b.y=.53;
-      const delta=b.clone().sub(a),len=delta.length();
-      const trail=solid(new T.CylinderGeometry(.024,.047,len,6),from.side==='ally'?0xffe78a:0xb95c3d);
-      trail.position.copy(a).lerp(b,.5);trail.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
-      scene.add(trail);trails.push(trail);
+      const direction=b.clone().sub(a).normalize();
+      const pose={dx:direction.x,dz:direction.z,start};
+      const target=pieces.get(to.id);
+      if (target) target.userData.recoil=pose;
+      if (from.kind==='guard') {
+        const guard=pieces.get(from.id);
+        if (guard) guard.userData.bash=pose;
+      } else {
+        const shooter=pieces.get(from.id);
+        if (shooter) shooter.userData.release=start;
+        a.y=.57;b.y=.53;
+        const color=from.side==='ally'?0xffcf59:0xf47759;
+        const shot=from.kind==='scout'
+          ? solid(new T.ConeGeometry(.055,.38,5),color)
+          : solid(new T.OctahedronGeometry(.15),from.side==='ally'?0x55d2b9:0xfa89af);
+        shot.userData={from:a,to:b,start};
+        shot.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),direction);
+        scene.add(shot);trails.push(shot);
+      }
     }
     draw();
   }
@@ -224,6 +339,7 @@ export function createArena(host, onResize, onContextLost) {
     observer.disconnect();
     cancelAnimationFrame(frame);
     renderer.domElement.removeEventListener('webglcontextlost',onContextLost);
+    while (trails.length) removeTrail(trails.length-1);
     renderer.dispose();
   }
   return {load,sync,hits,intent,point,portraits,missing,dispose};

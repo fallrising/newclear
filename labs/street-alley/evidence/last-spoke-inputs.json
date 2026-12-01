@@ -1,0 +1,978 @@
+{
+  "method": "Visual-only Codex observers, keyboard input. Earlier controlled-clock runs paused during inference. Final trial is continuous real time, audio in recording but unavailable to observer.",
+  "trials": [
+    {
+      "run": "lock-error",
+      "decisions": [
+        {
+          "frame": 0,
+          "keys": [
+            "ArrowDown"
+          ],
+          "ms": 650,
+          "why": "想看攤位下緣有沒有店員或價牌"
+        },
+        {
+          "frame": 1,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 720,
+          "why": "往右看沿街騎樓有甚麼"
+        },
+        {
+          "frame": 2,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 1600,
+          "why": "對面亮著的店裡有人和腳踏車，想過去找他"
+        },
+        {
+          "frame": 3,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "銅鈴飛出來了，店裡的人在招手，繼續朝他走"
+        },
+        {
+          "frame": 4,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 120,
+          "why": "腳踏車少一輪，對著車架試著把剛推來的輪子裝上"
+        },
+        {
+          "frame": 5,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 820,
+          "why": "靠近單車空著的前叉，再試著放輪子"
+        },
+        {
+          "frame": 6,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 120,
+          "why": "現在已經在腳踏車旁了，按互動"
+        },
+        {
+          "frame": 7,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "按了沒有反應，回頭看剛才的輪子有沒有跟我到店裡"
+        },
+        {
+          "frame": 8,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "果然輪子還在雨具店外，回到輪旁"
+        },
+        {
+          "frame": 9,
+          "keys": [
+            "KeyW",
+            "KeyA",
+            "KeyE"
+          ],
+          "ms": 540,
+          "why": "往左前方靠近單獨的輪子，嘗試伸手拿它",
+          "observedNextFrame": false
+        }
+      ]
+    },
+    {
+      "run": "controlled-clock-recovery",
+      "decisions": [
+        {
+          "frame": 0,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2100,
+          "why": "我好像是從合記雨具的騎樓走出來的。對街一排鐵門只有單車行亮燈，門口還站著人，我會先過去找他。"
+        },
+        {
+          "frame": 1,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 200,
+          "why": "有東西在眼前展翅，字幕說是簷上的銅鈴。我轉向單車行看看人怎麼了。"
+        },
+        {
+          "frame": 2,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "銅鈴像隻飛蛾擋住視線，我繼續往剛才亮燈的店裡走。"
+        },
+        {
+          "frame": 3,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 100,
+          "why": "走進了修車店。前叉還空著，師傅旁邊能不能交談？"
+        },
+        {
+          "frame": 4,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1880,
+          "why": "對街簷下傳來輪圈聲。來的時候雨具店前面確實有個車輪，我轉回去找它。"
+        },
+        {
+          "frame": 5,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "銅蛾下方有一個黑輪圈，我直接走到它旁邊。"
+        },
+        {
+          "frame": 6,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "輪圈就在銅蛾下面，我試著拿起來。"
+        },
+        {
+          "frame": 7,
+          "keys": [
+            "ArrowLeft",
+            "ArrowDown"
+          ],
+          "ms": 470,
+          "why": "我低頭轉向輪圈，看看有沒有撿起來的提示。"
+        },
+        {
+          "frame": 8,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 200,
+          "why": "讓輪圈移到正中央。"
+        },
+        {
+          "frame": 9,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 590,
+          "why": "我還站在車道上，再靠近輪圈。"
+        },
+        {
+          "frame": 10,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "提示說扶起車輪，我照做。"
+        },
+        {
+          "frame": 11,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "接著握住會響的輪圈，想送回修車店。"
+        },
+        {
+          "frame": 12,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "ms": 470,
+          "why": "字幕說銅鈴偏向滴水聲。我抬頭準備往修車店走。"
+        },
+        {
+          "frame": 13,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1360,
+          "why": "繼續轉，找對街亮著的修車店。"
+        },
+        {
+          "frame": 14,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 320,
+          "why": "銅鈴去了落水管。修車的人和缺輪的車就在右邊，我先把輪圈送去。"
+        },
+        {
+          "frame": 15,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "朝缺輪的車前進。"
+        },
+        {
+          "frame": 16,
+          "keys": [
+            "ArrowRight",
+            "ArrowDown"
+          ],
+          "ms": 210,
+          "why": "我低頭對準右側前叉，找裝輪的提示。"
+        },
+        {
+          "frame": 17,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 590,
+          "why": "再往前把輪送到前叉邊。"
+        },
+        {
+          "frame": 18,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "把輪軸掛上前叉。"
+        },
+        {
+          "frame": 19,
+          "keys": [],
+          "ms": 2300,
+          "why": "已經裝上前輪，我停一下看師傅怎麼回應。"
+        }
+      ]
+    },
+    {
+      "run": "repeated-wheel-loss",
+      "decisions": [
+        {
+          "frame": 0,
+          "keys": [
+            "KeyW",
+            "KeyD"
+          ],
+          "ms": 500,
+          "why": "朝對街亮著的自行車行走，看看店內的人。"
+        },
+        {
+          "frame": 1,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1600,
+          "why": "直接穿過街道接近三合車行。"
+        },
+        {
+          "frame": 2,
+          "keys": [
+            "KeyW",
+            "KeyD"
+          ],
+          "ms": 700,
+          "why": "銅翅撥走了輪子，我想走到車行前看看能否取回。"
+        },
+        {
+          "frame": 3,
+          "keys": [
+            "KeyW",
+            "KeyE"
+          ],
+          "ms": 1100,
+          "why": "靠近店員，試著跟他說話。"
+        },
+        {
+          "frame": 4,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "到了店員面前，按互動看他怎麼回應。"
+        },
+        {
+          "frame": 5,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "車子缺前輪，我回頭找剛剛被撥走的輪子。"
+        },
+        {
+          "frame": 6,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2400,
+          "why": "回到雨具店前銅翅和輪子的位置。"
+        },
+        {
+          "frame": 7,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "畫面提示 E 扶起車輪，我把它扶起來。"
+        },
+        {
+          "frame": 8,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "帶著輪子轉回去，先找出車行的位置。"
+        },
+        {
+          "frame": 9,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "提示再度顯示，出發前再扶起一次。"
+        },
+        {
+          "frame": 10,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2650,
+          "why": "趁車行已經對準，推輪子朝店內走。"
+        },
+        {
+          "frame": 11,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "找輪子目前的位置。"
+        },
+        {
+          "frame": 12,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2500,
+          "why": "對準輪子走，準備背對它再按 E。"
+        },
+        {
+          "frame": 13,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "先朝向車行，以便互動後立刻移動。"
+        },
+        {
+          "frame": 14,
+          "keys": [
+            "KeyE",
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "扶起的同時一口氣向前過街。"
+        },
+        {
+          "frame": 15,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "店員說對街簷下傳來輪圈聲，我回頭看看輪子還在哪。"
+        },
+        {
+          "frame": 16,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "先回輪子旁，看雨具攤可否找工具應付銅翅。"
+        },
+        {
+          "frame": 17,
+          "keys": [
+            "KeyE",
+            "KeyA"
+          ],
+          "ms": 1500,
+          "why": "扶起後沿行人路向旁邊移動，試著甩掉銅翅。"
+        },
+        {
+          "frame": 18,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 950,
+          "why": "沿街看看銅翅的動向與其他可用物件。"
+        },
+        {
+          "frame": 19,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 700,
+          "why": "對準車行。"
+        },
+        {
+          "frame": 20,
+          "keys": [
+            "KeyE",
+            "KeyW"
+          ],
+          "ms": 910,
+          "why": "推到馬路上後確認輪子是否跟上。"
+        },
+        {
+          "frame": 21,
+          "keys": [
+            "KeyE",
+            "KeyW"
+          ],
+          "ms": 820,
+          "why": "輪子還在右下方，趁它就在附近再扶一次。"
+        },
+        {
+          "frame": 22,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "回頭找它有沒有停在馬路中央。"
+        },
+        {
+          "frame": 23,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1650,
+          "why": "再次靠近輪子，留意旁邊環境。"
+        },
+        {
+          "frame": 24,
+          "keys": [
+            "KeyE",
+            "KeyS"
+          ],
+          "ms": 480,
+          "why": "面對銅翅倒退著拉輪子過街，看看何時掉落。"
+        },
+        {
+          "frame": 25,
+          "keys": [
+            "KeyS"
+          ],
+          "ms": 1300,
+          "why": "繼續朝車行倒退。"
+        },
+        {
+          "frame": 26,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1370,
+          "why": "走到輪子靠近車行的那一側，留下拉輪子的距離。"
+        },
+        {
+          "frame": 27,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 290,
+          "why": "再靠近一點，走到 E 提示範圍。"
+        },
+        {
+          "frame": 28,
+          "keys": [
+            "KeyE",
+            "KeyS"
+          ],
+          "ms": 580,
+          "why": "從輪子邊往後退，看看有沒有再次拾取的提示。"
+        },
+        {
+          "frame": 29,
+          "keys": [
+            "KeyE",
+            "KeyS"
+          ],
+          "ms": 580,
+          "why": "再度扶起往後拉，嘗試分段把輪子送過街。"
+        },
+        {
+          "frame": 30,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "ms": 910,
+          "why": "看看左側有沒有能借的工具或能繞去的通道。"
+        },
+        {
+          "frame": 31,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "看另一端街景有沒有指示。"
+        },
+        {
+          "frame": 32,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 1600,
+          "why": "到合記雨具攤前查看傘架。"
+        },
+        {
+          "frame": 33,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 700,
+          "why": "靠近雨具櫃檯與攤上的傘。"
+        },
+        {
+          "frame": 34,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 80,
+          "why": "試著拿櫃檯旁的傘。"
+        },
+        {
+          "frame": 35,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "找飛蛾與輪子，再試一次穿越馬路。"
+        },
+        {
+          "frame": 36,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 590,
+          "why": "靠近輪子。"
+        },
+        {
+          "frame": 37,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 250,
+          "why": "往輪子側邊靠，方便橫過去。"
+        },
+        {
+          "frame": 38,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "ms": 1020,
+          "why": "正面朝著自行車行。"
+        },
+        {
+          "frame": 39,
+          "keys": [
+            "KeyE",
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "從不同的位置扶起輪子，直走到車行。"
+        }
+      ]
+    },
+    {
+      "run": "before-canopy-change",
+      "decisions": [
+        {
+          "frame": 0,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1500,
+          "why": "走出雨具舖往對街亮著的車行"
+        },
+        {
+          "frame": 1,
+          "keys": [
+            "KeyW",
+            "KeyD"
+          ],
+          "ms": 700,
+          "why": "繞開銅鈴，對準車行"
+        },
+        {
+          "frame": 2,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1900,
+          "why": "先去找車行師傅"
+        },
+        {
+          "frame": 3,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 120,
+          "why": "問師傅輪子怎麼辦"
+        },
+        {
+          "frame": 4,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1900,
+          "why": "回頭找被撥走的輪子"
+        },
+        {
+          "frame": 5,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1850,
+          "why": "靠近雨具舖左邊的輪子"
+        },
+        {
+          "frame": 6,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 650,
+          "why": "伸手夠輪子"
+        },
+        {
+          "frame": 7,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "拿輪子"
+        },
+        {
+          "frame": 8,
+          "keys": [
+            "KeyW",
+            "ArrowDown"
+          ],
+          "ms": 420,
+          "why": "低頭看輪子，靠得更近"
+        },
+        {
+          "frame": 9,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "扶起車輪"
+        },
+        {
+          "frame": 10,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "握住會響的輪圈"
+        },
+        {
+          "frame": 11,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "ms": 420,
+          "why": "抬頭朝車行轉身"
+        },
+        {
+          "frame": 12,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1370,
+          "why": "帶著輪子往車行方向"
+        },
+        {
+          "frame": 13,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "ms": 275,
+          "why": "對準車行裡的車架"
+        },
+        {
+          "frame": 14,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2900,
+          "why": "趁銅鈴飛開把輪子送過街"
+        },
+        {
+          "frame": 15,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 425,
+          "why": "走到師傅身邊交輪子"
+        },
+        {
+          "frame": 16,
+          "keys": [
+            "ArrowRight",
+            "ArrowDown"
+          ],
+          "ms": 380,
+          "why": "找缺輪的前叉"
+        },
+        {
+          "frame": 17,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 590,
+          "why": "靠近車架"
+        },
+        {
+          "frame": 18,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 110,
+          "why": "把輪軸掛上前叉"
+        }
+      ]
+    },
+    {
+      "run": "final",
+      "decisions": [
+        {
+          "frame": 0,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1700,
+          "why": "往對面唯一開著燈的腳踏車店靠近"
+        },
+        {
+          "frame": 1,
+          "keys": [
+            "KeyD",
+            "KeyW"
+          ],
+          "ms": 1400,
+          "why": "從飛蛾旁邊繞過去，往右前方車行"
+        },
+        {
+          "frame": 2,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 1400,
+          "why": "輪子被撥走了，靠近車行師傅看有沒有反應"
+        },
+        {
+          "frame": 3,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "回頭找對街簷下掉的輪圈"
+        },
+        {
+          "frame": 4,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2100,
+          "why": "去蛾下方看到的直立黑圈"
+        },
+        {
+          "frame": 5,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 490,
+          "why": "靠近雨具店左前方輪子"
+        },
+        {
+          "frame": 6,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 150,
+          "why": "試著取回輪子"
+        },
+        {
+          "frame": 7,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 420,
+          "why": "走到輪旁確認是否能撿"
+        },
+        {
+          "frame": 8,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 120,
+          "why": "照提示扶起車輪"
+        },
+        {
+          "frame": 9,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 140,
+          "why": "握住會響的輪圈"
+        },
+        {
+          "frame": 10,
+          "keys": [
+            "ArrowRight"
+          ],
+          "ms": 1860,
+          "why": "趁銅鈴移開轉身看車行的方向"
+        },
+        {
+          "frame": 11,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 2120,
+          "why": "把手邊車輪推向三合車行"
+        },
+        {
+          "frame": 12,
+          "keys": [
+            "KeyW",
+            "KeyA"
+          ],
+          "ms": 660,
+          "why": "對準缺前輪的車架"
+        },
+        {
+          "frame": 13,
+          "keys": [
+            "KeyW"
+          ],
+          "ms": 520,
+          "why": "走近前叉讓車輪就位"
+        },
+        {
+          "frame": 14,
+          "keys": [
+            "KeyE"
+          ],
+          "ms": 140,
+          "why": "把輪軸掛上前叉"
+        }
+      ]
+    }
+  ],
+  "finalReadback": [
+    {
+      "frame": 0,
+      "sec": 0.543,
+      "state": "playing"
+    },
+    {
+      "frame": 1,
+      "sec": 26.562,
+      "state": "playing"
+    },
+    {
+      "frame": 2,
+      "sec": 33.348,
+      "state": "playing"
+    },
+    {
+      "frame": 3,
+      "sec": 39.541,
+      "state": "playing"
+    },
+    {
+      "frame": 4,
+      "sec": 47.441,
+      "state": "playing"
+    },
+    {
+      "frame": 5,
+      "sec": 54.093,
+      "state": "playing"
+    },
+    {
+      "frame": 6,
+      "sec": 59.206,
+      "state": "playing"
+    },
+    {
+      "frame": 7,
+      "sec": 65.182,
+      "state": "playing"
+    },
+    {
+      "frame": 8,
+      "sec": 72.657,
+      "state": "playing"
+    },
+    {
+      "frame": 9,
+      "sec": 76.949,
+      "state": "playing"
+    },
+    {
+      "frame": 10,
+      "sec": 81.325,
+      "state": "playing"
+    },
+    {
+      "frame": 11,
+      "sec": 88.121,
+      "state": "playing"
+    },
+    {
+      "frame": 12,
+      "sec": 95.045,
+      "state": "playing"
+    },
+    {
+      "frame": 13,
+      "sec": 100.701,
+      "state": "playing"
+    },
+    {
+      "frame": 14,
+      "sec": 105.696,
+      "state": "playing"
+    },
+    {
+      "frame": 15,
+      "sec": 110.759,
+      "state": "playing"
+    },
+    {
+      "frame": 15,
+      "sec": 111.493,
+      "state": "finished"
+    }
+  ],
+  "finalFirstDecisionSeconds": 23.889,
+  "finalRecordingSeconds": 115.76
+}

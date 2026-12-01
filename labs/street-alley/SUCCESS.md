@@ -4,8 +4,8 @@ purpose: 雨後街巷第一人稱取件原型
 kind: lab
 mainline: incomplete
 usable_tag: none
-reviewed: 2026-11-30
-source_commit: 3e76c397ae3dd8b8c64ef80a3878e4d9b14d1da2
+reviewed: 2026-12-01
+source_commit: 30372280b644b307e0060a981606f8b11a890d4c
 ---
 
 ## 主線與範圍
@@ -36,3 +36,9 @@ source_commit: 3e76c397ae3dd8b8c64ef80a3878e4d9b14d1da2
 ## M4 對抗循環
 
 方向與 AC 見 [SDD 修訂](../../docs/proposals/street-alley/SDD.md)。技術驗收：`node routes.mjs`。初見者是否理解風險、選路原因與重玩意願，仍需真人記錄。
+
+## 末班修車舖獨立預覽
+
+本輪驗收看[場景提案與實機證據](evidence/last-spoke.md)。要求無 HUD 可辨識出發店面與招手目的地、同一虛構遭遇的兩個回應、交輪收工與重試，以及正式產物的連續遊玩紀錄。初見時長與體驗另外觀察。
+
+獨立預覽在正式建置走通雙路、失手取回和重試。最新正常時鐘視覺盲玩從首個自主操作到完成約 87.6 秒，含等待模型接手則為 111.5 秒。較早版本也有未完成的場次。[連續實機](evidence/last-spoke-live.webm)與[全部測試界線](evidence/last-spoke.md)；真人時長與重玩意願待確認。

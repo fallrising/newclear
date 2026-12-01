@@ -5,10 +5,11 @@ temporary SQLite storage and a non-forwarding loopback fake server. It requires 
 desktop, login, Docker, new dependency or real provider access. Scope and fixed
 acceptance: [T-0434 / #702](tasks/T-0434-antigravity-isolation.md).
 
-The normal binary has no Antigravity demo mode. Existing inference, project discovery
+The normal binary has no Antigravity demo mode. Inference, project discovery
 and Google refresh construct fixed official URLs; a base override alone does not
 confine them. The native test executable contains an explicit per-instance transport
-that maps only those three logical destinations to an already-bound loopback fixture.
+that maps only those operations (including the exact streamGenerateContent SSE URL)
+to an already-bound loopback fixture.
 Its mandatory proxy never resolves or forwards, rejects unknown destinations and
 CONNECT, and does not follow redirects. Production OAuth allowlists and behavior stay
 unchanged. Admin refresh/refresh-all, connection probes, host import and login are
@@ -115,9 +116,48 @@ unknown. Configured estimates require valid complete counters/rates and are not
 provider bills. A malformed200 response now has a durable failed attempt while its
 existing client400 behavior stays unchanged.
 
-Opaque stream forwarding deliberately does not parse bytes, including Chat-looking
+Legacy opaque stream forwarding deliberately does not parse bytes, including Chat-looking
 finish/usage records. EOF finalizes unknown; known local error, cancellation or stall
 records failed/cancelled/timeout. Counts, cost and semantic first-output remain null.
 Pending attempts recover as interrupted under the existing exclusive serving owner,
-once, without replay. The separate native-stream conversion capability and real
-client/version/provider acceptance remain unfinished.
+once, without replay. The following check covers a separate native text path.
+
+## Real Pi CLI, synthetic Antigravity text (#1289)
+
+Use Pi **1.7.0** (`@earendil-works/pi-coding-agent`), Node **24.14.0** and
+Linux Bubblewrap with working user/network namespaces. Install the fixed package
+separately; never use a real Pi profile or upstream login. Preserve the Rust 1.99.0
+native test executable using the build block above. From `gateways/pokercase`:
+
+```sh
+python3 scripts/antigravity_pi_check.py \
+  --test-binary agy-evidence/thinrouter-tests \
+  --expected-test-sha256 "$(cat agy-evidence/test.sha256)" \
+  --node "$(command -v node)" \
+  --pi-package /path/to/installed/@earendil-works/pi-coding-agent \
+  --source-tree "$(git rev-parse 'HEAD^{tree}')" \
+  --report agy-evidence/pi.json
+```
+
+Use the tree of the actual build (not HEAD if the build used uncommitted source).
+The launcher is fail-closed: it mounts only the required runtime files, starts in a
+new network namespace and ephemeral work directory, clears the environment, verifies
+versions in that namespace, and requires both case reports. The actual gateway
+router uses the existing closed test transport. It is not a second gateway, a
+production `thinrouter serve`, or a test against an official provider.
+
+The Pi case selects `pi-fixture/fixture-model` via `openai-completions` with a
+synthetic gateway key. Tools and client retries are off. Compare JSON `message_end`
+`stopReason`: `stop` for exact reconstructed text; `error` for EOF after text but
+before the upstream finish. Pi 1.7.0 JSON mode can exit 0 in both cases. Each case
+requires one discovery and exactly one selected inference, with no refresh/retry/
+fallback and one matching finalized attempt. The absent token counts and costs
+remain null. Run the original HTTP/settlement entries separately to exercise
+synthetic refresh and legacy behavior. The regular Rust suite covers the HTTP text
+adapter and 401 no-replay; the pinned Pi check is opt-in.
+
+Native conversion is limited to text-only Chat Completions streaming for an explicit
+Antigravity `connection/model` selection (not a named route). Buffered inference,
+other client protocols and legacy named/bare-model paths are unchanged. No live
+provider/protocol compatibility, tools, second account or billing claim is made.
+See [the acceptance record](tasks/T-1289-pi-antigravity.md).

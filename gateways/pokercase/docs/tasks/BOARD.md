@@ -1,5 +1,15 @@
 # Pokercase 技術任務
 
+## T-1289 — Pi CLI × Antigravity text stream
+
+Issue [#1289](https://github.com/fallrising/newclear/issues/1289); [acceptance and evidence](T-1289-pi-antigravity.md).
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1289-1 | Sealed pinned CLI fixture | PI-1 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T09:47:53Z |
+| T-1289-2 | Pi text and terminal/accounting evidence | PI-2 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T09:47:53Z |
+| T-1289-3 | Regression checks and guarded delivery | PI-3 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T09:47:53Z |
+
 ## T-0426 — Renewed dynamic Claude trial
 
 Demand:T-0426, claim409 merged. [RD-1–RD-3](T-0426-dynamic-renewed.md).

@@ -10,6 +10,10 @@ source_commit: 95fdf5f8ef4e548e6854f8838385913dff4877b2
 
 # pokercase 成功契約
 
+## T-1289 — Pi CLI × Antigravity 文字串流
+
+[#1289](https://github.com/fallrising/newclear/issues/1289)（父項目 #700）只驗收固定 Pi／Node 版本、單一顯式 `connection/model` 的 Chat Completions 文字串流。見 [PI-1–PI-3、驗證計畫與證據](docs/tasks/T-1289-pi-antigravity.md)。不含工具、第二帳號、真實推論、部署或整體主線驗收。
+
 ## T-0426 — Renewed dynamic Claude trial
 
 Owner approved [RD-1–RD-3](docs/tasks/T-0426-dynamic-renewed.md), a fresh3/300/60/no-retry repeat after probablecapacityreport. Samepinnedruntime/CLI/runner; old429/unusedslotsclosed. Actual3/3HTTP200 in7.673s passed distinctinline markers, sameprocess andmatchingSIDnative restart,3durableusage rows/history andownedcleanup. All3admissionsconsumed/closed,no retries; limitedterminalMessages tuple, no overallproduct/cache/account guarantee.

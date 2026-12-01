@@ -270,8 +270,11 @@ def night(actors, structures):
             d.line((x, y, x + rng.randrange(2, 8), y), fill='#666170')
     for art, xy in [('inn', (20, 68)), ('gate', (181, 65)), ('watchtower', (325, 52))]:
         im.alpha_composite(structures[art], xy)
-    for art, xy in [('guard', (224, 107)), ('mage', (121, 124)), ('slime', (326, 118))]:
-        im.alpha_composite(actors[art], xy)
+    # Compare actors at gameplay display size, with their 64px source foot
+    # anchors aligned to points on the same road as the architecture.
+    for art, (x, y) in [('guard', (263, 164)), ('mage', (149, 182)), ('slime', (359, 176))]:
+        actor = actors[art].resize((48, 48), Image.Resampling.NEAREST)
+        im.alpha_composite(actor, (x - 24, y - 44))
     d.text((14, 245), 'STONEFORD / NIGHT WATCH     SCALE STUDY', font=ImageFont.load_default(size=12), fill=GOLD)
     return im
 

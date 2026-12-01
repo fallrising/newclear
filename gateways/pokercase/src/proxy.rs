@@ -317,6 +317,18 @@ async fn forward_chat_completions_inner(
                 retryable: false,
             })?;
     }
+    let provider_key = provider_id_for(target);
+    let profile = provider_key.as_deref().and_then(providers::resolve);
+    let native_agy = stream
+        && context.is_some_and(|c| c.explicit_chat_model)
+        && profile.is_some_and(|p| p.format == UpstreamFormat::Antigravity);
+    if native_agy {
+        crate::agy::validate_text_request(&body).map_err(|e| UpstreamAttemptError {
+            status: 400,
+            body: e.to_string(),
+            retryable: false,
+        })?;
+    }
     // Refresh OAuth if near expiry (best-effort).
     let borrowed = crate::borrowed::source(&target.connection);
     let target = {
@@ -338,9 +350,6 @@ async fn forward_chat_completions_inner(
         t
     };
     let target = &target;
-
-    let provider_key = provider_id_for(target);
-    let profile = provider_key.as_deref().and_then(providers::resolve);
 
     if let Some(p) = profile {
         // Rows written before the allowlist existed are checked again here.
@@ -374,7 +383,11 @@ async fn forward_chat_completions_inner(
     let mut cache_key: Option<String> = None;
     let (url, wire_body, body_kind, extra_headers, auth, upstream_stream, reassemble) =
         if let Some(p) = profile {
-            let url = providers::build_upstream_url(p, &target.connection.base_url);
+            let url = if native_agy {
+                crate::agy::STREAM_URL.to_owned()
+            } else {
+                providers::build_upstream_url(p, &target.connection.base_url)
+            };
             let prepared = match rewrite_model(&body, &target.upstream_model) {
                 Ok(b) => b,
                 Err(e) => {
@@ -552,12 +565,19 @@ async fn forward_chat_completions_inner(
     }
     if let Some(context) = context {
         let reserved = if matches!(body_kind, UpstreamBodyKind::Antigravity) {
-            crate::stream_usage::StreamAttempt::begin_antigravity(
+            use crate::stream_usage::AntigravityMode;
+            crate::stream_usage::StreamAttempt::begin_antigravity_mode(
                 &state.store,
                 context.request_id,
                 context.public_model,
                 target,
-                upstream_stream,
+                if native_agy {
+                    AntigravityMode::NativeStream
+                } else if upstream_stream {
+                    AntigravityMode::Opaque
+                } else {
+                    AntigravityMode::Buffered
+                },
             )
         } else if !stream {
             crate::stream_usage::StreamAttempt::begin_buffered_http(
@@ -662,6 +682,7 @@ async fn forward_chat_completions_inner(
                     retryable: true,
                 })
             } else if status == 401
+                && !native_agy
                 && allow_401_refresh
                 && target.connection.auth_type == "oauth_import"
             {
@@ -727,6 +748,15 @@ fn upstream_post(
             .map_err(|body| UpstreamAttemptError {
                 status: 500,
                 body,
+                retryable: false,
+            });
+    }
+    if url == crate::agy::STREAM_URL {
+        return crate::http_client::single_dispatch_client()
+            .map(|client| client.post(url))
+            .map_err(|_| UpstreamAttemptError {
+                status: 502,
+                body: "cannot initialize Antigravity stream transport".into(),
                 retryable: false,
             });
     }
@@ -826,23 +856,23 @@ fn prepare_body(state: &ProxyState, body: Bytes) -> AppResult<Bytes> {
 ///
 /// `cancel_guard` is disarmed automatically before returning an SSE body so the stream
 /// is not aborted when the HTTP handler completes.
-#[allow(
-    clippy::too_many_arguments,
-    reason = "Preserve the existing proxy handler interface and explicit cancellation ownership across streaming responses"
-)]
 pub async fn handle_chat_with_fallback(
     state: &ProxyState,
     public_model: &str,
     body: Bytes,
     stream: bool,
-    targets: Vec<ResolvedTarget>,
-    strategy: &str,
+    resolved: crate::resolve::ResolveResult,
     cancel: CancellationToken,
     cancel_guard: crate::cancel::CancelOnDrop,
 ) -> AppResult<Response> {
     let body = prepare_body(state, body)?;
     let request_id = uuid::Uuid::new_v4().to_string();
-    let targets = order_targets(targets, strategy, &state.cooldown, &state.rr_counter);
+    let targets = order_targets(
+        resolved.targets,
+        &resolved.strategy,
+        &state.cooldown,
+        &state.rr_counter,
+    );
     let mut last_err: Option<UpstreamAttemptError> = None;
 
     for (idx, target) in targets.iter().enumerate() {
@@ -903,7 +933,10 @@ pub async fn handle_chat_with_fallback(
                 }
             }
         }
-        let context = http_attempt_context(&request_id, public_model, target);
+        let mut context = http_attempt_context(&request_id, public_model, target);
+        if let Some(context) = &mut context {
+            context.explicit_chat_model = resolved.explicit_connection_model;
+        }
         let mut attempt = None;
         match forward_chat_completions_inner(
             state,
@@ -935,6 +968,16 @@ pub async fn handle_chat_with_fallback(
                         );
                     }
                     cancel_guard.disarm();
+                    if resolved.explicit_connection_model
+                        && matches!(fwd.body_kind, UpstreamBodyKind::Antigravity)
+                    {
+                        return Ok(crate::agy::stream_text_response(
+                            fwd.response,
+                            public_model.to_owned(),
+                            state.sse_stall_secs,
+                            attempt.expect("Antigravity dispatch always reserves an attempt"),
+                        ));
+                    }
                     let mode = match fwd.body_kind {
                         UpstreamBodyKind::OpenAiResponses => {
                             StreamMode::ResponsesToChat(public_model.to_string())
@@ -1029,6 +1072,7 @@ pub async fn handle_chat_with_fallback(
 struct HttpAttemptContext<'a> {
     request_id: &'a str,
     public_model: &'a str,
+    explicit_chat_model: bool,
 }
 
 fn http_attempt_context<'a>(
@@ -1050,6 +1094,7 @@ fn http_attempt_context<'a>(
     (antigravity || supported).then_some(HttpAttemptContext {
         request_id,
         public_model,
+        explicit_chat_model: false,
     })
 }
 

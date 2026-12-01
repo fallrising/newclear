@@ -7,6 +7,25 @@ use reqwest::{Client, Proxy};
 use tracing::info;
 
 pub fn build_http_client() -> Result<Client> {
+    client_builder()?.build().context("build reqwest client")
+}
+
+/// The explicit Antigravity stream must not redirect or replay an inference POST.
+pub fn single_dispatch_client() -> Result<&'static Client> {
+    static CLIENT: std::sync::OnceLock<Result<Client>> = std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            client_builder()?
+                .redirect(reqwest::redirect::Policy::none())
+                .retry(reqwest::retry::never())
+                .build()
+                .context("build single-dispatch client")
+        })
+        .as_ref()
+        .map_err(|_| anyhow::anyhow!("single-dispatch client unavailable"))
+}
+
+fn client_builder() -> Result<reqwest::ClientBuilder> {
     let mut builder = Client::builder()
         .timeout(Duration::from_secs(300))
         .connect_timeout(Duration::from_secs(15))
@@ -47,5 +66,5 @@ pub fn build_http_client() -> Result<Client> {
         let _ = no;
     }
 
-    builder.build().context("build reqwest client")
+    Ok(builder)
 }

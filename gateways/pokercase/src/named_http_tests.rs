@@ -149,8 +149,11 @@ impl Harness {
                     "fixture",
                     body,
                     true,
-                    targets,
-                    "fallback",
+                    crate::resolve::ResolveResult {
+                        targets,
+                        strategy: "fallback".into(),
+                        explicit_connection_model: false,
+                    },
                     cancel,
                     guard,
                 )

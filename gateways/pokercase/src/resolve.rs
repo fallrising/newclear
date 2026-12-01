@@ -5,6 +5,7 @@ use crate::store::{ResolvedTarget, Store};
 pub struct ResolveResult {
     pub targets: Vec<ResolvedTarget>,
     pub strategy: String,
+    pub explicit_connection_model: bool,
 }
 
 /// Resolve client model string into ordered upstream targets.
@@ -51,6 +52,7 @@ pub fn resolve_targets(store: &Store, model: &str) -> AppResult<ResolveResult> {
         return Ok(ResolveResult {
             targets: out,
             strategy,
+            explicit_connection_model: false,
         });
     }
 
@@ -71,6 +73,7 @@ pub fn resolve_targets(store: &Store, model: &str) -> AppResult<ResolveResult> {
                 upstream_model: right.to_string(),
             }],
             strategy: "fallback".into(),
+            explicit_connection_model: true,
         });
     }
 
@@ -94,6 +97,7 @@ pub fn resolve_targets(store: &Store, model: &str) -> AppResult<ResolveResult> {
                 upstream_model,
             }],
             strategy: "fallback".into(),
+            explicit_connection_model: false,
         });
     }
 

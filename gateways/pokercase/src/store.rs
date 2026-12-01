@@ -1885,6 +1885,7 @@ impl Store {
                     | "cursor_cli_result_v1"
                     | "antigravity_generate_content_v1"
                     | "antigravity_opaque_v1"
+                    | "antigravity_stream_generate_content_v1"
             ),
             "invalid_stream_source"
         );

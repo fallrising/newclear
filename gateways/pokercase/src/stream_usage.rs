@@ -36,6 +36,14 @@ enum HttpObservation {
     Buffered(Box<BufferedObservation>),
     AntigravityBuffered(AntigravityObservation),
     AntigravityOpaque,
+    AntigravityStream(AntigravityObservation),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum AntigravityMode {
+    Buffered,
+    Opaque,
+    NativeStream,
 }
 
 #[derive(Default)]
@@ -44,6 +52,7 @@ struct AntigravityObservation {
     completion: Option<i64>,
     invalid_usage: bool,
     outcome: Option<&'static str>,
+    first_output_ms: Option<i64>,
 }
 
 impl AntigravityObservation {
@@ -54,13 +63,21 @@ impl AntigravityObservation {
                 ..Self::default()
             };
         };
-        // Preserve the existing whole-object precedence; never combine counters
-        // from two envelopes or use converted synthetic zero/finish fields.
-        let usage = value
-            .pointer("/response/usageMetadata")
-            .or_else(|| value.get("usageMetadata"));
         let mut observation = Self::default();
-        if let Some(usage) = usage.filter(|usage| !usage.is_null()) {
+        // Preserve existing whole-object precedence over root usage.
+        if let Some(usage) = value
+            .pointer("/response/usageMetadata")
+            .or_else(|| value.get("usageMetadata"))
+        {
+            observation = Self::from_usage(usage);
+        }
+        observation.observe_buffered_terminal(&value);
+        observation
+    }
+
+    fn from_usage(usage: &Value) -> Self {
+        let mut observation = Self::default();
+        if !usage.is_null() {
             if !usage.is_object() {
                 observation.invalid_usage = true;
             } else {
@@ -78,31 +95,35 @@ impl AntigravityObservation {
                 observation.completion = count("candidatesTokenCount");
             }
         }
+        observation
+    }
+
+    fn observe_buffered_terminal(&mut self, value: &Value) {
         let wrapped = value.pointer("/response/candidates");
         let root = value.get("candidates");
         // Dual candidate envelopes are ambiguous even if the wire converter can
         // select text. Original usage remains independently observable above.
         if wrapped.is_some() && root.is_some() {
-            return observation;
+            return;
         }
         let Some(candidates) = wrapped.or(root).and_then(Value::as_array) else {
-            return observation;
+            return;
         };
         if candidates.len() != 1 {
-            return observation;
+            return;
         }
         let candidate = &candidates[0];
         let Some(content) = candidate.get("content").and_then(Value::as_object) else {
-            return observation;
+            return;
         };
         if content
             .get("role")
             .is_some_and(|role| role.as_str() != Some("model"))
         {
-            return observation;
+            return;
         }
         let Some(parts) = content.get("parts").and_then(Value::as_array) else {
-            return observation;
+            return;
         };
         if parts.is_empty()
             || !parts.iter().all(|part| {
@@ -111,14 +132,13 @@ impl AntigravityObservation {
                 })
             })
         {
-            return observation;
+            return;
         }
-        observation.outcome = match candidate.get("finishReason").and_then(Value::as_str) {
+        self.outcome = match candidate.get("finishReason").and_then(Value::as_str) {
             Some("STOP") => Some("succeeded"),
             Some("MAX_TOKENS") => Some("incomplete"),
             _ => None,
         };
-        observation
     }
 }
 
@@ -233,6 +253,7 @@ impl StreamAttempt {
 
     /// The existing Antigravity wire mode is either one buffered JSON envelope
     /// or opaque bytes. Neither is an OpenAI Chat/Responses observation policy.
+    #[cfg(test)]
     pub fn begin_antigravity(
         store: &Store,
         request_id: &str,
@@ -240,10 +261,30 @@ impl StreamAttempt {
         target: &crate::store::ResolvedTarget,
         opaque: bool,
     ) -> crate::error::AppResult<Self> {
-        let source = if opaque {
-            "antigravity_opaque_v1"
-        } else {
-            "antigravity_generate_content_v1"
+        Self::begin_antigravity_mode(
+            store,
+            request_id,
+            model,
+            target,
+            if opaque {
+                AntigravityMode::Opaque
+            } else {
+                AntigravityMode::Buffered
+            },
+        )
+    }
+
+    pub fn begin_antigravity_mode(
+        store: &Store,
+        request_id: &str,
+        model: &str,
+        target: &crate::store::ResolvedTarget,
+        mode: AntigravityMode,
+    ) -> crate::error::AppResult<Self> {
+        let source = match mode {
+            AntigravityMode::Buffered => "antigravity_generate_content_v1",
+            AntigravityMode::Opaque => "antigravity_opaque_v1",
+            AntigravityMode::NativeStream => "antigravity_stream_generate_content_v1",
         };
         let id = store
             .begin_stream_attempt_with_source(
@@ -261,15 +302,45 @@ impl StreamAttempt {
             store: store.clone(),
             id,
             start: Instant::now(),
-            input_price: target.connection.input_price_per_m.filter(|_| !opaque),
-            output_price: target.connection.output_price_per_m.filter(|_| !opaque),
-            observation: if opaque {
-                HttpObservation::AntigravityOpaque
-            } else {
-                HttpObservation::AntigravityBuffered(AntigravityObservation::default())
+            input_price: target
+                .connection
+                .input_price_per_m
+                .filter(|_| mode == AntigravityMode::Buffered),
+            output_price: target
+                .connection
+                .output_price_per_m
+                .filter(|_| mode == AntigravityMode::Buffered),
+            observation: match mode {
+                AntigravityMode::Opaque => HttpObservation::AntigravityOpaque,
+                AntigravityMode::Buffered => {
+                    HttpObservation::AntigravityBuffered(AntigravityObservation::default())
+                }
+                AntigravityMode::NativeStream => {
+                    HttpObservation::AntigravityStream(AntigravityObservation::default())
+                }
             },
             settled: false,
         })
+    }
+
+    pub fn observe_antigravity_stream(&mut self, usage: Option<&Value>, has_text: bool) {
+        let elapsed = self.elapsed();
+        if let HttpObservation::AntigravityStream(observation) = &mut self.observation {
+            if let Some(usage) = usage {
+                let first_output_ms = observation.first_output_ms;
+                *observation = AntigravityObservation {
+                    first_output_ms,
+                    ..AntigravityObservation::from_usage(usage)
+                };
+            }
+            if has_text {
+                observation.first_output_ms.get_or_insert(elapsed);
+            }
+        }
+    }
+
+    pub fn complete_antigravity_stream(&mut self, limited: bool) {
+        self.settle_antigravity(if limited { "incomplete" } else { "succeeded" }, None);
     }
 
     fn elapsed(&self) -> i64 {
@@ -461,8 +532,8 @@ impl StreamAttempt {
         if self.settled {
             return;
         }
-        let (prompt, completion, usage_status, error) = match &self.observation {
-            HttpObservation::AntigravityBuffered(o) => {
+        let (prompt, completion, usage_status, error, first_output_ms) = match &self.observation {
+            HttpObservation::AntigravityBuffered(o) | HttpObservation::AntigravityStream(o) => {
                 let status = if o.invalid_usage {
                     "invalid"
                 } else if o.prompt.is_some() && o.completion.is_some() {
@@ -477,9 +548,10 @@ impl StreamAttempt {
                     o.completion,
                     status,
                     error.or(o.invalid_usage.then_some("stream_invalid_usage")),
+                    o.first_output_ms,
                 )
             }
-            HttpObservation::AntigravityOpaque => (None, None, "unknown", error),
+            HttpObservation::AntigravityOpaque => (None, None, "unknown", error, None),
             HttpObservation::Sse(_) | HttpObservation::Buffered(_) => return,
         };
         let cost = if usage_status == "complete" {
@@ -494,7 +566,7 @@ impl StreamAttempt {
             prompt_tokens: prompt,
             completion_tokens: completion,
             estimated_cost_usd: cost,
-            first_output_ms: None,
+            first_output_ms,
             total_observed_ms: self.elapsed(),
         });
     }

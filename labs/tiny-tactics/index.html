@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#203c35"><title>Tiny Tactics · 微型戰棋</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=first-play">
 </head>
 <body>
 <header class="mast"><div class="shell mastin">
@@ -12,23 +12,25 @@
   <div class="resources"><div><small>生命</small><b><i class="heart">♥</i> <span id="life">10</span></b></div><div><small>金幣</small><b><i class="coin"></i> <span id="gold">6</span></b></div></div>
 </div></header>
 <main class="shell">
-  <div class="heading"><div><span id="round-label" class="kicker"></span><h1 id="stage"></h1></div><div class="game-options"><label>戰役路線 <select id="campaign-route" class="quiet"></select></label><label>戰鬥規則 <select id="battle-mode" class="quiet"><option value="classic">經典陣地戰</option><option value="maneuver">機動戰</option></select></label><button id="sound" type="button" class="quiet" aria-label="音效" aria-pressed="false">音效：關</button><button id="rules-open" class="quiet">ⓘ　遊戲規則</button></div></div>
+  <div class="heading"><div><span id="round-label" class="kicker"></span><h1 id="stage"></h1></div><div class="game-options"><label>戰役路線 <select title="選擇這五回合要對付的敵陣" id="campaign-route" class="quiet"></select></label><label>戰鬥規則 <select title="經典戰原地交手；機動戰會走位接敵" id="battle-mode" class="quiet"><option value="classic">經典陣地戰</option><option value="maneuver">機動戰</option></select></label><button id="sound" type="button" class="quiet" aria-label="音效" aria-pressed="false">音效：關</button><button id="rules-open" class="quiet">ⓘ　遊戲規則</button></div></div>
+  <section id="guide" aria-labelledby="guide-title"><div><h2 id="guide-title"></h2><p id="guide-copy"></p></div><div id="guide-action"><button class="quiet" id="guide-jump" hidden></button></div></section>
   <div class="layout">
     <section class="fieldpanel">
       <div class="fieldtop"><span><i class="flag ally"></i>我方陣地</span><strong><span id="phase"></span><small id="battle-time" hidden></small></strong><span>敵方陣地<i class="flag enemy"></i></span></div>
       <div id="field"><div id="terrain"></div><div id="cells"></div><div id="board-mark">N ↑</div><div id="result" hidden aria-live="polite"></div></div>
-      <div class="fieldfoot"><span id="hint" role="status"></span><div class="commands"><button class="quiet" id="drills-open" aria-haspopup="dialog">首戰排陣練習</button><button class="quiet" id="drills-leave" hidden>回主畫面</button><button class="quiet" id="recap-open" aria-haspopup="dialog" hidden>查看戰報</button><button class="quiet" id="restart" hidden>重新開局</button><button class="quiet" id="battle-pause" hidden>暫停戰鬥</button><button class="primary" id="battle-step" hidden>下一個行動</button><button class="primary" id="action"></button></div></div>
+      <div class="fieldfoot"><span id="hint" role="status"></span><div class="commands" id="commands"><button class="quiet" id="drills-open" aria-haspopup="dialog">首戰排陣練習</button><button class="quiet" id="drills-leave" hidden>回主畫面</button><button class="quiet" id="recap-open" aria-haspopup="dialog" hidden>查看戰報</button><button class="quiet" id="restart" hidden>重新開局</button><button class="quiet" id="battle-pause" hidden>暫停戰鬥</button><button class="primary" id="battle-step" hidden>下一個行動</button><button class="primary" id="action"></button></div></div>
+      <section id="round-story" hidden><h2>本回合戰況</h2><p id="story-copy"></p></section>
       <div class="reserve"><div class="sectionhead"><h2>備戰區</h2><span id="bench-count"></span></div><div id="bench"></div></div>
       <details id="campaign-history" hidden>
         <summary>戰役紀錄</summary>
         <table aria-label="逐回合戰績與收支"><thead><tr><th scope="col">回合戰報</th><th scope="col">戰果</th><th scope="col">出戰</th><th scope="col">支出</th><th scope="col">結算金幣</th><th scope="col">生命</th></tr></thead><tbody id="history-rows"></tbody></table>
       </details>
     </section>
-    <aside><section id="drill-goal" hidden aria-labelledby="goal-title"><h2 id="goal-title">練習目標</h2><p id="goal-copy"></p><p id="previous-result" hidden></p></section><div class="shophead"><div class="awning" aria-hidden="true"></div><div class="sectionhead"><h2>招募商店</h2><button id="refresh" class="quiet" type="button" aria-describedby="refresh-shortfall"></button></div><p id="refresh-shortfall" hidden></p></div>
+    <aside><section id="drill-goal" hidden aria-labelledby="goal-title"><h2 id="goal-title">練習目標</h2><p id="goal-copy"></p><p id="previous-result" hidden></p></section><div class="shophead"><div class="awning" aria-hidden="true"></div><div class="sectionhead"><h2>招募商店</h2><button title="花 2 金換三張新卡，招募費另計" id="refresh" class="quiet" type="button" aria-describedby="refresh-shortfall"></button></div><p id="refresh-shortfall" hidden></p></div>
       <div id="shop"></div>
       <section class="gear" aria-labelledby="gear-title">
         <div class="gear-item"><span class="charm-icon" aria-hidden="true"></span><div><h2 id="gear-title"></h2><small id="gear-stats"></small></div></div>
-        <label>持有者 <select id="gear-holder" class="quiet"></select></label>
+        <label>持有者 <select title="把免費護符交給一名已招募的棋子" id="gear-holder" class="quiet"></select></label>
       </section>
       <section class="brief"><h2 id="info-title">戰術情報</h2><small id="event-time" hidden></small><div id="info"></div><p id="opening-summary" aria-live="polite" hidden></p></section>
     </aside>
@@ -43,8 +45,10 @@
 <dialog id="recap" aria-labelledby="recap-title">
   <header class="recap-head"><h2 id="recap-title">回合戰報</h2><button id="recap-close" class="quiet" autofocus>關閉戰報</button></header>
   <p class="recap-meta"><span id="recap-stage"></span> · <span id="recap-summary"></span></p><div id="recap-sides"></div>
+  <details id="recap-events"><summary>逐次交戰紀錄</summary><ol id="recap-lines"></ol></details>
   <small>有效輸出只計實際扣除的生命。同時集火超出剩餘生命時，按各擊傷害比例分攤。</small>
 </dialog>
+<dialog id="empty-army" aria-labelledby="empty-title"><h2 id="empty-title">我方還沒有棋子上場</h2><p>備戰區的棋子不會出戰。現在出戰會立即敗北，失去 2 生命。</p><button class="primary" id="keep-preparing" autofocus>回去部署</button> <button class="quiet" id="fight-empty">空陣仍出戰</button></dialog>
 <dialog id="rules"><h2>遊戲規則</h2><p>你有 10 點生命與 6 枚金幣。守過第五回合且生命仍大於零，即可守住堡壘。</p><p>點招募卡購買單位。點備戰格或我方棋子，再點棋格即可移動，已有單位的兩格會交換。準備時點敵棋可偵察開場目標，並結束目前的部署選取；再點同一枚敵棋可收起預覽。</p><p>每局有一枚苔晶護符。在準備時從持有者選單交給一名單位，或選擇收回。三合一時護符由升星單位繼承。</p><p>每回合免費補貨。準備時可花 <span id="refresh-cost"></span> 金刷新全部三張卡，同兵種可能重複出現。</p><p>招募第三名同兵種一星會自動升二星。優先保留棋盤順序最前的一枚，其次取最左備戰格。二星生命為三倍，單次傷害為兩倍。</p><p>經典陣地戰原地攻擊。機動戰每半秒最多走一格，衛士射程 1 格、斥候 2 格、術士 3 格。棋子會繞過佔用格，接近最近可接戰的敵人，進入射程後停下攻擊。首戰開始後固定整局規則。同距離優先攻擊編號較小者，同時出手可同歸於盡。60 秒未分出勝負即平手。交戰時可暫停查看棋子，再按「下一個行動」查看同一時刻的全部攻擊與移動，或按「繼續戰鬥」恢復自動播放。</p><p>每回合收入 5 金。敗北扣 2 點生命，平手扣 1 點。陣亡單位下回合回到原位。</p><button id="rules-close" class="primary">返回棋盤</button></dialog>
-<script src="./dist/game.js"></script>
+<script src="./dist/game.js?v=first-play"></script>
 </body></html>

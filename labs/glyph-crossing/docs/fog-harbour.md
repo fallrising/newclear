@@ -20,6 +20,10 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 
 三段橋梁各有重量。先在等長吊臂的一側加減配重，再抬高梁身、移到橋墩上方，下降對準金邊槽口才能固定。吊著低處的梁橫移會被已鋪好的橋面擋住，升起即可脫困。Opus 確認三段皆可解，並指出多個橋槽同時空著；滑車現在會報出當前位置和目標槽。
 
+每扣上一段，木板前緣的黃銅條就延長一截，該段橋燈也會亮起。第三段扣好後，等在西岸的守橋人提著工具箱，沿三盞燈走到對岸。想看他過橋可以留在原地，也可以立即接續第八關。開啟「減少動態」則直接看見他站在東岸。
+
+[還差最後一段](../evidence/passage/crane-two-spans.png) · [守橋人送工具過橋](../evidence/passage/crane-crossing.png)
+
 [開啟〈吊橋〉](../crane.html) · [桌面開場](../evidence/passage/crane-desktop-start.png) · [窄螢幕通關](../evidence/passage/crane-mobile-win.png)
 
 ## 第八關　風帆
@@ -50,7 +54,7 @@ Neon 將六塊鏡牌移到鏡面的左上方，使鏡名避開光路。在 320px
 
 完整解壓後，開啟 `fog-ferry/index.html` 從霧渡口出發，也可直接開啟個別關卡。在桌面 Chromium 158 實測從第一關到終章，最後循連結回到第一關；另在 320px 觸控模擬由第五關連玩到終章。兩條路線都在停用網路的狀態下走完。
 
-[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `7c97928f1e7fc771e672781e7626c7d55539d7a8b3f3ec51aac70cb42769552e`。
+[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `b15cb63b670e5a96c42ef643ae4212bb8c79f32d0e22a2ecc7da7973d437633a`。
 
 從 `labs/glyph-crossing` 重建與驗證：
 

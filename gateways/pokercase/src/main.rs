@@ -1,5 +1,7 @@
 mod admin;
 mod agy;
+#[cfg(all(test, unix))]
+mod agy_acp_process;
 #[cfg(test)]
 mod agy_acp_wire;
 #[cfg(test)]

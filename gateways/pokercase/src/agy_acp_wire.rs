@@ -7,7 +7,7 @@ use tokio::io::{AsyncBufRead, AsyncBufReadExt};
 const MAX_FRAME: usize = 1024 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
-enum WireError {
+pub(super) enum WireError {
     Io,
     Eof,
     FrameTooLarge,
@@ -20,17 +20,17 @@ enum WireError {
     UnexpectedStop,
 }
 
-enum Event {
+pub(super) enum Event {
     Reply(Value),
     Text(String),
     Metadata,
 }
 
-fn request(id: u64, method: &str, params: Value) -> Value {
+pub(super) fn request(id: u64, method: &str, params: Value) -> Value {
     json!({"jsonrpc":"2.0","id":id,"method":method,"params":params})
 }
 
-async fn read_frame<R: AsyncBufRead + Unpin>(input: &mut R) -> Result<Value, WireError> {
+pub(super) async fn read_frame<R: AsyncBufRead + Unpin>(input: &mut R) -> Result<Value, WireError> {
     let mut frame = Vec::new();
     loop {
         let buf = input.fill_buf().await.map_err(|_| WireError::Io)?;
@@ -50,7 +50,7 @@ async fn read_frame<R: AsyncBufRead + Unpin>(input: &mut R) -> Result<Value, Wir
     }
 }
 
-fn event(frame: Value, id: u64, session: Option<&str>) -> Result<Event, WireError> {
+pub(super) fn event(frame: Value, id: u64, session: Option<&str>) -> Result<Event, WireError> {
     if frame["jsonrpc"] != "2.0" {
         return Err(WireError::InvalidFrame);
     }
@@ -94,14 +94,14 @@ fn event(frame: Value, id: u64, session: Option<&str>) -> Result<Event, WireErro
     }
 }
 
-fn advertised(session_new: &Value, model: &str) -> bool {
+pub(super) fn advertised(session_new: &Value, model: &str) -> bool {
     !model.is_empty()
         && session_new["models"]["availableModels"]
             .as_array()
             .is_some_and(|models| models.iter().any(|m| m["modelId"].as_str() == Some(model)))
 }
 
-fn terminal(result: &Value, saw_text: bool) -> Result<(), WireError> {
+pub(super) fn terminal(result: &Value, saw_text: bool) -> Result<(), WireError> {
     if saw_text && result["stopReason"] == "end_turn" {
         Ok(())
     } else {

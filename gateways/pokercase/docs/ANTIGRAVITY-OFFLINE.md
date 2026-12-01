@@ -156,8 +156,25 @@ remain null. Run the original HTTP/settlement entries separately to exercise
 synthetic refresh and legacy behavior. The regular Rust suite covers the HTTP text
 adapter and 401 no-replay; the pinned Pi check is opt-in.
 
-Native conversion is limited to text-only Chat Completions streaming for an explicit
+The #1289 text cases are scoped to Chat Completions streaming for an explicit
 Antigravity `connection/model` selection (not a named route). Buffered inference,
-other client protocols and legacy named/bare-model paths are unchanged. No live
-provider/protocol compatibility, tools, second account or billing claim is made.
-See [the acceptance record](tasks/T-1289-pi-antigravity.md).
+other client protocols and legacy named/bare-model paths are unchanged. See [the
+text acceptance record](tasks/T-1289-pi-antigravity.md).
+
+## One synthetic Pi tool round-trip (#1293)
+
+Use the same isolated command above with `--scenario read` and a separate report
+file. Pi enables only the built-in `read` tool, and the fake calls it with the
+name of a synthetic file placed in the disposable workspace before launch. The
+check requires that Pi reads it once; the fake verifies the result, name and call
+ID on the continuation. Exactly two finalized attempts belong to the same
+selected connection/model, and the final Pi text and `stop` are checked.
+
+The native Chat adapter supports one declared function and one completed,
+correlated call/result per transcript. A tool call is withheld until a valid
+upstream STOP; incomplete, signed, ID-less, multiple and unexpected calls are
+not converted into executable tool events. The result must follow and match the
+assistant call in the supplied transcript; the gateway does not execute tools or
+authenticate past conversation contents. This fixture only exercises an unsigned
+call with an explicit ID; it does not establish live provider compatibility, a
+second account, arbitrary tooling or billing. See [the tool acceptance record](tasks/T-1293-pi-antigravity-tool.md).

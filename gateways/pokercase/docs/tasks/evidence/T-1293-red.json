@@ -1,0 +1,38 @@
+{
+  "source_tree": "e349efad06ea1dcacb380c306f96acde97063570",
+  "test_sha256": "2b5e4eb6d6a082d6ed4678279290957938423a0638673b7c3c202e9b6ce60ef3",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "pi_cli_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "pi_version": "1.7.0",
+  "node_version": "24.14.0",
+  "test": "proxy::agy_http_tests::pi_tests::pi_read_round_trip",
+  "status": "failed",
+  "cases": [
+    {
+      "accounting_rows": 0,
+      "accounting_validated": false,
+      "case": "read_round_trip",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 0,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "passed": false,
+      "pi": {
+        "exit_code": 0,
+        "final_text_and_terminal_validated": false,
+        "text_only_refusal_400": true,
+        "tool_call_validated": false,
+        "tool_ends": 0,
+        "tool_starts": 0
+      },
+      "unreached_fixture_steps": 3,
+      "upstream": []
+    }
+  ],
+  "native_exit_code": 101,
+  "reason": "fixture assertions or sandbox startup failed"
+}

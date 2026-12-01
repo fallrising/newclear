@@ -1,14 +1,26 @@
 # Pokercase 技術任務
 
+## T-1293 — One Pi Antigravity tool round-trip
+
+Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance and evidence](T-1293-pi-antigravity-tool.md).
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1293-1 | One local read and correlated result | TOOL-1 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
+| T-1293-2 | Same target, two attempts and final text | TOOL-2 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
+| T-1293-3 | RED and reviewed delivery | TOOL-3 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
+
 ## T-1289 — Pi CLI × Antigravity text stream
 
 Issue [#1289](https://github.com/fallrising/newclear/issues/1289); [acceptance and evidence](T-1289-pi-antigravity.md).
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1289-1 | Sealed pinned CLI fixture | PI-1 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T10:05:10Z |
-| T-1289-2 | Pi text and terminal/accounting evidence | PI-2 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T10:05:10Z |
-| T-1289-3 | Regression checks and guarded delivery (waiting for authorized Claude Code review) | PI-3 | in_progress | 2026-12-01T09:47:53Z | | 2026-12-01T10:05:10Z |
+| T-1289-1 | Sealed pinned CLI fixture | PI-1 | done | 2026-12-01T09:47:53Z | 2026-12-01T13:21:57Z | 2026-12-01T13:21:57Z |
+| T-1289-2 | Pi text and terminal/accounting evidence | PI-2 | done | 2026-12-01T09:47:53Z | 2026-12-01T13:21:57Z | 2026-12-01T13:21:57Z |
+| T-1289-3 | Regression checks and guarded delivery | PI-3 | done | 2026-12-01T09:47:53Z | 2026-12-01T13:21:57Z | 2026-12-01T13:21:57Z |
+
+[PR #1292](https://github.com/fallrising/newclear/pull/1292): final head `00fd9f273a69679eeff776f4932ab1425464b78b`, independent Claude Code logic review PASS and both final-head CI checks passed. Normal merge `01a33ac4c53df874921d8f852c58dfd9729d1702`; remote readback confirmed ancestry and identical component contents. Text-only synthetic acceptance; #700 and #1293 remain open.
 
 ## T-0426 — Renewed dynamic Claude trial
 

@@ -1,0 +1,103 @@
+{
+  "source_tree": "3c28a3644c1d2e70890701908cb596b053d0a741",
+  "test_sha256": "7ade08b3307f37754f24e3bb1374932200071c62e8212163826114a66b81b791",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "pi_cli_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "pi_version": "1.7.0",
+  "node_version": "24.14.0",
+  "test": "proxy::agy_http_tests::pi_tests::pi_read_round_trip",
+  "status": "passed",
+  "cases": [
+    {
+      "accounting_rows": 2,
+      "accounting_validated": true,
+      "attempts": [
+        {
+          "attempt_id": "d431e2df-5094-4fd4-b404-e3612cc04d48",
+          "case": "pi-fixture/fixture-model",
+          "completion_tokens": null,
+          "error": null,
+          "estimated_cost_usd": null,
+          "finalized_at": "2026-12-01T13:28:34.180108357+00:00",
+          "first_output_ms": 0,
+          "headers_ms": 0,
+          "outcome": "succeeded",
+          "prompt_tokens": null,
+          "request_id": "02e9c93b-f9f2-4447-b950-24aa3b3622bf",
+          "status": 200,
+          "total_observed_ms": 0,
+          "usage_source": "antigravity_stream_generate_content_v1",
+          "usage_status": "missing"
+        },
+        {
+          "attempt_id": "02d6767f-96be-4f5b-8224-9714220ab248",
+          "case": "pi-fixture/fixture-model",
+          "completion_tokens": null,
+          "error": null,
+          "estimated_cost_usd": null,
+          "finalized_at": "2026-12-01T13:28:34.162800601+00:00",
+          "first_output_ms": 0,
+          "headers_ms": 0,
+          "outcome": "succeeded",
+          "prompt_tokens": null,
+          "request_id": "3dfdd612-3284-4a9c-a1bb-d00f56c75d77",
+          "status": 200,
+          "total_observed_ms": 0,
+          "usage_source": "antigravity_stream_generate_content_v1",
+          "usage_status": "missing"
+        }
+      ],
+      "case": "read_round_trip",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 2,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "passed": true,
+      "pi": {
+        "call_id": "fixture-read-call",
+        "exit_code": 0,
+        "final_text": "fixture read verified",
+        "final_text_and_terminal_validated": true,
+        "text_only_refusal_400": false,
+        "tool_call_validated": true,
+        "tool_ends": 1,
+        "tool_starts": 1
+      },
+      "unreached_fixture_steps": 0,
+      "upstream": [
+        {
+          "destination": "loopback/v1internal:loadCodeAssist",
+          "method": "POST",
+          "operation": "discovery",
+          "sequence": 1,
+          "stream_requested": false,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        },
+        {
+          "destination": "loopback/v1internal:streamGenerateContent?alt=sse",
+          "method": "POST",
+          "operation": "inference",
+          "sequence": 2,
+          "stream_requested": true,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        },
+        {
+          "destination": "loopback/v1internal:streamGenerateContent?alt=sse",
+          "method": "POST",
+          "operation": "inference",
+          "sequence": 3,
+          "stream_requested": true,
+          "synthetic_auth_validated": true,
+          "synthetic_body_validated": true
+        }
+      ]
+    }
+  ],
+  "native_exit_code": 0
+}

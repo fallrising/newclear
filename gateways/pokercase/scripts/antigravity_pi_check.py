@@ -10,7 +10,10 @@ import signal
 import subprocess
 
 
-TEST = "proxy::agy_http_tests::pi_tests::pi_text_stream"
+TESTS = {
+    "text": ("pi_text_stream", ["normal", "truncated"]),
+    "read": ("pi_read_round_trip", ["read_round_trip"]),
+}
 PREFIX = "PI_ANTIGRAVITY_REPORT="
 
 
@@ -27,7 +30,10 @@ def main():
     parser.add_argument("--pi-package", type=Path, required=True)
     parser.add_argument("--source-tree", required=True, help="Git tree ID of the tested source")
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--scenario", choices=TESTS, default="text")
     args = parser.parse_args()
+    name, expected_cases = TESTS[args.scenario]
+    test = f"proxy::agy_http_tests::pi_tests::{name}"
     if not re.fullmatch(r"[0-9a-f]{40}", args.source_tree):
         parser.error("source-tree must be a full Git tree ID")
     binary, node, package = (p.resolve(strict=True) for p in (args.test_binary, args.node, args.pi_package))
@@ -44,7 +50,7 @@ def main():
         "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--chdir", "/tmp",
         "--setenv", "HOME", "/tmp", "--setenv", "TMPDIR", "/tmp",
         "--setenv", "AGY_PI_NODE", "/node", "--setenv", "AGY_PI_CLI", "/pi/dist/bundle/cli.js",
-        "--", "/tests", "--ignored", "--exact", TEST, "--nocapture",
+        "--", "/tests", "--ignored", "--exact", test, "--nocapture",
     ]
 
     def interrupt(_signum, _frame):
@@ -52,14 +58,14 @@ def main():
 
     signal.signal(signal.SIGTERM, interrupt)
     report = {"source_tree": args.source_tree, **pins, "pi_version": "1.7.0",
-              "node_version": "24.14.0", "test": TEST, "status": "failed", "cases": []}
+              "node_version": "24.14.0", "test": test, "status": "failed", "cases": []}
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=65, check=False)
         report["native_exit_code"] = result.returncode
         report["cases"] = [json.loads(line.removeprefix(PREFIX)) for line in result.stdout.splitlines()
                            if line.startswith(PREFIX)]
         if (result.returncode == 0
-                and [row["case"] for row in report["cases"]] == ["normal", "truncated"]
+                and [row["case"] for row in report["cases"]] == expected_cases
                 and all(row["passed"] is True for row in report["cases"])):
             report["status"] = "passed"
         else:

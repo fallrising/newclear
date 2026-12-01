@@ -88,7 +88,17 @@ fn envelope(value: &Value) -> Result<&Value, ()> {
     }
 }
 
-fn text_and_finish(value: &Value) -> Result<(String, Option<Finish>), ()> {
+#[derive(Debug, PartialEq)]
+struct ToolCall {
+    id: String,
+    name: String,
+    arguments: String,
+}
+
+fn text_and_finish(
+    value: &Value,
+    allowed_tool: Option<&str>,
+) -> Result<(String, Option<Finish>, Option<ToolCall>), ()> {
     if value.get("error").is_some_and(|e| !e.is_null())
         || value
             .pointer("/promptFeedback/blockReason")
@@ -97,11 +107,11 @@ fn text_and_finish(value: &Value) -> Result<(String, Option<Finish>), ()> {
         return Err(());
     }
     let Some(candidates) = value.get("candidates") else {
-        return Ok((String::new(), None));
+        return Ok((String::new(), None, None));
     };
     let candidates = candidates.as_array().ok_or(())?;
     let candidate = match candidates.as_slice() {
-        [] => return Ok((String::new(), None)),
+        [] => return Ok((String::new(), None, None)),
         [candidate]
             if candidate.is_object()
                 && candidate.get("index").is_none_or(|i| i.as_u64() == Some(0)) =>
@@ -120,6 +130,7 @@ fn text_and_finish(value: &Value) -> Result<(String, Option<Finish>), ()> {
         },
     };
     let mut text = String::new();
+    let mut tool_call = None;
     if let Some(content) = candidate.get("content") {
         if !content.is_object()
             || content
@@ -131,6 +142,30 @@ fn text_and_finish(value: &Value) -> Result<(String, Option<Finish>), ()> {
         if let Some(parts) = content.get("parts") {
             for part in parts.as_array().ok_or(())? {
                 let part = part.as_object().ok_or(())?;
+                if let Some(call) = part.get("functionCall") {
+                    // No lossy replay of signed metadata, partial args, or a second call.
+                    if part.len() != 1 || tool_call.is_some() {
+                        return Err(());
+                    }
+                    let id = call["id"]
+                        .as_str()
+                        .filter(|id| super::valid_call_id(id))
+                        .ok_or(())?;
+                    let name = call["name"]
+                        .as_str()
+                        .filter(|name| Some(*name) == allowed_tool)
+                        .ok_or(())?;
+                    let args = &call["args"];
+                    if !args.is_object() || call.as_object().is_none_or(|o| o.len() != 3) {
+                        return Err(());
+                    }
+                    tool_call = Some(ToolCall {
+                        id: id.into(),
+                        name: name.into(),
+                        arguments: args.to_string(),
+                    });
+                    continue;
+                }
                 if part
                     .keys()
                     .any(|k| !matches!(k.as_str(), "text" | "thought" | "thoughtSignature"))
@@ -146,7 +181,7 @@ fn text_and_finish(value: &Value) -> Result<(String, Option<Finish>), ()> {
             }
         }
     }
-    Ok((text, finish))
+    Ok((text, finish, tool_call))
 }
 
 fn record(value: Value) -> String {
@@ -164,6 +199,7 @@ pub(crate) fn stream_text_response(
     response: reqwest::Response,
     model: String,
     stall_secs: u64,
+    allowed_tool: Option<String>,
     mut attempt: StreamAttempt,
 ) -> Response {
     let mut upstream = Box::pin(response.bytes_stream());
@@ -173,6 +209,7 @@ pub(crate) fn stream_text_response(
     let stream = async_stream::stream! {
         let mut frames = Frames { first: true, ..Frames::default() };
         let mut saw_text = false;
+        let mut pending_tool = None;
         let (outcome, reason, message) = 'read: loop {
             let bytes = match tokio::time::timeout(stall, upstream.next()).await {
                 Ok(Some(Ok(bytes))) => bytes,
@@ -191,11 +228,14 @@ pub(crate) fn stream_text_response(
                     break 'read invalid;
                 }
                 let Ok(value) = envelope(&value) else { break 'read invalid; };
-                let text_and_finish = text_and_finish(value);
-                // Raw usage is independent of whether the response can be converted.
-                let has_text = text_and_finish.as_ref().is_ok_and(|(text, _)| !text.is_empty());
+                let decoded = text_and_finish(value, allowed_tool.as_deref());
+                let has_text = decoded.as_ref().is_ok_and(|(text, _, _)| !text.is_empty());
+                // Do not clock a tool call that has not yet been released to Pi.
                 attempt.observe_antigravity_stream(value.get("usageMetadata"), has_text);
-                let Ok((text, finish)) = text_and_finish else { break 'read invalid; };
+                let Ok((text, finish, tool_call)) = decoded else { break 'read invalid; };
+                if let Some(call) = tool_call {
+                    if pending_tool.replace(call).is_some() { break 'read invalid; }
+                }
                 let mut out = String::new();
                 if has_text {
                     let delta = if saw_text { json!({"content":text}) } else { json!({"role":"assistant","content":text}) };
@@ -203,11 +243,20 @@ pub(crate) fn stream_text_response(
                     saw_text = true;
                 }
                 if let Some(finish) = finish {
-                    if finish == Finish::Stop && !saw_text { break 'read invalid; }
                     let limited = finish == Finish::Length;
+                    let reason = if let Some(call) = pending_tool.take() {
+                        if limited { break 'read invalid; }
+                        attempt.observe_antigravity_stream(None, true);
+                        out.push_str(&chunk(&id, &model, created, json!({"role":"assistant","tool_calls":[{
+                            "index":0,"id":call.id,"type":"function","function":{"name":call.name,"arguments":call.arguments}
+                        }]}), None));
+                        "tool_calls"
+                    } else if limited { "length" }
+                    else if saw_text { "stop" }
+                    else { break 'read invalid; };
                     attempt.complete_antigravity_stream(limited);
                     drop(upstream);
-                    out.push_str(&chunk(&id, &model, created, json!({}), Some(if limited { "length" } else { "stop" })));
+                    out.push_str(&chunk(&id, &model, created, json!({}), Some(reason)));
                     out.push_str(DONE);
                     yield Ok::<_, std::io::Error>(Bytes::from(out));
                     return;
@@ -241,8 +290,8 @@ mod tests {
         assert_eq!(frames.push(line).unwrap(), None);
         let terminal = frames.push(b"\r\n").unwrap().unwrap();
         assert_eq!(
-            text_and_finish(&terminal),
-            Ok((String::new(), Some(Finish::Stop)))
+            text_and_finish(&terminal, None),
+            Ok((String::new(), Some(Finish::Stop), None))
         );
     }
 
@@ -253,11 +302,13 @@ mod tests {
             json!({"finishReason":"SAFETY"}),
             json!({"content":{"parts":[{"functionCall":{"name":"fixture"}}]},"finishReason":"STOP"}),
         ] {
-            assert!(text_and_finish(&json!({"candidates":[candidate]})).is_err());
+            assert!(text_and_finish(&json!({"candidates":[candidate]}), None).is_err());
         }
         assert!(envelope(&json!({"response":{},"candidates":[]})).is_err());
-        assert!(
-            text_and_finish(&json!({"error":{},"candidates":[{"finishReason":"STOP"}]})).is_err()
-        );
+        assert!(text_and_finish(
+            &json!({"error":{},"candidates":[{"finishReason":"STOP"}]}),
+            None
+        )
+        .is_err());
     }
 }

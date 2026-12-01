@@ -277,6 +277,7 @@ pub struct ForwardOk {
     pub body_kind: UpstreamBodyKind,
     /// Upstream forced streaming while client asked non-stream — reassemble body.
     pub reassemble_stream: bool,
+    agy_tool: Option<String>,
 }
 
 fn provider_id_for(target: &ResolvedTarget) -> Option<String> {
@@ -322,13 +323,17 @@ async fn forward_chat_completions_inner(
     let native_agy = stream
         && context.is_some_and(|c| c.explicit_chat_model)
         && profile.is_some_and(|p| p.format == UpstreamFormat::Antigravity);
-    if native_agy {
-        crate::agy::validate_text_request(&body).map_err(|e| UpstreamAttemptError {
-            status: 400,
-            body: e.to_string(),
-            retryable: false,
-        })?;
-    }
+    let (native_request, agy_tool) = if native_agy {
+        let (request, tool) =
+            crate::agy::prepare_native_request(&body).map_err(|e| UpstreamAttemptError {
+                status: 400,
+                body: e.to_string(),
+                retryable: false,
+            })?;
+        (Some(request), tool)
+    } else {
+        (None, None)
+    };
     // Refresh OAuth if near expiry (best-effort).
     let borrowed = crate::borrowed::source(&target.connection);
     let target = {
@@ -451,11 +456,12 @@ async fn forward_chat_completions_inner(
                             retryable: true,
                         }
                     })?;
-                    match crate::agy::chat_to_agy_request(
-                        &prepared,
-                        &project,
-                        &target.upstream_model,
-                    ) {
+                    let wire = if let Some(request) = native_request {
+                        crate::agy::agy_envelope(request, &project, &target.upstream_model)
+                    } else {
+                        crate::agy::chat_to_agy_request(&prepared, &project, &target.upstream_model)
+                    };
+                    match wire {
                         Ok(b) => (b, UpstreamBodyKind::Antigravity),
                         Err(e) => {
                             return Err(UpstreamAttemptError {
@@ -648,6 +654,7 @@ async fn forward_chat_completions_inner(
                     response: resp,
                     body_kind,
                     reassemble_stream: reassemble,
+                    agy_tool,
                 })
             } else if status == 401 && borrowed.is_some() {
                 if let Some(a) = attempt.as_mut() {
@@ -975,6 +982,7 @@ pub async fn handle_chat_with_fallback(
                             fwd.response,
                             public_model.to_owned(),
                             state.sse_stall_secs,
+                            fwd.agy_tool,
                             attempt.expect("Antigravity dispatch always reserves an attempt"),
                         ));
                     }
@@ -2306,6 +2314,7 @@ mod settlement_ownership_tests {
                 response,
                 body_kind: UpstreamBodyKind::Antigravity,
                 reassemble_stream: false,
+                agy_tool: None,
             };
             assert!(
                 read_forward_body_accounted(fwd, &cancel, false, &mut attempt)

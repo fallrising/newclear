@@ -41,6 +41,8 @@ enum Reply {
     Stream { hold: bool },
     Opaque(StreamEnd),
     PiText { truncated: bool },
+    PiRead { continuation: bool },
+    PiReadUnfinished,
 }
 
 struct Step {
@@ -195,6 +197,13 @@ async fn fake_endpoint(State(fake): State<Arc<Fixture>>, request: Request) -> Re
                 .is_some_and(|s| s.starts_with("agent/")));
             assert!(body["request"]["sessionId"].is_string());
             assert!(body["request"].get("stream").is_none());
+            match &step.reply {
+                Reply::PiRead { continuation } => {
+                    pi_tests::validate_read_wire(&body, *continuation)
+                }
+                Reply::PiReadUnfinished => pi_tests::validate_read_wire(&body, false),
+                _ => {}
+            }
         }
     }
     if fake.witness_reservations.load(Ordering::SeqCst) {
@@ -252,6 +261,12 @@ async fn fake_endpoint(State(fake): State<Arc<Fixture>>, request: Request) -> Re
         ),
         Reply::Opaque(end) => fixture_stream(&fake, OPAQUE_BYTES, end),
         Reply::PiText { truncated } => pi_tests::text_stream(&fake, truncated),
+        Reply::PiRead { continuation } => {
+            fixture_stream(&fake, pi_tests::read_reply(continuation), StreamEnd::Eof)
+        }
+        Reply::PiReadUnfinished => {
+            fixture_stream(&fake, pi_tests::READ_CALL_UNFINISHED, StreamEnd::Eof)
+        }
     }
 }
 

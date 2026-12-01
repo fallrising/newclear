@@ -1,6 +1,6 @@
 # Gamecraft Study Lab — 從作品學做遊戲
 
-> **狀態：石渡鎮已有 Godot 原生可玩灰模；網頁共用素材尚待驗證。** 主線與驗收見 [SUCCESS.md](SUCCESS.md)。
+> **狀態：石渡鎮已有 Godot 原生可玩灰模；已驗證同一內容包也能在瀏覽器離線讀取。** 主線與驗收見 [SUCCESS.md](SUCCESS.md)。
 
 選一款可查來源、可重跑的作品，分開記錄作品實際做了什麼、我們為何採用其中某個設計，以及怎麼用原創小場景證明它有效。一次研究應產出能在第二個場景重用的做法，而不只是風格摘要或複刻。
 
@@ -15,6 +15,10 @@
 用 **Godot 4.5.1** 開啟 [`stoneford/project.godot`](stoneford/project.godot)，按 **F5** 執行專案。開場自動演出；`A/D` 或左右方向鍵接手，`Space` 施法，`R` 重置，`M` 靜音，`H` 切換 HUD。只需命中一隻史萊姆。
 
 看[實際 Godot 畫面、重播驗證與命令](docs/stoneford.md)。仍是單場景原型，不是 Godot Web 匯出，也沒有公開部署。
+
+## 離線網頁素材預覽
+
+從 `stoneford/` 執行 `python3 web/build.py --output /tmp/stoneford.html` 後直接開啟 HTML。可切換待機與施法姿勢，查看同一出生點、城門與腳底錨點；不含戰鬥。見[內容契約、跨端比對與實際截圖](docs/portable-content.md)。
 
 ## 與鄰近 lab 的分工
 

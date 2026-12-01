@@ -25,4 +25,4 @@ godot --path .
 - **候選來源**：基準 `fallrising/newclear@98defb4db873be286f0862af297c92b04fabc4df`；官方 Linux x86-64 Godot 下載 SHA-256 `02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd`。未在 Godot 其他版本、其他作業系統或手機驗證。
 - **獨立程式審查**：Claude Code 2.1.317／實際 `claude-sonnet-5-5`、medium，一次、外部 timeout 105 秒，無工具或 MCP；`ACCEPT`，無阻擋。只讀候選程式，不代跑、未看截圖。畫面是工程灰模，不在本輪定美術方向；未派外部美術角色。
 
-AC-04 網頁消費尚未實作；這一版先驗證一幕，不部署、不稱跨端成品。
+後續 AC-04 已驗證[離線頁讀取同一內容包](portable-content.md)，沒有在網頁移植玩法。

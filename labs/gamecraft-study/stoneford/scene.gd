@@ -3,7 +3,11 @@ extends Node2D
 const Encounter = preload("res://encounter.gd")
 const Sound = preload("res://sound.gd")
 const MAGE = preload("res://content/mage.png")
-var game := Encounter.new()
+const Content = preload("res://content.gd")
+var pack: Dictionary
+var spawn: Vector2i
+var gate: Vector2i
+var game: Encounter
 var sound := Sound.new()
 var font := ThemeDB.fallback_font
 var hud := true
@@ -12,6 +16,16 @@ var cast := false
 var shown_events := 0
 
 func _ready() -> void:
+	pack = Content.read_pack(Vector2i(MAGE.get_size()))
+	if pack.is_empty():
+		push_error("Invalid Stoneford content pack")
+		set_physics_process(false)
+		set_process_unhandled_key_input(false)
+		get_tree().quit(1)
+		return
+	spawn = Content.point(pack, "spawn")
+	gate = Content.point(pack, "gate")
+	game = Encounter.new(spawn.x)
 	texture_filter = TEXTURE_FILTER_NEAREST
 	add_child(sound)
 	flush_events()
@@ -29,7 +43,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func restart() -> void:
 	print("stoneford run.reset")
-	game = Encounter.new()
+	game = Encounter.new(spawn.x)
 	shown_events = 0
 	steer = 0
 	cast = false
@@ -68,6 +82,8 @@ func pine(x: int, y: int, height: int, tone: String) -> void:
 		poly([Vector2(x, tip), Vector2(x - w, tip + 22), Vector2(x + w + 2, tip + 17)], tone)
 
 func _draw() -> void:
+	if not game:
+		return
 	for n in 8:
 		draw_rect(Rect2(0, n * 15, 480, 16), Color("#13162e").lerp(Color("#353452"), n / 7.0))
 	for p in [Vector2(32, 30), Vector2(103, 17), Vector2(173, 33), Vector2(220, 13), Vector2(269, 32), Vector2(389, 24), Vector2(453, 15)]:
@@ -82,7 +98,9 @@ func _draw() -> void:
 		var px := (i * 67) % 480
 		var py := 163 + (i * 13) % 12
 		slab(px, py, 3 + i % 5, 1, "#69626a" if i % 3 == 0 else "#424b57")
+	draw_set_transform(Vector2(gate - Vector2i(240, 147)))
 	_gate()
+	draw_set_transform(Vector2.ZERO)
 	for i in 8:
 		var x := i * 68 - 15
 		slab(x, 221 + (i * 13) % 15, 15, 2, "#394c4b")
@@ -114,21 +132,27 @@ func _gate() -> void:
 	slab(221, 145, 37, 3, "#a77969")
 
 func _draw_actors() -> void:
-	var lane := Encounter.LANE
-	var guard := 231 + roundi(27 * sin(game.tick / 80.0))
-	slab(guard - 6, 149, 14, 2, "#222638")
-	slab(guard - 4, 136, 9, 13, "#81899d")
-	slab(guard - 4, 132, 8, 5, "#bbb3b2")
-	slab(guard + 8, 129, 2, 21, "#c5a27e")
+	var lane := spawn.y
+	var guard := gate.x - 9 + roundi(27 * sin(game.tick / 80.0))
+	slab(guard - 6, gate.y + 2, 14, 2, "#222638")
+	slab(guard - 4, gate.y - 11, 9, 13, "#81899d")
+	slab(guard - 4, gate.y - 15, 8, 5, "#bbb3b2")
+	slab(guard + 8, gate.y - 18, 2, 21, "#c5a27e")
 	draw_circle(Vector2(game.mage, lane + 1), 10, Color("#3b3445"))
-	var fr := (game.tick / 12) % 4
+	var mage_spec: Dictionary = pack.mage
+	var idle_ticks := roundi(float(mage_spec.idle.frame_ms) * 0.06)
+	var cast_ticks := roundi(float(mage_spec.cast.frame_ms) * 0.06)
+	var fr := int(mage_spec.idle.start) + floori(float(game.tick) / idle_ticks) % int(mage_spec.idle.count)
 	var since_cast := game.tick - game.cast_at
-	if since_cast < 24:
-		fr = 4 + mini(1, since_cast / 12)
-	var destination := Rect2(game.mage - 19, lane - 34, 38, 38)
+	if since_cast < cast_ticks * int(mage_spec.cast.count):
+		fr = int(mage_spec.cast.start) + floori(float(since_cast) / cast_ticks)
+	var anchor := Content.drawn_anchor(pack)
+	var size := int(mage_spec.frame_size)
+	var render_size := int(mage_spec.render_size)
+	var destination := Rect2(game.mage - anchor.x, lane - anchor.y, render_size, render_size)
 	if game.facing < 0:
 		draw_set_transform(Vector2(game.mage * 2, 0), 0, Vector2(-1, 1))
-	draw_texture_rect_region(MAGE, destination, Rect2(fr * 48, 0, 48, 48), Color.WHITE, false, true)
+	draw_texture_rect_region(MAGE, destination, Rect2(fr * size, 0, size, size), Color.WHITE, false, true)
 	draw_set_transform(Vector2.ZERO)
 	if not game.hit:
 		var squish := (game.tick / 8) % 3

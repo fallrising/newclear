@@ -1,6 +1,6 @@
 # SDD — 可重播的微型場景模板
 
-需求：[issue #1302](https://github.com/fallrising/newclear/issues/1302)。下列是可移植的規格。石渡鎮的 AC-03 已有 Godot 實例；跨端資料契約仍待 AC-04 驗證，不是已實作 API。
+需求：[issue #1302](https://github.com/fallrising/newclear/issues/1302)。下列是可移植的規格。石渡鎮 AC-03／AC-04 實作了最小跨端子集；已實作欄位與限制見[內容包](docs/portable-content.md)，其餘仍為規格。
 
 ## 1. 學什麼，不照搬什麼
 

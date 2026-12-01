@@ -1,5 +1,25 @@
 # Virtual Office 任務板
 
+## T-0009 — 本機已安裝的 Agent
+
+範圍為本機 CLI、唯讀 Tailscale 辦公室及文件。Claude 保留現有原生 hook；新增可追溯的本機宿主入口與明確座位，每個名額有獨立憑證。區分原生事件、程序開始／結束、從未上報與模型實測，不傳輸命令、回答或憑證。既有四席示範及既有資料需相容。正式部署仍待另行批准。
+基準 `1c93d8f81b579f518d24795f3467903c01d98ec7`；主控採用 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md` 於 `5be3bff146e455506bef9ca2ae10ab840aaa1504`。GPT-6.2-Sol 葉節點各自負責宿主、CLI 及席位的有界工作，Claude Code 獨立審查行為變更。每位一個工作區、禁止再分派，單次工作與審查設時限；現有登入可實測才標記為真實模型已驗證。
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-0009-1 | 本機宿主入口、真實工作與公開狀態對照 | AC-07 | in_progress | 2026-12-01T18:30:58Z | | 2026-12-01T18:55:04Z |
+| T-0009-2 | 各自座位及狀態來源可辨識，既有配置相容 | AC-06 | in_progress | 2026-12-01T18:30:58Z | | 2026-12-01T18:55:04Z |
+
+驗證採用 Node 測試、真本機 workerd、實際宿主與唯讀頁面、場景瀏覽器與全倉索引、獨立程式審查及 GitHub CI。
+
+本機驗證使用已有訂閱或官方零價模型。Claude Code 的 Opus 5.5 審查和 Codex CLI（GPT-6.2-Sol）均有原生完成事件；Codex 真實執行一次無害命令，依序顯示思考、終端與完成。Antigravity（Gemini 4 Neon High）與 Pi（OpenCode Go Beam Free）都收到指定的純文字回覆，畫面顯示程序退出。Pi 的另一個候選模型遭服務端拒絕時，CLI 仍以 0 退出，因此程序席位單獨標示退出碼。OpenCode 已上報程序失敗，免費候選分別出現服務錯誤、認證 401 或逾時。Cursor 已登入且通過隔離前置檢查，訂閱內可用額度未確認；Grok CLI 隔離前置檢查通過但未登入。兩者本輪均無模型請求。
+
+79 項 Node 測試、語法、建置、全倉索引與真實 workerd 通過，包含原名冊資料保留及 Grok 專用憑證隔離。Firefox WebGL 驗證手機寬度七席可見。Claude Code 獨立審查指出 Grok 歷史名冊與 CLI 憑證須分開，修正採用專用公開 ID 跟 token，複審通過。
+
+桌面與手機實拍由主控依 owner 指定檢視。Neon 已完成純文字模型驗證；其 headless 圖檔權限拒絕讀取，未採用其畫面審查結果。額外補上標籤最大距離、空間不足時的清單連結，以及 390px / 240px 的瀏覽器回歸。
+
+Chrome CI 在模擬時鐘步進與舊的 dump-dom 程序上曾逾時。驗證改成有界步進動畫及等待實際 DOM 可用；保留相同的錯誤、轉義、角色互動與抵達斷言。
+
 ## T-0008 — 真實宿主、3D 辦公室及正式環境驗收
 
 依 owner 指示完成現有主線。以本次 newclear main `1919839989c28f2c1790f82c51222d916312fd80` 為基準，沿用 SDD、SUCCESS 及 RUNBOOK。先以真實宿主產生白名單事件，經本機 workerd 在頁面觀察；Three.js 與文字清單共用狀態、斷線及警示。owner 已指定本輪完成本機與 PR，正式部署另行批准。

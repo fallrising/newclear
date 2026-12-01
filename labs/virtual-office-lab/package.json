@@ -10,7 +10,7 @@
     "preview": "node bin/office-preview.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check web/app.mjs && node --check bin/office-preview.mjs && node --check src/presentation.mjs && node --check src/core.mjs && node --check src/worker.mjs && node --check bin/office-report.mjs && node --check bin/office-run.mjs && node --check web/scene.mjs && node --check web/navigation.mjs && node --check bin/build-web.mjs && node --check bin/office-claude.mjs",
+    "check": "node --check web/app.mjs && node --check bin/office-preview.mjs && node --check src/presentation.mjs && node --check src/core.mjs && node --check src/worker.mjs && node --check bin/office-report.mjs && node --check bin/office-run.mjs && node --check web/scene.mjs && node --check web/navigation.mjs && node --check bin/build-web.mjs && node --check bin/office-claude.mjs && node --check bin/office-codex.mjs && node --check bin/office-agent.mjs",
     "build": "node bin/build-web.mjs",
     "dev": "npm run build && wrangler dev --local --ip 127.0.0.1 --port 8787",
     "demo": "npm run dev -- --var OFFICE_MODE:demo --var OFFICE_ID:local-demo-v1",

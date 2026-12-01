@@ -3,6 +3,7 @@ export const STATES = Object.freeze(['coding', 'terminal', 'browsing', 'thinking
 export const TASKS = Object.freeze(['general', 'code', 'research', 'content', 'visual', 'review', 'ops']);
 export const LABELS = Object.freeze({coding: '撰寫程式', terminal: '執行工具', browsing: '查閱資料', thinking: '規劃工作', 'needs-you': '等待人工確認', error: '工作需要排查', idle: '目前沒有新回報', done: '本次工作已結束'});
 const TASK_LABELS = {general: '一般任務', code: '程式開發', research: '資料研究', content: '內容整理', visual: '視覺製作', review: '品質檢查', ops: '維運作業'};
+const PROCESS_SUMMARIES = {terminal: 'CLI 程序已啟動', done: 'CLI 程序以代碼 0 退出', error: 'CLI 程序執行失敗'};
 const ID = /^[a-z][a-z0-9-]{0,23}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class Problem extends Error {
@@ -53,15 +54,21 @@ export function applyReport(state, report, now) {
   return {ok: true, duplicate: false, revision};
 }
 export function publicState(state, roster, now, mode = 'live') {
+  const ids = new Set(roster.bots.map(bot => bot.id));
   return {schemaVersion: 1, mode, simulated: mode === 'demo', serverTime: new Date(now).toISOString(), bots: roster.bots.map((bot, i) => {
     const record = mode === 'demo' ? {status: STATES[i % STATES.length], taskType: TASKS[i % TASKS.length], updatedAt: now, revision: 0, collaborators: []} : (Object.hasOwn(state.agents, bot.id) ? state.agents[bot.id] : undefined);
     const stale = !record || now - record.updatedAt >= 1800000;
     const reportedStatus = record?.status ?? 'idle';
     const status = stale ? 'idle' : reportedStatus;
+    const taskType = record?.taskType ?? 'general';
+    const processSummary = bot.role === 'CLI 程序' ? PROCESS_SUMMARIES[reportedStatus] : undefined;
+    const summary = processSummary
+      ? `${stale ? '上次回報' : TASK_LABELS[taskType]}：${processSummary}`
+      : summaryFor(status, taskType);
     return {id: bot.id, name: bot.name, role: bot.role, color: bot.color, seat: bot.seat,
       status, reportedStatus, alert: ['needs-you', 'error'].includes(reportedStatus), stale,
-      taskType: record?.taskType ?? 'general', summary: summaryFor(status, record?.taskType ?? 'general'),
-      collaborators: stale ? [] : (record?.collaborators ?? []), revision: record?.revision ?? 0,
+      taskType, summary,
+      collaborators: stale ? [] : (record?.collaborators ?? []).filter(id => ids.has(id)), revision: record?.revision ?? 0,
       lastSeen: record ? new Date(record.updatedAt).toISOString() : null};
   })};
 }

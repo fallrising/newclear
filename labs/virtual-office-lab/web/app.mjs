@@ -67,7 +67,7 @@ function renderRoster(bots) {
     rows.set(bot.id, row);
     row.item.className = bot.alert ? 'alert' : '';
     if (row.trigger) {
-      row.item.dataset.status = bot.alert ? bot.reportedStatus : bot.status;
+      row.item.dataset.status = bot.unreported ? 'unreported' : (bot.alert ? bot.reportedStatus : bot.status);
       row.item.dataset.stale = String(bot.stale);
       row.trigger.setAttribute('aria-label', `${bot.name} · ${bot.label} · 查看詳情`);
     }
@@ -199,12 +199,13 @@ async function poll() {
   active = controller;
   const timeout = setTimeout(() => controller.abort(), 5000);
   let candidate;
+  let expandedLayout;
   let received = false;
   try {
     const response = await fetch('/state', {signal: controller.signal, cache: 'no-store', credentials: 'omit', redirect: 'error'});
     if (!response.ok) throw new Error('state unavailable');
     candidate = await response.json();
-    present(candidate); // Validate before replacing the last known good snapshot.
+    expandedLayout = present(candidate).expandedLayout; // Validate before replacing the last known good snapshot.
     if (controller.signal.aborted) throw controller.signal.reason;
     received = true;
   } catch {
@@ -217,7 +218,7 @@ async function poll() {
     clearTimeout(timeout);
     active = undefined;
     if (received) {
-      const sameSource = snapshot?.mode === candidate.mode;
+      const sameSource = snapshot?.mode === candidate.mode && view?.expandedLayout === expandedLayout;
       const completed = observeRevisions(candidate, sameSource);
       snapshot = candidate;
       lastSuccess = new Date().toISOString();

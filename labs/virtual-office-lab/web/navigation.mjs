@@ -1,4 +1,8 @@
 const obstacle = (id, kind, x, z, width, depth) => Object.freeze({id, kind, x, z, width, depth});
+const deskObstacles = (id, x, z) => [
+  obstacle(id, 'table', x, z - 1, 2.3, 0.9),
+  obstacle(`${id}-chair`, 'chair', x, z + 0.68, 0.6, 0.18),
+];
 
 // These ground footprints also position the scene meshes. Chair backs leave the
 // standing position in front of each seat clear for the avatar.
@@ -20,10 +24,7 @@ export const officeObstacles = Object.freeze([
   obstacle('meeting-chair-northwest', 'chair', 17, 1.48, 0.6, 0.18),
   obstacle('meeting-chair-northeast', 'chair', 19, 1.48, 0.6, 0.18),
   obstacle('meeting-chair-east', 'chair', 21.65, 3, 0.18, 0.6),
-  ...[10, 14, 18].flatMap((x, i) => [
-    obstacle(`desk-${i + 1}`, 'table', x, 7, 2.3, 0.9),
-    obstacle(`desk-${i + 1}-chair`, 'chair', x, 8.68, 0.6, 0.18),
-  ]),
+  ...[10, 14, 18].flatMap((x, i) => deskObstacles(`desk-${i + 1}`, x, 8)),
   obstacle('lounge-sofa', 'sofa', 5, 13.35, 5.2, 1.1),
   obstacle('lounge-plant', 'plant', 1.8, 14.3, 0.7, 0.7),
   obstacle('coffee-counter', 'counter', 20, 13, 2.2, 1),
@@ -31,10 +32,6 @@ export const officeObstacles = Object.freeze([
 
 const clearance = 0.28;
 const cornerOffset = 0.02;
-const bounds = officeObstacles.map(({x, z, width, depth}) => ({
-  x: [x - width / 2 - clearance, x + width / 2 + clearance],
-  z: [z - depth / 2 - clearance, z + depth / 2 + clearance],
-}));
 
 function intersects(from, to, box) {
   let enter = 0;
@@ -56,32 +53,35 @@ function intersects(from, to, box) {
   return true;
 }
 
-const visible = (from, to) => !bounds.some(box => intersects(from, to, box));
 const distance = (from, to) => Math.hypot(to.x - from.x, to.z - from.z);
 
-function walkable(point) {
-  return point && Number.isFinite(point.x) && Number.isFinite(point.z)
+export function createOfficeNavigation(extraDesks = {}) {
+  const extraObstacles = Object.entries(extraDesks).flatMap(([id, [x, z]]) => deskObstacles(id, x, z));
+  const bounds = [...officeObstacles, ...extraObstacles].map(({x, z, width, depth}) => ({
+    x: [x - width / 2 - clearance, x + width / 2 + clearance],
+    z: [z - depth / 2 - clearance, z + depth / 2 + clearance],
+  }));
+  const visible = (from, to) => !bounds.some(box => intersects(from, to, box));
+  const walkable = point => point && Number.isFinite(point.x) && Number.isFinite(point.z)
     && point.x >= clearance && point.x <= 24 - clearance
     && point.z >= clearance && point.z <= 16 - clearance
     && visible(point, point);
+  const edgeLength = (from, to) => visible(from, to) ? distance(from, to) : Infinity;
+
+  // Reuse the static visibility graph when a destination changes mid-walk.
+  const corners = bounds.flatMap(({x: [left, right], z: [back, front]}) => [
+    {x: left - cornerOffset, z: back - cornerOffset},
+    {x: left - cornerOffset, z: front + cornerOffset},
+    {x: right + cornerOffset, z: back - cornerOffset},
+    {x: right + cornerOffset, z: front + cornerOffset},
+  ]).filter(walkable);
+  const links = corners.map(from => corners.map(to => edgeLength(from, to)));
+  const graph = {visible, walkable, edgeLength, corners, links};
+  return {extraObstacles, routeBetween: (from, to) => findRoute(from, to, graph)};
 }
-
-// Reuse the static visibility graph when a destination changes mid-walk.
-const corners = bounds.flatMap(({x: [left, right], z: [back, front]}) => [
-  {x: left - cornerOffset, z: back - cornerOffset},
-  {x: left - cornerOffset, z: front + cornerOffset},
-  {x: right + cornerOffset, z: back - cornerOffset},
-  {x: right + cornerOffset, z: front + cornerOffset},
-]).filter(walkable);
-
-function edgeLength(from, to) {
-  return visible(from, to) ? distance(from, to) : Infinity;
-}
-
-const links = corners.map(from => corners.map(to => edgeLength(from, to)));
 
 /** Return waypoints after the current position. Return [] when stationary or unreachable. */
-export function routeBetween(from, to) {
+function findRoute(from, to, {visible, walkable, edgeLength, corners, links}) {
   if (!walkable(from) || !walkable(to) || distance(from, to) === 0) return [];
   const destination = {x: to.x, z: to.z};
   if (visible(from, to)) return [destination];
@@ -122,3 +122,5 @@ export function routeBetween(from, to) {
     }
   }
 }
+
+export const {routeBetween} = createOfficeNavigation();

@@ -24,6 +24,7 @@ umask 077
 node --input-type=module <<'JS'
 import {readFile, writeFile} from 'node:fs/promises';
 import {randomBytes, createHash} from 'node:crypto';
+// 預設四席使用 roster.json；七席使用 local-hosts.json。
 const {bots} = JSON.parse(await readFile('roster.json', 'utf8'));
 const hashes = {};
 for (const {id} of bots) {

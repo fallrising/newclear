@@ -1,5 +1,6 @@
 import {DurableObject} from 'cloudflare:workers';
 import roster from '../roster.json';
+import localHosts from '../local-hosts.json';
 import {handle, initialState, json} from './core.mjs';
 
 export class OfficeRoom extends DurableObject {
@@ -21,7 +22,12 @@ export class OfficeRoom extends DurableObject {
     const rows = [...this.sql.exec('SELECT value FROM office WHERE id=1')];
     return rows.length ? JSON.parse(rows[0].value) : initialState();
   }
-  fetch(request) { return handle(request, this.env, this.store, roster); }
+  fetch(request) {
+    const config = this.env.OFFICE_ROSTER;
+    if (config !== undefined && config !== 'local-agents') return json({error: 'invalid_roster'}, 503);
+    const selected = this.env.OFFICE_MODE === 'live' && config === 'local-agents' ? localHosts : roster;
+    return handle(request, this.env, this.store, selected);
+  }
 }
 export default {
   async fetch(request, env) {

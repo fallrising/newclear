@@ -77,6 +77,7 @@ a { color: var(--accent); }
 #scene-viewport canvas:active { cursor: grabbing; }
 #office-stage:not([data-scene="ready"]) canvas,
 #office-stage:not([data-scene="ready"]) #scene-labels,
+#office-stage:not([data-scene="ready"]) #scene-label-notice,
 #office-stage:not([data-scene="ready"]) .night-option,
 #office-stage:not([data-scene="ready"]) .camera-hint { display: none; }
 
@@ -102,6 +103,8 @@ a { color: var(--accent); }
 .agent-label-state { font-size: .65rem; color: #345747; font-weight: 650; }
 .agent-label.alert .agent-label-state { color: #8a3327; }
 .agent-label-summary { font-size: .64rem; color: #4c5650; }
+.agent-label-summary:empty { display: none; }
+#scene-label-notice { margin: 0; padding: 9px 15px 0; font-size: .73rem; color: var(--muted); }
 
 .camera-controls {
   position: absolute; z-index: 2; right: 12px; bottom: 12px; display: flex; gap: 2px;
@@ -136,13 +139,13 @@ a { color: var(--accent); }
 #agents li[data-status="browsing"] { --state-color: #3e6e90; }
 #agents li[data-status="thinking"] { --state-color: #76588a; }
 #agents li[data-status="done"] { --state-color: #735a2b; }
-#agents li[data-status="idle"], #agents li[data-stale="true"] { --state-color: #6a7370; }
+#agents li[data-status="idle"], #agents li[data-status="unreported"], #agents li[data-stale="true"] { --state-color: #6a7370; }
 #agents li.alert { --state-color: #a94c3e; background: #fdf0e8; border-color: #ecd3c8; border-left-color: var(--state-color); }
 #agents li h3, #agents p { margin: 0; }
 #agents h3 { font-size: .86rem; line-height: 1.3; }
 .agent-state { font-size: .75rem; color: #44564d; font-weight: 650; }
 .agent-summary, .agent-badges { font-size: .77rem; line-height: 1.35; color: var(--muted); }
-.agent-badges:empty { display: none; }
+.agent-summary:empty, .agent-badges:empty, #detail-summary:empty { display: none; }
 #agents li.alert .agent-state, #agents li.alert .agent-badges { color: var(--alert); }
 .agent-trigger { position: absolute; inset: 0; border: 0; border-radius: 8px; background: transparent; color: #4b685a; text-align: right; padding-right: 10px; font-size: 1.1rem; }
 .agent-trigger:hover, .agent-trigger[aria-expanded="true"] { box-shadow: inset 0 0 0 1px #7f9e8c; }

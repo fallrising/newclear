@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {present} from '../src/presentation.mjs';
-import {officeObstacles, routeBetween} from '../web/navigation.mjs';
+import {localAgentDesks, present} from '../src/presentation.mjs';
+import {createOfficeNavigation, officeObstacles, routeBetween} from '../web/navigation.mjs';
 
 const point = (x, z) => ({x, z});
 const at = ([x, z]) => point(x, z);
@@ -14,7 +14,7 @@ const bots = ['director', 'desk-1', 'desk-2', 'desk-3'].map((seat, i) => ({
 }));
 const state = bots => ({schemaVersion: 1, mode: 'live', simulated: false, serverTime: '2026-10-31T15:00:00Z', bots});
 
-function verifyRoute(from, to, path) {
+function verifyRoute(from, to, path, obstacles = officeObstacles) {
   assert.deepEqual(path.at(-1), to, `route from ${JSON.stringify(from)} to ${JSON.stringify(to)}`);
   let start = from;
   for (const end of path) {
@@ -24,7 +24,7 @@ function verifyRoute(from, to, path) {
     for (let i = 0; i <= steps; i++) {
       const {x, z} = interpolate(start, end, i / steps);
       assert.ok(x >= 0.27 && x <= 23.73 && z >= 0.27 && z <= 15.73, 'route stays on the floor');
-      for (const obstacle of officeObstacles) {
+      for (const obstacle of obstacles) {
         const clearX = Math.abs(x - obstacle.x) >= obstacle.width / 2 + 0.27;
         const clearZ = Math.abs(z - obstacle.z) >= obstacle.depth / 2 + 0.27;
         assert.ok(clearX || clearZ, `route approaches ${obstacle.id} at ${x},${z}`);
@@ -34,20 +34,30 @@ function verifyRoute(from, to, path) {
   }
 }
 
-test('every projected desk, meeting seat, lounge position and exit is reachable from every other one', () => {
-  const desks = present(state(bots.map(bot => ({...bot, collaborators: []}))));
+function verifyDestinations(deskBots, nav, expectedSeats, obstacles) {
+  const desks = present(state(deskBots.map(bot => ({...bot, collaborators: []}))));
   const meeting = present(state(bots));
   const idle = state(bots.map(bot => ({...bot, status: 'idle', reportedStatus: 'idle'})));
   const lounge = present(idle);
   const exit = present(idle, {nightEnabled: true});
   const seats = [...new Set([desks, meeting, lounge, exit].flatMap(model => model.bots.map(bot => JSON.stringify(bot.position))))]
     .map(position => at(JSON.parse(position)));
-  assert.equal(seats.length, 12);
+  assert.equal(seats.length, expectedSeats);
   for (const from of seats) {
     for (const to of seats) {
-      if (from !== to) verifyRoute(from, to, routeBetween(from, to));
+      if (from !== to) verifyRoute(from, to, nav(from, to), obstacles);
     }
   }
+}
+
+test('every projected desk, meeting seat, lounge position and exit is reachable from every other one', () => {
+  verifyDestinations(bots, routeBetween, 12);
+});
+
+test('expanded office routes clear the furniture for every host desk and destination', () => {
+  const nav = createOfficeNavigation(localAgentDesks);
+  const extraDesks = Object.keys(localAgentDesks).map((seat, i) => ({...bots[0], id: `extra-${i}`, seat}));
+  verifyDestinations([...bots, ...extraDesks], nav.routeBetween, 15, [...officeObstacles, ...nav.extraObstacles]);
 });
 
 test('paths between rooms cross the two door openings', () => {

@@ -50,6 +50,9 @@
     visible(sling, lifted && !won);
     visible(target, !won);
     visible(arrival, won);
+    scene.classList.toggle('bridge-complete', won);
+    scene.setAttribute('aria-label', won ? '三段橋面已接通，守橋人攜工具箱過橋。' :
+      `斷橋與配重塔，已固定 ${section}／3 段橋板，守橋人在西岸等候。`);
     sections.forEach((element, index) => visible(element, index < section));
     beam.setAttribute('transform', `rotate(${-difference * 5} 115 242)`);
     position(weightPan, 0, difference * 4);
@@ -134,7 +137,7 @@
       } else {
         section++;
         if (section === sections.length) {
-          output.textContent = '最後一枚橋扣合上。守橋人點燈，為送往舊燈塔的工具照路。';
+          output.textContent = '最後一枚橋扣合上。守橋人提起工具箱，沿著三盞橋燈走向對岸的舊燈塔。';
         } else {
           lifted = false;
           lowered = false;

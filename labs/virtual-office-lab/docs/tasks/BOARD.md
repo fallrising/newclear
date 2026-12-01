@@ -1,5 +1,18 @@
 # Virtual Office 任務板
 
+## T-0010 — 本機 Claude Code 與 Codex CLI 互動工作階段
+
+目標為一次明確啟用後，使用者以原本的命令開啟本機 TUI。同一前景 session 可上報多次提示、完成與中斷。保留宿主終端操作與原有權限、既有 print/exec 及其他席位；公開資料沿用固定類別。驗收採用兩個宿主各自的真 PTY、連續兩輪及中斷、唯讀 office 狀態、回歸測試與獨立審查。沒有額外付費或公開部署。
+基準 `cbcd544dc60a01c8e9bf66384f56d4927b870b03`。採用 `fallrising/kernel@42eb4c0f40249d03673cbdc83f6e01b76842808c` 的 `agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`。主控整合並做 PTY 驗收，GPT-6.2-Sol 葉節點分別處理兩個宿主與互動入口，Claude Code 獨立審查。各自隔離工作區，深度一，無再分派。
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-0010-1 | 本機互動啟用、兩種宿主完成及中斷的可信狀態 | AC-07 | in_progress | 2026-12-01T19:19:56Z | | 2026-12-01T19:40:17Z |
+
+真 PTY 使用普通 `claude`、`codex` 分別開啟同一個持續工作的終端。兩種宿主各完成一道無工具問題、中斷下一輪，然後在原 session 成功完成新問題。Tailscale `/state` 依序上報 thinking、done、thinking、error、thinking、done，並逐次核對兩個模型各自的原生回覆。Claude Code 實測版本 2.1.333、Sonnet 5.5（Pro），Codex CLI 0.172.0、GPT-6.2-Sol（ChatGPT 登入、read-only）。Claude 另一個原生選擇提示實測 waiting / needs-you，按 Esc 後 office 改為 error；Ctrl-Z 與 fg 在原生及接入兩條路徑都能暫停和繼續。Codex 依釘選上游 `openai/codex@3d86e43b075adeba2193ec5c22ac92f55afd82e6` 的 app-server turn 及 approval 協定辨識狀態。現有八狀態使用 error 表示沒有正常完成的一輪。
+
+首次 Codex 提問還會在不同的暫時 thread 自動產生標題。已在真 PTY 重現並過濾這些內部回合：單一無工具前景提示只增加兩次 revision（thinking、done）；中斷及恢復各自再增加兩次。Claude Code Opus 5.5 獨立審查接受核准恢復、等待時中斷、按輪標記回報失敗及這項過濾修正。經 owner 授權，本機 Bash 保留原設定並於新終端自動啟用；普通命令各自取得真實模型回覆。每個席位的連線只在前景終端工作時維持。
+
 ## T-0009 — 本機已安裝的 Agent
 
 範圍為本機 CLI、唯讀 Tailscale 辦公室及文件。Claude 保留現有原生 hook；新增可追溯的本機宿主入口與明確座位，每個名額有獨立憑證。區分原生事件、程序開始／結束、從未上報與模型實測，不傳輸命令、回答或憑證。既有四席示範及既有資料需相容。正式部署仍待另行批准。

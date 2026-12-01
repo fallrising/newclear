@@ -31,7 +31,7 @@ async function privateDir(directory) {
   return path;
 }
 
-async function setup(dir, agentId, env) {
+async function setup(dir, agentId, env, interactive) {
   const roster = JSON.parse(await readFile(new URL('../roster.json', import.meta.url), 'utf8'));
   if (!roster.bots.some(bot => bot.id === agentId) || !env.OFFICE_TOKEN_FILE) {
     throw new Error('use a roster alias and token file');
@@ -49,9 +49,11 @@ async function setup(dir, agentId, env) {
   }
   const options = {mode: 0o600, flag: 'wx'};
   await writeFile(join(dir, 'target.json'), JSON.stringify(target), options);
-  await writeFile(join(dir, 'state.json'), JSON.stringify({
+  const state = {
     session: null, phase: 'idle', failed: false, publishing: false, pending: [], reported: null,
-  }), options);
+  };
+  if (interactive) Object.assign(state, {interactive: true, turn: 0});
+  await writeFile(join(dir, 'state.json'), JSON.stringify(state), options);
   await writeFile(join(dir, 'lock.sqlite'), '', options);
   await writeFile(join(dir, 'settings.json'), `${JSON.stringify({hooks}, null, 2)}\n`, options);
 }
@@ -82,36 +84,73 @@ async function readEvent(event, input) {
     observed.background = payload.tool_input?.run_in_background === true;
   }
   if (event === 'Stop') observed.background = Boolean(payload.background_tasks?.length);
-  if (event === 'SessionEnd') observed.normalExit = payload.reason === 'other';
+  if (event === 'SessionEnd') {
+    observed.normalExit = payload.reason === 'other';
+    observed.switchingSession = payload.reason === 'clear' || payload.reason === 'resume';
+  }
+  if (event === 'PostToolUseFailure') observed.interrupted = payload.is_interrupt === true;
   return observed;
 }
 
+function finishInteractive(state, {switchingSession, exitCode}) {
+  const startupFailed = state.turn === 0 && exitCode !== undefined && exitCode !== 0;
+  state.failed ||= state.phase === 'running' || startupFailed;
+  state.phase = switchingSession ? 'idle' : 'closed';
+  state.pending = [];
+  if (switchingSession) state.session = null;
+  return state.failed ? 'error' : null;
+}
+
 function update(state, observation, lockTimedOut) {
+  if (observation?.event === 'ProcessExit') {
+    if (!state.interactive) throw new Error('an interactive session is required');
+    state.failed ||= lockTimedOut;
+    return finishInteractive(state, observation);
+  }
   if (state.phase === 'closed') return null;
   if (!observation) {
     if (state.phase === 'idle') return null;
     state.failed = true;
     return 'error';
   }
-  const {session, event, tool, status, background, normalExit} = observation;
+  const {session, event, tool, status, background, normalExit, interrupted, turn} = observation;
   if (state.session && state.session !== session) return null;
+  if (event === 'ObservedIdle') {
+    if (!state.interactive || state.phase !== 'running' || state.turn !== turn) return null;
+    // The launcher observed this turn's native busy-to-idle transition without a Stop.
+    state.phase = 'stopped';
+    state.failed = true;
+    state.pending = [];
+    return 'error';
+  }
   if (event === 'UserPromptSubmit') {
     Object.assign(state, {session, phase: 'running', failed: lockTimedOut, pending: [], reported: null});
+    if (state.interactive) state.turn++;
     return lockTimedOut ? 'error' : 'thinking';
   }
   if (state.phase === 'idle') return null;
   if (lockTimedOut) state.failed = true;
   if (event === 'SessionEnd') {
+    if (state.interactive) return finishInteractive(state, observation);
     const finished = normalExit && state.phase === 'stopped' && !state.failed;
     state.phase = 'closed';
     state.pending = [];
     return finished ? 'done' : 'error';
   }
   if (event === 'Stop') {
-    // Other Stop hooks may continue the turn. Only SessionEnd confirms completion.
+    // In print mode another Stop hook may continue the response before the process exits.
     state.phase = 'stopped';
-    if (state.pending.length || background) state.failed = true;
-    return state.failed ? 'error' : null;
+    if (state.pending.length || background || (state.interactive && state.reported === 'needs-you')) {
+      state.failed = true;
+    }
+    if (state.failed) return 'error';
+    return state.interactive ? 'done' : null;
+  }
+
+  if (state.interactive && state.phase === 'stopped') {
+    if (state.failed || event === 'PostToolUse') return state.failed ? 'error' : null;
+    // Other Stop hooks can resume work. Subsequent tool activity opens a new observation.
+    if (event === 'PreToolUse' || event === 'PermissionRequest') state.turn++;
   }
   state.phase = 'running';
 
@@ -119,29 +158,41 @@ function update(state, observation, lockTimedOut) {
     case 'PreToolUse':
       if (background || state.pending.length >= maxPendingTools) state.failed = true;
       else if (!state.pending.includes(tool)) state.pending.push(tool);
-      return state.failed ? 'error' : status;
+      if (state.failed) return 'error';
+      if (state.interactive && state.reported === 'needs-you') return null;
+      return status ?? (state.interactive && state.reported === 'done' ? 'thinking' : null);
     case 'PermissionRequest':
       return state.failed ? 'error' : 'needs-you';
     case 'PostToolUse':
       if (!state.pending.includes(tool)) state.failed = true;
       state.pending = state.pending.filter(id => id !== tool);
-      return state.failed ? 'error' : state.reported === 'needs-you' ? 'thinking' : null;
+      if (state.failed) return 'error';
+      // PermissionRequest carries no tool ID. An unrelated parallel result may
+      // arrive while the requested tool is still awaiting the user's decision.
+      if (state.interactive && state.pending.length) return null;
+      return state.reported === 'needs-you' ? 'thinking' : null;
     case 'PermissionDenied':
     case 'PostToolUseFailure':
     case 'StopFailure':
       state.failed = true;
+      if (state.interactive && (interrupted || event === 'StopFailure')) state.phase = 'stopped';
       return 'error';
   }
 }
 
-function faultPath(dir, session) {
-  return join(dir, `lock-timeout-${session}`);
+function faultTurn(state, observation) {
+  if (!state.interactive) return undefined;
+  return state.turn + (observation?.event === 'UserPromptSubmit' ? 1 : 0);
 }
 
-async function hasFault(dir, session) {
+function faultPath(dir, session, turn) {
+  return join(dir, `lock-timeout-${session}${turn === undefined ? '' : `-${turn}`}`);
+}
+
+async function hasFault(dir, session, turn) {
   if (!session) return false;
   try {
-    await lstat(faultPath(dir, session));
+    await lstat(faultPath(dir, session, turn));
     return true;
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
@@ -157,12 +208,14 @@ async function handle(dir, observation) {
     try {
       lock.exec(`PRAGMA busy_timeout=${lockTimeoutMs}; BEGIN IMMEDIATE`);
     } catch (error) {
-      if ((error.errcode & 0xff) === 5) { // SQLITE_BUSY, including its extended codes.
-        // The atomic snapshot also identifies the bound session for malformed payloads.
-        const session = observation?.session ?? JSON.parse(await readFile(statePath, 'utf8')).session;
+      if ((error.errcode & 0xff) === 5 && observation?.event !== 'ObservedIdle') {
+        // SQLITE_BUSY includes extended codes. A delayed presence sample can
+        // belong to a prior turn, so it cannot leave a timeout marker.
+        const snapshot = JSON.parse(await readFile(statePath, 'utf8'));
+        const session = observation?.session ?? snapshot.session;
         if (session) {
           try {
-            await writeFile(faultPath(dir, session), '', {mode: 0o600, flag: 'wx'});
+            await writeFile(faultPath(dir, session, faultTurn(snapshot, observation)), '', {mode: 0o600, flag: 'wx'});
           } catch (faultError) {
             if (faultError.code !== 'EEXIST') throw faultError;
           }
@@ -177,7 +230,7 @@ async function handle(dir, observation) {
       await rename(tempStatePath, statePath);
     }
     if (state.publishing) state.failed = true;
-    const lockTimedOut = await hasFault(dir, state.session ?? observation?.session);
+    const lockTimedOut = await hasFault(dir, state.session ?? observation?.session, faultTurn(state, observation));
     const status = update(state, observation, lockTimedOut);
     state.publishing = Boolean(status && status !== state.reported);
     await save();
@@ -207,10 +260,21 @@ async function handle(dir, observation) {
   }
 }
 
-async function main([command, directory, value, ...extra]) {
-  if (!directory || !value || extra.length) throw new Error('invalid arguments');
+async function main([command, directory, value, turn, ...extra]) {
+  if (!directory || !value || extra.length || (turn !== undefined && command !== 'idle-interactive')) {
+    throw new Error('invalid arguments');
+  }
   const dir = await privateDir(directory);
-  if (command === 'settings') return setup(dir, value, process.env);
+  if (command === 'settings' || command === 'settings-interactive') {
+    return setup(dir, value, process.env, command === 'settings-interactive');
+  }
+  if (command === 'finish-interactive' && /^(?:0|[1-9][0-9]{0,2})$/u.test(value) && Number(value) <= 255) {
+    return handle(dir, {event: 'ProcessExit', exitCode: Number(value)});
+  }
+  if (command === 'idle-interactive' && /^[a-f0-9]{64}$/u.test(value) &&
+      /^[1-9][0-9]*$/u.test(turn) && Number.isSafeInteger(Number(turn))) {
+    return handle(dir, {event: 'ObservedIdle', session: value, turn: Number(turn)});
+  }
   if (command !== 'hook' || !events.includes(value)) throw new Error('invalid arguments');
 
   let observation;

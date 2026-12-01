@@ -77,6 +77,8 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1339-10 | 無編輯器的 Linux 盲測包與驗證 | AC-10 | in_progress | 2026-12-01T19:42:33Z | — | 2026-12-01T19:47:48Z |
+| T-1339-10 | 無編輯器的 Linux 盲測包與驗證 | AC-10 | done | 2026-12-01T19:42:33Z | 2026-12-01T19:48:37Z | 2026-12-01T19:48:37Z |
 
 基準 `fallrising/newclear@f9f85be807320c2dfb448d4ebd8258257d12a258`。沿用上列 cli-team 路由與固定 SHA；主控產製與驗證，Claude Code 審查打包與測試交付。沒有新畫面或玩法，不重開美術審查。
+
+[PR #1342](https://github.com/fallrising/newclear/pull/1342) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46730458724)、獨立審查與[實際解壓版離線雙路測試](../../playtest/README.md)，合併為 `f9a05a2ce21a6d018564b5783e6cebde37890a3a` 並回讀 `main`。ZIP 不入 Git、不發布公開 release；未有真人盲測結果，仍不擴內容。

@@ -8,10 +8,22 @@
 <style>
   #lens-board { font: 600 32px system-ui, sans-serif; text-anchor: middle; }
   #lens-board .fitting { fill: #e2bc84; }
-  #lens-board .mirror-name { fill: #c9ded6; paint-order: stroke; stroke: #162a2d; stroke-width: 6px; }
-  #lens-board .focus-ring { opacity: 0; }
-  #lens-board .selected .focus-ring { opacity: 1; }
-  #lens-board .selected .mirror-name { fill: #fff1bd; }
+  #lens-board .mirror-plaque { fill: #152328; stroke: #7a6340; stroke-width: 3px; }
+  #lens-board .mirror-name { fill: #e9d8b4; font-size: 42px; }
+  #lens-board .lit .mirror-plaque { fill: #3b2e1b; }
+  #lens-board .lit .mirror-name { fill: #ffe29a; }
+  #lens-board .selection-collar { opacity: 0; }
+  #lens-board .selected .selection-collar { opacity: 1; }
+  #lens-board .mirror-hit {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  #lens-board .mirror-hit:focus-visible { outline: 8px dashed #fff1bd; outline-offset: -9px; }
+  #lens-board .mirror-hit:disabled { cursor: default; }
   #lens-board .glass { stroke: #a9beb7; }
   #lens-board .lit .glass { stroke: #fff1ba; }
   #lens-board .receiver-glow { opacity: 0; }
@@ -24,7 +36,7 @@
 <body class="passage lens"><main>
 <header><small>霧渡口 ／ 第九關</small><h1>鏡室</h1></header>
 <p>霧蓋住了返航的水路。船夫掀開塔底的銅蓋。「把火光送進接光筒，塔外的航標才看得見。」</p>
-<svg class="stage" id="scene" viewBox="0 0 960 480" role="img" aria-label="塔底的光學台，左下是燈源，六面轉鏡間有兩道擋板，右上是接光筒" xmlns="http://www.w3.org/2000/svg">
+<svg class="stage" id="scene" viewBox="0 0 960 480" role="group" aria-label="塔底的光學台，左下是燈源，六面轉鏡間有兩道擋板，右上是接光筒" xmlns="http://www.w3.org/2000/svg">
   <image href="art/lens.svg" width="960" height="480"/>
   <defs>
     <linearGradient id="lens-table" x2=".12" y2="1">
@@ -35,6 +47,10 @@
     </linearGradient>
     <radialGradient id="lens-glow">
       <stop stop-color="#fff5c3" stop-opacity=".87"/><stop offset=".34" stop-color="#f2bd6d" stop-opacity=".46"/><stop offset="1" stop-color="#f1a354" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens-spark-fill">
+      <stop offset=".43" stop-color="#fff8ce"/><stop offset=".44" stop-color="#513822"/>
+      <stop offset=".65" stop-color="#513822"/><stop offset=".66" stop-color="#ffd08b"/>
     </radialGradient>
     <g id="lens-bolt">
       <circle r="6" fill="#8f795c"/><path d="m-3 2 6-4" stroke="#17272a" stroke-width="2"/>
@@ -61,7 +77,7 @@
     <use href="#lens-bolt" x="63" y="435"/><use href="#lens-bolt" x="897" y="435"/>
     <ellipse class="receiver-glow" cx="867" cy="218" rx="96" ry="93" fill="url(#lens-glow)"/>
     <path class="receiver-glow" d="m865 227-172-227h215Z" fill="#fbe7ad" fill-opacity=".16"/>
-    <g id="lens-source" transform="translate(88 370)">
+    <g id="lens-source" transform="translate(88 370)" aria-hidden="true">
       <circle r="55" fill="url(#lens-glow)"/>
       <path d="M-27 21v-36l14-17h27l13 17v36Z" fill="#302e25" stroke="#e1ae6d" stroke-width="3"/>
       <path d="M-20 14v-25l12-13H8l12 13v25Z" fill="#d68b49"/>
@@ -69,7 +85,7 @@
       <path d="M-29 19h58v10h-58Z" fill="url(#lens-brass)"/>
       <text class="fitting" y="67">燈源</text>
     </g>
-    <g id="lens-receiver" transform="translate(868 227)">
+    <g id="lens-receiver" transform="translate(868 227)" aria-hidden="true">
       <path d="M-29-28 25-22 33-9v18l-8 13-54 6Z" fill="#342e29" stroke="#af8b66" stroke-width="3"/>
       <path d="M-14-25v51m21-49v47m15-46v43" stroke="#86674c" stroke-width="4"/>
       <ellipse class="lens-core" cx="-28" rx="16" ry="26" fill="#254544" stroke="#8fbdad" stroke-width="4"/>
@@ -81,7 +97,7 @@
       <polyline stroke="#ff9d43" stroke-opacity=".28" stroke-width="16"/>
       <polyline stroke="#ffc66f" stroke-width="7"/>
       <polyline stroke="#fff8ce" stroke-width="3"/>
-      <circle id="lens-spark" r="8" fill="#ffd08b" stroke="#2c261e" stroke-width="2"/>
+      <circle id="lens-spark" r="10" fill="url(#lens-spark-fill)" stroke="#2c261e" stroke-width="2"/>
     </g>
     <g id="lens-mirrors"></g>
   </g>

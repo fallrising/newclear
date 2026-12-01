@@ -1,8 +1,8 @@
 config_version=5
 
 [application]
-config/name="石渡鎮夜間守門"
-run/main_scene="res://main.tscn"
+config/name="石渡鎮：溪林失蹤者"
+run/main_scene="res://chapter.tscn"
 
 [display]
 window/size/viewport_width=480

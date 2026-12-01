@@ -2,7 +2,7 @@
 
 ![原生 Godot：上左城門、上右過橋、下方對岸](../evidence/stoneford/creek/journey.png)
 
-用 Godot 4.5.1 開 `stoneford/project.godot`，按 F5：
+用 Godot 4.5.1 開 `stoneford/project.godot`，開啟 `main.tscn` 並按 F6（這是守門原型的溪谷流程；新章節開專案直接按 F5）：
 
 1. 在石渡鎮按左右鍵接手，按 **Space** 擊中史萊姆。
 2. 守門成功後往右走到發亮的地面標記，按 **E** 進入溪谷森林。未命中或離標記太遠都不會轉場。

@@ -10,9 +10,13 @@
 - [場景模板 SDD](SDD.md)：共用素材、場景劇本、原創範例與回放驗收。第一個候選「石渡鎮夜間守門」以 Godot 為主，網頁先做同批素材的消費證明。
 - [任務板](docs/tasks/BOARD.md)／[issue #1302](https://github.com/fallrising/newclear/issues/1302)。
 
-## 原創實例：石渡鎮夜間守門
+## 試玩：〈溪林失蹤者〉
 
-用 **Godot 4.5.1** 開啟 [`stoneford/project.godot`](stoneford/project.godot)，按 **F5** 執行專案。開場自動演出；`A/D` 或左右方向鍵接手，`Space` 施法，`R` 重置，`M` 靜音，`H` 切換 HUD。只需命中一隻史萊姆。
+用 **Godot 4.5.1** 開啟 [`stoneford/project.godot`](stoneford/project.godot)，按 **F5** 直接進入章節。用方向鍵或 WASD 移動、按 `E` 行動、按住 `Space` 施法；戰敗可按 `R` 重試。[不劇透的操作、實跑和驗收](docs/missing-scout.md)。
+
+## 研究原型：石渡鎮夜間守門
+
+在同一個專案開啟 `stoneford/main.tscn` 後按 **F6**。開場自動演出；`A/D` 或左右方向鍵接手，`Space` 施法，`R` 重置，`M` 靜音，`H` 切換 HUD。只需命中一隻史萊姆。
 
 預設以新版美術開場，按 `V` 即時切回原版（不重置關卡）。新版已有法師抬杖、對比火球、史萊姆受擊和守衛步態，見[靜音實跑 GIF 與動作畫面](docs/motion.md)。另有[靜態美術 A/B 對照](docs/art-pass.md)與[原型的重播驗證](docs/stoneford.md)。仍是單場景原型，不是 Godot Web 匯出，也沒有公開部署。
 

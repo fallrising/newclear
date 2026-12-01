@@ -137,24 +137,27 @@ export function notifications(s: Snapshot, policy: Policy, limit = 20): Notifica
       route: notificationRoute(s, policy, target.entityType, target.entityId)!, occurredAt: event.occurredAt }]
   }).slice(0, limit)
 }
-export function guideProjection(s: Snapshot, policy: Policy): GuideView {
+export function guideProjection(s: Snapshot, policy: Policy, requestId?: string): GuideView {
   const visibleRequests = s.entities.requests.filter(policy.canReadRequest).toSorted((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
-  const request = visibleRequests.find(r => !['cancelled', 'rejected'].includes(r.state))
-  const app = request ? s.entities.applications.find(a => a.id === request.applicationId)! : s.entities.applications.filter(a => a.orgId === policy.user?.orgId && policy.hasProject(a.projectId))
+  const request = requestId ? visibleRequests.find(r => r.id === requestId) : visibleRequests.find(r => !['cancelled', 'rejected'].includes(r.state))
+  const terminal = request?.state === 'cancelled' || request?.state === 'rejected'
+  const terminalReason = terminal ? s.audit.findLast(a => a.entityType === 'request' && a.entityId === request.id
+    && a.action === (request.state === 'rejected' ? 'request.reject' : 'request.cancel') && a.outcome === 'succeeded')?.reason : undefined
+  const app = request ? s.entities.applications.find(a => a.id === request.applicationId) : requestId ? undefined : s.entities.applications.filter(a => a.orgId === policy.user?.orgId && policy.hasProject(a.projectId))
     .toSorted((a, b) => Number(b.id === 'app-checkout') - Number(a.id === 'app-checkout') || a.id.localeCompare(b.id))[0]
   const environments = s.entities.environments.filter(e => e.applicationId === app?.id && policy.canReadEnvironment(e))
-  const env = request ? environments.find(e => e.id === request.environmentId) : environments.toSorted((a, b) => Number(!!b.activeReleaseId) - Number(!!a.activeReleaseId) || a.id.localeCompare(b.id))[0]
+  const env = terminal ? undefined : request ? environments.find(e => e.id === request.environmentId) : environments.toSorted((a, b) => Number(!!b.activeReleaseId) - Number(!!a.activeReleaseId) || a.id.localeCompare(b.id))[0]
   const releases = s.entities.releases.filter(r => r.environmentId === env?.id && canReadDelivery(s, policy, r.environmentId))
   const successful = releases.filter(r => r.kind === 'deploy' && r.state === 'succeeded').toSorted((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
   const incident = s.entities.incidents.find(i => i.environmentId === env?.id && canReadObservation(s, policy, i.environmentId))
   const rollback = releases.find(r => r.kind === 'rollback' && r.state === 'succeeded' && r.previousReleaseId === incident?.relatedReleaseId)
-  const envRoute = env ? notificationRoute(s, policy, 'environment', env.id)! : app ? `/rd/apps/${app.id}` : null
+  const envRoute = env ? notificationRoute(s, policy, 'environment', env.id)! : app && !request ? `/rd/apps/${app.id}` : null
   const releaseRoute = (id: string | undefined) => id ? notificationRoute(s, policy, 'release', id) ?? null : envRoute
   const incidentRoute = incident ? notificationRoute(s, policy, 'incident', incident.id)! : envRoute
   const episodeStart = incident && s.events.toReversed().find(event => ['incident.opened', 'incident.reopened'].includes(event.type) && event.entities.some(entity => entity.entityType === 'incident' && entity.entityId === incident.id))?.occurredAt
   const steps: GuideView['steps'] = [
-    { id: 'request', title: '提交環境申請', description: '選擇 provider 與資源池，提交同一應用的環境申請。', persona: 'rd', completed: !!request && !['draft', 'cancelled', 'rejected'].includes(request.state), route: request ? notificationRoute(s, policy, 'request', request.id) ?? null : policy.centers.includes('rd') ? '/rd/catalog' : envRoute },
-    { id: 'provision', title: '批准並交付', description: 'Ops 批准並完成模擬交付，環境達到 ready。', persona: 'ops', completed: request?.state === 'fulfilled' && env?.status === 'ready', route: request ? notificationRoute(s, policy, 'request', request.id) ?? null : envRoute },
+    { id: 'request', title: '提交環境申請', description: '選擇 provider 與資源池，提交同一應用的環境申請。', persona: 'rd', completed: !!request && (terminal ? s.audit.some(a => a.entityType === 'request' && a.entityId === request.id && a.action === 'request.submit') : request.state !== 'draft'), route: request ? notificationRoute(s, policy, 'request', request.id) ?? null : !requestId && policy.centers.includes('rd') ? '/rd/catalog' : envRoute },
+    { id: 'provision', title: '批准並交付', description: 'Ops 批准並完成模擬交付，環境達到 ready。', persona: 'ops', completed: request?.state === 'fulfilled' && env?.status === 'ready', route: terminal ? null : request ? notificationRoute(s, policy, 'request', request.id) ?? null : envRoute },
     { id: 'stable-release', title: '發布穩定版本', description: '建立第一個通過健康檢查的成功發布。', persona: 'rd', completed: successful.length >= 1, route: releaseRoute(successful[0]?.id) },
     { id: 'next-release', title: '發布下一版本', description: '同一環境發布另一個 artifact，留下可回滾歷史。', persona: 'rd', completed: successful.some(r => r.artifactDigest !== successful[0]?.artifactDigest), route: releaseRoute(successful.at(-1)?.id) },
     { id: 'observe', title: '注入發布後異常', description: '明確注入三個一分鐘模擬觀測視窗，查看 metrics、trace、log 與 incident。', persona: 'any', completed: !!incident, route: env && canReadObservation(s, policy, env.id, true) ? `/rd/observability?applicationId=${env.applicationId}&environmentId=${env.id}` : incidentRoute },
@@ -170,7 +173,8 @@ export function guideProjection(s: Snapshot, policy: Policy): GuideView {
     const operation = [...s.entities.pipelines, ...s.entities.releases].find(r => r.id === operationId)
     return !!operation && canReadDelivery(s, policy, operation.environmentId)
   }
-  return { applicationId: app?.id ?? null, environmentId: env?.id ?? null, steps, logicalClock: s.logicalClock, storeRevision: s.storeRevision,
+  return { requestId: request?.id ?? null, terminalReason, requests: visibleRequests.map(({ id, environmentName, state }) => ({ id, environmentName, state })),
+    applicationId: app?.id ?? null, environmentId: env?.id ?? null, steps, logicalClock: s.logicalClock, storeRevision: s.storeRevision,
     sessionId: s.sessionId, seedVersion: s.seedVersion, schemaVersion: s.schemaVersion, commandCount: s.commandCount,
     pendingTasks: s.scheduler.tasks.filter(t => visibleTask(t.operationId)).length + s.observations.recoveries.filter(r => canReadObservation(s, policy, r.environmentId)).length }
 }

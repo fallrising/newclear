@@ -35,7 +35,7 @@ export function createHandlers(controller: DemoController, options: HandlerOptio
       const identity = controller.authenticate(request.headers.get('X-Demo-Session'),
         request.headers.get('X-Demo-Persona'), resetReplay)
       for (const key of new Set(url.searchParams.keys())) {
-        if (url.searchParams.getAll(key).length > 1 || isDemo) {
+        if (url.searchParams.getAll(key).length > 1 || (isDemo && !(request.method === 'GET' && path === '/guide' && key === 'requestId'))) {
           throw new DomainError(422, 'VALIDATION_ERROR', '不支援重複或未知的 query 參數。', { [key]: ['不支援此 query 參數'] })
         }
       }

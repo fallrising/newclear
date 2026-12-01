@@ -165,3 +165,7 @@ W2 postmerge reconciliation: actual merge91626851fb17df7ab31c96dee9353b9ee4d42c9
 ## FE Round2 checkpoint — 2026-10-24 / PR583
 
 Variant fe-round2，T-0380 FE2-2：原批准 DESIGN M1–M3 的 review-only persona/theme/navigation 工具已實作；native非E2E門檻通過，隔離static42及persona216唯一頁擷取完成；既有100-case E2E通過；單頁null-theme補證完成，等待獨立複審／交付。來源5275f401加本次工作差異；不改既有產品主線驗收，不宣稱Round3完成。詳見 [本輪報告](../fe-review/tasks/round2/report.md)；root持有PLAN／PR／獨立審查與交付決策。
+
+## T-0001 申請交接與圖文手冊
+
+[操作手冊](USER-GUIDE.md)涵蓋指定申請、RD 交接 Ops、嚴重事件入口及手機畫面。瀏覽器實跑與核對範圍見 [SUCCESS](../SUCCESS.md) 和 [PR #1309](https://github.com/fallrising/newclear/pull/1309)。

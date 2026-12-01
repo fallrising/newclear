@@ -2,7 +2,7 @@ import type { CommandInput } from './command-input-schemas'
 import { readServiceDelivery } from './service-delivery-views'
 import { serviceRoute, serviceVisible } from './service-delivery-policy'
 import { serviceSources } from './service-delivery-shared'
-import { centerSchema, dashboardQuerySchema, ciKindSchema, healthSchema, providerSchema, snapshotSchema,
+import { centerSchema, idSchema, dashboardQuerySchema, ciKindSchema, healthSchema, providerSchema, snapshotSchema,
   type AuditEvent, type CI, type CommandReceipt, type GuideView, type Page, type ProvisionJob, type Snapshot,
 } from './schema-models'
 import { clockIso, clone, fail, notFound, forbidden, parse, assertIntegrity, requestableCatalog, requestPoolUsage } from './engine-shared'
@@ -243,8 +243,9 @@ export function createEngine(initial: Snapshot, persist: (next: Snapshot) => voi
         policyVersion: state.policyVersion, storeRevision: state.storeRevision, logicalClock: state.logicalClock })
     }
     if (path === '/guide') {
-      validateQuery(query, [])
-      return guideProjection(state, policy) satisfies GuideView
+      validateQuery(query, ['requestId'])
+      const requestId = parse(idSchema.optional(), query.get('requestId') ?? undefined)
+      return guideProjection(state, policy, requestId) satisfies GuideView
     }
     if (path === '/dashboard' || path === '/navigation') {
       validateQuery(query, path === '/dashboard' ? ['center', 'projectId', 'environmentId', 'provider', 'poolId', 'workOwner'] : ['center'])

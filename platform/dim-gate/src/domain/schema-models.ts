@@ -459,7 +459,7 @@ export const workspaceHomeItemSchema = z.strictObject({
 export const workspaceHomeSectionSchema = z.strictObject({ title: z.string(), total: z.number().int().nonnegative(), items: z.array(workspaceHomeItemSchema).max(20) })
 export const workspaceHomeSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('rd'), services: workspaceHomeSectionSchema, work: workspaceHomeSectionSchema, deliveries: workspaceHomeSectionSchema }),
-  z.strictObject({ kind: z.literal('ops'), incidents: workspaceHomeSectionSchema, failures: workspaceHomeSectionSchema,
+  z.strictObject({ kind: z.literal('ops'), incidents: workspaceHomeSectionSchema, criticalIncidentId: idSchema.optional(), failures: workspaceHomeSectionSchema,
     approvals: workspaceHomeSectionSchema, capacity: workspaceHomeSectionSchema, staleness: workspaceHomeSectionSchema }),
   z.strictObject({ kind: z.literal('admin'), drafts: workspaceHomeSectionSchema, integrations: workspaceHomeSectionSchema, accessChanges: workspaceHomeSectionSchema }),
 ])
@@ -475,6 +475,7 @@ export const dashboardViewSchema = z.strictObject({
   ciCount: z.number().int().nonnegative(), providers: z.array(z.strictObject({ provider: providerSchema, count: z.number().int().nonnegative() })), dataAsOf: timestampSchema,
 })
 export const guideViewSchema = z.strictObject({
+  requestId: idSchema.nullable(), terminalReason: auditEventSchema.shape.reason, requests: z.array(requestSchema.pick({ id: true, environmentName: true, state: true })),
   applicationId: idSchema.nullable(), environmentId: idSchema.nullable(), steps: z.array(guideStepSchema),
   logicalClock: z.number().int().nonnegative(), storeRevision: z.number().int().nonnegative(), sessionId: idSchema,
   seedVersion: z.literal('dim-gate-w5-v1'), schemaVersion: z.literal(5), pendingTasks: z.number().int().nonnegative(), commandCount: z.number().int().nonnegative(),

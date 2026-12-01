@@ -8,7 +8,7 @@ export function createSessionClient(request: ApiRequest) {
   return {
     getSession: (): Promise<SessionView> => request('/session', sessionViewSchema),
     getPersonas: (): Promise<Persona[]> => request('/personas', z.array(personaSchema), { demo: true }),
-    getGuide: (): Promise<GuideView> => request('/guide', guideViewSchema, { demo: true }),
+    getGuide: (requestId?: string): Promise<GuideView> => request(requestId === undefined ? '/guide' : `/guide?${new URLSearchParams({ requestId })}`, guideViewSchema, { demo: true }),
     setPersona: async (personaId: string): Promise<SessionView> => (await request('/persona', controlResultSchema,
       { method: 'POST', demo: true, body: { personaId }, identityControl: true })).session,
     reset: async (): Promise<SessionView> => (await request('/reset', controlResultSchema,

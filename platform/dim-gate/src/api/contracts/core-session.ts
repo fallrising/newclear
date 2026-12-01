@@ -7,7 +7,7 @@ export function registerCoreSessionContracts({ z, d, w, s, read, command }: Cont
   read('/dashboard', 'getDashboard', s.DashboardView, 'M0', d.dashboardQuerySchema)
   command('delete', '/admin/assignments/{id}', 'revokeAssignment', s.RevokeAssignment, 'M0')
   read('/personas', 'getPersonas', z.array(s.Persona), 'M0', undefined, true)
-  read('/guide', 'getGuide', s.GuideView, 'M0', undefined, true)
+  read('/guide', 'getGuide', s.GuideView, 'M0', z.strictObject({ requestId: d.idSchema.optional() }), true)
   command('post', '/persona', 'setPersona', w.PersonaBody, 'M0', 200, true, w.ControlResult)
   command('post', '/reset', 'resetDemo', w.ResetBody, 'M0', 200, true, w.ControlResult)
   command('post', '/clock/advance', 'advanceClock', s.AdvanceClock, 'M0', 200, true)

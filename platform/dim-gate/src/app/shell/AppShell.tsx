@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BookOpen, ChevronRight, FlaskConical, Menu, Moon, Sun, X } from 'lucide-react'
-import { api, queryKey } from '../../api/client'
+import { api, getClientIdentity, queryKey } from '../../api/client'
+import { identityOf, sameIdentity } from '../../api/core/identity'
 import { demoClockMutationKey, serviceDeliveryMutationKey } from '../../api/query-definitions'
 import type { Center, SessionView } from '../../domain/schemas'
 import { Brand } from '../../components/shared/brand'
@@ -96,18 +97,44 @@ export function AppShell({ session }: { session: SessionView }) {
     } finally { setSwitching(null) }
   }
   const currentLabel = navigationByKey.get(currentRoute?.key ?? 'guide')?.label ?? currentRoute?.navigation.label ?? '工作區'
-  const switchPersona = async (id: string) => {
-    if (id === session.user.id || cache.isMutating({ mutationKey: serviceDeliveryMutationKey }) || cache.isMutating({ mutationKey: demoClockMutationKey })) return
+  const switchPersona = async (id: string, requestId?: string) => {
+    if (switching || id === session.user.id || cache.isMutating({ mutationKey: serviceDeliveryMutationKey }) || cache.isMutating({ mutationKey: demoClockMutationKey })) return
     setSwitching('identity')
     setNotice('')
     try {
       const next = await personaMutation.mutateAsync(id)
-      const destination = `/${next.centers[0] ?? 'guide'}`
-      navigate(destination, { replace: true })
+      const home = `/${next.centers[0] ?? 'guide'}`
+      if (requestId) {
+        const expected = identityOf(next)
+        const stillCurrent = () => {
+          const current = getClientIdentity()
+          return current && sameIdentity(current, expected)
+        }
+        if (!stillCurrent()) return
+        if (!next.centers.includes('ops')) {
+          navigate(home, { replace: true, state: { handoffUnavailable: true } })
+          return
+        }
+        try {
+          await cache.fetchQuery({ queryKey: queryKey('request', requestId), queryFn: () => api.getRequest(requestId), staleTime: 0, retry: false })
+        } catch {
+          if (stillCurrent()) navigate('/ops', { replace: true, state: { handoffUnavailable: true } })
+          return
+        }
+        if (!stillCurrent()) return
+        navigate(`/ops/requests/${encodeURIComponent(requestId)}`, { replace: true })
+      } else {
+        navigate(home, { replace: true })
+      }
       setNotice('示範身分已切換；工作區與可見資料已依新授權重新讀取。')
     } catch { /* The mutation error is displayed beside the persona selector. */ }
     finally { setSwitching(null) }
   }
+
+  const canHandoff = session.demo && session.user.id !== 'user-ops'
+    && personas.data?.some(persona => persona.id === 'user-ops' && persona.centers.includes('ops'))
+  const handoff = canHandoff && !serviceCommandPending && !clockPending
+    ? (requestId: string) => void switchPersona('user-ops', requestId) : undefined
 
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">跳到主要內容</a>
@@ -138,12 +165,13 @@ export function AppShell({ session }: { session: SessionView }) {
       <div className="demo-banner" role="note"><FlaskConical size={16} aria-hidden="true" /><span><strong>示範資料</strong><span className="demo-description"> · 所有資源與操作均為模擬，未連接真實雲端。</span></span><Link to="/guide">Session 控制<ArrowRight size={14} aria-hidden="true" /></Link></div>
       {session.storageMode === 'memory' && <div className="memory-banner" role="status">目前使用暫存記憶體模式；重新整理後，這次的變更會遺失。</div>}
       <main id="main-content" className="main-content" tabIndex={-1}>
+        {location.state?.handoffUnavailable && <p className="workspace-notice" role="status">示範身分已切換。目前無法讀取交接的申請。{session.centers.includes('ops') ? '請從審批清單確認可見項目。' : '目前身分沒有 Ops 工作區授權。'}</p>}
         {notice && <p className="workspace-notice" role="status" aria-live="polite">{notice}</p>}
         {crossWorkspace && <aside className="workspace-context"><Link to={stored?.returnPath ?? `/${activeWorkspace ?? 'guide'}`}>← 返回{activeWorkspace ? workspaceNames[activeWorkspace] : '示範導覽'}</Link><p>跨工作區診斷視圖 · 依既有讀取授權顯示；此連結不新增列表或操作權限。</p></aside>}
         {!activeWorkspace && <section className="panel"><h1>目前沒有已授權工作區</h1><p>組織成員身分不等於操作授權。可由頁首「Demo · 體驗其他角色」選擇示範身分。</p></section>}
         {personas.isError && <ErrorState error={personas.error} title="示範身分清單無法讀取" onRetry={() => void personas.refetch()} />}
         {personaMutation.isError && <ErrorState error={personaMutation.error} title="示範身分未切換" />}
-        {switching ? <LoadingState label={switching === 'identity' ? '正在切換身分，重新確認可見範圍…' : '正在確認工作區範圍…'} /> : <AppRoutes session={session} />}
+        {switching ? <LoadingState label={switching === 'identity' ? '正在切換身分，重新確認可見範圍…' : '正在確認工作區範圍…'} /> : <AppRoutes session={session} onRequestHandoff={handoff} />}
       </main>
       <footer className="workspace-footer"><span>單企業 · 多團隊 · 共同資源視圖</span><span>每個分頁使用獨立示範 session</span></footer>
     </div>

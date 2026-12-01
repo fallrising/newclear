@@ -20,6 +20,8 @@ K8s 管理與 cluster 管理共用「叢集」能力：cluster 是資源身分�
 
 首頁預設獲授權 scope，不把所有公司資產數當主要工作成果。排序：critical 未處置 → failed execution → 待審 → capacity/staleness；每項有資料時間、scope、來源及合法下一步。只有配置資料而沒有時間序列時不顯示「即時運行正常」。
 
+Ops 首頁以目前授權與首頁篩選產生優先事件清單。清單中有尚未恢復的 critical 服務或物理 CI 事件時，主要操作連到排序最前的那筆事件；「查看審批」保留為次要入口。只有 warning 或沒有活動事件時，以「查看審批」作為主要操作。
+
 專業 detail 使用固定 ciId，如 `/ops/clusters/:ciId`；CMDB detail 與它互相連結同一 ID。cluster 與 pool 不強制一對一；一個 CI 沿用目前唯一 poolId，cluster membership 以 Relation/ResourceObject 表達，不能用前端篩選器偷偷遷移 pool。
 
 ## 3. 專業資源面板

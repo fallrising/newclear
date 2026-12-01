@@ -75,9 +75,7 @@ fn executable(variable: &str) -> PathBuf {
     path
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "requires pinned Pi and Node and a loopback-only network namespace"]
-async fn pi_text_stream() {
+async fn verified_pi() -> (PathBuf, PathBuf) {
     let node = executable("AGY_PI_NODE");
     let cli = executable("AGY_PI_CLI");
     let version_home = tempfile::tempdir().unwrap();
@@ -88,6 +86,77 @@ async fn pi_text_stream() {
         let observed = output(command(&node, version_home.path()).args(args)).await;
         assert!(observed.status.success() && observed.stdout == expected.as_bytes());
     }
+    (node, cli)
+}
+
+async fn run_pi(
+    h: &Harness,
+    home: &Path,
+    node: &Path,
+    cli: &Path,
+    tools: &[&str],
+    system: &str,
+) -> (std::process::ExitStatus, Vec<Value>) {
+    let config = home.join("agent");
+    std::fs::create_dir(&config).unwrap();
+    std::fs::write(
+        config.join("models.json"),
+        json!({"providers":{"fixture-gateway":{
+            "baseUrl":h.url("/v1"),"api":"openai-completions","apiKey":"$PI_FIXTURE_KEY",
+            "models":[{"id":MODEL,"input":["text"],"maxTokens":64,
+                "compat":{"supportsFinishReason":true,"maxTokensField":"max_tokens"}}]
+        }}})
+        .to_string(),
+    )
+    .unwrap();
+    std::fs::write(
+        config.join("settings.json"),
+        json!({
+            "retry":{"enabled":false,"provider":{"maxRetries":0,"timeoutMs":3000}}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let observed = output(
+        command(node, home)
+            .arg(cli)
+            .env("PI_FIXTURE_KEY", &h.key)
+            .args(tools)
+            .args([
+                "--mode",
+                "json",
+                "--offline",
+                "--no-session",
+                "--no-extensions",
+                "--no-mcp",
+                "--no-skills",
+                "--no-context-files",
+                "--no-prompt-templates",
+                "--no-themes",
+                "--provider",
+                "fixture-gateway",
+                "--model",
+                MODEL,
+                "--thinking",
+                "off",
+                "--system-prompt",
+                system,
+                "fixture-input",
+            ]),
+    )
+    .await;
+    let events = std::str::from_utf8(&observed.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("invalid Pi JSON event"))
+        .collect();
+    (observed.status, events)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires pinned Pi and Node and a loopback-only network namespace"]
+async fn pi_text_stream() {
+    let (node, cli) = verified_pi().await;
     let mut accepted = true;
     for truncated in [false, true] {
         let h = Harness::new().await;
@@ -98,59 +167,15 @@ async fn pi_text_stream() {
         ]);
         h.fixture.witness_reservations.store(true, Ordering::SeqCst);
         let home = tempfile::tempdir().unwrap();
-        let config = home.path().join("agent");
-        std::fs::create_dir(&config).unwrap();
-        std::fs::write(
-            config.join("models.json"),
-            json!({"providers":{"fixture-gateway":{
-                "baseUrl":h.url("/v1"),"api":"openai-completions","apiKey":"$PI_FIXTURE_KEY",
-                "models":[{"id":MODEL,"input":["text"],"maxTokens":64,
-                    "compat":{"supportsFinishReason":true,"maxTokensField":"max_tokens"}}]
-            }}})
-            .to_string(),
-        )
-        .unwrap();
-        std::fs::write(
-            config.join("settings.json"),
-            json!({
-                "retry":{"enabled":false,"provider":{"maxRetries":0,"timeoutMs":3000}}
-            })
-            .to_string(),
-        )
-        .unwrap();
-        let observed = output(
-            command(&node, home.path())
-                .arg(&cli)
-                .env("PI_FIXTURE_KEY", &h.key)
-                .args([
-                    "--mode",
-                    "json",
-                    "--offline",
-                    "--no-session",
-                    "--no-tools",
-                    "--no-extensions",
-                    "--no-mcp",
-                    "--no-skills",
-                    "--no-context-files",
-                    "--no-prompt-templates",
-                    "--no-themes",
-                    "--provider",
-                    "fixture-gateway",
-                    "--model",
-                    MODEL,
-                    "--thinking",
-                    "off",
-                    "--system-prompt",
-                    "Text-only synthetic fixture.",
-                    "fixture-input",
-                ]),
+        let (exit_status, events) = run_pi(
+            &h,
+            home.path(),
+            &node,
+            &cli,
+            &["--no-tools"],
+            "Text-only synthetic fixture.",
         )
         .await;
-        let events: Vec<Value> = std::str::from_utf8(&observed.stdout)
-            .unwrap()
-            .lines()
-            .map(|line| serde_json::from_str(line).expect("invalid Pi JSON event"))
-            .collect();
         let deltas: Vec<_> = events
             .iter()
             .filter_map(|event| {
@@ -173,7 +198,7 @@ async fn pi_text_stream() {
             .first()
             .is_some_and(|m| m["content"] == json!([{"type":"text","text":expected_text}]));
         let expected_terminal = if truncated { "error" } else { "stop" };
-        let pass = observed.status.success()
+        let pass = exit_status.success()
             && final_messages.len() == 1
             && terminal == Some(&json!(expected_terminal))
             && deltas == [FIRST, SECOND]
@@ -212,7 +237,7 @@ async fn pi_text_stream() {
         accepted &= accounting_pass && wire_pass;
         let cleanup = h.close().await;
         let report = json!({"case":if truncated {"truncated"} else {"normal"},"passed":pass && accounting_pass && wire_pass,
-            "pi":{"exit_code":observed.status.code(), "terminal":terminal.and_then(Value::as_str)
+            "pi":{"exit_code":exit_status.code(), "terminal":terminal.and_then(Value::as_str)
                 .filter(|s| ["stop","error","aborted","length","toolUse"].contains(s)),
                 "deltas":deltas.iter().map(|d| if [FIRST,SECOND].contains(d) { *d } else { "<unexpected>" }).collect::<Vec<_>>(),
                 "assembled_text":exact_text.then_some(expected_text)},
@@ -221,6 +246,143 @@ async fn pi_text_stream() {
         println!("PI_ANTIGRAVITY_REPORT={report}");
     }
     assert!(accepted, "Pi text/terminal acceptance failed");
+}
+
+const READ_ID: &str = "fixture-read-call";
+const READ_FILE: &str = "fixture.txt";
+const READ_CONTENT: &str = "synthetic tool result";
+const READ_FINAL: &str = "fixture read verified";
+
+pub(super) fn read_reply(continuation: bool) -> &'static [u8] {
+    if continuation {
+        b"data: {\"response\":{\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"fixture read verified\"}]},\"finishReason\":\"STOP\"}]}}\n\n"
+    } else {
+        b"data: {\"response\":{\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"functionCall\":{\"id\":\"fixture-read-call\",\"name\":\"read\",\"args\":{\"path\":\"fixture.txt\"}}}]},\"finishReason\":\"STOP\"}]}}\n\n"
+    }
+}
+
+pub(super) fn validate_read_wire(body: &Value, continuation: bool) {
+    let request = &body["request"];
+    let tools = request["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 1);
+    let declarations = tools[0]["functionDeclarations"].as_array().unwrap();
+    assert_eq!(declarations.len(), 1);
+    assert_eq!(declarations[0]["name"], "read");
+    assert_eq!(
+        declarations[0]["parameters"]["properties"]["path"]["type"],
+        "string"
+    );
+    let contents = request["contents"].as_array().unwrap();
+    assert_eq!(contents.len(), if continuation { 3 } else { 1 });
+    if continuation {
+        assert_eq!(contents[1]["role"], "model");
+        let call = &contents[1]["parts"][0]["functionCall"];
+        assert_eq!(
+            call,
+            &json!({"id":READ_ID,"name":"read","args":{"path":READ_FILE}})
+        );
+        assert_eq!(contents[2]["role"], "user");
+        let response = &contents[2]["parts"][0]["functionResponse"];
+        assert_eq!(response["id"], READ_ID);
+        assert_eq!(response["name"], "read");
+        assert_eq!(
+            response["response"]["output"].as_str().map(str::trim_end),
+            Some(READ_CONTENT)
+        );
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires pinned Pi and Node and a loopback-only network namespace"]
+async fn pi_read_round_trip() {
+    let (node, cli) = verified_pi().await;
+    let h = Harness::new().await;
+    let id = connection(&h, false).await;
+    let start = h.plan(vec![
+        Step::discovery(Reply::Json(json!({"cloudaicompanionProject":PROJECT}))),
+        Step::inference(Reply::PiRead {
+            continuation: false,
+        })
+        .streaming(),
+        Step::inference(Reply::PiRead { continuation: true }).streaming(),
+    ]);
+    h.fixture.witness_reservations.store(true, Ordering::SeqCst);
+    let home = tempfile::tempdir().unwrap();
+    std::fs::write(home.path().join(READ_FILE), format!("{READ_CONTENT}\n")).unwrap();
+    let (exit, events) = run_pi(
+        &h,
+        home.path(),
+        &node,
+        &cli,
+        &["--tools", "read"],
+        "Read fixture.txt using read exactly once.",
+    )
+    .await;
+    let typed = |kind: &str| {
+        events
+            .iter()
+            .filter(|e| e["type"] == kind)
+            .collect::<Vec<_>>()
+    };
+    let starts = typed("tool_execution_start");
+    let ends = typed("tool_execution_end");
+    let assistants = typed("message_end")
+        .into_iter()
+        .filter_map(|event| {
+            let message = &event["message"];
+            (message["role"] == "assistant").then_some(message)
+        })
+        .collect::<Vec<_>>();
+    let tool_ok = starts.len() == 1
+        && ends.len() == 1
+        && starts[0]["toolName"] == "read"
+        && starts[0]["toolCallId"] == READ_ID
+        && starts[0]["args"]["path"] == READ_FILE
+        && ends[0]["toolCallId"] == READ_ID
+        && ends[0]["isError"] == false;
+    let final_ok = assistants.len() == 2
+        && assistants[0]["stopReason"] == "toolUse"
+        && assistants[1]["stopReason"] == "stop"
+        && assistants[1]["content"] == json!([{"type":"text","text":READ_FINAL}]);
+    let calls = h.fixture.records.lock().unwrap().clone();
+    let rows = h.store.recent_usage(1000).unwrap();
+    let wire_ok = calls.len() == 3
+        && h.fixture.pending.lock().unwrap().is_empty()
+        && h.fixture.unexpected.load(Ordering::SeqCst) == 0;
+    let ledger_ok = rows.len() == 2
+        && rows.iter().all(|r| {
+            r.connection_id.as_deref() == Some(id.as_str())
+                && r.upstream_model.as_deref() == Some("fixture-model")
+                && r.public_model.as_deref() == Some(MODEL)
+                && r.finalized_at.is_some()
+                && r.outcome == "succeeded"
+                && r.prompt_tokens.is_none()
+                && r.completion_tokens.is_none()
+                && r.estimated_cost_usd.is_none()
+        })
+        && rows[0].attempt_id != rows[1].attempt_id;
+    let pass = exit.success() && tool_ok && final_ok && wire_ok && ledger_ok;
+    let red_refusal = assistants.last().is_some_and(|m| {
+        m["errorMessage"].as_str().is_some_and(|e| {
+            e.starts_with("400:")
+                && e.contains("Antigravity streaming supports one text-only response without tools")
+        })
+    });
+    if wire_ok {
+        h.completed(start, &["discovery", "inference", "inference"]);
+        h.wait_stream_cleanup(2).await;
+    }
+    let pending = h.fixture.pending.lock().unwrap().drain(..).count();
+    let cleanup = h.close().await;
+    println!(
+        "PI_ANTIGRAVITY_REPORT={}",
+        json!({"case":"read_round_trip","passed":pass,
+        "pi":{"exit_code":exit.code(),"text_only_refusal_400":red_refusal,"tool_starts":starts.len(),
+            "tool_ends":ends.len(),"tool_call_validated":tool_ok,"final_text_and_terminal_validated":final_ok},
+        "upstream":calls,"unreached_fixture_steps":pending,"accounting_rows":rows.len(),
+        "accounting_validated":ledger_ok,"cleanup":cleanup})
+    );
+    assert!(pass, "Pi tool round-trip acceptance failed");
 }
 
 #[tokio::test]

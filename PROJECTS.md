@@ -21,6 +21,7 @@
 | [labs/bee-swarm](labs/bee-swarm/SUCCESS.md) | labs | 保存以 GitHub 角色協作及 SimPy 探索流程的概念框架 | 參考／封存 | 尚無已核准標記 | 2026-09-24 |
 | [labs/browser-fingerprint](labs/browser-fingerprint/SUCCESS.md) | labs | 觀測瀏覽器設備訊號與任務操作事件以比較測試環境 | 完成 | 尚無已核准標記 | 2026-10-03 |
 | [labs/eru-vps-mvp](labs/eru-vps-mvp/SUCCESS.md) | labs | 驗證四台 VPS 的 Eru 排程、受控重建與控制面恢復 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-18 |
+| [labs/gamecraft-study](labs/gamecraft-study/SUCCESS.md) | labs | 從可重跑的第三方遊戲提煉可移植的遊戲製作模板 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-01 |
 | [labs/glyph-commons](labs/glyph-commons/SUCCESS.md) | labs | 共享渡口：多人權威世界與斷線復原 | 完成 | [usable/glyph-commons/v0.1.0](https://github.com/fallrising/newclear/tree/usable/glyph-commons/v0.1.0/labs/glyph-commons) | 2026-11-30 |
 | [labs/glyph-crossing](labs/glyph-crossing/SUCCESS.md) | labs | 霧渡口：單人字元 RPG 第一關 | 參考／封存 | 尚無已核准標記 | 2026-11-30 |
 | [labs/glyph-optics](labs/glyph-optics/SUCCESS.md) | labs | 字元光學台：WebGL 局部 grid 與後處理比較 | 完成 | 尚無已核准標記 | 2026-11-30 |

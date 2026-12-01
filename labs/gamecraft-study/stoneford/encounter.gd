@@ -1,9 +1,9 @@
 extends RefCounted
 
 const SEED := 1302
-const LANE := 164
 var tick := 0
-var mage := 118
+var mage: int
+var auto_stop: int
 var slime := 378
 var facing := 1
 var active := false
@@ -16,7 +16,9 @@ var events: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var approach_delay: int
 
-func _init(seed_value: int = SEED) -> void:
+func _init(spawn_x: int, seed_value: int = SEED) -> void:
+	mage = spawn_x
+	auto_stop = mini(212, spawn_x + 36)
 	rng.seed = seed_value
 	approach_delay = rng.randi_range(36, 54)
 	_record("scene.open")
@@ -33,7 +35,7 @@ func advance(direction: int, cast: bool) -> void:
 	if not hit and tick > approach_delay and tick % 3 == 0:
 		slime = maxi(238, slime - 1)
 	if not active:
-		mage = mini(154, mage + (1 if tick % 4 == 0 else 0))
+		mage = mini(auto_stop, mage + (1 if tick % 4 == 0 else 0))
 		return
 	if direction != 0:
 		facing = signi(direction)

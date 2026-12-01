@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "stoneford-night-watch",
+  "canvas": [480, 270],
+  "points": { "spawn": [118, 164], "gate": [240, 147] },
+  "mage": {
+    "image": "mage.png",
+    "frame_size": 48,
+    "render_size": 38,
+    "anchor": [24, 43],
+    "idle": { "start": 0, "count": 4, "frame_ms": 200 },
+    "cast": { "start": 4, "count": 2, "frame_ms": 200 }
+  }
+}

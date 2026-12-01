@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>石渡鎮｜共用素材預覽</title>
+<style>
+body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; background: #141725; color: #f4ecd9; font: 1rem system-ui, sans-serif; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+button { padding: .6rem 1rem; color: inherit; background: #37374c; border: 1px solid #b6aac9; border-radius: .3rem; }
+button[aria-pressed=true] { border: 2px solid #ffcd80; }
+</style>
+<main>
+<h1>石渡鎮｜共用素材預覽</h1>
+<p>與 Godot 共用魔法師圖集、腳底錨點、出生點及城門標記。此頁只預覽素材，不含戰鬥。</p>
+<canvas role="img" aria-label="魔法師站在出生點旁，右方標示城門"></canvas>
+<p><button disabled aria-pressed="true" data-clip="idle">待機</button> <button disabled aria-pressed="false" data-clip="cast">施法姿勢</button></p>
+<p id="status" role="status">載入素材中…</p>
+</main>
+<script>
+(async () => {
+  const status = document.querySelector('#status');
+  try {
+    const bundle = /*CONTENT_BUNDLE*/;
+    const bytes = bundle.map(data => Uint8Array.from(atob(data), c => c.charCodeAt(0)));
+    const spec = JSON.parse(new TextDecoder().decode(bytes[0]));
+    const {mage, points} = spec;
+    const image = new Image();
+    image.src = `data:image/png;base64,${bundle[1]}`;
+    await image.decode();
+    const integer = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+    const pair = (v, x0, y0, x1, y1) => Array.isArray(v) && v.length === 2 && integer(v[0], x0, x1) && integer(v[1], y0, y1);
+    const size = mage.frame_size;
+    const length = image.width / size;
+    const r = mage.render_size;
+    if (spec.schema !== 1 || spec.id !== 'stoneford-night-watch' || !pair(spec.canvas, 480, 270, 480, 270) ||
+        !pair(points.spawn, 78, 154, 212, 178) || !pair(points.gate, 54, 72, 426, 176) ||
+        mage.image !== 'mage.png' || !integer(size, 1, 128) || image.height !== size || !Number.isInteger(length) ||
+        !integer(r, 1, 128) || !pair(mage.anchor, 0, 0, size - 1, size - 1) ||
+        !['idle', 'cast'].every(name => {
+          const clip = mage[name];
+          return integer(clip.start, 0, length - 1) && integer(clip.count, 1, length - clip.start) && integer(clip.frame_ms, 17, 1000);
+        })) throw new Error('Invalid Stoneford content pack');
+    const canvas = document.querySelector('canvas');
+    [canvas.width, canvas.height] = spec.canvas;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const anchor = mage.anchor.map(n => Math.round(n * r / size));
+    const [x, y] = points.spawn;
+    const [gx, gy] = points.gate;
+    const dest = [x - anchor[0], y - anchor[1], r, r];
+    const buttons = [...document.querySelectorAll('button[data-clip]')];
+    let name = 'idle';
+    let start = performance.now();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function draw(now) {
+      const clip = mage[name];
+      const frame = clip.start + (still ? 0 : Math.floor((now - start) / clip.frame_ms) % clip.count);
+      ctx.fillStyle = '#232d3a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#474956';
+      ctx.fillRect(0, y - 12, canvas.width, 28);
+      ctx.fillStyle = '#bd9379';
+      ctx.fillRect(gx - 17, gy - 27, 34, 27);
+      ctx.fillStyle = '#211d2a';
+      ctx.fillRect(gx - 9, gy - 17, 18, 17);
+      ctx.drawImage(image, frame * size, 0, size, size, ...dest);
+      ctx.fillStyle = '#ffd48a';
+      ctx.fillRect(x - 3, y, 7, 1);
+      ctx.fillRect(gx - 3, gy, 7, 1);
+      ctx.font = '11px sans-serif';
+      ctx.fillText('出生點 Spawn', x - 26, y + 36);
+      ctx.fillText('城門 Gate', gx - 20, gy - 38);
+      if (!still) requestAnimationFrame(draw);
+    }
+    buttons.forEach(button => {
+      button.disabled = false;
+      button.onclick = () => {
+        name = button.dataset.clip;
+        start = performance.now();
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        if (still) draw(start);
+      };
+    });
+    draw(start);
+    status.textContent = `素材就緒｜出生點 (${x}, ${y})｜城門 (${gx}, ${gy})`;
+    status.dataset.ready = 'true';
+  } catch (err) {
+    status.textContent = '素材載入失敗。請重新建置預覽。';
+    console.error(err);
+  }
+})();
+</script>
+</html>

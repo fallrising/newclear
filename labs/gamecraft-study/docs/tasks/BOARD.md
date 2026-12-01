@@ -11,10 +11,12 @@
 | T-1302-01 | 固定上游、重建、瀏覽器 smoke 與邊界紀錄 | AC-01 | done | 2026-12-01T13:54:50Z | 2026-12-01T14:00:41Z | 2026-12-01T14:00:41Z |
 | T-1302-02 | 建立 lab、場景模板與可驗收的原創實例設計 | AC-02 | done | 2026-12-01T13:54:50Z | 2026-12-01T14:00:41Z | 2026-12-01T14:00:41Z |
 | T-1302-03 | 石渡鎮的 Godot 接手／命中／重播 | AC-03 | done | 2026-12-01T18:13:26Z | 2026-12-01T18:19:52Z | 2026-12-01T18:19:52Z |
-| T-1302-04 | 網頁讀取同一圖集及標記（待另行授權） | AC-04 | todo | — | — | — |
+| T-1302-04 | 網頁與 Godot 真正讀取同一圖集及標記 | AC-04 | in_progress | 2026-12-01T18:29:36Z | — | 2026-12-01T18:34:35Z |
 
 [PR #1305](https://github.com/fallrising/newclear/pull/1305) 的 [Project success CI](https://github.com/fallrising/newclear/actions/runs/46662425734) 與 [llms 導航檢查](https://github.com/fallrising/newclear/actions/runs/46662425897) 均通過，合併為 `ed838923c76efe4a22eb49f59a1006430f5533ee`，已回讀 `main`。只結案研究基線；未交付第一方遊戲。
 
 Owner 另交辦續作 AC-03。主控負責原型與實際引擎驗收，程式候選給 Claude Code 獨立審查；沿用上列 cli-team prompt 路徑及固定 SHA。基準 `fallrising/newclear@98defb4db873be286f0862af297c92b04fabc4df`，分支 `agent/gamecraft-stoneford`，寫入限 lab（若入口狀態變更才更新根導航）。
 
 [PR #1310](https://github.com/fallrising/newclear/pull/1310) 已通過 [Project success CI](https://github.com/fallrising/newclear/actions/runs/46713356705)、[導航 CI](https://github.com/fallrising/newclear/actions/runs/46713356773) 與獨立程式審查，合併為 `c6fc67cbedda1e0f742ac12de5e012994098b3dc`，已回讀 `main`。只結案本機原型 AC-03；AC-04、實機聽感與真人試玩未結案。
+
+Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903c01d98ec7`，分支 `agent/gamecraft-stoneford-web`，只改本 lab 與必要根導航。主控實作，Claude Code 程式審查；沿用上列 `owner-routing-prompt.md` 路徑與固定 SHA。

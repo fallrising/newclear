@@ -1,0 +1,23 @@
+{
+  "model": "openai/gpt-6.2-sol",
+  "contract": "patrol",
+  "steps": [
+    {
+      "frame": "0.png",
+      "hud": "到後院找黃色包裹｜左巷安全，右巷有掃描帶",
+      "choice": "LEFT"
+    },
+    {
+      "frame": "1.png",
+      "hud": "到後院找黃色包裹｜左巷安全，右巷有掃描帶",
+      "choice": "FORWARD"
+    },
+    {
+      "frame": "2.png",
+      "hud": "到後院找黃色包裹｜左巷安全，右巷有掃描帶",
+      "choice": "FORWARD"
+    }
+  ],
+  "outcome": "budget_exhausted",
+  "finalHUD": "到後院找黃色包裹｜左巷安全，右巷有掃描帶"
+}

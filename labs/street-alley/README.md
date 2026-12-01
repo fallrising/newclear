@@ -24,6 +24,6 @@
 
 `npm ci && npm test && npm run build && npm run preview`，打開終端顯示的網址。可將 dist/ 放到靜態 HTTP 站點，不支援雙擊 file://。CI 的 rain-alley-desktop-demo artifact 是靜態包，不會自動公開部署。
 
-`npm run verify:demo` 測正式產物；`node agent-walk.mjs` 使用已設定的 Pi/Astra（最多三次付費模型呼叫）進行畫面驅動的短步試玩，不是通關保證。需先裝 Playwright Chromium 及錄影依賴。
+`npm run verify:demo` 測正式產物；`node agent-walk.mjs` 使用 Pi/GPT-6.2 Sol（最多三次模型呼叫）逐幀選動作，加 `--patrol` 改測巡查。每步在暫存目錄寫入 PNG 和 JSON，模型推理期間模擬時間停住。需 Playwright Chromium；建議外層使用 `timeout -k 3 200 node agent-walk.mjs --patrol`。這不是通關保證。
 
 預覽 `?contract=patrol`：右巷巡查機金色前掃時須等候、繞行或開盾，藍色回程不判失敗。固定四關大廳暫不開放此入口。

@@ -25,14 +25,49 @@ function keyboardUser(page: Page, actions: object[]) {
     await expect(target).toHaveValue(value)
   }
   async function select(target: Locator, value: string) {
+    const optionElements = target.locator('option')
+    await expect.poll(() => optionElements.evaluateAll(elements => elements.map(el => (el as HTMLOptionElement).value))).toContain(value)
+    const alreadyFocused = await target.evaluate(el => el === document.activeElement)
     await reach(target)
-    const options = await target.locator('option').evaluateAll(elements => elements.map(el => (el as HTMLOptionElement).value))
-    const index = options.indexOf(value)
+    if (await target.inputValue() === value) return
+    const options = await optionElements.evaluateAll(elements => elements.map(el => {
+      const option = el as HTMLOptionElement
+      return { value: option.value, label: option.label.trim() }
+    }))
+    const index = options.findIndex(option => option.value === value)
     expect(index).toBeGreaterThanOrEqual(0)
-    await page.keyboard.press('Alt+ArrowDown')
-    await page.keyboard.press('Home')
-    for (let i = 0; i < index; i++) await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('Enter')
+    if (process.platform === 'darwin') {
+      // The macOS select popup is outside the headless page. Use the closed
+      // control's native type-ahead; keyboard.type inserts non-Latin text
+      // without the printable key event needed by native selects.
+      // Returning focus starts a fresh search when filtering the same select twice.
+      if (alreadyFocused) {
+        await page.keyboard.press('Tab')
+        await page.keyboard.press('Shift+Tab')
+        await expect(target).toBeFocused()
+      }
+      const label = options[index].label
+      let prefix = ''
+      for (const char of label) {
+        prefix += char
+        if (!options.some((option, i) => i !== index && option.label.toLowerCase().startsWith(prefix.toLowerCase()))) break
+      }
+      const cdp = await page.context().newCDPSession(page)
+      try {
+        for (const key of prefix) {
+          await expect(target).toBeFocused()
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key })
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key })
+        }
+      } finally {
+        await cdp.detach()
+      }
+    } else {
+      await page.keyboard.press('Alt+ArrowDown')
+      await page.keyboard.press('Home')
+      for (let i = 0; i < index; i++) await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Enter')
+    }
     await expect(target).toHaveValue(value)
     actions.push({ action: 'native-select-keys', value, url: page.url() })
   }
@@ -163,9 +198,36 @@ export async function completeGuide(page: Page, info: TestInfo, keyboardOnly: bo
     await capture('request-form')
     await user.activate(button('確認並提交申請'))
     await expect(heading).toHaveText('keyboard-staging · 待審核')
-    await become('user-ops')
-    await guide()
-    await user.activate(page.getByTestId('guide-step-provision').getByRole('link'))
+    if (keyboardOnly) {
+      const requestId = new URL(page.url()).pathname.split('/').at(-1)!
+      const tracked = page.getByRole('combobox', { name: '追蹤申請' })
+      await guide()
+      await user.select(tracked, requestId)
+      await user.activate(link('服務目錄'))
+      await user.activate(link('開始申請'))
+      await user.select(page.getByRole('combobox', { name: '應用', exact: true }), 'app-checkout')
+      await user.type(page.getByRole('textbox', { name: '環境名稱', exact: true }), 'keyboard-staging-b')
+      await user.type(page.getByRole('textbox', { name: '用途', exact: true }), 'Second request for the same service')
+      await user.activate(button('確認並提交申請'))
+      await expect(heading).toHaveText('keyboard-staging-b · 待審核')
+      const secondRequestId = new URL(page.url()).pathname.split('/').at(-1)!
+      expect(secondRequestId).not.toBe(requestId)
+      await guide()
+      await expect(tracked).toHaveValue(requestId)
+      await expect(tracked.locator('option:checked')).toContainText('keyboard-staging')
+      await user.activate(link('開啟待審申請'))
+      await user.activate(button('示範：切換 Ops 審批這張申請'))
+      await expect(page).toHaveURL(url => url.pathname.endsWith('/ops/requests/' + requestId))
+      await expect(page.getByRole('combobox', { name: '示範身分' })).toHaveValue('user-ops')
+      await expect(heading).toHaveText('keyboard-staging · 待審核')
+      await expect(page.getByText('尚無核准紀錄。')).toBeVisible()
+      await expect(button('啟動交付')).toHaveCount(0)
+      actions.push({ action: 'handoff', requestId, secondRequestId })
+    } else {
+      await become('user-ops')
+      await guide()
+      await user.activate(page.getByTestId('guide-step-provision').getByRole('link'))
+    }
     await user.activate(button('核准並保留容量'))
     await expect(heading).toHaveText('keyboard-staging · 已核准')
     const environmentId = (await page.locator('dt').filter({ hasText: /^Environment ID$/ }).locator('..').locator('code').textContent())!
@@ -192,7 +254,8 @@ export async function completeGuide(page: Page, info: TestInfo, keyboardOnly: bo
     }
     await capture('successful-release')
     await guide()
-    await user.select(page.getByRole('combobox', { name: '情境環境' }), environmentId)
+    if (keyboardOnly) await expect(page.getByText('情境環境：', { exact: false })).toContainText(environmentId)
+    else await user.select(page.getByRole('combobox', { name: '情境環境' }), environmentId)
     await user.activate(button('注入發布後延遲'))
     await expect(page.getByText('已注入三個一分鐘異常樣本；可前往觀測與事件詳情。')).toBeVisible()
     await user.activate(page.getByTestId('guide-step-observe').getByRole('link'))
@@ -226,12 +289,23 @@ export async function completeGuide(page: Page, info: TestInfo, keyboardOnly: bo
     await deliveryClock('3')
     await expect(heading).toContainText('成功')
     await guide()
-    for (let sample = 1; sample <= 3; sample++) await clock('60')
+    for (let sample = 1; sample <= 3; sample++) {
+      await clock('60')
+      if (keyboardOnly) {
+        const recovery = page.getByTestId('guide-step-recover')
+        await expect(recovery).toHaveAttribute('data-completed', String(sample === 3))
+        await user.activate(recovery.getByRole('link'))
+        await expect(page).toHaveURL(url => url.pathname.endsWith('/' + incidentId))
+        await expect(page.locator('dt').filter({ hasText: /^連續健康樣本$/ }).locator('..')).toContainText(`${sample} / 3`)
+        await guide()
+      }
+    }
     const steps = page.locator('[data-testid^="guide-step-"]')
     await expect(steps).toHaveCount(8)
     for (const step of await steps.all()) await expect(step).toHaveAttribute('data-completed', 'true')
     await capture('complete-guide')
     await become('user-admin')
+    if (keyboardOnly) await user.activate(page.locator('summary', { hasText: '演示準備與稽核' }))
     await user.activate(link('查看完整管理稽核'))
     await expect(page.getByRole('table')).toContainText(incidentId)
     await capture('causal-audit')

@@ -9,6 +9,7 @@
     "test": "node --experimental-strip-types --test tests/rules.test.mjs tests/audio.test.mjs",
     "typecheck": "tsc --noEmit",
     "replay:agents": "node scripts/replay-agents.mjs",
+    "balance:campaigns": "node scripts/campaign-pairs.mjs",
     "balance:openings": "node --experimental-strip-types scripts/openings.mjs",
     "test:browser": "node tests/browser.mjs"
   },

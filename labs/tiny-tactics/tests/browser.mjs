@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {installAudioProbe,saveCombatAudio} from './audio-browser.mjs';
 import {inspectPausedBattle} from './pause-browser.mjs';
 import {inspectContextLoss} from './context-loss-browser.mjs';
+import {replayCampaignPairs} from '../scripts/campaign-pairs.mjs';
 import {chromium} from 'playwright-core';
 
 const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','inherit']});
@@ -504,4 +505,7 @@ try {
   receipt.contextLoss=await inspectContextLoss(browser,origin,receipt.recap.maneuver);
   await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));
+  const campaigns = await replayCampaignPairs(browser,origin);
+  await writeFile('evidence/campaign-pairs.tsv',campaigns);
+  assert.equal(campaigns,await readFile('docs/playtest/campaign-pairs.tsv','utf8'));
 } finally {await browser?.close();server.kill();}

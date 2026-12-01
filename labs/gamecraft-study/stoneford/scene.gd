@@ -10,6 +10,8 @@ const ART_SLIME := preload("res://content/art-pass/slime.png")
 const ART_GATE := preload("res://content/art-pass/gate.png")
 const ART_INN := preload("res://content/art-pass/inn.png")
 const ART_TOWER := preload("res://content/art-pass/watchtower.png")
+const ART_MOTION := preload("res://content/art-pass/motion.png")
+const MOTION_CELL := 64
 const ART_ACTOR_SIZE := Vector2(48, 48)
 const ART_ACTOR_ANCHOR := Vector2(24, 44) # (32, 58) scaled to 48, snapped to pixels
 var pack: Dictionary
@@ -159,26 +161,100 @@ func _draw_actors() -> void:
 	var lane := spawn.y
 	var guard := gate.x - 9 + roundi(27 * sin(game.tick / 80.0))
 	if art_pass:
-		draw_texture_rect(ART_GUARD, Rect2(Vector2(guard, gate.y + 4) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE), false)
-		if game.facing < 0:
-			draw_set_transform(Vector2(game.mage * 2, 0), 0, Vector2(-1, 1))
-		draw_texture_rect(ART_MAGE, Rect2(Vector2(game.mage, lane) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE), false)
-		draw_set_transform(Vector2.ZERO)
+		_draw_art_guard(guard)
+		_draw_art_mage(lane)
 	else:
 		_draw_original_actors(guard, lane)
 	if not game.hit:
 		if art_pass:
-			draw_texture_rect(ART_SLIME, Rect2(Vector2(game.slime, lane) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE), false)
+			_draw_art_slime(lane, -1)
 		else:
 			_draw_original_slime(lane)
 	elif game.tick - game.hit_at < 15:
-		draw_arc(Vector2(game.slime, lane - 7), 5 + (game.tick - game.hit_at), 0, TAU, 12, Color("#ffc787"), 2)
+		var hit_age := game.tick - game.hit_at
+		if art_pass:
+			_draw_art_slime(lane, hit_age)
+			var center := Vector2(game.slime, lane - 7)
+			for ray in 5:
+				var point := (center + Vector2.from_angle(ray * TAU / 5.0) * (6 + hit_age * 2)).round()
+				var color := Color("#ddfff6")
+				color.a = 1.0 - hit_age / 15.0
+				draw_rect(Rect2(point, Vector2(2, 2)), color)
+		draw_arc(Vector2(game.slime, lane - 7), 5 + hit_age, 0, TAU, 12, Color("#ffc787"), 2)
 	else:
 		slab(game.slime - 5, lane - 1, 10, 2, "#41766c")
 	if game.bolt != 0:
-		slab(game.bolt - 5 * game.bolt_direction, lane - 9, 8, 4, "#e66e50")
-		draw_circle(Vector2(game.bolt, lane - 8), 4, Color("#ffb568"))
-		draw_circle(Vector2(game.bolt, lane - 8), 2, Color("#fff3af"))
+		var center := Vector2(game.bolt, lane - 8)
+		if art_pass:
+			var tail := center - Vector2(13 * game.bolt_direction, 0)
+			draw_line(tail, center, Color("#25243a"), 5)
+			draw_line(tail, center, Color("#79d6d2"), 2)
+			draw_circle(center, 6, Color("#27223b"))
+			draw_circle(center, 5, Color("#92eee4"))
+		else:
+			slab(game.bolt - 5 * game.bolt_direction, lane - 9, 8, 4, "#e66e50")
+		draw_circle(center, 4, Color("#ffb568"))
+		draw_circle(center, 2, Color("#fff3af"))
+
+func _draw_motion_frame(frame: int, rect: Rect2) -> void:
+	draw_texture_rect_region(ART_MOTION, rect, Rect2(frame * MOTION_CELL, 0, MOTION_CELL, MOTION_CELL), Color.WHITE, false, true)
+
+func _draw_art_guard(guard: int) -> void:
+	var speed := cos(game.tick / 80.0)
+	var rect := Rect2(Vector2(guard, gate.y + 4) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE)
+	if speed < 0:
+		draw_set_transform(Vector2(guard * 2, 0), 0, Vector2(-1, 1))
+	if absf(speed) < 0.22:
+		draw_texture_rect(ART_GUARD, rect, false)
+	else:
+		var stride := floori(game.tick / 10.0) % 2
+		if stride == 1:
+			# Raise the head and spear a few pixels without sliding the feet.
+			rect.position.y -= 3
+			rect.size.y += 3
+		_draw_motion_frame(3 + stride, rect)
+	draw_set_transform(Vector2.ZERO)
+
+func _draw_art_mage(lane: int) -> void:
+	var age := game.tick - game.cast_at
+	var casting := age < 20
+	var facing := game.bolt_direction if casting else game.facing
+	if facing < 0:
+		draw_set_transform(Vector2(game.mage * 2, 0), 0, Vector2(-1, 1))
+	var rect := Rect2(Vector2(game.mage, lane) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE)
+	if not casting:
+		draw_texture_rect(ART_MAGE, rect, false)
+	else:
+		var frame := 0 if age < 4 else (1 if age < 13 else 2)
+		_draw_motion_frame(frame, rect)
+		if age < 9:
+			var tip := rect.position + (Vector2(35, 5) if frame == 0 else Vector2(44, 20))
+			if age < 4 and game.bolt != 0:
+				# World bolt position expressed inside the facing transform.
+				var bolt_local := Vector2(game.mage + (game.bolt - game.mage) * facing, lane - 8)
+				var kink := Vector2(bolt_local.x - 5, tip.y + 13)
+				draw_polyline(PackedVector2Array([tip, kink, bolt_local]), Color(0.57, 0.93, 0.89, 0.70 - age * 0.12), 2)
+			draw_circle(tip, 8 - age * 0.35, Color(0.51, 0.96, 0.92, 0.30))
+			draw_line(tip - Vector2(5, 0), tip + Vector2(5, 0), Color("#d9fff4"))
+			draw_line(tip - Vector2(0, 5), tip + Vector2(0, 5), Color("#d9fff4"))
+	draw_set_transform(Vector2.ZERO)
+
+func _draw_art_slime(lane: int, hit_age: int) -> void:
+	var size := ART_ACTOR_SIZE
+	var lift := 0
+	var tone := Color.WHITE
+	if hit_age >= 0:
+		if hit_age >= 8:
+			return
+		size += Vector2(hit_age + 6, -hit_age * 2 - 4)
+		tone = Color(1.0, 1.35, 1.35, 1.0 - hit_age / 9.0)
+	elif game.tick >= game.approach_delay:
+		var phase := (game.tick - game.approach_delay) % 24
+		lift = roundi(sin(phase * PI / 24.0) * 4)
+		size += Vector2(4 - lift * 2, lift * 3 - 6)
+	var anchor := (ART_ACTOR_ANCHOR * size / ART_ACTOR_SIZE).round()
+	var rect := Rect2(Vector2(game.slime, lane - lift) - anchor, size)
+	draw_texture_rect(ART_SLIME, rect, false, tone)
 
 func _draw_original_actors(guard: int, lane: int) -> void:
 	slab(guard - 6, gate.y + 2, 14, 2, "#222638")

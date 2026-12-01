@@ -14,7 +14,7 @@
 
 用 **Godot 4.5.1** 開啟 [`stoneford/project.godot`](stoneford/project.godot)，按 **F5** 執行專案。開場自動演出；`A/D` 或左右方向鍵接手，`Space` 施法，`R` 重置，`M` 靜音，`H` 切換 HUD。只需命中一隻史萊姆。
 
-預設以新版美術開場，按 `V` 即時切回原版（不重置關卡）。看[原生視窗的同鏡頭對照與動畫優先序](docs/art-pass.md)，或[原型的重播驗證與命令](docs/stoneford.md)。仍是單場景原型，不是 Godot Web 匯出，也沒有公開部署。
+預設以新版美術開場，按 `V` 即時切回原版（不重置關卡）。新版已有法師抬杖、對比火球、史萊姆受擊和守衛步態，見[靜音實跑 GIF 與動作畫面](docs/motion.md)。另有[靜態美術 A/B 對照](docs/art-pass.md)與[原型的重播驗證](docs/stoneford.md)。仍是單場景原型，不是 Godot Web 匯出，也沒有公開部署。
 
 ## 離線網頁素材預覽
 

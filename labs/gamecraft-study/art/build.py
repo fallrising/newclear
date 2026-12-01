@@ -39,11 +39,18 @@ def surface(size):
     return im, ImageDraw.Draw(im)
 
 
-def person(coat, trim, head, tool):
+def person(coat, trim, head, tool, *, pose='idle', stride=0):
     im, d = surface((64, 64))
     p, b, e, l = d.polygon, d.rectangle, d.ellipse, d.line
     e((16, 54, 49, 61), fill='#252039')
-    p([(24, 43), (41, 44), (43, 57), (35, 58), (32, 51), (30, 58), (20, 57)], fill=INK)
+    if stride:
+        p([(24, 43), (32, 44), (28 - stride, 57), (18 - stride, 57), (23, 52)], fill=INK)
+        p([(32, 44), (41, 44), (40 + stride, 56), (33 + stride, 57), (34, 51)], fill=INK)
+        boot = '#a59a89' if stride > 0 else '#777287'
+        l([(25 - stride, 52), (20 - stride, 57), (16 - stride, 57)], fill=boot, width=2)
+        l([(37 + stride, 51), (39 + stride, 56), (44 + stride, 56)], fill='#6f7288', width=2)
+    else:
+        p([(24, 43), (41, 44), (43, 57), (35, 58), (32, 51), (30, 58), (20, 57)], fill=INK)
     p([(23, 28), (34, 24), (43, 31), (47, 51), (31, 52), (19, 46)], fill=INK)
     p([(24, 29), (35, 27), (41, 32), (43, 48), (31, 50), (21, 45)], fill=coat)
     p([(25, 30), (34, 28), (35, 37), (28, 43), (22, 43)], fill=trim)
@@ -68,6 +75,21 @@ def person(coat, trim, head, tool):
         p([(20, 18), (25, 11), (36, 10), (41, 16), (45, 19), (32, 21)], fill=trim, outline=INK)
     else:
         l([(24, 21), (25, 16), (31, 13), (38, 15)], fill='#543443', width=4)
+    if tool == 'staff' and pose != 'idle':
+        hand, tip, tail = {
+            'raise': ((41, 25), (47, 6), (35, 43)),
+            'release': ((46, 32), (59, 26), (26, 42)),
+            'recover': ((43, 36), (56, 23), (30, 52)),
+        }[pose]
+        l([(35, 32), hand], fill=INK, width=7)
+        l([(36, 32), hand], fill=coat, width=5)
+        l([tail, tip], fill=INK, width=5)
+        l([tail, tip], fill='#bd8260', width=3)
+        e((hand[0] - 2, hand[1] - 2, hand[0] + 2, hand[1] + 2), fill='#ce947c')
+        x, y = tip
+        p([(x, y - 4), (x + 4, y), (x, y + 4), (x - 4, y)], fill='#86f4e3', outline=INK)
+        b((x - 1, y - 1, x + 1, y + 1), fill='#f6fff4')
+        return im
     b((40, 36, 45, 40), fill='#ce947c')
     if tool in ('staff', 'spear', 'oar', 'hammer'):
         l([(44, 53), (51, 13)], fill=INK, width=4)

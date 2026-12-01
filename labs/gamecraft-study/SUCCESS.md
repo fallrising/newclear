@@ -30,6 +30,10 @@ Owner 授權續作 AC-03：固定 Godot 4.5.1，驗證開場自動、首次操�
 
 [#1319](https://github.com/fallrising/newclear/issues/1319)：同一關同一鏡頭放入 AC-05 靜態圖，以原版／美術版切換比較真實畫面。保留 AC-03 行為與 AC-04 素材契約；這次不交新動畫或正式地圖。
 
+## 石渡鎮動態回饋
+
+[#1326](https://github.com/fallrising/newclear/issues/1326)：完成新版法師施法姿勢、史萊姆逼近／受擊與守衛步態，替火球加高對比輪廓。保持事件 tick、原版切換和 AC-04 內容包；以靜音原生畫面驗證，不擴新關卡。
+
 ## 驗收條件
 
 | ID | Given／When／Then | 狀態 | 證據或缺口 |
@@ -39,7 +43,8 @@ Owner 授權續作 AC-03：固定 Godot 4.5.1，驗證開場自動、首次操�
 | AC-03 | Given 後續獲准的原創測試場景，When 在 Godot 開啟、接手並重播，Then 可走完同一條互動且能檢視事件、畫面與音訊證據。 | passed | 固定步長重播、靜音、混音與原生窗口通過；[石渡鎮實測](docs/stoneford.md)。未做真人試玩或聽感驗收。 |
 | AC-04 | Given 同一內容包，When 瀏覽器載入，Then 同一圖集與場景標記可在網頁辨識，與 Godot 共用來源且不需要複製玩法。 | passed | Godot 與離線 Chromium 自動比對同一來源雜湊與座標；[重跑與截圖](docs/portable-content.md)。 |
 | AC-05 | Given 石渡鎮靜態批次，When 比較整批輪廓與夜景及路線，Then 能檢視 4 職業、5 NPC、6 敵人、8 物件、5 張路線地圖及其原始資料。 | passed | [整批圖片、重建驗證及獨立視覺複審](art/README.md)；限靜態概念，不是成品美術驗收。 |
-| AC-06 | Given 原生 Godot 守門關卡，When 切換原版與新美術再接手、施法與重播，Then 只改畫面不改事件／內容契約，能用同鏡頭實際截圖決定動畫優先序。 | passed | [原生 A/B、鍵盤實測、行為回歸與獨立審查](docs/art-pass.md)；動畫另案。 |
+| AC-06 | Given 原生 Godot 守門關卡，When 切換原版與新美術再接手、施法與重播，Then 只改畫面不改事件／內容契約，能用同鏡頭實際截圖決定動畫優先序。 | passed | [原生 A/B、鍵盤實測、行為回歸與獨立審查](docs/art-pass.md)。 |
+| AC-07 | Given 新版美術靜音，When 播放巡邏、接手施法及命中，Then 畫面可分辨抬杖／釋放、飛行及受擊，兩版重播事件仍相等。 | passed | [原生靜音 GIF、動作對照、重播回歸及獨立審查](docs/motion.md)。 |
 
 ## 現況與缺口
 

@@ -12,8 +12,8 @@ button{background:#28404d;border:1px solid #829495;border-radius:4px;min-height:
 button:focus-visible,a:focus-visible{outline:3px solid #ffc077;outline-offset:2px}
 a{display:inline-block;margin:.8em 0}
 [hidden]{display:none!important}
-#boat,#ferry,#traveller,#load,#crew{transition:transform .55s ease}
-@media(prefers-reduced-motion:reduce){#boat,#ferry,#traveller,#load,#crew{transition:none}}
+#boat,#traveller,#load,#crew,.harbour .entering #ferry{transition:transform .55s ease}
+@media(prefers-reduced-motion:reduce){#boat,.harbour .entering #ferry,#traveller,#load,#crew{transition:none}}
 body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),body.ballast button:is([aria-label="向上移動"],[aria-label="向下移動"]){display:none}
 #boat{transform-origin:418px 326px}
 #gangplank{transform-origin:735px 273px}
@@ -49,3 +49,6 @@ body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),
 #reef-stage.landed #lane-ticks{visibility:hidden}
 .reef nav button:disabled{opacity:.55;cursor:default}
 #pilot-readout{display:flex;flex-wrap:wrap;column-gap:1em}
+
+.harbour .fish-mark{display:none}
+.harbour .south-approach .fish-mark{display:inline}

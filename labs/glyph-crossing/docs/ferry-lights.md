@@ -33,3 +33,13 @@ agy 1.5.20 的 Gemini 4 Neon High 設計了霧藍水面、切面岩岸、北碼�
 [無標註概念圖的兩次代理選燈與判讀紀錄](../evidence/ferry-light-reading/README.md)
 
 [北側浮標位置 A/B 與四份盲讀](../evidence/north-buoy-ab/README.md)：兩版各有兩次選中北泊位，保留既有開場原稿。
+
+### 第一關選擇延續到泊位
+
+第一關救船後，船夫帶玩家認過的魚印也出現在船身與南泊位，船從堤的南側進港。鋪橋路線及直接開啟第二關沿用北側。以接關連結的查詢參數帶入單次航程，在離線檔案、重新整理與 R 重玩時皆可重現。船、舉燈回應及跳板須屬於同一條水道。玩家可以在試錯後改點另一盞燈。
+
+Neon 建議兩處魚印用相同輪廓、深底暖銅，航道只留斷續水紋。實作保留寬尾與菱形魚身，在 320px 畫面留出約 16px 的圖記寬度。第一關兩種出口與重新整理都保留選擇；單獨開啟引航燈可重玩北水道。登船後進入共用的壓艙關。真人能否自行認出魚印仍待觀察。
+
+[南水道開場](../evidence/fish-harbour/south-opening.png) · [320px 手機畫面](../evidence/fish-harbour/south-phone.png) · [南泊位繫妥](../evidence/fish-harbour/south-docked.png)
+
+重跑可在元件目錄設定 `CHROME`，執行 `node experiments/verify-harbour-routes.mjs`。以 `PASSAGE_GAME_DIR` 指向解壓後的 fog-ferry 資料夾即可驗證玩家包；`HARBOUR_ROUTES_SHOTS` 指定截圖目錄。

@@ -67,6 +67,8 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1332-09 | 〈溪林失蹤者〉可玩章節 | AC-09 | in_progress | 2026-12-01T19:31:16Z | — | 2026-12-01T19:38:12Z |
+| T-1332-09 | 〈溪林失蹤者〉可玩章節 | AC-09 | done | 2026-12-01T19:31:16Z | 2026-12-01T19:39:10Z | 2026-12-01T19:39:10Z |
 
 基準 `fallrising/newclear@161e22e57fab1bec890623afc52c9128e581c3ea`。沿用上列 cli-team 路由與固定 SHA；主控實作，Claude Code 審查玩法與狀態，agy / gemini-4-neon-high 審查實際畫面。未招募真人，不以模型審查取代盲測。
+
+[PR #1335](https://github.com/fallrising/newclear/pull/1335) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46728659346)、[導航 CI](https://github.com/fallrising/newclear/actions/runs/46728659561) 與[原生雙路驗收、回歸和獨立審查](../missing-scout.md)，合併為 `5ade9dd9ab047fd69b772d1279554a725005f656` 並回讀 `main`。本列結案的是可交真人盲測的章節，不是好玩度或整個冒險驗收。下一步按試玩停線規則，不擴圖。

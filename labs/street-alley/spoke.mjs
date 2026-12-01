@@ -19,7 +19,7 @@ let finishAudioTimer;
 let phase,route,braced,still,danger,time,spin,travelled,escapeTime,endingTime,notice,noticeTime;
 let previous=performance.now(),firstMouse=true,interact=false,audioOK=true,muted=false;
 const locked=()=>document.pointerLockElement===renderer.domElement;
-const underCover=p=>p.z>=2.78&&p.x<=6.61;
+const underCover=p=>p.z>=2.78&&p.x>=-6.83&&p.x<=6.61;
 const inWash=p=>p.x>=6.9&&p.z>=-4.9&&p.z<=4.85;
 const distance=(p,x,z)=>Math.hypot(p.x-x,p.z-z);
 function reset(){

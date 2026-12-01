@@ -17,6 +17,7 @@ const toolStatus = new Map([
   ['WebFetch', 'browsing'], ['WebSearch', 'browsing'],
 ]);
 const reportTimeoutMs = 4000;
+const lockTimeoutMs = 5000;
 const hookTimeoutSeconds = 12;
 const maxHookBytes = 1024 * 1024;
 const maxPendingTools = 64;
@@ -42,7 +43,7 @@ async function setup(dir, agentId, env) {
   for (const event of events) {
     hooks[event] = [{hooks: [{
       type: 'command', command: process.execPath,
-      args: [fileURLToPath(import.meta.url), 'hook', dir, event],
+      args: ['--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), 'hook', dir, event],
       timeout: hookTimeoutSeconds, onFailure: 'continue',
     }]}];
   }
@@ -85,7 +86,7 @@ async function readEvent(event, input) {
   return observed;
 }
 
-function update(state, observation) {
+function update(state, observation, lockTimedOut) {
   if (state.phase === 'closed') return null;
   if (!observation) {
     if (state.phase === 'idle') return null;
@@ -95,10 +96,11 @@ function update(state, observation) {
   const {session, event, tool, status, background, normalExit} = observation;
   if (state.session && state.session !== session) return null;
   if (event === 'UserPromptSubmit') {
-    Object.assign(state, {session, phase: 'running', failed: false, pending: [], reported: null});
-    return 'thinking';
+    Object.assign(state, {session, phase: 'running', failed: lockTimedOut, pending: [], reported: null});
+    return lockTimedOut ? 'error' : 'thinking';
   }
   if (state.phase === 'idle') return null;
+  if (lockTimedOut) state.failed = true;
   if (event === 'SessionEnd') {
     const finished = normalExit && state.phase === 'stopped' && !state.failed;
     state.phase = 'closed';
@@ -132,12 +134,42 @@ function update(state, observation) {
   }
 }
 
+function faultPath(dir, session) {
+  return join(dir, `lock-timeout-${session}`);
+}
+
+async function hasFault(dir, session) {
+  if (!session) return false;
+  try {
+    await lstat(faultPath(dir, session));
+    return true;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return false;
+  }
+}
+
 async function handle(dir, observation) {
+  const statePath = join(dir, 'state.json');
   const lock = new DatabaseSync(join(dir, 'lock.sqlite'));
   try {
     // A reserved SQLite write lock serializes callbacks and is released on process exit.
-    lock.exec(`PRAGMA busy_timeout=${reportTimeoutMs + 1000}; BEGIN IMMEDIATE`);
-    const statePath = join(dir, 'state.json');
+    try {
+      lock.exec(`PRAGMA busy_timeout=${lockTimeoutMs}; BEGIN IMMEDIATE`);
+    } catch (error) {
+      if ((error.errcode & 0xff) === 5) { // SQLITE_BUSY, including its extended codes.
+        // The atomic snapshot also identifies the bound session for malformed payloads.
+        const session = observation?.session ?? JSON.parse(await readFile(statePath, 'utf8')).session;
+        if (session) {
+          try {
+            await writeFile(faultPath(dir, session), '', {mode: 0o600, flag: 'wx'});
+          } catch (faultError) {
+            if (faultError.code !== 'EEXIST') throw faultError;
+          }
+        }
+      }
+      throw error;
+    }
     const tempStatePath = join(dir, 'next-state.json');
     const state = JSON.parse(await readFile(statePath, 'utf8'));
     async function save() {
@@ -145,7 +177,8 @@ async function handle(dir, observation) {
       await rename(tempStatePath, statePath);
     }
     if (state.publishing) state.failed = true;
-    const status = update(state, observation);
+    const lockTimedOut = await hasFault(dir, state.session ?? observation?.session);
+    const status = update(state, observation, lockTimedOut);
     state.publishing = Boolean(status && status !== state.reported);
     await save();
     if (!state.publishing) return;

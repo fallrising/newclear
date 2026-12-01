@@ -158,11 +158,14 @@ try {
   assert.equal(await unsafeLabel.locator('.agent-label-summary').textContent(), summaryPayload);
   assert.equal(await unsafeLabel.locator('img, svg').count(), 0);
   assert.equal(await row(desktop, 'failure').locator('h3').innerText(), namePayload);
-  await row(desktop, 'failure').locator('.agent-trigger').click();
+  const inspectButton = row(desktop, 'failure').locator('.agent-trigger');
+  await inspectButton.focus();
+  await desktop.keyboard.press('Enter');
   assert.equal(await desktop.locator('#detail-name').innerText(), namePayload);
   assert.equal(await desktop.locator('#detail-summary').innerText(), summaryPayload);
   assert.equal(await desktop.locator('#agents img, #agents svg, #agent-details img, #agent-details svg').count(), 0);
-  await desktop.locator('#detail-close').click();
+  await desktop.locator('#detail-close').focus();
+  await desktop.keyboard.press('Enter');
   assert.equal(await row(desktop, 'failure').locator('.agent-trigger').evaluate(button => document.activeElement === button), true);
 
   const lastGood = await desktop.locator('#last-success').innerText();

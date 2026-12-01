@@ -23,7 +23,7 @@ source_commit: 1919839989c28f2c1790f82c51222d916312fd80
 | AC-03 | Given Workers SQLite DO，When併發更新及重啟，Then版本、限流、去重與狀態持續且不丟更新 | passed | [真 workerd 重啟、CAS、去重與限流](tests/workerd-smoke.mjs)，T-0008 本機重跑通過 |
 | AC-04 | Given任意具執行權限的Agent，When使用交接提示詞，Then有明確輸入、佈局、實作順序、上報方式與授權邊界 | passed | [完整提示詞](prompts/grok-bot.md)、[RUNBOOK](docs/RUNBOOK.md)；人工文件檢查，非模型執行驗收 |
 | AC-05 | Given新元件與任務認領，When提交Draft PR，Then索引、必要CI、遠端SHA與回讀可追溯 | passed | [T-0001 合併 SHA、CI 與遠端回讀](docs/tasks/BOARD.md)；[PR #837](https://github.com/fallrising/newclear/pull/837) |
-| AC-06 | Given live或明示demo狀態，When瀏覽3D辦公室，Then八狀態、協作、stale、斷線、夜間overlay、無障礙與安全文字呈現正確 | pending | [本機 WebGL 辦公室](web/scene.mjs)、[瀏覽器驗證](tests/scene-browser.mjs)，最終候選結果見 T-0008 |
+| AC-06 | Given live或明示demo狀態，When瀏覽3D辦公室，Then八狀態、協作、stale、斷線、夜間overlay、無障礙與安全文字呈現正確 | passed | [Firefox 本機驗證與截圖](docs/evidence/local-office.md)、[真 Chrome CI](https://github.com/fallrising/newclear/actions/runs/46663095534)，包含 WebGL、手機 viewport、文字備援與 reduced-motion |
 | AC-07 | Given一個真實Agent執行端，When執行無敏感的已授權任務，Then開始、執行、完成由hook實際上報且可由畫面觀察 | passed | [Claude Code 原生 hook](docs/CLAUDE.md)、[真宿主與畫面逐筆對照](docs/evidence/local-office.md) |
 | AC-08 | Given owner批准公開環境，When空白正式namespace部署並重啟／復原／撤權，Then公開狀態正確、秘密不洩漏、demo不污染live | pending | 正式環境、公開部署、恢復與撤權均待 owner 另行批准；[關卡](docs/RUNBOOK.md) |
 

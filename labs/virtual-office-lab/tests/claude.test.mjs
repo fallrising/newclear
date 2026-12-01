@@ -5,6 +5,7 @@ import {chmod, mkdtemp, readFile, readdir, rm, stat, writeFile} from 'node:fs/pr
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {digest, handle, initialState} from '../src/core.mjs';
@@ -231,6 +232,38 @@ test('SIGKILL releases the SQLite lock and a follow-on hook reports the incomple
   await office.hook('Stop');
   await office.hook('SessionEnd');
   assert.deepEqual(office.statuses(), ['thinking', 'error']);
+});
+
+test('a bounded SQLite lock timeout prevents a later clean Stop from publishing done', async t => {
+  const office = await fixture(t);
+  await office.hook('UserPromptSubmit');
+  const lockOwner = new DatabaseSync(join(office.dir, 'lock.sqlite'));
+  try {
+    lockOwner.exec('BEGIN IMMEDIATE');
+    const started = performance.now();
+    const result = await office.invoke('PreToolUse', tool);
+    const elapsed = performance.now() - started;
+    assert.equal(result.code, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /^office-claude failed;/u);
+    assert.ok(elapsed >= 4500 && elapsed < 11000, `unexpected lock wait: ${elapsed} ms`);
+
+    const names = await readdir(office.dir);
+    const markers = names.filter(name => /^lock-timeout-[a-f0-9]{64}$/u.test(name));
+    assert.equal(markers.length, 1);
+    assert.equal((await stat(join(office.dir, markers[0]))).mode & 0o777, 0o600);
+    assert.ok(!names.some(name => name.includes(sessionId)));
+    const state = JSON.parse(await readFile(join(office.dir, 'state.json'), 'utf8'));
+    assert.equal(state.failed, false);
+    assert.deepEqual(state.pending, []);
+  } finally {
+    lockOwner.close();
+  }
+
+  await office.hook('Stop');
+  assert.deepEqual(office.statuses(), ['thinking', 'error']);
+  await office.hook('SessionEnd');
+  assert.equal((await office.publicBot()).status, 'error');
 });
 
 test('bad hook input or a rejected observation fails visibly without a permission decision', async t => {

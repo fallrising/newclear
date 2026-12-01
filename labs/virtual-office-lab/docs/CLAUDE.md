@@ -41,6 +41,6 @@ OFFICE_URL="$office_origin" OFFICE_TOKEN_FILE="$office_token_file" \
 
 確認 `/state` 或畫面依序收到 `thinking`、`terminal`、`done`。第二次使用新的 `office_run_dir` 與 settings，將 `--allowedTools` 改為 `'Bash(false)'`，提示改為 `'Call the Bash tool exactly once with the command false. Do not retry. Then reply with the exit status.'`。預期收到 `thinking`、`terminal`、`error`，Claude 完成文字回覆後仍保留 `error`。快速工具切換可能落在畫面的兩次請求之間，可在驗證期間從本機高頻讀取 `/state` 或以可控的無害長操作觀察。
 
-設定只為這次啟動生效。結束後刪除本次 `mktemp` 建立的目錄即可移除設定。啟用檔保存上報目的地、公開別名與憑證檔位置。Hook 的工作狀態保存對照事件所需的雜湊、布林值及固定狀態。提示、對話、命令、檔案路徑與工具輸出均不從 hook 輸入寫入狀態檔或送至 office API。保留 [API](API.md) 的獨立 token、版本檢查及限流。同步 hook 使用 Node 內建的 SQLite 鎖依序更新狀態，等待有界，程序終止時由核心釋放鎖。後續 hook 發現上報中斷時將本輪標記為 `error`。工作狀態目錄適用操作者信任的同一作業系統帳號。
+設定只為這次啟動生效。結束後刪除本次 `mktemp` 建立的目錄即可移除設定。啟用檔保存上報目的地、公開別名與憑證檔位置。Hook 的工作狀態保存對照事件所需的雜湊、布林值及固定狀態。提示、對話、命令、檔案路徑與工具輸出均不從 hook 輸入寫入狀態檔或送至 office API。保留 [API](API.md) 的獨立 token、版本檢查及限流。同步 hook 使用 Node 內建的 SQLite 鎖依序更新狀態，等候上限 5 秒，程序終止時由核心釋放鎖。等候逾時會留下該 session 的私有標記供後續 hook 回報 `error`。後續 hook 發現上報中斷時也會回報 `error`。工作狀態目錄適用操作者信任的同一作業系統帳號。
 
 事件與 CLI 設定見 [Claude Code hooks 文件](https://code.claude.com/docs/en/hooks) 及 [CLI 文件](https://code.claude.com/docs/en/cli-reference)。SQLite 隨 Node 22.13 起預設可用。 [Node.js SQLite 文件](https://nodejs.org/api/sqlite.html)

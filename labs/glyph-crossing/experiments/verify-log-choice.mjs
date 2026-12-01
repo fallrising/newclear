@@ -43,7 +43,7 @@ try {
     for(const key of routes.ferry) await tap(key);
     await status(page,/第一關完成.*魚印.*7,3.*中斷/);
     await tap('e');
-    await page.waitForURL('**/harbour.html');
+    await page.waitForURL('**/harbour.html?via=ferry');
     await context.close();
   }
   for(const [name,keys] of Object.entries(routes)){

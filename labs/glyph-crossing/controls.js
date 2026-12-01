@@ -8,6 +8,10 @@ function crossingAction(s){
   if(canFreeFerry(s)) return '遞篙上船 E';
   return crossingButtons.e;
 }
+function updateHarbourExit(link,state){
+  link.hidden=!state.won;
+  link.setAttribute('href',state.ferry==='landed' ? 'harbour.html?via=ferry' : 'harbour.html');
+}
 function mountCrossingControls(nav,act){
   let eButton;
   for(const [key,label] of Object.entries(crossingButtons)){

@@ -42,7 +42,7 @@
     const wasWon=state.won;
     state=reduceCrossing(state,key);
     view.update(state);
-    nextChapter.hidden=!state.won;
+    updateHarbourExit(nextChapter,state);
     if(key==='r')bell.stop();
     else if(!wasWon && state.won)bell.ring();
     interactButton.textContent=crossingAction(state);

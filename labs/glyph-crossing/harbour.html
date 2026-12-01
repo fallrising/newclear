@@ -48,6 +48,11 @@
     <path d="M0 18L18 0M-4 4L4-4M14 22L22 14" stroke="#dde7eb" stroke-width="0.6" stroke-opacity="0.07"/>
     <path d="M3 7l2 1M12 14l2-1M7 16l1 1" stroke="#0d1720" stroke-width="0.8" stroke-opacity="0.09"/>
   </pattern>
+  <symbol id="fish-seal" viewBox="0 0 64 40">
+    <path d="M2 3h60v34H2z" fill="#40362d" stroke="#cfac78" stroke-width="3"/>
+    <path d="m8 10 12 7 15-10 20 13-20 13-15-10-12 7z" fill="#fac675"/>
+    <circle cx="44" cy="17" r="2.7" fill="#3c342f"/>
+  </symbol>
   <symbol id="lamp" viewBox="0 0 40 76">
     <polygon points="9,75 31,75 27,62 13,62" fill="#4f606d"/>
     <polygon points="20,62 27,62 31,75 20,75" fill="#2a3640"/>
@@ -152,9 +157,11 @@
 <use href="#lamp" x="591" y="134" width="36" height="68"/><use href="#lamp" x="593" y="372" width="36" height="68"/>
 <g>
 <use href="#buoy" x="339" y="204" width="28" height="28"/><use href="#buoy" x="416" y="191" width="25" height="25"/><use href="#buoy" x="492" y="180" width="23" height="23"/>
+<path class="fish-mark" d="M338 456q15 5 31-2m44-8q10 3 23-2m57-6q10 3 20-2" stroke="#adbfca" opacity=".65" stroke-width="3.5" fill="none"/>
 <use href="#buoy" x="337" y="425" width="28" height="28"/><use href="#buoy" x="415" y="418" width="25" height="25"/><use href="#buoy" x="493" y="410" width="23" height="23"/>
 </g>
-<g id="ferry"><circle id="reply" cx="286" cy="179" r="17" stroke="#ffe7ad" stroke-width="3" fill="none" visibility="hidden"/>
+<use class="fish-mark fish-seal" href="#fish-seal" x="672" y="405" width="57" height="36" transform="rotate(-12 700 423)"/>
+<g id="approach"><g id="ferry"><circle id="reply" cx="286" cy="179" r="17" stroke="#ffe7ad" stroke-width="3" fill="none" visibility="hidden"/>
 <path d="M83 243q21 20 99 15m-83 -5q35 19 97 7" fill="none" stroke="#adc7cf" stroke-width="2" opacity=".65"/>
 <path d="M119 227l47 -20 112 -14 47 -17 -21 35 -97 31 -58 4z" fill="#382f2d"/>
 <path d="M119 227l47 -20 112 -14 47 -17 -26 24 -100 29 -50 7z" fill="#cbac81"/>
@@ -164,7 +171,8 @@
 <path d="M150 216v11m30 -14v11m60 -26v12" stroke="#3a302c" stroke-width="4"/>
 <path d="M257 203l4 -19 9 -2 7 17z" fill="#36404a"/><circle cx="264" cy="179" r="5" fill="#bd8560"/><path d="M264 185l10 3 8 -10" stroke="#865e47" fill="none" stroke-width="4"/>
 <circle cx="286" cy="179" r="30" fill="url(#lanGlow)"/><path d="M282 177l4 -6 4 5 -1 11 -6 1z" fill="#ffdfa0"/>
-</g>
+<use class="fish-mark fish-seal" href="#fish-seal" x="181" y="201" width="53" height="33" transform="rotate(-13 207 217)"/>
+</g></g>
 <g id="beacon">
 <path d="M754 282l32 8 25 -10 -5 -62 -45 -4z" fill="#898984"/><path d="M786 290l25 -10 -5 -62 -20 7z" fill="#4c5358"/>
 <path d="M751 217l30 -13 32 11 -28 13z" fill="#444746"/><path d="M761 216l21 -7 19 6 -18 7z" fill="#e39554"/>

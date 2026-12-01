@@ -8,6 +8,6 @@
 
 ## 驗證
 
-`python3 scripts/agy_acp_pi_smoke.py --gateway <ordinary-binary> --node <node> --pi <pi-cli-js>` 預設使用合成子程序；Pi、gateway、帳本皆為真。先驗證帶工具、圖片和非串流被拒絕、無帳本列，再證實明選文字 `fixture OK`、`stop` 和一筆成功列。`--live-launcher` 是明確的真實上游 opt-in，只在已授權的專用 launcher 下使用，不在 CI 或預設路徑呼叫。
+`python3 scripts/agy_acp_pi_smoke.py --gateway <ordinary-binary> --node <node> --pi <pi-cli-js>` 預設使用合成子程序；Pi、gateway、帳本皆為真。先驗證帶工具、圖片和非串流被拒絕、無帳本列，再證實明選文字 `fixture OK`、`stop` 和一筆成功列。`--fake-scenario truncated` 讓 Pi 先收到文字再遇到 ACP EOF，要求 `error` 和一筆 `failed`；`--fake-scenario cancelled` 用 HTTP 客戶端在第一段文字後斷線，要求一筆 `cancelled`。`--live-launcher` 是明確的真實上游 opt-in，只在已授權的專用 launcher 下使用，不在 CI 或預設路徑呼叫，且不能與 `--fake-scenario` 並用。
 
 本次實測：普通 gateway binary SHA256 `547db79c3b93558b2603d3585bd55da50e763d3cee04d83bc50a754648029f5a`，Pi 1.7.0／Node 24.14.0，AGY ACP 1.5.21，`agy-acp/gemini-4-neon-medium`；臨時 loopback gateway，檔案隔離 launcher 只讀掛入 AGY 登入來源，Pi 只有臨時 gateway key。真實請求回 `NEON_OK` 和 `stop`，一筆 finalized `succeeded`、`agy_acp_v1`、實際模型吻合，token／成本／HTTP status 皆 `null`，無重送或 fallback。這不證明其他工具、圖片、帳號或所有 #700 條件。

@@ -3,6 +3,7 @@
   const nav = document.querySelector('nav');
   const output = document.querySelector('output');
   const readout = document.querySelector('#readout');
+  const nextChapter = document.querySelector('#next-chapter');
   const onward = document.querySelector('#onward');
   const mirrors = [
     { name: '甲', x: 242, y: 227, start: 3 },
@@ -18,7 +19,7 @@
   const stops = [...mirrors, ...shutters, source, receiver];
   const headings = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const angleNames = ['橫', '左高右低', '直', '左低右高'];
-  const prompt = '方向鍵選鏡，旋鏡 E 轉一格。金色光路在遇到擋板或桌沿時中斷。';
+  const prompt = '點選鏡子或用方向鍵選鏡，按 E 或「旋鏡」轉一格。金色光路在遇到擋板或桌沿時中斷。';
   const svgNS = 'http://www.w3.org/2000/svg';
   const mirrorLayer = scene.querySelector('#lens-mirrors');
   const ray = scene.querySelectorAll('#lens-ray polyline');
@@ -27,21 +28,38 @@
   let angles;
   let won;
 
-  const mirrorNodes = mirrors.map(({ name, x, y }) => {
+  const mirrorNodes = mirrors.map(({ name, x, y }, i) => {
     const group = document.createElementNS(svgNS, 'g');
+    group.classList.add('mirror-control');
     group.setAttribute('transform', `translate(${x} ${y})`);
+    // The two pointer rows leave a one-unit gap at the board's midpoint.
+    const hitY = i < 3 ? -74 : -72;
     group.innerHTML = `
-      <circle class="focus-ring" r="46" fill="none" stroke="#ffdd98" stroke-width="4" stroke-dasharray="51 21" transform="rotate(12)"/>
-      <use href="#lens-mount"/>
-      <g class="optic">
-        <path d="M-37 5H37" stroke="#122024" stroke-width="17" stroke-linecap="round"/>
-        <path d="M-34 0H34" stroke="#a27f55" stroke-width="13" stroke-linecap="round"/>
-        <path class="glass" d="M-34 0H34" stroke-width="7" stroke-linecap="round"/>
-        <path d="M-27-1H23" stroke="#fff3d4" stroke-opacity=".83" stroke-width="2" stroke-linecap="round"/>
+      <g aria-hidden="true">
+        <use href="#lens-mount"/>
+        <g class="selection-collar" fill="none" stroke="#ffdd98" stroke-width="4">
+          <circle r="44"/>
+          <path d="M0-51v7m0 88v7M-51 0h7m88 0h7"/>
+        </g>
+        <g class="optic">
+          <path d="M-37 5H37" stroke="#122024" stroke-width="17" stroke-linecap="round"/>
+          <path d="M-34 0H34" stroke="#a27f55" stroke-width="13" stroke-linecap="round"/>
+          <path class="glass" d="M-34 0H34" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-27-1H23" stroke="#fff3d4" stroke-opacity=".83" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <rect class="mirror-plaque" x="-85" y="-60" width="54" height="49" rx="6"/>
+        <text class="mirror-name" x="-58" y="-35" dominant-baseline="central">${name}</text>
       </g>
-      <text class="mirror-name" y="66">${name}</text>`;
+      <foreignObject x="-97" y="${hitY}" width="146" height="144">
+        <button class="mirror-hit" type="button" aria-label="${name}鏡"></button>
+      </foreignObject>`;
     mirrorLayer.append(group);
     return group;
+  });
+  const mirrorButtons = mirrorNodes.map((node, i) => {
+    const button = node.querySelector('button');
+    button.addEventListener('click', () => selectMirror(i));
+    return button;
   });
 
   function trace() {
@@ -94,13 +112,16 @@
     spark.setAttribute('cx', endpoint.x);
     spark.setAttribute('cy', endpoint.y);
     mirrorNodes.forEach((node, i) => {
-      node.classList.toggle('selected', i === selected && !won);
+      const active = i === selected && !won;
+      node.classList.toggle('selected', active);
       node.classList.toggle('lit', path.touched.has(i));
       node.querySelector('.optic').setAttribute('transform', `rotate(${angles[i] * 45})`);
+      mirrorButtons[i].setAttribute('aria-pressed', active);
+      mirrorButtons[i].disabled = won;
     });
     scene.classList.toggle('landed', won);
     onward.hidden = !won;
-    document.querySelector('#next-chapter').hidden = !won;
+    nextChapter.hidden = !won;
     for (const button of moveButtons) button.disabled = won;
     turnButton.disabled = won;
     turnButton.textContent = won ? '航標已亮' : '旋鏡 E';
@@ -109,32 +130,43 @@
     return path;
   }
 
+  function selectMirror(index) {
+    if (won) return;
+    if (mirrorButtons.includes(document.activeElement)) {
+      mirrorButtons[index].focus({ preventScroll: true });
+    }
+    if (selected === index) return;
+    selected = index;
+    render();
+    output.textContent = `選中${mirrors[index].name}鏡，鏡面${angleNames[angles[index]]}。`;
+  }
+
   function act(key) {
     if (key === 'r') {
-      const returnFocus = document.activeElement === readout || document.activeElement === onward;
+      const focused = document.activeElement;
       selected = 3;
       angles = mirrors.map(mirror => mirror.start);
       render();
       output.textContent = prompt;
-      if (returnFocus) turnButton.focus({ preventScroll: true });
+      if (mirrorButtons.includes(focused)) mirrorButtons[selected].focus({ preventScroll: true });
+      if ([readout, onward, nextChapter].includes(focused)) turnButton.focus({ preventScroll: true });
       return;
     }
     if (won) return;
-    const previous = selected;
-    if (key === 'ArrowLeft' && selected % 3 > 0) selected--;
-    if (key === 'ArrowRight' && selected % 3 < 2) selected++;
-    if (key === 'ArrowUp' && selected >= 3) selected -= 3;
-    if (key === 'ArrowDown' && selected < 3) selected += 3;
-    if (key === 'e') angles[selected] = (angles[selected] + 1) % angleNames.length;
-    if (selected === previous && key !== 'e') return;
+    if (key !== 'e') {
+      if (key === 'ArrowLeft' && selected % 3 > 0) selectMirror(selected - 1);
+      if (key === 'ArrowRight' && selected % 3 < 2) selectMirror(selected + 1);
+      if (key === 'ArrowUp' && selected >= 3) selectMirror(selected - 3);
+      if (key === 'ArrowDown' && selected < 3) selectMirror(selected + 3);
+      return;
+    }
+    angles[selected] = (angles[selected] + 1) % angleNames.length;
     const path = render();
     if (won) {
       output.textContent = '金光沿著塔壁升起。外海有一盞燈回答，接著又有兩盞。船夫說：「家在那一頭，我們回去吧。」';
       readout.focus({ preventScroll: true });
-    } else if (key === 'e') {
-      output.textContent = `${mirrors[selected].name}鏡已轉向。光止於${path.end}。`;
     } else {
-      output.textContent = `選中${mirrors[selected].name}鏡，鏡面${angleNames[angles[selected]]}。`;
+      output.textContent = `${mirrors[selected].name}鏡已轉向。光止於${path.end}。`;
     }
   }
 

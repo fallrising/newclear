@@ -32,13 +32,17 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 
 塔內一束光要穿過六面可轉動的鏡子和兩道擋板。每次旋鏡後重新追蹤光線，畫面和通關共用同一條實際光路。Opus 從程式推演出經六鏡進入接光筒的路線，並指出從右側碰上擋板時光線穿入板內；現版依入射方向停在相應的板面。
 
+在桌面或手機可直接點鏡面或鏡牌選取，再按 E 或「旋鏡」轉動。鍵盤可用方向鍵，也可用 Tab 移到有名稱的鏡子，按空白鍵或 Enter 選取。選中時鏡座外會出現帶刻度的金環。
+
+Neon 將六塊鏡牌移到鏡面的左上方，使鏡名避開光路。在 320px 畫面，原先穿過「丁」字的垂直光線，現在離字形外框 11.3px。每面鏡子的可按區域至少 44 × 44 CSS px。[改前手機開場](../evidence/passage/lens-mobile-before.png) · [新版手機開場](../evidence/passage/lens-mobile-start.png)
+
 [開啟〈鏡室〉](../lens.html) · [桌面開場](../evidence/passage/lens-desktop-start.png) · [窄螢幕通關](../evidence/passage/lens-mobile-win.png)
 
 ## 第十關　歸燈
 
 站上塔頂後，要用燈光引三艘舊識回港。燈匠舟帶來纜繩，壓艙渡船需要深水，裂帆的號燈船需要堤岸擋風。泊錯的船仍能挪到合適的空泊位。全員平安後，港燈在天光裡亮起，可回到第一關。依 Opus 的試算，錯誤提示先說明水深和風況；最後一艘靠岸時焦點移到結語，按住 Enter 也能讀完再離開。
 
-全程實拍回讀時，Opus 建議初見試玩特別觀察三處：玩家會選哪個輪子調整潮閘水位、能否在 320px 畫面認出已接起的三段橋面，以及光線終點貼近「丁」字時能否辨認當前鏡角。
+全程實拍回讀時，Opus 建議初見試玩特別觀察三處：玩家會選哪個輪子調整潮閘水位、能否在 320px 畫面認出已接起的三段橋面，以及能否從鏡面讀出當前角度。後續已調整鏡牌位置，初見玩家的辨識情形仍待觀察。
 
 [開啟〈歸燈〉](../homefire.html) · [桌面開場](../evidence/passage/homefire-desktop-start.png) · [窄螢幕通關](../evidence/passage/homefire-mobile-win.png)
 
@@ -46,7 +50,7 @@ agy Neon 繪製各地的 SVG 場景，互動機構疊在場景前景。Claude Co
 
 完整解壓後，開啟 `fog-ferry/index.html` 從霧渡口出發，也可直接開啟個別關卡。在桌面 Chromium 158 實測從第一關到終章，最後循連結回到第一關；另在 320px 觸控模擬由第五關連玩到終章。兩條路線都在停用網路的狀態下走完。
 
-[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `5149c4c8378299d37505c2b3f0ab55fee9108eee7c7129b1c43e64ed57306068`。
+[下載完整遊戲](../evidence/passage/fog-ferry-ten.zip)。此包 SHA-256 為 `48f428c9034ace3febf379134e6eedefe930fdb3c8e094dee81ef9cf5432bad8`。
 
 從 `labs/glyph-crossing` 重建與驗證：
 

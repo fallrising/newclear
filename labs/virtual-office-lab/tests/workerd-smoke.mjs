@@ -35,10 +35,15 @@ async function stop() {
 async function post(status, revision, eventId = randomUUID()) {
   return fetch(`${origin}/report`, {method: 'POST', headers: {'content-type': 'application/json', authorization: `Bearer ${token}`}, body: JSON.stringify({agentId: 'grok', status, taskType: 'code', collaborators: [], eventId, expectedRevision: revision})});
 }
+async function configure(vars = {}) {
+  await writeFile(join(dir, 'wrangler.json'), JSON.stringify({name: 'office-local-smoke', main: fileURLToPath(new URL('../src/worker.mjs', import.meta.url)), compatibility_date: '2026-10-01', workers_dev: false, vars: {OFFICE_ID: 'isolated-test', OFFICE_MODE: 'live', ...vars}, durable_objects: {bindings: [{name: 'OFFICE', class_name: 'OfficeRoom'}]}, migrations: [{tag: 'v1', new_sqlite_classes: ['OfficeRoom']}]}));
+}
+const read = async () => (await fetch(`${origin}/state`)).json();
 try {
-  await writeFile(join(dir, 'wrangler.json'), JSON.stringify({name: 'office-local-smoke', main: fileURLToPath(new URL('../src/worker.mjs', import.meta.url)), compatibility_date: '2026-10-01', workers_dev: false, vars: {OFFICE_ID: 'isolated-test', OFFICE_MODE: 'live'}, durable_objects: {bindings: [{name: 'OFFICE', class_name: 'OfficeRoom'}]}, migrations: [{tag: 'v1', new_sqlite_classes: ['OfficeRoom']}]}));
+  await configure();
   await writeFile(join(dir, '.dev.vars'), `AGENT_TOKEN_HASHES='${JSON.stringify({grok: hash, content: lifecycleHash})}'\n`, {mode: 0o600});
   await start();
+  assert.deepEqual((await read()).bots.map(bot => bot.id), ['grok', 'content', 'xstats', 'media']);
   const lifecycleResult = await lifecycle(['content', '--', process.execPath, '--check', fileURLToPath(new URL('../src/core.mjs', import.meta.url))],
     {...process.env, OFFICE_URL: origin, OFFICE_TOKEN: lifecycleToken});
   assert.deepEqual(lifecycleResult, {exitCode: 0, reported: true, started: true});
@@ -76,4 +81,24 @@ try {
   const unchanged = await (await fetch(`${origin}/state`)).json();
   assert.deepEqual(unchanged.bots, after.bots, 'retries and rejected reports must not mutate public state');
   console.log('PASS: real local workerd SQLite DO CAS, restart, persisted state, deduplication and rate limit');
+  await stop();
+  await configure({OFFICE_ROSTER: 'local-agents'});
+  await start();
+  const local = await read();
+  assert.deepEqual(local.bots.map(bot => bot.id), ['grok', 'content', 'codex', 'cursor', 'agy', 'opencode', 'pi']);
+  const [grok, claude] = local.bots;
+  assert.equal(grok.revision, 0);
+  assert.equal(grok.lastSeen, null);
+  assert.deepEqual(claude, {...completed, name: 'Claude Code', role: '原生 Hook'});
+  assert.deepEqual(await (await post('done', 0)).json(), {ok: true, duplicate: false, revision: 1});
+  assert.equal((await read()).bots[0].name, 'Grok CLI');
+  assert.equal((await read()).bots[0].reportedStatus, 'done');
+  await stop();
+  await configure({OFFICE_MODE: 'demo', OFFICE_ROSTER: 'local-agents'});
+  await start();
+  const demo = await read();
+  assert.equal(demo.simulated, true);
+  assert.deepEqual(demo.bots.map(bot => bot.id), ['grok', 'content', 'xstats', 'media']);
+  assert.equal((await post('done', 0)).status, 403);
+  console.log('PASS: real local workerd opt-in roster, preserved Claude state, separate Grok CLI revisions and unchanged demo');
 } finally { await stop(); await rm(dir, {recursive: true, force: true}); }

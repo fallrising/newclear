@@ -67,7 +67,7 @@ function renderRoster(bots) {
     rows.set(bot.id, row);
     row.item.className = bot.alert ? 'alert' : '';
     if (row.trigger) {
-      row.item.dataset.status = bot.alert ? bot.reportedStatus : bot.status;
+      row.item.dataset.status = bot.unreported ? 'unreported' : (bot.alert ? bot.reportedStatus : bot.status);
       row.item.dataset.stale = String(bot.stale);
       row.trigger.setAttribute('aria-label', `${bot.name} · ${bot.label} · 查看詳情`);
     }

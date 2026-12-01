@@ -1,6 +1,6 @@
 import * as THREE from '/vendor/three.module.js';
-import {officeObstacles, routeBetween} from './navigation.mjs';
-import {isNight} from './presentation.mjs';
+import {createOfficeNavigation, officeObstacles, routeBetween} from './navigation.mjs';
+import {isNight, localAgentDesks} from './presentation.mjs';
 
 const center = new THREE.Vector3(12, 0, 8);
 const baseCamera = new THREE.Vector3(26, 22, 26).sub(center);
@@ -19,14 +19,19 @@ const statuses = {
   'needs-you': [0xffc674, ['00100', '00100', '00100', '00000', '00100']],
   error: [0xff927d, ['10001', '01010', '00100', '01010', '10001']],
   idle: [0xc1cfcd, ['11111', '00010', '00100', '01000', '11111']],
+  unreported: [0xbfc4c1, ['00000', '00000', '01110', '00000', '00000']],
   done: [0xffdd8f, ['00001', '00010', '10100', '01000', '00000']],
 };
 const agentColors = new Map([
   ['grok', 0x387d88], ['content', 0xc36d62], ['xstats', 0x54836d], ['media', 0xc28b41],
 ]);
 const otherColors = [0x477f84, 0xb16253, 0x62789e, 0x8c6c9c, 0x698547];
+const localNavigation = createOfficeNavigation(localAgentDesks);
 const alertStatus = status => status === 'error' || status === 'needs-you';
-const effectiveStatus = bot => alertStatus(bot.reportedStatus) ? bot.reportedStatus : bot.status;
+const effectiveStatus = bot => {
+  if (bot.unreported) return 'unreported';
+  return alertStatus(bot.reportedStatus) ? bot.reportedStatus : bot.status;
+};
 
 function box(parent, color, x, y, z, width, height, depth, shadow = true) {
   const material = color?.isMaterial ? color : new THREE.MeshStandardMaterial({color, roughness: .82});
@@ -189,6 +194,11 @@ function buildOffice(scene) {
 
   const furniture = {wall: roomWall, table: roomTable, chair: roomChair, sofa: couch, plant, counter: coffee};
   for (const item of officeObstacles) furniture[item.kind](office, item);
+  const extraDesks = new THREE.Group();
+  extraDesks.visible = false;
+  office.add(extraDesks);
+  box(extraDesks, colors.work, 12.95, .047, 11.18, 9.9, .027, 3.16);
+  for (const item of localNavigation.extraObstacles) furniture[item.kind](extraDesks, item);
 
   // The whiteboard and exit arch stay within the shared wall or floor edge.
   box(office, 0x9c8673, 4, 1.25, 1.068, 2.6, .99, .074);
@@ -203,6 +213,7 @@ function buildOffice(scene) {
   box(office, 0x647d71, 23.88, 1.38, 14, .16, .16, 1.65);
   box(office, 0xd3dcc0, 23.87, 1.53, 14, .18, .20, .58);
   box(office, 0xa59671, 23.23, .053, 14, 1.13, .036, .58);
+  return extraDesks;
 }
 
 function avatarColor(id) {
@@ -288,7 +299,7 @@ function paintAvatar(avatar, bot, selected) {
   avatar.bot = bot;
   avatar.display.color.setHex(color);
   avatar.pixels.forEach((pixel, index) => { pixel.visible = pixels[Math.floor(index / 5)][index % 5] === '1'; });
-  avatar.coat.color.setHex(bot.stale ? 0x96a6a0 : avatar.tint);
+  avatar.coat.color.setHex(bot.stale || bot.unreported ? 0x96a6a0 : avatar.tint);
   highlight(avatar, selected);
   const badge = bot.stale ? `${bot.label} · 資料過期` : bot.label;
   const label = avatar.label;
@@ -301,7 +312,7 @@ function paintAvatar(avatar, bot, selected) {
     avatar.name.textContent = bot.name;
     avatar.state.textContent = badge;
     avatar.summary.textContent = bot.summary;
-    label.setAttribute('aria-label', [bot.name, badge, bot.summary, '查看詳情'].join(' · '));
+    label.setAttribute('aria-label', [bot.name, badge, bot.summary, '查看詳情'].filter(Boolean).join(' · '));
     avatar.labelSize = undefined;
   }
 }
@@ -415,7 +426,7 @@ export function createOfficeScene(stage, selectAgent) {
   canvas.setAttribute('aria-hidden', 'true');
   viewport.prepend(canvas);
   const scene = new THREE.Scene();
-  buildOffice(scene);
+  const extraDesks = buildOffice(scene);
   const ambient = new THREE.HemisphereLight(0xfffcf4, 0x9d8b72, 2.03);
   const daylight = new THREE.DirectionalLight(0xfff0d3, 2.12);
   daylight.position.set(-5, 24, 16);
@@ -585,9 +596,11 @@ export function createOfficeScene(stage, selectAgent) {
   function applySnapshot(view, {completed, reset, nightEnabled, time}) {
     if (view.connected) setLighting(nightEnabled && isNight(time));
     connected = view.connected;
-    if (reset) {
+    if (reset || extraDesks.visible !== view.expandedLayout) {
       for (const [id, avatar] of avatars) removeAvatar(id, avatar);
+      extraDesks.visible = view.expandedLayout;
     }
+    const route = extraDesks.visible ? localNavigation.routeBetween : routeBetween;
     const visible = new Set();
     for (const bot of view.bots) {
       if (!bot.position) continue;
@@ -616,7 +629,7 @@ export function createOfficeScene(stage, selectAgent) {
       } else {
         if (moved) {
           avatar.target = {x, z};
-          avatar.route = routeBetween(avatar.object.position, avatar.target);
+          avatar.route = route(avatar.object.position, avatar.target);
           if (motion.matches && avatar.route.length) {
             avatar.object.position.set(x, 0, z);
             avatar.route = [];

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {mkdir} from 'node:fs/promises';
+import {mkdir, readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 import {preview} from '../bin/office-preview.mjs';
+import {initialState, publicState} from '../src/core.mjs';
 
 const chrome = process.env.OFFICE_CHROME;
 if (!chrome) throw new Error('set OFFICE_CHROME to a local Chrome/Chromium executable');
@@ -265,6 +266,20 @@ try {
   assert.match(await row(mobile, 'cursor').innerText(), /已完成/);
   assert.deepEqual(errors, []);
   console.log('PASS: Chrome mobile viewport and touch camera controls, reduced-motion seat changes and completion');
+
+  const hosts = JSON.parse(await readFile(new URL('../local-hosts.json', import.meta.url), 'utf8'));
+  snapshot = publicState(initialState(), hosts, Date.parse(nightTime));
+  await nextPoll(mobile);
+  await mobile.locator('#night-overlay').check();
+  for (const {id, role} of hosts.bots) {
+    assert.equal(await row(mobile, id).locator('.agent-state').innerText(), `${role} · 尚無回報`);
+    const label = await sceneLabel(mobile, id, '[data-zone="desk"][data-status="unreported"][data-moving="false"]');
+    await label.waitFor({state: 'visible'});
+    assert.equal(await label.locator('.agent-label-state').innerText(), '尚無回報');
+  }
+  assert.equal(await mobile.locator('#agents li').count(), 7);
+  assert.deepEqual(errors, []);
+  console.log('PASS: Chrome mobile local roster, all seven desk labels and honest first-report state');
 } finally {
   try {
     await browser?.close();

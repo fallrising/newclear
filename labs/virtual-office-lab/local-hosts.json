@@ -1,0 +1,11 @@
+{
+  "bots": [
+    {"id": "grok", "name": "Grok CLI", "role": "CLI 程序", "color": "#00D1FF", "seat": "director", "recordId": "local-agents:grok"},
+    {"id": "content", "name": "Claude Code", "role": "原生 Hook", "color": "#FF6B9D", "seat": "desk-1"},
+    {"id": "codex", "name": "Codex", "role": "CLI 原生 JSONL 事件", "color": "#7CFF6B", "seat": "desk-2"},
+    {"id": "cursor", "name": "Cursor Agent", "role": "CLI 程序", "color": "#FFD93D", "seat": "desk-3"},
+    {"id": "agy", "name": "Antigravity CLI", "role": "CLI 程序", "color": "#B797E4", "seat": "desk-4"},
+    {"id": "opencode", "name": "OpenCode", "role": "CLI 程序", "color": "#79B4F1", "seat": "desk-5"},
+    {"id": "pi", "name": "Pi", "role": "CLI 程序", "color": "#F29B6B", "seat": "desk-6"}
+  ]
+}

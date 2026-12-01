@@ -178,7 +178,7 @@ Opus 及 Pi 各自依可見控制項指示瀏覽器開戰、暫停、逐次前�
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 棋盤降級與同局延續 | AC-29 | in_progress | 2026-12-01T03:50:24Z | — | 2026-12-01T03:59:46Z |
+| 1 | 棋盤降級與同局延續 | AC-29 | done | 2026-12-01T03:50:24Z | 2026-12-01T04:03:50Z | 2026-12-01T04:04:06Z |
 
 基準 881553bd97e86f394231459b9b37e0e84919ea8a。採用 kernel 的 agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md，版本 eb1a66633d2f1ad3a0a4d3171c60e57713b06eef。Codex 負責修復、Chrome 試玩及交付。Claude Code Opus 5.5 負責行為差異的獨立唯讀審查，每次最多 150 秒、一輪回答、無工具及子代理；如有修正，最多一次複審。沿用既有平面棋盤與素材，不新增美術。
 
@@ -187,3 +187,5 @@ Opus 及 Pi 各自依可見控制項指示瀏覽器開戰、暫停、逐次前�
 Opus 首審建議接受，另指出繪製肖像時可能早於 DOM 事件失去 context。依意見改為整批肖像完成並確認 context 有效後才交給商店，並在首張肖像讀回時實際觸發中斷，核對商店不會取得部分影像。
 
 Opus 5.5 已對最終程式、實機截圖及測試證據完成唯讀複審，建議 ACCEPT；主控驗證原生報告與實際測試後採納。實測以 Chrome 的 WebGL 擴充觸發，其他瀏覽器及實體 GPU 重置尚未驗證。
+
+[功能 PR #1274](https://github.com/fallrising/newclear/pull/1274) 通過必要 CI 並合併，遠端 main 的元件已與本機試玩候選比對一致。

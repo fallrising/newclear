@@ -16,12 +16,15 @@
 
 | 下游客戶端 | 已有證據 | 待驗範圍 |
 | --- | --- | --- |
+| Pi 1.7.0／Node 24.14.0 | Chat SSE 明選 Antigravity：文字／截斷、一次 `read` 往返、雙連線與模型記帳；真 Pi 加合成上游 | 真實 Antigravity 上游、其他 client API 與版本未驗；見 [離線回執](ANTIGRAVITY-OFFLINE.md) |
 | curl | OpenAI 與 Anthropic Messages 請求範例 | 實測版本及完整旅程未知 |
 | Cursor | 文件列出上游 cursor-agent；下游 Cursor 客戶端缺驗收證據 | 下游版本與端到端工具、取消、用量未知 |
 | Claude Code | OpenAI-compatible 配置範例 | 下游版本與端到端旅程未知；上述 2.1.312 是上游 CLI，發請求的是限定 HTTP Messages 測試客戶端 |
 | Continue.dev、Cline、Roo | 各自的配置說明 | 版本與端到端 text/tools、stream/buffer、取消、timeout、重啟、usage 均未知 |
 
 [動態續輪及用量回執](tasks/T-0426-dynamic-renewed.md)、[已關閉的 429 嘗試](tasks/T-0426-dynamic-live.md)、[401 原始回執](tasks/T-0426-tui-pilot.md)、[工具續輪](tasks/T-0426-tui-tools-renewed.md)、[Cursor 決策](cursor-isolation.md)、[緩衝 CLI 結算](tasks/T-0432-buffered-cli-settlement.md)。
+
+真實驗收的用例、核准欄位與停止條件見 [#700 執行準備](LIVE-ACCEPTANCE.md)；文件不代表任何路徑現在可用於真實訂閱。
 
 ## 比較端與停止條件
 

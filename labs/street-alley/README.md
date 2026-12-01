@@ -27,3 +27,7 @@
 `npm run verify:demo` 測正式產物；`node agent-walk.mjs` 使用 Pi/GPT-6.2 Sol（最多三次模型呼叫）逐幀選動作，加 `--patrol` 改測巡查。每步在暫存目錄寫入 PNG 和 JSON，模型推理期間模擬時間停住。需 Playwright Chromium；建議外層使用 `timeout -k 3 200 node agent-walk.mjs --patrol`。這不是通關保證。
 
 預覽 `?contract=patrol`：右巷巡查機金色前掃時須等候、繞行或開盾，藍色回程不判失敗。固定四關大廳暫不開放此入口。
+
+## 末班修車舖
+
+以 Node 24 執行 `npm ci && npm run build && npm run preview`，在終端顯示的本機位址後開啟 `/spoke.html`。桌機鍵鼠，點「走進街巷」，WASD 移動、滑鼠或方向鍵轉向、E 互動、M 切換聲音、Esc 暫停。建議開聲音。重試可在結束畫面進入。正式產物的鍵盤回歸為 `npm run verify:spoke`。[設計與試玩紀錄](evidence/last-spoke.md)

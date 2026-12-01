@@ -15,6 +15,8 @@ npm run demo
 
 ## 接上真實 Agent
 
+平常直接使用 `claude` 或 `codex` 的操作者，可先[為互動 Bash 啟用辦公室](docs/INTERACTIVE.md)。之後在同一個 TUI 連續提問、中斷及繼續工作，席位都會更新。
+
 1. 依 [RUNBOOK](docs/RUNBOOK.md) 為本機產生獨立的憑證與名冊設定。
 2. 停止示範後執行 `npm run dev`。打開同一網址，新環境會顯示尚未回報的角色。
 3. 依 [Claude Code 接入手冊](docs/CLAUDE.md) 為一個前景 session 啟用原生 hooks。工作開始、工具請求、完成與錯誤會出現在同一頁。其他 shell 工具可選用 [office-report](docs/API.md) 或 [office-run](docs/LIFECYCLE.md)。

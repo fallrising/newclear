@@ -15,7 +15,8 @@ const roster = JSON.parse(await readFile(new URL('../roster.json', import.meta.u
 const token = 'c'.repeat(40);
 const sessionId = 'private-session-id';
 const tool = {tool_use_id: 'private-tool-id', tool_name: 'Bash'};
-const setupArgs = dir => ['--disable-warning=ExperimentalWarning', script, 'settings', dir, 'content'];
+const adapterArgs = (...args) => ['--disable-warning=ExperimentalWarning', script, ...args];
+const setupArgs = (dir, mode = 'settings') => adapterArgs(mode, dir, 'content');
 
 function launch(command, args, input = '', env = {}) {
   const child = spawn(command, args, {env, stdio: 'pipe', signal: AbortSignal.timeout(15000)});
@@ -32,7 +33,7 @@ function launch(command, args, input = '', env = {}) {
   return {child, result};
 }
 
-async function fixture(t) {
+async function fixture(t, mode) {
   const dir = await mkdtemp(join(tmpdir(), "office Claude's config "));
   t.after(() => rm(dir, {recursive: true, force: true}));
   const tokenFile = join(dir, 'token');
@@ -83,7 +84,7 @@ async function fixture(t) {
 
   const origin = `http://127.0.0.1:${server.address().port}`;
   const setupEnv = {OFFICE_URL: origin, OFFICE_TOKEN_FILE: tokenFile};
-  const setup = await launch(process.execPath, setupArgs(dir), '', setupEnv).result;
+  const setup = await launch(process.execPath, setupArgs(dir, mode), '', setupEnv).result;
   assert.deepEqual(setup, {code: 0, stdout: '', stderr: ''});
   const config = await readFile(join(dir, 'settings.json'), 'utf8');
   const {hooks} = JSON.parse(config);
@@ -101,6 +102,13 @@ async function fixture(t) {
   }
   return {
     dir, config, hook, invoke, start, wire, setupEnv,
+    async adapter(command, ...args) {
+      const {result} = launch(process.execPath, adapterArgs(command, dir, ...args));
+      assert.deepEqual(await result, {code: 0, stdout: '', stderr: ''});
+    },
+    async snapshot() {
+      return JSON.parse(await readFile(join(dir, 'state.json'), 'utf8'));
+    },
     rejectNextPost: () => { rejectNextPost = true; },
     stallNextRead: () => new Promise(resolve => { stallNextRead = resolve; }),
     statuses: () => wire.map(body => JSON.parse(body).status),
@@ -287,4 +295,136 @@ test('setup rejects a shared directory and leaves the existing settings in place
   await chmod(office.dir, 0o755);
   assert.equal((await launch(process.execPath, args, '', office.setupEnv).result).code, 1);
   assert.equal(await readFile(join(office.dir, 'settings.json'), 'utf8'), office.config);
+});
+
+test('interactive hooks settle each response before exit and start a fresh turn in the same TUI', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  const privateContent = 'PRIVATE-INTERACTIVE-SAMPLE';
+  const parallelTool = {tool_use_id: 'parallel-edit-id', tool_name: 'Edit'};
+  await office.hook('UserPromptSubmit', {prompt: privateContent, transcript_path: `/${privateContent}/session`});
+  await office.hook('PreToolUse', {...tool, tool_input: {command: privateContent}});
+  await office.hook('PermissionRequest', {tool_name: 'Bash', tool_input: {command: privateContent}});
+  await office.hook('PreToolUse', parallelTool);
+  await office.hook('PostToolUse', parallelTool);
+  assert.equal((await office.publicBot()).status, 'needs-you');
+  await office.hook('PostToolUse', {...tool, tool_response: {stdout: privateContent}});
+  await office.hook('Stop', {last_assistant_message: privateContent});
+  assert.equal((await office.publicBot()).status, 'done');
+
+  await office.hook('UserPromptSubmit', {prompt: privateContent});
+  await office.hook('Stop');
+  assert.equal((await office.publicBot()).status, 'done');
+  assert.equal((await office.snapshot()).turn, 2);
+  await office.hook('SessionEnd', {reason: 'prompt_input_exit'});
+  await office.adapter('finish-interactive', '0');
+  assert.deepEqual(office.statuses(), ['thinking', 'terminal', 'needs-you', 'thinking', 'done', 'thinking', 'done']);
+  const observed = JSON.stringify({wire: office.wire, bot: await office.publicBot(), state: await office.snapshot()});
+  for (const value of [privateContent, sessionId, tool.tool_use_id, token]) {
+    assert.ok(!observed.includes(value));
+  }
+});
+
+test('interactive permission rejection and tool or API failures leave the turn in error until a new prompt', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  await office.hook('UserPromptSubmit');
+  await office.hook('PreToolUse', tool);
+  await office.hook('PermissionRequest', {tool_name: 'Bash'});
+  // A manual denial does not run PermissionDenied or supply a successful result.
+  await office.hook('Stop');
+  await office.hook('UserPromptSubmit');
+  await office.hook('StopFailure', {error: 'server_error', error_details: 'PRIVATE-API-ERROR'});
+  await office.hook('Stop');
+  await office.hook('UserPromptSubmit');
+  await office.hook('PreToolUse', tool);
+  await office.hook('PostToolUseFailure', {...tool, is_interrupt: true});
+  await office.hook('Stop');
+  await office.hook('UserPromptSubmit');
+  await office.hook('Stop');
+  assert.deepEqual(office.statuses(), [
+    'thinking', 'terminal', 'needs-you', 'error', 'thinking', 'error',
+    'thinking', 'terminal', 'error', 'thinking', 'done',
+  ]);
+  assert.ok(!JSON.stringify(office.wire).includes('PRIVATE-API-ERROR'));
+});
+
+test('interactive presence cancellation is scoped to the current session and turn', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  const session = await digest(sessionId);
+  const unrelatedSession = await digest('unrelated-native-session');
+  await office.adapter('idle-interactive', session, '1');
+  await office.hook('UserPromptSubmit');
+  await office.hook('Stop');
+  await office.adapter('idle-interactive', session, '1');
+  await office.hook('UserPromptSubmit');
+  await office.adapter('idle-interactive', session, '1');
+  await office.adapter('idle-interactive', unrelatedSession, '2');
+  assert.equal((await office.publicBot()).status, 'thinking');
+  await office.adapter('idle-interactive', session, '2');
+  await office.hook('Stop');
+  await office.hook('PreToolUse', tool);
+  await office.hook('PostToolUse', tool);
+  assert.equal((await office.publicBot()).status, 'error');
+  await office.hook('UserPromptSubmit');
+  await office.hook('Stop');
+  assert.deepEqual(office.statuses(), ['thinking', 'done', 'thinking', 'error', 'thinking', 'done']);
+});
+
+test('interactive native session changes rebind the same TUI without reviving completed work', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  const next = {session_id: 'second-private-session'};
+  const third = {session_id: 'third-private-session'};
+  await office.hook('UserPromptSubmit');
+  await office.hook('Stop');
+  await office.hook('SessionEnd', {reason: 'clear'});
+  await office.hook('UserPromptSubmit', next);
+  await office.hook('SessionEnd', {...next, reason: 'resume'});
+  await office.hook('UserPromptSubmit', third);
+  await office.hook('Stop', next);
+  await office.hook('Stop', third);
+  await office.hook('SessionEnd', third);
+  await office.hook('UserPromptSubmit', {session_id: 'outside-closed-tui'});
+  assert.deepEqual(office.statuses(), ['thinking', 'done', 'thinking', 'error', 'thinking', 'done']);
+  assert.equal((await office.snapshot()).turn, 3);
+});
+
+test('interactive finalizer reports an unfinished turn when the exit hook was interrupted', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  await office.hook('UserPromptSubmit');
+  await office.hook('PreToolUse', tool);
+  office.rejectNextPost();
+  assert.equal((await office.invoke('SessionEnd')).code, 1);
+  await office.adapter('finish-interactive', '130');
+  await office.adapter('finish-interactive', '130');
+  await office.hook('Stop');
+  assert.deepEqual(office.statuses(), ['thinking', 'terminal', 'error']);
+});
+
+test('interactive tool activity after Stop reopens the observation with a new generation', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  const session = await digest(sessionId);
+  await office.hook('UserPromptSubmit');
+  await office.hook('Stop');
+  await office.hook('PreToolUse', {...tool, tool_name: 'Read'});
+  await office.hook('PostToolUse', {...tool, tool_name: 'Read'});
+  await office.adapter('idle-interactive', session, '1');
+  assert.equal((await office.publicBot()).status, 'thinking');
+  await office.hook('Stop', {stop_hook_active: true});
+  assert.deepEqual(office.statuses(), ['thinking', 'done', 'thinking', 'done']);
+  assert.equal((await office.snapshot()).turn, 2);
+});
+
+test('interactive lock timeout fails one turn while the same TUI can complete a later turn', async t => {
+  const office = await fixture(t, 'settings-interactive');
+  await office.hook('UserPromptSubmit');
+  const lockOwner = new DatabaseSync(join(office.dir, 'lock.sqlite'));
+  try {
+    lockOwner.exec('BEGIN IMMEDIATE');
+    assert.equal((await office.invoke('PreToolUse', tool)).code, 1);
+  } finally {
+    lockOwner.close();
+  }
+  await office.hook('Stop');
+  await office.hook('UserPromptSubmit');
+  await office.hook('Stop');
+  assert.deepEqual(office.statuses(), ['thinking', 'error', 'thinking', 'done']);
 });

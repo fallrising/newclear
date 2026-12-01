@@ -1,6 +1,6 @@
 # 本機 LLM Agent 接入
 
-選用 `OFFICE_ROSTER=local-agents` 時，唯讀辦公室提供下列獨立席位。「尚無回報」表示該席位從未收到事件。只有經接入入口啟動的前景工作才會更新辦公室。畫面顯示最近一次上報時間，超過時效會標示過期。
+選用 `OFFICE_ROSTER=local-agents` 時，唯讀辦公室提供下列獨立席位。「尚無回報」表示該席位從未收到事件。透過[互動 Bash 接入](INTERACTIVE.md)或以下單次前景入口啟動的工作會更新辦公室。畫面顯示最近一次上報時間，超過時效會標示過期。
 
 | 宿主 | 公開 ID | 狀態來源 |
 | --- | --- | --- |
@@ -39,4 +39,4 @@ npm run dev -- --var OFFICE_MODE:live --var OFFICE_ROSTER:local-agents --var OFF
 | Grok | `node bin/office-agent.mjs grok -p --sandbox read-only --permission-mode dontAsk --no-subagents '提示文字'` |
 | Pi | `node bin/office-agent.mjs pi -p --no-tools --no-session '提示文字'` |
 
-`node bin/office-agent.mjs --list` 可在不呼叫模型時查看這五個程序入口的 executable 是否可用。Pi 除了 PATH 也會檢查 Node 執行檔旁的 npm 安裝位置。日常互動式 TUI、IDE 背景工作與未透過入口啟動的 session 無法提供這些事件。
+`node bin/office-agent.mjs --list` 可在不呼叫模型時查看這五個程序入口的 executable 是否可用。Pi 除了 PATH 也會檢查 Node 執行檔旁的 npm 安裝位置。Claude Code 與 Codex CLI 的互動式 TUI 可使用[互動接入](INTERACTIVE.md)。IDE 背景工作與未透過接入入口啟動的 session 沿用宿主自己的行為。

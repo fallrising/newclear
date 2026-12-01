@@ -1,0 +1,163 @@
+{
+  "source_tree": "2bdc19f79f7bc527b56724991530cc29a25c0394",
+  "test_sha256": "bb51a7e74fba7b6f79487900a73d1be579a9f2d43024c166611ab7dd96263f0a",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "pi_cli_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+  "pi_version": "1.7.0",
+  "node_version": "24.14.0",
+  "test": "proxy::agy_http_tests::pi_tests::pi_account_model_matrix",
+  "status": "passed",
+  "cases": [
+    {
+      "accounting": {
+        "attempt_id": "7dc773b2-670f-46a1-8be7-e1ebf800fdeb",
+        "case": "matrix-a/fixture-one",
+        "completion_tokens": 2,
+        "error": null,
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T13:44:35.711381985+00:00",
+        "first_output_ms": 1,
+        "headers_ms": 1,
+        "outcome": "succeeded",
+        "prompt_tokens": 11,
+        "request_id": "d40dfbd9-1e07-4ee6-9129-559ed1930bc1",
+        "status": 200,
+        "total_observed_ms": 1,
+        "usage_source": "antigravity_stream_generate_content_v1",
+        "usage_status": "complete"
+      },
+      "case": "matrix-a/fixture-one",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 0,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "connection": "matrix-a",
+      "model": "fixture-one",
+      "passed": true,
+      "pi": {
+        "exit_code": 0,
+        "terminal": "stop",
+        "text": "matrix verified"
+      },
+      "surfaces_verified": [
+        "sqlite",
+        "admin_json",
+        "admin_csv"
+      ],
+      "upstream": {
+        "destination": "http://127.0.0.1:<loopback-port>/v1internal:streamGenerateContent?alt=sse",
+        "method": "POST",
+        "operation": "inference",
+        "sequence": 1,
+        "stream_requested": true,
+        "synthetic_auth_validated": true,
+        "synthetic_body_validated": true
+      }
+    },
+    {
+      "accounting": {
+        "attempt_id": "5ea6a533-a82e-4563-90c0-a8c82a7d220a",
+        "case": "matrix-a/fixture-two",
+        "completion_tokens": 3,
+        "error": null,
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T13:44:35.949868048+00:00",
+        "first_output_ms": 0,
+        "headers_ms": 0,
+        "outcome": "succeeded",
+        "prompt_tokens": 23,
+        "request_id": "f4733c7b-6b0b-4c40-a878-2d29f23090f8",
+        "status": 200,
+        "total_observed_ms": 0,
+        "usage_source": "antigravity_stream_generate_content_v1",
+        "usage_status": "complete"
+      },
+      "case": "matrix-a/fixture-two",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 0,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "connection": "matrix-a",
+      "model": "fixture-two",
+      "passed": true,
+      "pi": {
+        "exit_code": 0,
+        "terminal": "stop",
+        "text": "matrix verified"
+      },
+      "surfaces_verified": [
+        "sqlite",
+        "admin_json",
+        "admin_csv"
+      ],
+      "upstream": {
+        "destination": "http://127.0.0.1:<loopback-port>/v1internal:streamGenerateContent?alt=sse",
+        "method": "POST",
+        "operation": "inference",
+        "sequence": 2,
+        "stream_requested": true,
+        "synthetic_auth_validated": true,
+        "synthetic_body_validated": true
+      }
+    },
+    {
+      "accounting": {
+        "attempt_id": "8d193c53-6478-4e6f-90a3-c1792c6f1437",
+        "case": "matrix-b/fixture-two",
+        "completion_tokens": 5,
+        "error": null,
+        "estimated_cost_usd": null,
+        "finalized_at": "2026-12-01T13:44:36.163810175+00:00",
+        "first_output_ms": 0,
+        "headers_ms": 0,
+        "outcome": "succeeded",
+        "prompt_tokens": 37,
+        "request_id": "25dd0a1d-d2c3-4049-871a-d5c8dadad17a",
+        "status": 200,
+        "total_observed_ms": 0,
+        "usage_source": "antigravity_stream_generate_content_v1",
+        "usage_status": "complete"
+      },
+      "case": "matrix-b/fixture-two",
+      "cleanup": {
+        "active_streams": 0,
+        "dropped_streams": 0,
+        "fake_task_joined": true,
+        "gateway_task_joined": true,
+        "listeners_rebound": true,
+        "temporary_data_removed": true
+      },
+      "connection": "matrix-b",
+      "model": "fixture-two",
+      "passed": true,
+      "pi": {
+        "exit_code": 0,
+        "terminal": "stop",
+        "text": "matrix verified"
+      },
+      "surfaces_verified": [
+        "sqlite",
+        "admin_json",
+        "admin_csv"
+      ],
+      "upstream": {
+        "destination": "http://127.0.0.1:<loopback-port>/v1internal:streamGenerateContent?alt=sse",
+        "method": "POST",
+        "operation": "inference",
+        "sequence": 3,
+        "stream_requested": true,
+        "synthetic_auth_validated": true,
+        "synthetic_body_validated": true
+      }
+    }
+  ],
+  "native_exit_code": 0
+}

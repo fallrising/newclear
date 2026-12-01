@@ -13,6 +13,9 @@ import subprocess
 TESTS = {
     "text": ("pi_text_stream", ["normal", "truncated"]),
     "read": ("pi_read_round_trip", ["read_round_trip"]),
+    "matrix": ("pi_account_model_matrix", [
+        "matrix-a/fixture-one", "matrix-a/fixture-two", "matrix-b/fixture-two",
+    ]),
 }
 PREFIX = "PI_ANTIGRAVITY_REPORT="
 

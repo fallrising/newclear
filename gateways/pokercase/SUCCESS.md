@@ -10,6 +10,10 @@ source_commit: 95fdf5f8ef4e548e6854f8838385913dff4877b2
 
 # pokercase 成功契約
 
+## T-1300 — Pi Antigravity account/model matrix
+
+[#1300](https://github.com/fallrising/newclear/issues/1300) checks explicit routing and independent usage attribution across two synthetic accounts and models. Scope and plan: [MATRIX-1–MATRIX-3](docs/tasks/T-1300-pi-antigravity-matrix.md). No extension to live acceptance.
+
 ## T-1293 — One Pi Antigravity tool round-trip
 
 [#1293](https://github.com/fallrising/newclear/issues/1293) is a separate synthetic milestone: one local read and one same-target continuation. [TOOL-1–TOOL-3, plan and evidence](docs/tasks/T-1293-pi-antigravity-tool.md). No live account, second account, broader tool matrix or mainline acceptance.

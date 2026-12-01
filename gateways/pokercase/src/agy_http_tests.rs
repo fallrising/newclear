@@ -43,12 +43,15 @@ enum Reply {
     PiText { truncated: bool },
     PiRead { continuation: bool },
     PiReadUnfinished,
+    PiMatrix { prompt: u64, completion: u64 },
 }
 
 struct Step {
     operation: Operation,
     access: &'static str,
     stream: bool,
+    model: &'static str,
+    project: &'static str,
     reply: Reply,
 }
 
@@ -58,6 +61,8 @@ impl Step {
             operation: Operation::GenerateContent,
             access: OLD,
             stream: false,
+            model: "fixture-model",
+            project: PROJECT,
             reply,
         }
     }
@@ -65,18 +70,14 @@ impl Step {
     fn refresh(reply: Reply) -> Self {
         Self {
             operation: Operation::GoogleToken,
-            access: OLD,
-            stream: false,
-            reply,
+            ..Self::inference(reply)
         }
     }
 
     fn discovery(reply: Reply) -> Self {
         Self {
             operation: Operation::LoadCodeAssist,
-            access: OLD,
-            stream: false,
-            reply,
+            ..Self::inference(reply)
         }
     }
 
@@ -183,8 +184,8 @@ async fn fake_endpoint(State(fake): State<Arc<Fixture>>, request: Request) -> Re
             assert!(content_type.starts_with("application/json"));
             assert_eq!(accept_sse, step.stream);
             let body: Value = serde_json::from_slice(&bytes).unwrap();
-            assert_eq!(body["project"], PROJECT);
-            assert_eq!(body["model"], "fixture-model");
+            assert_eq!(body["project"], step.project);
+            assert_eq!(body["model"], step.model);
             assert_eq!(body["userAgent"], "antigravity");
             assert_eq!(body["requestType"], "agent");
             assert_eq!(body["request"]["contents"][0]["role"], "user");
@@ -267,6 +268,7 @@ async fn fake_endpoint(State(fake): State<Arc<Fixture>>, request: Request) -> Re
         Reply::PiReadUnfinished => {
             fixture_stream(&fake, pi_tests::READ_CALL_UNFINISHED, StreamEnd::Eof)
         }
+        Reply::PiMatrix { prompt, completion } => pi_tests::matrix_stream(prompt, completion),
     }
 }
 
@@ -1342,6 +1344,14 @@ async fn reconcile_attempt_surfaces(h: &Harness) {
         // Every selected text field is a fixed code, synthetic UUID, or timestamp.
         // None contains CSV commas/newlines; arbitrary upstream error text is excluded.
         let values: Vec<_> = line.split(',').collect();
+        for (field, value) in [
+            ("public_model", row.public_model.as_deref()),
+            ("connection_id", row.connection_id.as_deref()),
+            ("upstream_model", row.upstream_model.as_deref()),
+        ] {
+            let index = columns.iter().position(|name| *name == field).unwrap();
+            assert_eq!(values[index].trim_matches('"'), value.unwrap_or_default());
+        }
         for field in fields {
             assert_eq!(
                 raw[field], report[field],

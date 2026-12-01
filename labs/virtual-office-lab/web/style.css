@@ -77,6 +77,7 @@ a { color: var(--accent); }
 #scene-viewport canvas:active { cursor: grabbing; }
 #office-stage:not([data-scene="ready"]) canvas,
 #office-stage:not([data-scene="ready"]) #scene-labels,
+#office-stage:not([data-scene="ready"]) #scene-label-notice,
 #office-stage:not([data-scene="ready"]) .night-option,
 #office-stage:not([data-scene="ready"]) .camera-hint { display: none; }
 
@@ -103,6 +104,7 @@ a { color: var(--accent); }
 .agent-label.alert .agent-label-state { color: #8a3327; }
 .agent-label-summary { font-size: .64rem; color: #4c5650; }
 .agent-label-summary:empty { display: none; }
+#scene-label-notice { margin: 0; padding: 9px 15px 0; font-size: .73rem; color: var(--muted); }
 
 .camera-controls {
   position: absolute; z-index: 2; right: 12px; bottom: 12px; display: flex; gap: 2px;

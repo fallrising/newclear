@@ -277,6 +277,21 @@ try {
     await label.waitFor({state: 'visible'});
     assert.equal(await label.locator('.agent-label-state').innerText(), '尚無回報');
   }
+  const visibleLabels = await mobile.locator('#scene-labels .agent-label:not([hidden])').evaluateAll(labels => labels.map(label => {
+    const {left, top, right, bottom} = label.getBoundingClientRect();
+    const leader = label.previousElementSibling;
+    return {left, top, right, bottom, id: label.dataset.agent,
+      hasLeader: leader.matches('.agent-leader:not([hidden])') && Boolean(leader.style.transform)};
+  }));
+  assert.equal(visibleLabels.length, 7);
+  for (const [index, label] of visibleLabels.entries()) {
+    assert.ok(label.hasLeader, `missing leader for ${label.id}`);
+    for (const other of visibleLabels.slice(index + 1)) {
+      assert.ok(label.right <= other.left || other.right <= label.left || label.bottom <= other.top || other.bottom <= label.top,
+        `overlapping scene labels for ${label.id} and ${other.id}`);
+    }
+  }
+  assert.equal(await mobile.locator('#scene-label-notice').isVisible(), false);
   assert.equal(await mobile.locator('#agents li').count(), 7);
   const localState = initialState();
   applyReport(localState, {agentId: 'pi', status: 'done', taskType: 'general', collaborators: [],
@@ -289,8 +304,31 @@ try {
   await pi.locator('.agent-trigger').click();
   assert.equal(await mobile.locator('#detail-status').innerText(), '程序已退出（0）');
   assert.equal(await mobile.locator('#detail-summary').innerText(), '一般任務：CLI 程序以代碼 0 退出');
+
+  // All seven idle tools share the nighttime exit, so there is little room for their labels.
+  await mobile.setViewportSize({width: 240, height: 844});
+  const idle = initialState();
+  for (const {id} of hosts.bots) {
+    applyReport(idle, {agentId: id, status: 'idle', taskType: 'general', collaborators: [],
+      expectedRevision: 0, eventId: '274ca30a-5c66-4a46-8678-5ff77f6910b2'}, Date.parse(nightTime));
+  }
+  snapshot = publicState(idle, hosts, Date.parse(nightTime));
+  await nextPoll(mobile);
+  await mobile.waitForFunction(count => {
+    const labels = [...document.querySelectorAll('#scene-labels .agent-label[data-zone="exit"]')];
+    return labels.length === count && labels.some(label => label.hidden) && labels.some(label => !label.hidden);
+  }, hosts.bots.length);
+  const listLink = mobile.getByRole('link', {name: '查看完整 Agent 狀態'});
+  await listLink.waitFor({state: 'visible'});
+  await listLink.click();
+  assert.equal(new URL(mobile.url()).hash, '#roster-title');
+  const roster = mobile.getByRole('list', {name: 'Agent 工作狀態'});
+  assert.equal(await roster.getByRole('listitem').count(), hosts.bots.length);
+  for (const {name} of hosts.bots) {
+    assert.equal(await roster.getByRole('button', {name: `${name} · 空閒 · 查看詳情`}).count(), 1);
+  }
   assert.deepEqual(errors, []);
-  console.log('PASS: Chrome mobile local roster, seven desk labels, first-report state and CLI process exit');
+  console.log('PASS: Chrome mobile local roster, nonoverlapping labels with leaders, crowd notice, full roster and CLI process exit');
 } finally {
   try {
     await browser?.close();

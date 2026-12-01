@@ -392,28 +392,31 @@ function releaseMeshes(root) {
 }
 
 function markerRect(px, py, width, height, maxX, maxY, occupied) {
+  if (width + 10 > maxX || height + 10 > maxY) return null;
   const candidates = [
     [-width / 2, -height - 10], [10, -height - 10], [-width - 10, -height - 10],
     [-width / 2, 10], [10, 10], [-width - 10, 10], [-width / 2, -2 * height - 15], [-width / 2, height + 15],
   ];
+  const maxDistance = 2 * height + width / 2;
+  const distanceToMarker = (x, y) => Math.hypot(x + width / 2 - px, y + height / 2 - py);
   const clear = (x, y) => occupied.every(rect => x + width + 4 <= rect.x || rect.x + rect.width + 4 <= x
     || y + height + 4 <= rect.y || rect.y + rect.height + 4 <= y);
   for (const [offsetX, offsetY] of candidates) {
     const x = clamp(Math.round(px + offsetX), 5, maxX - width - 5);
     const y = clamp(Math.round(py + offsetY), 5, maxY - height - 5);
-    if (clear(x, y)) return {x, y, width, height};
+    if (distanceToMarker(x, y) <= maxDistance && clear(x, y)) return {x, y, width, height};
   }
 
   // In a crowded viewport, find the nearest free position beside existing labels.
   const xs = [px - width / 2, ...occupied.flatMap(rect => [rect.x - width - 4, rect.x + rect.width + 4])];
   const ys = [py - height / 2, ...occupied.flatMap(rect => [rect.y - height - 4, rect.y + rect.height + 4])];
   let closest = null;
-  let bestDistance = Infinity;
+  let bestDistance = maxDistance;
   for (const left of xs) {
     const x = clamp(Math.round(left), 5, maxX - width - 5);
     for (const top of ys) {
       const y = clamp(Math.round(top), 5, maxY - height - 5);
-      const distance = Math.hypot(x + width / 2 - px, y + height / 2 - py);
+      const distance = distanceToMarker(x, y);
       if (distance < bestDistance && clear(x, y)) {
         closest = {x, y, width, height};
         bestDistance = distance;
@@ -427,6 +430,7 @@ export function createOfficeScene(stage, selectAgent) {
   const viewport = stage.querySelector('#scene-viewport');
   const message = stage.querySelector('#scene-message');
   const status = stage.querySelector('#scene-status');
+  const labelNotice = stage.querySelector('#scene-label-notice');
   const controls = stage.querySelector('.camera-controls');
   const labels = stage.querySelector('#scene-labels');
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
@@ -487,7 +491,10 @@ export function createOfficeScene(stage, selectAgent) {
     stage.dataset.scene = ready ? 'ready' : 'unavailable';
     message.hidden = ready;
     controls.hidden = !ready;
-    if (!ready) status.textContent = description;
+    if (!ready) {
+      labelNotice.hidden = true;
+      status.textContent = description;
+    }
   }
 
   function cancelFrame() {
@@ -521,12 +528,14 @@ export function createOfficeScene(stage, selectAgent) {
       || Number(b.label === focused) - Number(a.label === focused)
       || Number(b.bot.id === selected) - Number(a.bot.id === selected));
     const occupied = [];
+    let labelsHidden = false;
     for (const avatar of ordered) {
       const {object, label, leader} = avatar;
       marker.set(object.position.x, 1.48, object.position.z).project(camera);
       if (Math.abs(marker.x) > 1 || Math.abs(marker.y) > 1) {
         label.hidden = true;
         leader.hidden = true;
+        labelsHidden = true;
         continue;
       }
       label.hidden = false;
@@ -548,8 +557,10 @@ export function createOfficeScene(stage, selectAgent) {
       } else {
         label.hidden = true;
         leader.hidden = true;
+        labelsHidden = true;
       }
     }
+    if (labelNotice.hidden === labelsHidden) labelNotice.hidden = !labelsHidden;
   }
 
   function draw(time) {

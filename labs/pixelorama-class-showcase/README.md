@@ -1,10 +1,10 @@
 # Pixelorama Class Showcase — 四職業能力圖鑑
 
-> **狀態：SDD／設計階段，尚無可執行 Demo。** 主線驗收、缺口與版本以 [SUCCESS.md](SUCCESS.md) 為準；`usable_tag: none`。
+> **狀態：魔法師素材已有本機瀏覽器預覽；完整四職業主線未完成。** 驗收、缺口與版本見 [SUCCESS.md](SUCCESS.md)；`usable_tag: none`。
 
 以魔法師（Mage）、騎士（Knight）、射手（Archer）、治療師（Healer）的角色能力頁，驗證 **Pixelorama 原生素材 → spritesheet／JSON 匯出 → 瀏覽器展示** 的完整路徑。Pixelorama 是素材編輯器，不是這個 Demo 的遊戲引擎。
 
-本輪依 owner 的「可以先寫 SDD」建立文件基線。沒有 `.pxo`、PNG 成品、前端實作或 Pixelorama 實跑證據；不得把此目錄當成已完成遊戲。
+目前可看魔法師待機，按「展示火球」播放一次後回待機。用「A 原版／B 清晰版」比較同一素材；B 對齊整數裝置像素倍率並用較亮背景，不增加原稿細節。完整能力值、其他三職業與跨瀏覽器驗收不在此切片。
 
 ## 入口
 
@@ -22,4 +22,4 @@
 
 ## 啟動與檢查
 
-目前沒有啟動命令；不提供尚不存在的 `npm run dev`。後續依 SDD 建立並驗證開發與預覽入口，再更新本節。現階段 repo 結構檢查入口為根目錄的 `python3 scripts/check_indexes.py`；該檢查不證明 Demo 可玩。
+從本目錄執行 `python3 preview/build.py --output /tmp/mage-preview.html`，用瀏覽器開啟生成的 HTML。不需 npm、伺服器、API key 或外網。重新編輯、匯出與測試方式見[驗收紀錄](docs/acceptance.md)。

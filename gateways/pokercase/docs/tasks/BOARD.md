@@ -6,9 +6,9 @@ Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance a
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1293-1 | One local read and correlated result | TOOL-1 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T10:12:16Z |
-| T-1293-2 | Same target, two attempts and final text | TOOL-2 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T10:12:16Z |
-| T-1293-3 | RED and reviewed delivery | TOOL-3 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T10:12:16Z |
+| T-1293-1 | One local read and correlated result | TOOL-1 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
+| T-1293-2 | Same target, two attempts and final text | TOOL-2 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
+| T-1293-3 | RED and reviewed delivery | TOOL-3 | in_progress | 2026-12-01T10:12:16Z | | 2026-12-01T13:29:02Z |
 
 ## T-1289 — Pi CLI × Antigravity text stream
 

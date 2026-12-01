@@ -252,6 +252,7 @@ const READ_ID: &str = "fixture-read-call";
 const READ_FILE: &str = "fixture.txt";
 const READ_CONTENT: &str = "synthetic tool result";
 const READ_FINAL: &str = "fixture read verified";
+pub(super) const READ_CALL_UNFINISHED: &[u8] = b"data: {\"response\":{\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"functionCall\":{\"id\":\"fixture-read-call\",\"name\":\"read\",\"args\":{\"path\":\"fixture.txt\"}}}]}}]}}\n\n";
 
 pub(super) fn read_reply(continuation: bool) -> &'static [u8] {
     if continuation {
@@ -275,6 +276,10 @@ pub(super) fn validate_read_wire(body: &Value, continuation: bool) {
     let contents = request["contents"].as_array().unwrap();
     assert_eq!(contents.len(), if continuation { 3 } else { 1 });
     if continuation {
+        assert_eq!(
+            request["toolConfig"]["functionCallingConfig"]["mode"],
+            "NONE"
+        );
         assert_eq!(contents[1]["role"], "model");
         let call = &contents[1]["parts"][0]["functionCall"];
         assert_eq!(
@@ -378,11 +383,45 @@ async fn pi_read_round_trip() {
         "PI_ANTIGRAVITY_REPORT={}",
         json!({"case":"read_round_trip","passed":pass,
         "pi":{"exit_code":exit.code(),"text_only_refusal_400":red_refusal,"tool_starts":starts.len(),
-            "tool_ends":ends.len(),"tool_call_validated":tool_ok,"final_text_and_terminal_validated":final_ok},
+            "tool_ends":ends.len(),"tool_call_validated":tool_ok,"final_text_and_terminal_validated":final_ok,
+            "call_id":tool_ok.then_some(READ_ID),"final_text":final_ok.then_some(READ_FINAL)},
         "upstream":calls,"unreached_fixture_steps":pending,"accounting_rows":rows.len(),
-        "accounting_validated":ledger_ok,"cleanup":cleanup})
+        "accounting_validated":ledger_ok,"attempts":rows.iter().map(attempt_report).collect::<Vec<_>>(),"cleanup":cleanup})
     );
     assert!(pass, "Pi tool round-trip acceptance failed");
+}
+
+#[tokio::test]
+async fn unfinished_function_call_is_not_released_to_the_client() {
+    let h = Harness::new().await;
+    connection(&h, false).await;
+    let start = h.plan(vec![
+        Step::discovery(Reply::Json(json!({"cloudaicompanionProject":PROJECT}))),
+        Step::inference(Reply::PiReadUnfinished).streaming(),
+    ]);
+    let response = h
+        .client
+        .post(h.url("/v1/chat/completions"))
+        .bearer_auth(&h.key)
+        .json(&json!({
+            "model":MODEL,"stream":true,"messages":[{"role":"user","content":"fixture-input"}],
+            "tools":[{"type":"function","function":{"name":"read","parameters":{
+                "type":"object","properties":{"path":{"type":"string"}}
+            }}}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = response.text().await.unwrap();
+    assert!(body.contains("stream_incomplete"));
+    assert!(!body.contains("tool_calls") && !body.contains("[DONE]"));
+    h.completed(start, &["discovery", "inference"]);
+    h.wait_stream_cleanup(1).await;
+    let rows = settled_rows(&h, MODEL, 1).await;
+    assert_eq!(rows[0].outcome, "failed");
+    assert!(rows[0].first_output_ms.is_none());
+    h.close().await;
 }
 
 #[tokio::test]

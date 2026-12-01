@@ -15,34 +15,157 @@ pub(crate) use stream::stream_text_response;
 pub(crate) const STREAM_URL: &str =
     "https://cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse";
 
-pub(crate) fn validate_text_request(body: &[u8]) -> AppResult<()> {
+pub(crate) fn valid_call_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 64
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+}
+
+pub(crate) fn prepare_native_request(body: &[u8]) -> AppResult<(Value, Option<String>)> {
+    let invalid = || {
+        AppError::BadRequest(
+            "Antigravity streaming supports text and one correlated function call/result".into(),
+        )
+    };
     let value: Value = serde_json::from_slice(body)?;
-    let text_messages = value["messages"].as_array().is_some_and(|messages| {
-        messages.iter().all(|message| {
-            matches!(
-                message["role"].as_str(),
-                Some("system" | "user" | "assistant")
-            ) && message.get("tool_calls").is_none()
-                && message.get("function_call").is_none()
-                && (message["content"].is_string()
-                    || message["content"].as_array().is_some_and(|parts| {
-                        parts
-                            .iter()
-                            .all(|part| part["type"] == "text" && part["text"].is_string())
-                    }))
-        })
-    });
-    let no_tools = ["tools", "functions"].iter().all(|key| {
-        value
-            .get(key)
-            .is_none_or(|v| v.is_null() || v.as_array().is_some_and(Vec::is_empty))
-    });
-    if !text_messages || !no_tools || value.get("n").is_some_and(|n| n.as_u64() != Some(1)) {
-        return Err(AppError::BadRequest(
-            "Antigravity streaming supports one text-only response without tools".into(),
-        ));
+    if value.get("n").is_some_and(|n| n.as_u64() != Some(1))
+        || value
+            .get("functions")
+            .is_some_and(|v| !v.is_null() && !v.as_array().is_some_and(Vec::is_empty))
+        || value
+            .get("tool_choice")
+            .is_some_and(|v| !v.is_null() && v != "auto")
+    {
+        return Err(invalid());
     }
-    Ok(())
+    let declaration = match &value["tools"] {
+        Value::Null => None,
+        Value::Array(tools) => match tools.as_slice() {
+            [] => None,
+            [tool] if tool["type"] == "function" => {
+                let f = &tool["function"];
+                let name = f["name"]
+                    .as_str()
+                    .filter(|name| valid_call_id(name))
+                    .ok_or_else(invalid)?;
+                let schema = &f["parameters"];
+                if !schema.is_object()
+                    || schema["type"] != "object"
+                    || f.get("strict").is_some_and(|v| !v.is_null() && v != false)
+                {
+                    return Err(invalid());
+                }
+                let mut d = json!({"name":name,"parameters":schema});
+                if let Some(description) = f.get("description") {
+                    d["description"] = json!(description.as_str().ok_or_else(invalid)?);
+                }
+                Some((name, d))
+            }
+            _ => return Err(invalid()),
+        },
+        _ => return Err(invalid()),
+    };
+    let name = declaration.as_ref().map(|(name, _)| *name);
+    let mut contents = Vec::new();
+    let mut instructions = Vec::new();
+    let mut pending = None;
+    let mut completed = false;
+    for message in value["messages"].as_array().ok_or_else(invalid)? {
+        if message.get("function_call").is_some()
+            || message.get("reasoning_details").is_some()
+            || message.get("reasoning_opaque").is_some()
+        {
+            return Err(invalid());
+        }
+        let role = message["role"].as_str().ok_or_else(invalid)?;
+        if let Some(id) = pending.take() {
+            if role != "tool"
+                || message["tool_call_id"] != id
+                || message.get("tool_calls").is_some()
+            {
+                return Err(invalid());
+            }
+            let output = message["content"].as_str().ok_or_else(invalid)?;
+            contents.push(json!({"role":"user","parts":[{"functionResponse":{
+                "id":id,"name":name,"response":{"output":output}
+            }}]}));
+            completed = true;
+            continue;
+        }
+        if !matches!(role, "system" | "user" | "assistant") {
+            return Err(invalid());
+        }
+        let mut parts = Vec::new();
+        let calls = message.get("tool_calls");
+        let content = &message["content"];
+        if content.is_string()
+            || content.as_array().is_some_and(|parts| {
+                parts
+                    .iter()
+                    .all(|p| p["type"] == "text" && p["text"].is_string())
+            })
+        {
+            let text = message_text(message);
+            if role == "system" {
+                if calls.is_some() {
+                    return Err(invalid());
+                }
+                instructions.push(text);
+                continue;
+            }
+            if !text.is_empty() || calls.is_none() {
+                parts.push(json!({"text":text}));
+            }
+        } else if !(role == "assistant" && calls.is_some() && content.is_null()) {
+            return Err(invalid());
+        }
+        if let Some(calls) = calls {
+            let [call] = calls.as_array().map(Vec::as_slice).ok_or_else(invalid)? else {
+                return Err(invalid());
+            };
+            let tool = name.ok_or_else(invalid)?;
+            if role != "assistant"
+                || completed
+                || call["type"] != "function"
+                || call["function"]["name"] != tool
+                || call.as_object().is_none_or(|o| {
+                    o.keys()
+                        .any(|k| !matches!(k.as_str(), "id" | "type" | "function"))
+                })
+            {
+                return Err(invalid());
+            }
+            let id = call["id"]
+                .as_str()
+                .filter(|id| valid_call_id(id))
+                .ok_or_else(invalid)?;
+            let args: Value =
+                serde_json::from_str(call["function"]["arguments"].as_str().ok_or_else(invalid)?)
+                    .map_err(|_| invalid())?;
+            if !args.is_object() {
+                return Err(invalid());
+            }
+            parts.push(json!({"functionCall":{"id":id,"name":tool,"args":args}}));
+            pending = Some(id);
+        }
+        contents.push(json!({"role":if role == "assistant" {"model"} else {"user"},"parts":parts}));
+    }
+    if pending.is_some() || contents.is_empty() {
+        return Err(invalid());
+    }
+    let mut request = native_body(&value, contents, instructions);
+    let tool = if let Some((name, d)) = declaration {
+        request["tools"] = json!([{"functionDeclarations":[d]}]);
+        if completed {
+            request["toolConfig"] = json!({"functionCallingConfig":{"mode":"NONE"}});
+        }
+        (!completed).then(|| name.to_owned())
+    } else {
+        None
+    };
+    Ok((request, tool))
 }
 
 const LOAD_URL: &str = "https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist";
@@ -129,7 +252,15 @@ pub fn chat_to_agy_request(body: &Bytes, project: &str, upstream_model: &str) ->
         return Err(AppError::BadRequest("messages required".into()));
     }
 
-    let max_tokens = obj
+    agy_envelope(
+        native_body(&v, contents, system_parts),
+        project,
+        upstream_model,
+    )
+}
+
+fn native_body(value: &Value, contents: Vec<Value>, system_parts: Vec<String>) -> Value {
+    let max_tokens = value
         .get("max_tokens")
         .and_then(|n| n.as_u64())
         .unwrap_or(2048)
@@ -149,6 +280,14 @@ pub fn chat_to_agy_request(body: &Bytes, project: &str, upstream_model: &str) ->
         );
     }
 
+    request
+}
+
+pub(crate) fn agy_envelope(
+    request: Value,
+    project: &str,
+    upstream_model: &str,
+) -> AppResult<Bytes> {
     let sid = request
         .get("sessionId")
         .and_then(|s| s.as_str())
@@ -255,6 +394,36 @@ pub fn agy_to_chat_response(body: &Bytes, model: &str) -> AppResult<Bytes> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_request_requires_one_adjacent_matching_result() {
+        let mut request = json!({"messages":[{"role":"user","content":"fixture"},
+            {"role":"assistant","content":null,"tool_calls":[{"id":"safe-id","type":"function",
+                "function":{"name":"read","arguments":"{}"}}]},
+            {"role":"tool","tool_call_id":"wrong-id","content":"result"}],
+            "tools":[{"type":"function","function":{"name":"read","parameters":{"type":"object"}}}]});
+        let parse = |value: &Value| prepare_native_request(value.to_string().as_bytes());
+        assert!(parse(&request).is_err());
+        request["messages"][2]["tool_call_id"] = json!("safe-id");
+        let (converted, tool) = parse(&request).unwrap();
+        assert_eq!(tool, None);
+        assert_eq!(
+            converted["toolConfig"]["functionCallingConfig"]["mode"],
+            "NONE"
+        );
+        assert_eq!(
+            converted["contents"][2]["parts"][0]["functionResponse"]["id"],
+            "safe-id"
+        );
+        request["messages"][1]["tool_calls"][0]["thoughtSignature"] = json!("fixture");
+        assert!(parse(&request).is_err());
+        request["messages"][1]["tool_calls"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("thoughtSignature");
+        request["messages"].as_array_mut().unwrap().pop();
+        assert!(parse(&request).is_err());
+    }
 
     #[test]
     fn build_request() {

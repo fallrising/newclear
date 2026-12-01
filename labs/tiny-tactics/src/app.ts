@@ -3,7 +3,7 @@ import {BattleAudio} from './audio.ts';
 import {distance} from './movement.ts';
 import {createArena} from './arena.js';
 import {CHARM,GAME,PROMOTION,ROUNDS,ROUTE_NAMES,stageFor,type Route,UNITS,statsFor,type Kind} from './config.ts';
-import {allies,apply,enemies,newGame,roundReport,openingFocus,oneStarCopies,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
+import {allies,apply,enemies,newGame,roundReport,openingFocus,oneStarCopies,type RoundRecord,type Piece,type Command,type Fighter,type Game,type Hit} from './rules.ts';
 
 function el<T extends HTMLElement=HTMLElement>(id:string):T { return document.getElementById(id) as T; }
 const soundButton=el<HTMLButtonElement>('sound');
@@ -231,12 +231,11 @@ function shopAndBench() {
   }
 }
 const recap=el<HTMLDialogElement>('recap');
-el('recap-open').onclick=()=>{
-  if (!game.battle || !game.result) return;
-  const seconds=(game.battle.tick*GAME.tickMs/1000).toFixed(1);
-  el('recap-title').textContent='第 '+game.round+' 回合戰報';
-  el('recap-summary').textContent=names[game.result.outcome]+' · '+seconds+' 秒';
-  const rows=roundReport(game);
+function openRecap(record:RoundRecord) {
+  el('recap-title').textContent='第 '+record.round+' 回合戰報';
+  el('recap-stage').textContent=stageFor(record.round,game.route).name;
+  el('recap-summary').textContent=names[record.outcome]+' · '+secondsAt(record.tick);
+  const rows=record.units;
   const tables=['ally','enemy'].map(side=>{
     const units=rows.filter(unit=>unit.side===side);
     const table=document.createElement('table');
@@ -266,6 +265,10 @@ el('recap-open').onclick=()=>{
   });
   el('recap-sides').replaceChildren(...tables);
   recap.showModal();
+}
+el('recap-open').onclick=()=>{
+  const current=game.history.at(-1);
+  if (game.result && current) openRecap(current);
 };
 el('recap-close').onclick=()=>recap.close();
 function report(focus: Focus = null) {
@@ -328,7 +331,15 @@ function campaignHistory() {
   for (const record of game.history) {
     const row=document.createElement('tr');
     const round=document.createElement('th');
-    round.scope='row';round.textContent=String(record.round);row.append(round);
+    round.scope='row';
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=String(record.round);
+    button.setAttribute('aria-label','查看第 '+record.round+' 回合戰報');
+    button.setAttribute('aria-haspopup','dialog');
+    button.disabled=game.phase==='battle';
+    button.onclick=()=>openRecap(record);
+    round.append(button);row.append(round);
     for (const value of [names[record.outcome],record.deployed,record.spent,record.gold,record.life]) {
       row.insertCell().textContent=String(value);
     }
@@ -453,6 +464,7 @@ stepButton.onclick=()=>{
 function clearRoundUI() {
   el('recap-sides').replaceChildren();
   el('recap-summary').textContent='';
+  el('recap-stage').textContent='';
   el('recap-title').textContent='回合戰報';
   audio.stop();stop();eventTick=0;remainingMs=GAME.tickMs;selection=null;focusId=null;inspected=null;message='';log=[];lastDamage.clear();lastStrike=0;arena?.hits([],[]);
 }

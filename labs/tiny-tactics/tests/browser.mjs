@@ -58,6 +58,18 @@ try {
     return tables;
   }
   assert.ok(await recapOpen.isHidden());
+  const history=page.locator('#campaign-history');
+  async function archived(round,stage) {
+    const trigger=button('查看第 '+round+' 回合戰報');
+    await trigger.press('Enter');
+    assert.equal(await recap.getByRole('heading').innerText(),'第 '+round+' 回合戰報');
+    assert.equal(await page.locator('#recap-stage').innerText(),stage);
+    const summary=await page.locator('#recap-summary').innerText();
+    const tables=await recap.getByRole('table').allInnerTexts();
+    await page.keyboard.press('Escape');
+    assert.ok(await trigger.evaluate(el=>el===document.activeElement));
+    return {summary,tables};
+  }
   const refresh=button('刷新商店 · 2 金');
   assert.ok(await refresh.isDisabled());
   const route=page.getByRole('combobox',{name:'戰役路線'});
@@ -214,7 +226,6 @@ try {
   assert.match(receipt.rounds[4].result,/戰役勝利/);
   assert.equal(await page.evaluate(()=>audioProbe.lengths.at(-1)),400);
   const beforeRestart=await page.evaluate(()=>audioProbe.lengths.length);
-  const history=page.locator('#campaign-history');
   await history.locator('summary').press('Enter');
   const historyRows=await history.locator('tbody tr').allInnerTexts();
   assert.equal(historyRows.length,5);
@@ -222,6 +233,10 @@ try {
   assert.match(historyRows[4],/5\s+回合敗北\s+2\s+0\s+26\s+2/);
   await capture('campaign-history');
   receipt.history=historyRows;
+  const firstArchive=await archived(1,'苔岸前哨');
+  assert.deepEqual(firstArchive,{summary:automaticReports.classic,tables:receipt.recap.classic});
+  receipt.archived={first:firstArchive.summary,fromRound:5};
+  await archived(5,'晨星堡壘');
   await history.locator('summary').click();
   await capture('ending');await button('再玩一局').click();
   assert.ok(await recapOpen.isHidden());
@@ -400,6 +415,16 @@ try {
   await page.locator('#result').waitFor({timeout:70000});
   await button('下一回合').click();
   await equipped.waitFor();
+  await history.locator('summary').click();
+  const old=await archived(1,'苔岸前哨');
+  assert.doesNotMatch(old.tables[0],/二星/);
+  const upgraded=await archived(3,'霧石渡口');
+  assert.match(upgraded.tables[0],/C2 二星岩盾衛士 · 晶/);
+  await button('查看第 3 回合戰報').press('Enter');
+  await capture('archived-recap');
+  await button('關閉戰報').press('Enter');
+  receipt.archived.upgraded=upgraded.summary;
+  await history.locator('summary').click();
   receipt.gear={wearer:await holder.locator('option:checked').innerText(),hp:96,damage:9,recoveredRound:4};
   await button('開始戰鬥').click();
   await page.locator('#result').waitFor({timeout:70000});
@@ -418,6 +443,9 @@ try {
   await button('下一回合').click();
   assert.ok(await route.isDisabled());
   await page.getByRole('heading',{name:'冰鏡臺地'}).waitFor();
+  await history.locator('summary').click();
+  const ridgeFirst=await archived(1,'雪松哨口');
+  assert.match(ridgeFirst.tables[1],/E3 星火術士/);
   receipt.ridge={opening:ridgeEnemies,next:await page.locator('#stage').innerText()};
   assert.deepEqual(errors,[]);
   assert.ok([...requests.keys()].every(url=>url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:')));

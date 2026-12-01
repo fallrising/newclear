@@ -1,5 +1,9 @@
 # 設定、驗證與部署關卡
 
+## 本機啟動
+
+從元件目錄執行 `npm ci --ignore-scripts`。使用 `npm run demo` 開啟隔離示範，或在配置下方的本機憑證後執行 `npm run dev`。兩者皆將獨立的 `dist-office/` 與 API 服務於 <http://127.0.0.1:8787>。請先停止正在使用同一埠的程序，再切換模式。示範使用獨立的 room id、拒絕上報，並在畫面標示模擬資料。完整網頁與工具使用 lockfile 中的 Three.js、Playwright Core 與 Wrangler。
+
 ## 不需要雲端帳號的檢查
 
 ```sh
@@ -29,7 +33,7 @@ for (const {id} of bots) {
 }
 await writeFile('.dev.vars', `AGENT_TOKEN_HASHES='${JSON.stringify(hashes)}'\n`, {flag: 'wx', mode: 0o600});
 JS
-npx --yes wrangler@4.156.0 dev --local --ip 127.0.0.1 --port 8787
+npm run dev
 ```
 
 另一個終端：
@@ -44,9 +48,11 @@ curl --fail --silent http://127.0.0.1:8787/state
 
 停止／重啟相同 local instance，重讀 /state 應保留 revision、狀態與 lastSeen。不要刪除 `.wrangler` 再聲稱驗證恢復。獨立自動化 smoke：`npx --yes --package=wrangler@4.156.0 -- node tests/workerd-smoke.mjs`，使用 temporary directory 的合成狀態與可拋棄 token；完全不需要 Cloudflare credentials。
 
-CI 將執行實際 local workerd 的 report、衝突及重啟驗證。是否真的通過以該 commit 的 CI 結果為準，不以存在 workflow 推定成功。固定的是 Wrangler 頂層 release，不是完整 transitive dependency lock；後續正式前端／可重現部署里程碑須建立 lockfile 與依賴來源核對。
+CI 將執行實際 local workerd 的 report、衝突及重啟驗證。是否真的通過以該 commit 的 CI 結果為準，不以存在 workflow 推定成功。本機工具與前端版本及間接依賴由 package-lock.json 固定。
 
 ## 真實 Agent 最小路徑
+
+可直接使用 [Claude Code 一次性原生 hook](CLAUDE.md)，完成時核對畫面、公開狀態、版本與 server timestamp。
 
 先只接一個 agent，給它一個無敏感資料的已授權任務。執行端自己呼叫本地／經批准的報告命令，記錄開始→coding 或 browsing→done 的 revision 與 server timestamp；不要記錄 prompt、token、模型帳號或工具輸出。
 
@@ -56,7 +62,7 @@ CI 將執行實際 local workerd 的 report、衝突及重啟驗證。是否真�
 
 1. owner 批准公開名冊／活動 metadata、Cloudflare 帳戶與目的地、成本／配額、公開網域與撤回方式。不要索取任何 plaintext token 到聊天裡；使用本機 secret manager 或已授權 connector。
 2. 審閱固定摘要、名冊別名、夜間公開風險與 /state 可被匿名讀取的事實。確認 WAF／ingress rate policy；應用 12/min 限流不是未鑑權 flood 防護。
-3. 本骨架 `workers_dev=false`、`preview_urls=false`，沒有 routes、公開資產或 deploy workflow。需在獨立批准變更中設定公開入口；不要把 repo root 當 assets directory。
+3. 本骨架 `workers_dev=false`、`preview_urls=false`，網頁資產從建置產生的 dist-office/ 提供，沒有正式 routes 或 deploy workflow。正式入口、OFFICE_ID 與憑證須依批准環境另行設定。
 4. 本機與正式配置、token、OFFICE_ID 完全分開；正式用新 namespace ID（例如 `public-office-v1`），先確認所有 agent lastSeen=null、revision=0。demo 使用另一個 worker／namespace 與 OFFICE_MODE=demo。
 5. 經批准後用 `wrangler secret put AGENT_TOKEN_HASHES` 注入各 agent digest map，原始 token 只交給對應執行端；禁止多人共用。只設 hash 而不知道原始 token 不可偽造上報。
 6. 執行部署後驗證：匿名 GET 成功；匿名 POST 401；跨 agent token 401；摘要欄位 422；大 body 413；限流429；重送不增加版本；舊版本409；公開 JSON／日誌／static assets／source map 不含秘密。

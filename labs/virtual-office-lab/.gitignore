@@ -5,3 +5,4 @@ node_modules/
 *.token
 *.secrets.json
 state.json
+dist-office/

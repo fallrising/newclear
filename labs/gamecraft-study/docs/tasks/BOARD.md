@@ -27,6 +27,8 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1315-05 | 靜態素材、路線草圖與夜景樣板 | AC-05 | in_progress | 2026-12-01T18:38:12Z | — | 2026-12-01T18:44:31Z |
+| T-1315-05 | 靜態素材、路線草圖與夜景樣板 | AC-05 | done | 2026-12-01T18:38:12Z | 2026-12-01T18:45:14Z | 2026-12-01T18:45:14Z |
 
 基準 `fallrising/newclear@8e5b7113f6fd76dcea51a7417f61d9eb59fa4de3`。沿用上列 cli-team 路由 prompt 與固定 SHA；主控製作，視覺候選走 agy / gemini-4-neon-high，不替換產品審查角色。
+
+[PR #1316](https://github.com/fallrising/newclear/pull/1316) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46718328201)、可重建驗證與視覺複審，合併為 `c187b4eafed605ef6d51a70bbd37bea9ca5a9938`，已回讀 `main`。只結案靜態提案；動畫、正式地圖與引擎實裝不在本批。

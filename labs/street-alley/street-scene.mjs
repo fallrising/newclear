@@ -7,11 +7,12 @@ let seed=43812;
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 function surface(base,pattern){
   const map=graphic(512,512,c=>{
-    c.fillStyle=base;c.fillRect(0,0,512,512);
-    for(let i=0;i<23000;i++){
-      c.fillStyle=random()>.48?'rgba(234,222,199,.12)':'rgba(19,31,34,.16)';
-      c.fillRect(random()*512,random()*512,random()*3+1,random()*3+1);
+    const grain=c.createImageData(512,512),rgb=[1,3,5].map(i=>parseInt(base.slice(i,i+2),16));
+    for(let i=0;i<grain.data.length;i+=4){
+      const offset=(random()-.5)*24;
+      grain.data[i]=rgb[0]+offset;grain.data[i+1]=rgb[1]+offset;grain.data[i+2]=rgb[2]+offset;grain.data[i+3]=255;
     }
+    c.putImageData(grain,0,0);
     if(pattern==='tile'){
       c.strokeStyle='#5e6762';c.lineWidth=2;
       for(let j=0;j<4;j++)for(let i=-1;i<4;i++)c.strokeRect(i*160+(j%2)*80,j*128,160,128);
@@ -21,7 +22,7 @@ function surface(base,pattern){
     }
   });
   map.wrapS=map.wrapT=T.RepeatWrapping;
-  return new T.MeshStandardMaterial({map,roughness:.89});
+  return new T.MeshLambertMaterial({map});
 }
 function panel(root,x,y,z,w,h,mat,ground=false){
   const geom=new T.PlaneGeometry(w,h);
@@ -129,9 +130,10 @@ export function buildStreet(scene){
   block(root,2.70,1.77,-8.33,6.58,3.55,.18,warm);
   for(const x of [-.48,5.88])block(root,x,1.7,-6.51,.22,3.4,3.72,'#b79a72');
   block(root,2.7,3.31,-6.62,6.55,.14,3.65,'#aba08b');
-  block(root,2.7,2.88,-4.94,6.25,1.13,.14,'#6b796e');
-  for(let j=0;j<10;j++)block(root,2.7,2.34+j*.111,-4.85,6.25,.029,.056,'#8e998a');
-  block(root,2.7,2.29,-4.85,6.33,.095,.17,'#48594f');
+  const shutter=group(scene,0,0,0);
+  block(shutter,2.7,2.88,-4.94,6.25,1.13,.14,'#6b796e');
+  for(let j=0;j<10;j++)block(shutter,2.7,2.34+j*.111,-4.85,6.25,.029,.056,'#8e998a');
+  block(shutter,2.7,2.29,-4.85,6.33,.095,.17,'#48594f');
   sign(root,2.7,3.85,-4.56,5.58,.85,'#374f4b','#f2d9a8','三 合 車 行','SAN HO   •   CYCLE WORKS    /    SINCE 1972');
   for(const x of [.32,4.25])lamp(root,x,2.91,-6.05);
   bench(root,4.4,-7.69);
@@ -190,16 +192,16 @@ export function buildStreet(scene){
   for(const x of [-4.6,-3.48])rod(root,[x,2.75,5.28],[x,3.15,5.28],.014,iron);
   // Canvas arcade parallel to the near curb, with a dry stripe beneath.
   for(let i=0;i<17;i++){
-    const strip=block(root,-6.45+i*.79,3.27,4.46,.80,.056,2.29,i%2?'#a49373':'#8d8469');
+    const strip=block(root,-6.45+i*.79,3.36,4.18,.80,.056,2.89,i%2?'#a49373':'#8d8469');
     strip.rotation.x=-.13;
-    block(root,-6.45+i*.79,3.02,3.37,.80,.26,.055,i%2?'#a49373':'#8d8469');
+    block(root,-6.45+i*.79,3.08,2.79,.80,.26,.055,i%2?'#a49373':'#8d8469');
   }
-  for(const x of [-6.6,.81,6.55])rod(root,[x,.04,3.45],[x,3.16,3.45],.048,iron);
+  for(const x of [-6.6,.81,6.55])rod(root,[x,.04,2.84],[x,3.23,2.84],.048,iron);
   for(let i=0;i<32;i++){
-    const link=ring(root,-6.49,2.77-i*.081,3.54,.052,.009,'#8e9282');
+    const link=ring(root,-6.49,2.77-i*.081,2.91,.052,.009,'#8e9282');
     link.rotation.y=i%2*.94;
   }
-  rod(root,[-6.49,.062,3.54],[-6.49,.24,3.54],.22,iron,.32);
+  rod(root,[-6.49,.062,2.91],[-6.49,.24,2.91],.22,iron,.32);
   // Laundrette runs between streetside doors. Port-hole drums face the crossing.
   block(root,10.06,1.77,0,.22,3.54,10.25,'#899f97');
   block(root,8.35,3.04,0,3.64,.18,10.3,'#abb8a6');
@@ -249,7 +251,8 @@ export function buildStreet(scene){
   panel(root,-10,2.1,9.5,7,4.2,endWall);
   bake(root);
   const loose=wheel(scene,-2.16,.45,6.27);loose.rotation.y=-.28;
-  return {arm,drums,axle,loose};
+  bake(shutter);
+  return {arm,drums,axle,loose,shutter};
 }
 export function makeRenderer(){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});

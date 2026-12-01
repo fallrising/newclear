@@ -27,8 +27,7 @@ export function bellMoth(scene){
     ball(wing,side*.58,.18,.026,.067,.054,.009,'#4a554f');
     bake(wing);return wing;
   });
-  return {body,update(time,x,y,z,active){
-    body.position.set(x,y+Math.sin(time*4)*.075,z);
+  return {body,update(time,active){
     for(const [i,w] of wings.entries())w.rotation.y=(i?1:-1)*(.18+Math.sin(time*(active?13:5))*.74);
     body.rotation.z=Math.sin(time*2.7)*.10;
   }};

@@ -4,6 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#404e4b;color:#f8ecd4;font:16px system-ui}canvas{display:block;width:100vw;height:100dvh}
 #panel{position:fixed;bottom:5vh;left:50%;transform:translateX(-50%);background:#243933ed;border:1px solid #aeb8a1;border-radius:4px;padding:.9em 1.4em;min-width:min(23rem,90vw);text-align:center;box-shadow:0 .4em 2em #1d27294d}
+#panel[data-state=finished]{left:1.2rem;bottom:1.2rem;transform:none;min-width:0;text-align:left;padding:.65rem 1rem}#panel[data-state=finished] h1{font-size:1.18em}
 h1{font:600 1.6em serif;margin:.15em 0}p{font-size:.87em;margin:.5em 0 .85em}button{font:inherit;background:#f2dfb6;color:#293d35;border:0;border-radius:3px;padding:.42em 1.25em;cursor:pointer}
 #cue{position:fixed;bottom:7vh;left:50%;transform:translateX(-50%);background:#21362fe8;padding:.35em .8em;border-radius:2px;pointer-events:none}#cue:empty{display:none}
 </style><body><section id="panel"><h1>末班修車舖</h1><p>WASD 移動 · 滑鼠轉向 · E 互動 · Esc 暫停</p><button id="start">走進街巷</button></section><output id="cue"></output>

@@ -2,7 +2,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const materials = new Map();
-const paintedFinish=new T.MeshStandardMaterial({vertexColors:true,roughness:.84});
+const paintedFinish=new T.MeshLambertMaterial({vertexColors:true});
 export function paint(color) {
   if (typeof color !== 'string') return color;
   if (!materials.has(color)) materials.set(color, new T.MeshStandardMaterial({ color, roughness: .84 }));
@@ -75,7 +75,7 @@ export function graphic(w,h,draw) {
   draw(canvas.getContext('2d'));
   const texture=new T.CanvasTexture(canvas);
   texture.colorSpace=T.SRGBColorSpace;
-  texture.anisotropy=4;
+  texture.anisotropy=2;
   return texture;
 }
 export function sign(parent,x,y,z,w,h,bg,ink,title,sub='') {

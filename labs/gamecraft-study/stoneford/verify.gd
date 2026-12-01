@@ -24,9 +24,20 @@ func verify() -> void:
 		fail("reset did not clear run state")
 		return
 	stage.sound.set_muted(true)
+	var toggle := InputEventKey.new()
+	toggle.keycode = KEY_V
+	toggle.pressed = true
+	stage._unhandled_key_input(toggle)
+	if stage.art_pass or stage.game.tick != 0:
+		fail("visual toggle changed the simulation or did not select original art")
+		return
 	var second := run_inputs(stage)
 	if first != second or not stage.sound.played.is_empty() or not stage.sound.ambient.stream_paused:
 		fail("muted replay did not preserve gameplay and suppress audio")
+		return
+	stage._unhandled_key_input(toggle)
+	if not stage.art_pass or stage.game.events != second or stage.game.tick != 270:
+		fail("switching art mid-run altered gameplay")
 		return
 	stage.restart()
 	stage.advance(-1, true)
@@ -54,7 +65,7 @@ func verify() -> void:
 	if peak < 0.01:
 		fail("no spell energy on the master audio bus")
 		return
-	print("PASS AC-03: equal event ticks, reset, muted replay, wrong-facing miss, spell peak ", peak, ": ", JSON.stringify(first))
+	print("PASS AC-03: equal event ticks across art modes, reset, muted replay, wrong-facing miss, spell peak ", peak, ": ", JSON.stringify(first))
 	quit(0)
 
 func fail(message: String) -> void:

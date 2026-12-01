@@ -4,6 +4,14 @@ const Encounter = preload("res://encounter.gd")
 const Sound = preload("res://sound.gd")
 const MAGE = preload("res://content/mage.png")
 const Content = preload("res://content.gd")
+const ART_MAGE := preload("res://content/art-pass/mage.png")
+const ART_GUARD := preload("res://content/art-pass/guard.png")
+const ART_SLIME := preload("res://content/art-pass/slime.png")
+const ART_GATE := preload("res://content/art-pass/gate.png")
+const ART_INN := preload("res://content/art-pass/inn.png")
+const ART_TOWER := preload("res://content/art-pass/watchtower.png")
+const ART_ACTOR_SIZE := Vector2(48, 48)
+const ART_ACTOR_ANCHOR := Vector2(24, 44) # (32, 58) scaled to 48, snapped to pixels
 var pack: Dictionary
 var spawn: Vector2i
 var gate: Vector2i
@@ -11,6 +19,7 @@ var game: Encounter
 var sound := Sound.new()
 var font := ThemeDB.fallback_font
 var hud := true
+var art_pass := true
 var steer := 0
 var cast := false
 var shown_events := 0
@@ -40,6 +49,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_R: restart()
 		KEY_H: hud = not hud
 		KEY_M: sound.set_muted(not sound.muted)
+		KEY_V:
+			art_pass = not art_pass
+			queue_redraw()
 
 func restart() -> void:
 	print("stoneford run.reset")
@@ -98,9 +110,12 @@ func _draw() -> void:
 		var px := (i * 67) % 480
 		var py := 163 + (i * 13) % 12
 		slab(px, py, 3 + i % 5, 1, "#69626a" if i % 3 == 0 else "#424b57")
-	draw_set_transform(Vector2(gate - Vector2i(240, 147)))
-	_gate()
-	draw_set_transform(Vector2.ZERO)
+	if art_pass:
+		_draw_art_buildings()
+	else:
+		draw_set_transform(Vector2(gate - Vector2i(240, 147)))
+		_gate()
+		draw_set_transform(Vector2.ZERO)
 	for i in 8:
 		var x := i * 68 - 15
 		slab(x, 221 + (i * 13) % 15, 15, 2, "#394c4b")
@@ -109,6 +124,15 @@ func _draw() -> void:
 	_draw_actors()
 	if hud:
 		_draw_hud()
+
+func _draw_art_buildings() -> void:
+	var origin := Vector2(gate - Vector2i(64, 92))
+	draw_texture(ART_INN, origin + Vector2(-143, 3))
+	draw_texture(ART_TOWER, origin + Vector2(132, -8))
+	draw_texture(ART_GATE, origin)
+	for offset in [Vector2(25, 66), Vector2(98, 66)]:
+		for radius in [16, 11, 6]:
+			draw_circle(origin + offset, radius, Color(1.0, 0.62, 0.28, 0.065))
 
 func _gate() -> void:
 	# Warm landmark behind the cool, traversable lane.
@@ -134,6 +158,29 @@ func _gate() -> void:
 func _draw_actors() -> void:
 	var lane := spawn.y
 	var guard := gate.x - 9 + roundi(27 * sin(game.tick / 80.0))
+	if art_pass:
+		draw_texture_rect(ART_GUARD, Rect2(Vector2(guard, gate.y + 4) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE), false)
+		if game.facing < 0:
+			draw_set_transform(Vector2(game.mage * 2, 0), 0, Vector2(-1, 1))
+		draw_texture_rect(ART_MAGE, Rect2(Vector2(game.mage, lane) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE), false)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		_draw_original_actors(guard, lane)
+	if not game.hit:
+		if art_pass:
+			draw_texture_rect(ART_SLIME, Rect2(Vector2(game.slime, lane) - ART_ACTOR_ANCHOR, ART_ACTOR_SIZE), false)
+		else:
+			_draw_original_slime(lane)
+	elif game.tick - game.hit_at < 15:
+		draw_arc(Vector2(game.slime, lane - 7), 5 + (game.tick - game.hit_at), 0, TAU, 12, Color("#ffc787"), 2)
+	else:
+		slab(game.slime - 5, lane - 1, 10, 2, "#41766c")
+	if game.bolt != 0:
+		slab(game.bolt - 5 * game.bolt_direction, lane - 9, 8, 4, "#e66e50")
+		draw_circle(Vector2(game.bolt, lane - 8), 4, Color("#ffb568"))
+		draw_circle(Vector2(game.bolt, lane - 8), 2, Color("#fff3af"))
+
+func _draw_original_actors(guard: int, lane: int) -> void:
 	slab(guard - 6, gate.y + 2, 14, 2, "#222638")
 	slab(guard - 4, gate.y - 11, 9, 13, "#81899d")
 	slab(guard - 4, gate.y - 15, 8, 5, "#bbb3b2")
@@ -154,20 +201,13 @@ func _draw_actors() -> void:
 		draw_set_transform(Vector2(game.mage * 2, 0), 0, Vector2(-1, 1))
 	draw_texture_rect_region(MAGE, destination, Rect2(fr * size, 0, size, size), Color.WHITE, false, true)
 	draw_set_transform(Vector2.ZERO)
-	if not game.hit:
-		var squish := (game.tick / 8) % 3
-		var x := game.slime
-		poly([Vector2(x - 12, lane), Vector2(x - 10, lane - 8), Vector2(x - 5, lane - 13 + squish), Vector2(x + 5, lane - 15 + squish), Vector2(x + 11, lane - 7), Vector2(x + 14, lane)], "#52b995")
-		slab(x - 7, lane - 7, 4, 3, "#223b4b")
-		slab(x + 2, lane - 7, 3, 3, "#223b4b")
-	elif game.tick - game.hit_at < 15:
-		draw_arc(Vector2(game.slime, lane - 7), 5 + (game.tick - game.hit_at), 0, TAU, 12, Color("#ffc787"), 2)
-	else:
-		slab(game.slime - 5, lane - 1, 10, 2, "#41766c")
-	if game.bolt != 0:
-		slab(game.bolt - 5 * game.bolt_direction, lane - 9, 8, 4, "#e66e50")
-		draw_circle(Vector2(game.bolt, lane - 8), 4, Color("#ffb568"))
-		draw_circle(Vector2(game.bolt, lane - 8), 2, Color("#fff3af"))
+
+func _draw_original_slime(lane: int) -> void:
+	var squish := (game.tick / 8) % 3
+	var x := game.slime
+	poly([Vector2(x - 12, lane), Vector2(x - 10, lane - 8), Vector2(x - 5, lane - 13 + squish), Vector2(x + 5, lane - 15 + squish), Vector2(x + 11, lane - 7), Vector2(x + 14, lane)], "#52b995")
+	slab(x - 7, lane - 7, 4, 3, "#223b4b")
+	slab(x + 2, lane - 7, 3, 3, "#223b4b")
 
 func _draw_hud() -> void:
 	slab(14, 13, 160, 30, "#1c2135")
@@ -180,4 +220,5 @@ func _draw_hud() -> void:
 		message = "GATE SAFE   |   Slime hit   R: replay"
 	draw_string(font, Vector2(22, 254), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#e9dceb"))
 	var audio_hint := "M: sound off" if sound.muted else "M: sound on"
-	draw_string(font, Vector2(348, 32), audio_hint + "   H: HUD", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#dad8ec"))
+	var view_hint := "V: Art pass" if art_pass else "V: Original"
+	draw_string(font, Vector2(274, 32), view_hint + "   " + audio_hint + "   H: HUD", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#dad8ec"))

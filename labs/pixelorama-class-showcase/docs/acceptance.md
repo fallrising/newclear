@@ -1,5 +1,12 @@
 # 驗收紀錄
 
+## 2026-12-01：清晰度 A/B
+
+- 候選基準：`fallrising/newclear@01a33ac4c53df874921d8f852c58dfd9729d1702`。沿用魔法師原始 `.pxo`／圖集，只改本機預覽與驗證；不加新美術、不公開部署。路由與來源固定於[任務板](tasks/BOARD.md)。
+- 從 lab 目錄：`python3 preview/build.py --output /tmp/mage-preview.html`，再用 `python3 preview/check_browser.py /tmp/mage-preview.html`（Playwright 1.65.2／Chromium 159.0.8154.6）。原始版、B 的 DPR 1.25 整數像素倍率、縮窄到 280px 後重排、B 切回 A 保留減少動態的關鍵影格、播放回待機及零連外均通過；重跑 GUI 改色匯出的瀏覽器讀回亦通過。
+- 主控看過同一 Chromium、320px/DPR 1.25 的原版與清晰版截圖，確認背景與輪廓在該環境更易分辨；不是實機 Safari 或 owner 視覺驗收。未變更美術方向，未派外部美術角色。
+- Claude Code 2.1.317／`claude-sonnet-5-5`（實際 `modelUsage`、medium、單輪、無工具／MCP、外部 timeout 100s）獨立唯讀審查預覽程式與 CLI JSON，結論 ACCEPT、無阻擋；未代跑瀏覽器或讀二進位原稿。目標裝置判讀仍待 owner 比較。
+
 ## 2026-12-01：魔法師本機切片
 
 - 基準：`fallrising/newclear@f2e2772bfb635cdb92730e0cb5a6cc8a81c88045`，工作範圍 `labs/pixelorama-class-showcase/` 及生成的 `PROJECTS.md`。[共用交付契約](https://github.com/fallrising/desk/blob/09aa008a66383c0326f08f9b1cc699e4b07afcf7/docs/delivery-and-handoff.md)。

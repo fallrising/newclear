@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {installAudioProbe,saveCombatAudio} from './audio-browser.mjs';
 import {inspectPausedBattle} from './pause-browser.mjs';
+import {inspectMelee} from './melee-browser.mjs';
 import {inspectFirstPlay} from './first-play-browser.mjs';
 import {inspectContextLoss} from './context-loss-browser.mjs';
 import {replayCampaignPairs} from '../scripts/campaign-pairs.mjs';
@@ -73,6 +74,8 @@ try {
     assert.ok(await trigger.evaluate(el=>el===document.activeElement));
     return {summary,tables};
   }
+  assert.equal(await page.locator('#battle-mode').inputValue(),'maneuver');
+  await page.locator('#battle-mode').selectOption('classic');
   const refresh=button('刷新商店 · 2 金');
   assert.ok(await refresh.isDisabled());
   const route=page.getByRole('combobox',{name:'戰役路線'});
@@ -481,6 +484,7 @@ try {
   });
   await flat.goto(origin);
   await flat.locator('.flat').waitFor();
+  await flat.locator('#battle-mode').selectOption('classic');
   await flat.getByRole('button',{name:'音效',exact:true}).click();
   assert.ok(await flat.getByRole('button',{name:'音效',exact:true}).isDisabled());
   await flat.getByRole('button',{name:'新遊戲',exact:true}).click();
@@ -509,6 +513,7 @@ try {
     receipt.pause[mode]=await inspectPausedBattle(browser,origin,mode,receipt.recap[mode]);
     assert.equal(receipt.pause[mode].result,automaticReports[mode]);
   }
+  receipt.melee=[await inspectMelee(browser,origin),await inspectMelee(browser,origin,true)];
   receipt.firstPlay=await inspectFirstPlay(browser,origin);
   receipt.contextLoss=await inspectContextLoss(browser,origin,receipt.recap.maneuver);
   await writeFile('evidence/playthrough.json',JSON.stringify(receipt,null,2)+'\n');

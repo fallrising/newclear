@@ -30,8 +30,20 @@ Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance a
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1303-1 | 目標、元件角色、信任邊界、資料流 | ARCH-1 | in_progress | 2026-12-01T13:56:41Z | | 2026-12-01T13:58:20Z |
-| T-1303-2 | 工具循序、路由／終態流程、離線與真實驗收邊界 | ARCH-2 | in_progress | 2026-12-01T13:56:41Z | | 2026-12-01T13:58:20Z |
+| T-1303-1 | 目標、元件角色、信任邊界、資料流 | ARCH-1 | done | 2026-12-01T13:56:41Z | 2026-12-01T18:14:29Z | 2026-12-01T18:14:29Z |
+| T-1303-2 | 工具循序、路由／終態流程、離線與真實驗收邊界 | ARCH-2 | done | 2026-12-01T13:56:41Z | 2026-12-01T18:14:29Z | 2026-12-01T18:14:29Z |
+
+[PR #1304](https://github.com/fallrising/newclear/pull/1304) merged as `933eaf6f23ce3a7f9c328d77f8e3f04395ff4999`; independent review, final-head CI and remote verification passed.
+
+## T-1322 — Local AGY ACP text route
+
+[#1322](https://github.com/fallrising/newclear/issues/1322), [wire evidence and plan](T-1322-agy-acp.md). The direct ACP probe passed; Pi through the gateway is still pending.
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1322-1 | Explicit CLI route and model handshake | ACP-1 | in_progress | 2026-12-01T18:54:00Z | | 2026-12-01T18:54:00Z |
+| T-1322-2 | Isolated stdio failure fixtures and shutdown | ACP-2 | todo | | | 2026-12-01T18:54:00Z |
+| T-1322-3 | Real Pi text, ledger, exact-head CI and review | ACP-3 | todo | | | 2026-12-01T18:54:00Z |
 
 ## T-1289 — Pi CLI × Antigravity text stream
 

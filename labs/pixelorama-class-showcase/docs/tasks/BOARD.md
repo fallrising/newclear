@@ -15,10 +15,12 @@
 | T-0834-A4 | 動畫狀態、切換、暫停與減少動態 | AC-04 | todo | — | — | — |
 | T-0834-A5 | 手機／桌面、鍵盤、跨瀏覽器與視覺審查 | AC-05 | todo | — | — | — |
 | T-0834-A6 | 重複匯出與修改原稿後頁面回讀 | AC-06 | in_progress | 2026-12-01T10:23:31Z | — | 2026-12-01T13:29:51Z |
-| T-0834-AB | 同素材清晰度 A/B；裝置像素倍率、對比與動畫回歸 | AC-02／05 局部 | in_progress | 2026-12-01T13:26:55Z | — | 2026-12-01T13:29:51Z |
+| T-0834-AB | 同素材清晰度 A/B；裝置像素倍率、對比與動畫回歸 | AC-02／05 局部 | done | 2026-12-01T13:26:55Z | 2026-12-01T13:31:02Z | 2026-12-01T13:31:02Z |
 | T-0834-A7 | 乾淨 checkout、build、來源與獨立 review | AC-07 | todo | — | — | — |
 
 清晰度 A/B 主控直接實作；路由偏好：`agents/cli-workers/skills/cli-team/references/owner-routing-prompt.md`，`fallrising/kernel@5be3bff146e455506bef9ca2ae10ab840aaa1504`。行為變更由 Claude Code 獨立審查，原裝置 A/B 外觀由 owner 驗收，不在本輪重新決定美術方向。
+
+[清晰度 A/B PR #1296](https://github.com/fallrising/newclear/pull/1296) 的 [CI](https://github.com/fallrising/newclear/actions/runs/46657040996) 與獨立程式審查通過；合併提交 `a58770fc735ed15ace99bdfc0ad8caf65c4135b2`，已回讀 `main`。此處結案的是對照工具，owner 的裝置觀感及完整四職業驗收不因此結案。
 
 ## 文件里程碑合併收據
 

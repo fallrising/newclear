@@ -8,7 +8,9 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 |---|---|---|---|---|---|---|
-| T-1302-01 | 固定上游、重建、瀏覽器 smoke 與邊界紀錄 | AC-01 | in_progress | 2026-12-01T13:54:50Z | — | 2026-12-01T13:57:53Z |
-| T-1302-02 | 建立 lab、場景模板與可驗收的原創實例設計 | AC-02 | in_progress | 2026-12-01T13:54:50Z | — | 2026-12-01T13:57:53Z |
+| T-1302-01 | 固定上游、重建、瀏覽器 smoke 與邊界紀錄 | AC-01 | done | 2026-12-01T13:54:50Z | 2026-12-01T14:00:41Z | 2026-12-01T14:00:41Z |
+| T-1302-02 | 建立 lab、場景模板與可驗收的原創實例設計 | AC-02 | done | 2026-12-01T13:54:50Z | 2026-12-01T14:00:41Z | 2026-12-01T14:00:41Z |
 | T-1302-03 | 石渡鎮的 Godot 接手／命中／重播（待另行授權） | AC-03 | todo | — | — | — |
 | T-1302-04 | 網頁讀取同一圖集及標記（待另行授權） | AC-04 | todo | — | — | — |
+
+[PR #1305](https://github.com/fallrising/newclear/pull/1305) 的 [Project success CI](https://github.com/fallrising/newclear/actions/runs/46662425734) 與 [llms 導航檢查](https://github.com/fallrising/newclear/actions/runs/46662425897) 均通過，合併為 `ed838923c76efe4a22eb49f59a1006430f5533ee`，已回讀 `main`。只結案研究基線；未交付第一方遊戲。

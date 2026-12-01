@@ -226,7 +226,7 @@ Opus 首審指出離開演練後直接由商店拖卡開局，首輪戰報可能
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 一般開局自動走位、衛士突擊與命中辨識 | AC-32 | in_progress | 2026-12-01T10:14:18Z | — | 2026-12-01T10:14:18Z |
+| 1 | 一般開局自動走位、衛士突擊與命中辨識 | AC-32 | in_progress | 2026-12-01T10:14:18Z | — | 2026-12-01T10:22:14Z |
 
 基準 5c7a319cac02d3d8bfd9960022de6b21082f69fb，依 kernel cli-team 與 owner-routing-prompt（62d4ec192c892c67c8e9211240b7530e7a5e80eb）分工。Codex 負責實作與瀏覽器試玩，agy gemini-4-neon-high 檢視前後交手畫面，Claude Code Opus 5.5 唯讀審查動畫生命週期、模式與驗收。各次最多 150 秒，容許一次修正複審。
 

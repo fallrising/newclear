@@ -46,6 +46,7 @@ source_commit: c85cfe9275919425161fdc2bc19a25d5c519e481
 | AC-26 | Given 正常與平面棋盤，When 點選敵棋、調位再偵察與開戰，Then 標記與文字正確更新並清除，LLM 可依預覽作決策。 | passed | [Chrome 回歸](tests/browser.mjs)驗證滑鼠、鍵盤、調位與平面棋盤。[兩位模型的決策與首擊](docs/playtest/enemy-preview.json)均由可見介面取得。 |
 | AC-27 | Given 戰鬥進行中，When 暫停、逐次行動及繼續，Then 可查看同刻交戰，部署維持鎖定，結算與連續播放一致。 | passed | [Chrome 操作測試](tests/pause-browser.mjs)比對完整戰報與精確結算時間，暫停時可查看同刻四筆攻擊。[兩位 LLM 玩家](docs/playtest/paused-agents.json)各自讀出首批攻擊並完成結算與重開。 |
 | AC-28 | Given 已結算回合，When 從戰役紀錄查看舊戰報，Then 原回合秒數、開場棋格、等級、護符與傷害資料保留至重開。 | passed | [規則測試](tests/rules.test.mjs)比對後續升星、換裝與移位前後的資料。[Chrome 回歸](tests/browser.mjs)從第五回合回看首戰，核對兩路線、鍵盤焦點與重開。[兩位玩家的試玩](docs/playtest/archived-agents.json)。 |
+| AC-29 | Given 角色載入中或戰鬥中的 3D 棋盤，When WebGL context 中斷，Then 顯示平面棋盤與提示，玩家可完成同一回合、查看戰報並重開。 | passed | [Chrome 中斷測試](tests/context-loss-browser.mjs)以 WEBGL_lose_context 實際中斷模型載入、肖像繪製與交戰。0.6 秒的棋格、生命、金幣與時鐘保留，6.0 秒戰報與正常機動戰相符。[畫面](docs/playtest/context-loss.png)及[試玩收據](docs/playtest/playthrough.json)。 |
 
 ## 現況與缺口
 

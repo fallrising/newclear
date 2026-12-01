@@ -34,7 +34,7 @@ Owner 授權續作 AC-03：固定 Godot 4.5.1，驗證開場自動、首次操�
 | AC-02 | Given 第一案，When 拆開規則、渲染、美術、聲音與交付，Then 每項有來源、可採用抽象與不照搬的理由，並有原創場景範例。 | passed | 文件完成；[研究](docs/cinderwatch.md)、[SDD](SDD.md) |
 | AC-03 | Given 後續獲准的原創測試場景，When 在 Godot 開啟、接手並重播，Then 可走完同一條互動且能檢視事件、畫面與音訊證據。 | passed | 固定步長重播、靜音、混音與原生窗口通過；[石渡鎮實測](docs/stoneford.md)。未做真人試玩或聽感驗收。 |
 | AC-04 | Given 同一內容包，When 瀏覽器載入，Then 同一圖集與場景標記可在網頁辨識，與 Godot 共用來源且不需要複製玩法。 | passed | Godot 與離線 Chromium 自動比對同一來源雜湊與座標；[重跑與截圖](docs/portable-content.md)。 |
-| AC-05 | Given 石渡鎮靜態批次，When 比較整批輪廓與夜景及路線，Then 能檢視 4 職業、5 NPC、6 敵人、8 物件、5 張路線地圖及其原始資料。 | pending | [整批圖片與可重建檢查](art/README.md)已備；待獨立方向審查。 |
+| AC-05 | Given 石渡鎮靜態批次，When 比較整批輪廓與夜景及路線，Then 能檢視 4 職業、5 NPC、6 敵人、8 物件、5 張路線地圖及其原始資料。 | passed | [整批圖片、重建驗證及獨立視覺複審](art/README.md)；限靜態概念，不是成品美術驗收。 |
 
 ## 現況與缺口
 

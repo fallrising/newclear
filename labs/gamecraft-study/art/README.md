@@ -29,5 +29,5 @@
 - [`concepts/manifest.json`](concepts/manifest.json) 列出 28 張單件 PNG 的相對路徑、尺寸、檔案 SHA-256，以及圖示錨點或文字格網。角色與怪物是透明 64×64、錨點 `(32,58)`；結構是透明 128×104、下緣定位 `(64,92)`。座標左上為原點，建築錨點不是碰撞基準。總覽及夜景不是引擎素材。
 - 從 `labs/gamecraft-study/art/` 執行 `python3 build.py --output /tmp/stoneford-art`。`build.py` 是可編輯的造型、色票、格網與構圖原始碼；驗證版本 Python 3.12.3 / Pillow 13.0.0。用相同版本可與 `concepts/` 做 byte-for-byte 比對。維修本目錄生成物請改來源後重建，不手修 PNG。未發佈任何外部素材、未呼叫圖像生成服務；本批沿用 repo MIT 授權。
 - 技術檢查：同目錄執行 `python3 check.py` 重建並對照 manifest 的 15／8／5 計數、尺寸、透明邊、雜湊；五區逐格檢查 A → B 的路徑連通。這不是關卡可玩性驗收。
-- 獨立視覺初審：`agy 1.5.21 / gemini-4-neon-high` 檢視組圖，指出主角過大、縮小後的結構與路線標籤難讀（`REWORK`）；已縮小夜景角色，複審改用原尺寸總覽圖。首次四圖請求超時，未視為審查結果。
+- 獨立視覺初審：`agy 1.5.21 / gemini-4-neon-high` 檢視組圖，指出主角過大、縮小後的結構與路線標籤難讀（`REWORK`）；已縮小夜景角色，複審改用原尺寸總覽圖，確認三個角色輪廓、相對門洞的比例、結構與路線標籤皆可辨（`ACCEPT`，限靜態提案）。首次四圖請求超時，未視為審查結果。
 - 基準：`fallrising/newclear@8e5b7113f6fd76dcea51a7417f61d9eb59fa4de3`；既有 [Godot 灰模](../docs/stoneford.md) 提供構圖參考，這批圖並未替換現有 Godot 資產。

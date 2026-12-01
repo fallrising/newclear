@@ -8,7 +8,7 @@ GAME = Path(__file__).resolve().parents[1]
 CHAPTERS = ('harbour', 'ballast', 'reef', 'lock', 'bells', 'crane', 'sail', 'lens', 'homefire')
 FILES = [
     'index.html', 'reference-2d.html', 'controls.js', 'rules.js', 'game.js', 'play.js',
-    'scene.js', 'bell.js', 'passage.css', 'voyage.css', 'touch-controls.css',
+    'scene.js', 'bell.js', 'reef-rescue.js', 'passage.css', 'voyage.css', 'touch-controls.css',
     'vendor/three-r170.js', 'vendor/glyph-kit.js', 'vendor/LICENSE-three.txt',
     'vendor/LICENSE-cinderwatch.txt',
 ]

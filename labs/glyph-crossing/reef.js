@@ -111,9 +111,16 @@ function reefAct(key) {
   }
 }
 
-const reefCrossButton = mountCrossingControls(reefNav, reefAct);
-const reefHelm = reefNav.querySelectorAll('button[aria-label]');
-reefOutput.setAttribute('aria-live', 'polite');
-reefOutput.setAttribute('aria-atomic', 'true');
-bindCrossingKeyboard(reefAct);
-reefAct('r');
+let reefCrossButton, reefHelm;
+const reefParams = new URLSearchParams(location.search);
+const rescueLink = document.querySelector('#take-helm');
+if (reefParams.get('via') === 'ferry') rescueLink.href = 'reef.html?run=bell&via=ferry';
+if (reefParams.get('run') === 'bell') {
+  startBellRun();
+} else {
+  reefCrossButton = mountCrossingControls(reefNav, reefAct);
+  reefHelm = reefNav.querySelectorAll('button[aria-label]');
+  reefOutput.setAttribute('aria-atomic', 'true');
+  bindCrossingKeyboard(reefAct);
+  reefAct('r');
+}

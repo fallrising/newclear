@@ -52,3 +52,13 @@ body.harbour button:is([aria-label="向左移動"],[aria-label="向右移動"]),
 
 .harbour .fish-mark{display:none}
 .harbour .south-approach .fish-mark{display:inline}
+
+#distress-call{padding-inline-start:.85em;border-inline-start:3px solid #d39360}
+#distress-call a{margin:.12em .25em;color:#ffdaa4}
+#run-controls{display:flex;flex-wrap:wrap;gap:.45em}
+#run-controls button{padding:.35em .7em;touch-action:manipulation}
+#run-controls button[aria-pressed=true],#run-controls .steering{background:#89513b;color:white}
+#run-controls button:disabled{opacity:.55}
+#cast.in-range{background:#9e6335;outline:2px solid #ffdc92}
+#reef-stage.scraped{border-color:#ffb57e;outline:2px solid #ffb57e}
+#port,#starboard{touch-action:none;user-select:none}

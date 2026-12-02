@@ -1,3 +1,4 @@
+import { listHostInitializations } from './host-operations'
 import type { CommandInput } from './command-input-schemas'
 import { readServiceDelivery } from './service-delivery-views'
 import { serviceRoute, serviceVisible } from './service-delivery-policy'
@@ -221,6 +222,10 @@ export function createEngine(initial: Snapshot, persist: (next: Snapshot) => voi
   function read(path: string, query: URLSearchParams, actorId: string): unknown {
     const policy = context(actorId)
     const entities = state.entities
+    if (path === '/host-initializations') {
+      validateQuery(query, [])
+      return listHostInitializations(state, policy)
+    }
     const monitoring = readMonitoring(state, policy, path, query)
     if (monitoring !== undefined) return monitoring
     const notifications = readNotifications(state, policy, path, query)

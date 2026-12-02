@@ -1,3 +1,4 @@
+import { expectedMigratedCis } from './seed/fixtures/expected-migrated-cis'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -33,7 +34,8 @@ describe('W4 strict atomic migration of accepted W3 bytes', () => {
     }
     for (const [key, value] of Object.entries(original.snapshot.entities)) {
       const result = migrated.entities[key as keyof typeof original.snapshot.entities]
-      if (key === 'navigation') expect(result.slice(0, value.length)).toEqual(value)
+      if (key === 'cis') expect(result).toEqual(expectedMigratedCis(original.snapshot.entities.cis))
+      else if (key === 'navigation') expect(result.slice(0, value.length)).toEqual(value)
       else if (key === 'users' || key === 'teams') expect(result).toEqual(value.map(row => ({ ...row, source: 'seed' })))
       else expect(result).toEqual(value)
     }

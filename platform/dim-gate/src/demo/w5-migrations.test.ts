@@ -7,6 +7,7 @@ import { readStoredSnapshot } from './migrations'
 
 function legacyBytes() {
   const current = createSeed('w5-migrate-session')
+  delete current.hostCursorsV1
   const { platformFeatures: _platformFeatures, platformRoutes: _platformRoutes, channels: _channels,
     notificationTemplates: _notificationTemplates, notificationPolicies: _notificationPolicies,
     notificationSubscriptions: _notificationSubscriptions, notificationAttempts: _notificationAttempts, ...oldEntities } = current.entities

@@ -101,3 +101,5 @@ canonical path：`platform/dim-gate/`。本項目獨立於 `platform/fanzloud`�
 [09 共用模型](docs/sdd/09-shared-workspaces.md) 定義 REQ-WS-01～10、資源／子資源／服務綁定及共用工作單；[10 RD](docs/sdd/10-rd-workspace.md)、[11 Ops](docs/sdd/11-ops-workspace.md)、[12 Admin](docs/sdd/12-admin-workspace.md) 分別定義角色任務、頁面與操作。[13 能力地圖](docs/sdd/13-capability-map.md) 對照需求關鍵字並區分交付深度；[14 交付與驗收](docs/sdd/14-workspace-delivery.md) 定義 W1–W5、遷移及 AC-WS-01～18。
 
 此擴充沿用 INV-01～08 與 Mock-first 邊界。W1／W2 實作依各自 integration contract 同步更新 API、權限、狀態機、遷移與受影響的 01–07；09–14 中尚未交付的能力仍是後續目標，不得以規格文字認定功能已存在。K8s/MySQL 等專業控制面與真實雲端執行的範圍，按能力地圖逐項區分。
+
+主機首次安裝、雲端與自建機房的建機邊界，以及逐機分發行為見[主機初始化設計](docs/sdd/15-host-initialization.md)。

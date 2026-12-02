@@ -1448,5 +1448,26 @@ export const runtimeOperations: readonly { method: string; path: string; status:
     "status": 201,
     "demo": false,
     "milestone": "W4"
+  },
+  {
+    "method": "get",
+    "path": "/host-initializations",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0004"
+  },
+  {
+    "method": "post",
+    "path": "/host-initializations/{id}/advance",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0004"
+  },
+  {
+    "method": "post",
+    "path": "/host-initializations/{id}/retry",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0004"
   }
 ]

@@ -45,6 +45,8 @@ const MonitoringPage = lazy(() => import('../../features/alerting').then(module 
 const ServiceAlertsPage = lazy(() => import('../../features/alerting').then(module => ({ default: module.ServiceAlertsPage })))
 const OpsAlertingPage = lazy(() => import('../../features/alerting').then(module => ({ default: module.OpsAlertingPage })))
 
+const HostInitializationPage = lazy(() => import('../../features/resources').then(module => ({ default: module.HostInitializationPage })))
+
 export function AppRoutes({ session, onRequestHandoff }: { session: SessionView; onRequestHandoff?: (requestId: string) => void }) {
   return <Suspense fallback={<LoadingState label="正在載入工作區…" />}><Routes>
     <Route path="/" element={<Navigate to={`/${session.centers[0] ?? 'guide'}`} replace />} />
@@ -60,6 +62,7 @@ export function AppRoutes({ session, onRequestHandoff }: { session: SessionView;
     <Route path="/rd/pipelines/:runId" element={<CenterLayout routeKey="rd.pipeline-detail" center="rd" session={session}><PipelineDetailPage session={session} /></CenterLayout>} />
     <Route path="/rd/releases/:releaseId" element={<CenterLayout routeKey="rd.release-detail" center="rd" session={session}><ReleaseDetailPage session={session} /></CenterLayout>} />
     <Route path="/ops" element={<CenterLayout routeKey="ops.overview" center="ops" session={session}><CenterOverview key={`${session.identityEpoch}:ops`} center="ops" session={session} /></CenterLayout>} />
+    <Route path="/ops/host-initializations" element={<CenterLayout routeKey="ops.host-initializations" center="ops" session={session}><HostInitializationPage /></CenterLayout>} />
     <Route path="/ops/cmdb" element={<CenterLayout routeKey="ops.cmdb" center="ops" session={session}><CmdbListPage session={session} /></CenterLayout>} />
     <Route path="/ops/cmdb/:ciId" element={<CenterLayout routeKey="ops.ci-detail" center="ops" session={session}><CiDetailPage session={session} /></CenterLayout>} />
     <Route path="/ops/topology" element={<CenterLayout routeKey="ops.topology" center="ops" session={session}><TopologyRoute client={api} makeQueryKey={queryKey} canWriteRelations={session.effectiveActions.includes('relation.write')} /></CenterLayout>} />

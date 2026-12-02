@@ -19,7 +19,7 @@ function compute(provider: Provider, index: number): CI {
       ? { accountId: 'account-aliyun-demo', locationId: 'location-aliyun-sg', poolId: 'pool-aliyun-sg',
           attributes: { instanceType: 'demo.compute.small', vpcId: 'vpc-demo', vSwitchId: 'vsw-demo', cpu: 2, memoryMiB: 2048, privateIp: `198.51.100.${index}` } }
       : { locationId: 'location-idc-sg', poolId: 'pool-idc-sg',
-          attributes: { assetTag: `asset-${pad(index)}`, serialRef: `serial-${pad(index)}`, hypervisor: 'kvm' as const, cpu: 2, memoryMiB: 2048, managementIp: `203.0.113.${index}` } }
+          attributes: { assetTag: `asset-${pad(index)}`, serialRef: `serial-${pad(index)}`, hypervisor: index >= 19 ? 'baremetal' : 'kvm', cpu: 2, memoryMiB: 2048, managementIp: `203.0.113.${index}` } }
   return {
     ...scoped,
     id: provider === 'aws' && index === 1 ? 'ci-aws-checkout-01'

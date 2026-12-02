@@ -36,3 +36,8 @@
 .resource-work-items-table td:nth-child(3) code { white-space: nowrap; }
 .resource-work-items-table td:nth-child(5) { min-width: 8rem; }
 .resource-work-items-table small { display: block; margin-top: .3rem; }
+
+.host-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+.host-card { min-width: 0; overflow-wrap: anywhere; }
+.host-card .detail-list { margin-block: 1rem; }
+.host-grid > .host-card { margin-top: 0; }

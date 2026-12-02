@@ -2,6 +2,29 @@
 
 TOOL_NAME = "mcp_fixture_read_fixture"
 ARGS = {"path": "fixture.txt"}
+MCP_METHODS = {"initialize", "ping", "notifications/initialized", "tools/list", "tools/call"}
+
+
+def summarize_mcp_ingress(frame):
+    """Classify a fixture frame before validation, without recording arbitrary data."""
+    method = frame.get("method") if isinstance(frame, dict) else None
+    if not isinstance(method, str) or method not in MCP_METHODS:
+        return {"method": "other"}
+    entry = {"method": method}
+    if method != "tools/call":
+        return entry
+    params = frame.get("params")
+    args = params.get("arguments") if isinstance(params, dict) else None
+    entry.update(
+        exact_params=params == {"name": "read_fixture", "arguments": ARGS},
+        exact_name=isinstance(params, dict) and params.get("name") == "read_fixture",
+        exact_args=args == ARGS,
+        path_matches=isinstance(args, dict) and args.get("path") == ARGS["path"],
+        argument_keys=sorted(args) if isinstance(args, dict) and set(args) <= {"path", "toolSummary"} else None,
+        summary_string=isinstance(args, dict) and isinstance(args.get("toolSummary"), str),
+        expected_parameter_keys=isinstance(params, dict) and set(params) == {"name", "arguments"},
+    )
+    return entry
 
 
 def opaque_id(value):

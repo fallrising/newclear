@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agy_acp_tool_gate import permit_fixture_once
+from agy_acp_tool_gate import permit_fixture_once, summarize_mcp_ingress
 
 
 class PermissionGateTests(unittest.TestCase):
@@ -62,6 +62,30 @@ class PermissionGateTests(unittest.TestCase):
         ):
             with self.subTest(options=options):
                 self.assertIsNone(self.permit({**self.params, "options": options}))
+
+
+class IngressTests(unittest.TestCase):
+    def test_discovery_does_not_count_as_call(self):
+        self.assertEqual(summarize_mcp_ingress({"method": "tools/list", "id": "hidden"}), {"method": "tools/list"})
+        self.assertEqual(summarize_mcp_ingress({"method": ["tools/call"]}), {"method": "other"})
+
+    def test_call_arrival_distinct_from_argument_acceptance(self):
+        def summary(args):
+            return summarize_mcp_ingress({"method": "tools/call", "params": {"name": "read_fixture", "arguments": args}})
+
+        exact = summary({"path": "fixture.txt"})
+        self.assertTrue(exact["exact_params"])
+        extra_summary = summary({"path": "fixture.txt", "toolSummary": "not logged"})
+        self.assertEqual(extra_summary["method"], "tools/call")
+        self.assertFalse(extra_summary["exact_params"])
+        self.assertTrue(extra_summary["path_matches"])
+        self.assertTrue(extra_summary["summary_string"])
+        self.assertNotIn("not logged", repr(extra_summary))
+        unexpected = summary({"path": "not logged", "private key": "not logged"})
+        self.assertFalse(unexpected["path_matches"])
+        self.assertIsNone(unexpected["argument_keys"])
+        self.assertNotIn("private key", repr(unexpected))
+        self.assertNotIn("not logged", repr(unexpected))
 
 
 if __name__ == "__main__":

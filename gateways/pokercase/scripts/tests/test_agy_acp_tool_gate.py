@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agy_acp_tool_gate import permit_fixture_once, summarize_mcp_ingress
+from agy_acp_tool_gate import fixture_callback_matches, permit_fixture_once, summarize_mcp_ingress
 
 
 class PermissionGateTests(unittest.TestCase):
@@ -65,6 +65,25 @@ class PermissionGateTests(unittest.TestCase):
 
 
 class IngressTests(unittest.TestCase):
+    def test_mcp_metadata_does_not_change_tool_or_arguments(self):
+        exact = {"name": "read_fixture", "arguments": {"path": "fixture.txt"}}
+        with_meta = {**exact, "_meta": {"progressToken": "private"}}
+        self.assertTrue(fixture_callback_matches(exact))
+        self.assertTrue(fixture_callback_matches(with_meta))
+        summary = summarize_mcp_ingress({"method": "tools/call", "params": with_meta})
+        self.assertTrue(summary["only_extra_is_mcp_meta"])
+        self.assertTrue(summary["accepted"])
+        self.assertNotIn("private", repr(summary))
+        for params in (
+            {**exact, "_meta": "not an object"},
+            {**with_meta, "extra": True},
+            {**with_meta, "arguments": {"path": "fixture.txt", "toolSummary": "extra"}},
+            {**with_meta, "arguments": {"path": "../fixture.txt"}},
+            {**with_meta, "name": "other"},
+        ):
+            with self.subTest(params=params):
+                self.assertFalse(fixture_callback_matches(params))
+
     def test_discovery_does_not_count_as_call(self):
         self.assertEqual(summarize_mcp_ingress({"method": "tools/list", "id": "hidden"}), {"method": "tools/list"})
         self.assertEqual(summarize_mcp_ingress({"method": ["tools/call"]}), {"method": "other"})

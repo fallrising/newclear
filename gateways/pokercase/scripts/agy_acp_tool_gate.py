@@ -5,6 +5,15 @@ ARGS = {"path": "fixture.txt"}
 MCP_METHODS = {"initialize", "ping", "notifications/initialized", "tools/list", "tools/call"}
 
 
+def fixture_callback_matches(params):
+    """Allow only the fixture invocation and optional MCP request metadata."""
+    if not isinstance(params, dict) or set(params) - {"name", "arguments", "_meta"}:
+        return False
+    if "_meta" in params and not isinstance(params["_meta"], dict):
+        return False
+    return params.get("name") == "read_fixture" and params.get("arguments") == ARGS
+
+
 def summarize_mcp_ingress(frame):
     """Classify a fixture frame before validation, without recording arbitrary data."""
     method = frame.get("method") if isinstance(frame, dict) else None
@@ -23,6 +32,9 @@ def summarize_mcp_ingress(frame):
         argument_keys=sorted(args) if isinstance(args, dict) and set(args) <= {"path", "toolSummary"} else None,
         summary_string=isinstance(args, dict) and isinstance(args.get("toolSummary"), str),
         expected_parameter_keys=isinstance(params, dict) and set(params) == {"name", "arguments"},
+        only_extra_is_mcp_meta=isinstance(params, dict) and set(params) == {"name", "arguments", "_meta"},
+        mcp_meta_is_object=isinstance(params, dict) and isinstance(params.get("_meta"), dict),
+        accepted=fixture_callback_matches(params),
     )
     return entry
 

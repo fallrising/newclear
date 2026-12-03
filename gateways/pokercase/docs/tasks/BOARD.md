@@ -52,7 +52,7 @@ Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance a
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
 | T-1338-1 | Selective permission and pending MCP callback | TOOL-ACP-1 | done | 2026-12-01T19:42:21Z | 2026-12-03T08:20:10Z | 2026-12-03T08:20:10Z |
-| T-1338-2 | Single Pi tool bridge with fake ACP | TOOL-ACP-2 | todo | | | 2026-12-03T08:20:10Z |
+| T-1338-2 | Single Pi tool bridge with fake ACP | TOOL-ACP-2 | in_progress | 2026-12-03T08:20:10Z | | 2026-12-03T08:22:16Z |
 | T-1338-3 | Real Pi/Neon tool and reviewed delivery | TOOL-ACP-3 | todo | | | 2026-12-01T19:43:47Z |
 
 ## T-1289 — Pi CLI × Antigravity text stream

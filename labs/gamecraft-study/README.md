@@ -14,7 +14,7 @@
 
 用 **Godot 4.5.1** 開啟 [`stoneford/project.godot`](stoneford/project.godot)，按 **F5** 直接進入章節。用方向鍵或 WASD 移動、按 `E` 行動、按住 `Space` 施法；戰敗可按 `R` 重試。[不劇透的操作、實跑和驗收](docs/missing-scout.md)。
 
-Linux x86_64 也可用[離線盲測包的建置與試玩說明](playtest/README.md)，試玩端不需裝 Godot。
+也可用[離線盲測包](playtest/README.md)，試玩端不需裝 Godot。Linux x86_64 已實跑；macOS Universal 已交叉匯出，等待 Mac 上首啟。
 
 ## 研究原型：石渡鎮夜間守門
 

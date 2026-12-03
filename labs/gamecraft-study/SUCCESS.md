@@ -46,6 +46,10 @@ Owner 授權續作 AC-03：固定 Godot 4.5.1，驗證開場自動、首次操�
 
 [#1339](https://github.com/fallrising/newclear/issues/1339)：把同一章打成離線 Linux x86_64 可執行檔和無劇透指引、回饋表。乾淨目錄原生測雙結局；不增加玩法、不發布公開 release、沒有人類結果就不擴內容。
 
+## macOS 試玩交接
+
+[#1346](https://github.com/fallrising/newclear/issues/1346)：同一章輸出 Universal `.app`，供 Intel／Apple Silicon Mac 試玩；在 Linux 檢查封裝與資源，Mac 實跑、Gatekeeper 與真人盲測另記。不變更玩法、不公開發布或做 Apple 公證。
+
 ## 驗收條件
 
 | ID | Given／When／Then | 狀態 | 證據或缺口 |
@@ -60,6 +64,7 @@ Owner 授權續作 AC-03：固定 Godot 4.5.1，驗證開場自動、首次操�
 | AC-08 | Given 石渡鎮已守住，When 走到城門並進入溪谷森林，Then 可跨橋到對岸、水不通行、可返回並重置，原場景事件不變。 | passed | [原生流程、阻擋與回程驗證、截圖及獨立審查](docs/creek.md)。 |
 | AC-09 | Given 第一次開始章節，When 接委託、跨橋戰鬥後選救人或追敵，Then 能輸掉並重試、兩條路有相異挑戰及回鎮結果，原研究原型仍可重跑。 | passed | [兩路原生通關、失敗／重試、回歸及審查](docs/missing-scout.md)；已達可交盲測，真人盲測未做。 |
 | AC-10 | Given Linux x86_64 測試者不安裝 Godot，When 解壓並執行試玩包，Then 可離線進入正式章節、走完兩結局，並取得無劇透操作及回饋表。 | passed | [離線 Linux 匯出與原生雙路實測、試玩指引與回饋表](playtest/README.md)；真人盲測未做。 |
+| AC-11 | Given Mac 試玩者，When 取得交叉匯出的 macOS ZIP，Then 包含 Universal `.app`、可載入的章節資源與無劇透指引，且已清楚分列 Mac 原生未驗。 | passed | [封裝／資源檢查、Linux PCK 啟動與 Mac 指引](playtest/README.md)；Mac 原生首啟未驗。 |
 
 ## 現況與缺口
 

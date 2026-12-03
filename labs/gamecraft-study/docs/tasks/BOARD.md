@@ -82,3 +82,13 @@ Owner 續作 AC-04：基準 `fallrising/newclear@1c93d8f81b579f518d24795f3467903
 基準 `fallrising/newclear@f9f85be807320c2dfb448d4ebd8258257d12a258`。沿用上列 cli-team 路由與固定 SHA；主控產製與驗證，Claude Code 審查打包與測試交付。沒有新畫面或玩法，不重開美術審查。
 
 [PR #1342](https://github.com/fallrising/newclear/pull/1342) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46730458724)、獨立審查與[實際解壓版離線雙路測試](../../playtest/README.md)，合併為 `f9a05a2ce21a6d018564b5783e6cebde37890a3a` 並回讀 `main`。ZIP 不入 Git、不發布公開 release；未有真人盲測結果，仍不擴內容。
+
+## T-1346
+
+| ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1346-11 | macOS Universal 交叉匯出與操作交接 | AC-11 | done | 2026-12-02T03:11:01Z | 2026-12-02T03:17:29Z | 2026-12-02T03:17:29Z |
+
+基準 `fallrising/newclear@58ef13f465682ac47dad1a3b1e3a2e96252afd53`。沿用上列 cli-team 路由與固定 SHA；主控匯出與驗證，Claude Code 程式審查。沒有 Mac 主機，不代稱原生實跑或真人驗收。
+
+[PR #1347](https://github.com/fallrising/newclear/pull/1347) 通過[契約 CI](https://github.com/fallrising/newclear/actions/runs/46801422652)、獨立程式複審及[交叉匯出／封裝驗證](../../playtest/README.md)，合併為 `10f0b93c7d1855647dd670e3b6eba2079790bb52` 並回讀 `main`。Mac 首啟與真人盲測是後續驗證，不是本列已通過的證據。

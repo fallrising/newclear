@@ -174,6 +174,10 @@ Variant fe-round2，T-0380 FE2-2：原批准 DESIGN M1–M3 的 review-only pers
 
 固定申請後，Guide 在選單下顯示對應的交付步驟；單號和狀態優先顯示，演示準備可展開。見[圖解手冊](USER-GUIDE.md)與[驗證紀錄](../SUCCESS.md)。
 
+## T-0003 純鍵盤交接與恢復
+
+macOS Chromium 已從 RD 送單走到 Ops 接手、交付、兩次發布、事件調查、回滾與三筆恢復樣本。操作入口見[鍵盤說明](USER-GUIDE.md#用鍵盤操作)，本輪驗收見 [SUCCESS](../SUCCESS.md#t-0003-純鍵盤交接)。
+
 ## T-0004 主機初始化與軟體分發
 
 Ops 從 CMDB 開啟[主機初始化示範](USER-GUIDE.md#初始化主機並安裝-jdk-與-skywalking)，可分別驗證 Terraform 建機、機房既有 OS 或全新裸機的註冊流程。固定版本清單、逐機重試與正式接線邊界詳見[設計](sdd/15-host-initialization.md)。

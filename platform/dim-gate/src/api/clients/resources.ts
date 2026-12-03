@@ -7,6 +7,7 @@ import {
   type patchChangeInputSchema, type resourceObjectListQuerySchema, type resourceBindingListQuerySchema,
   type resourceInventoryQuerySchema, type changeListQuerySchema, type workItemListQuerySchema,
 } from '../../domain/schema-models'
+import { hostInitializationListSchema } from '../../domain/host-initialization'
 import type { ApiRequest } from '../core/request'
 
 export type ResourceObjectQuery = z.input<typeof resourceObjectListQuerySchema>
@@ -24,6 +25,11 @@ const pathWithQuery = (path: string, input: Record<string, unknown>) => {
 
 export function createResourcesClient(request: ApiRequest) {
   return {
+    listHostInitializations: () => request('/host-initializations', hostInitializationListSchema),
+    advanceHostInitialization: (id: string, expectedVersion: number) =>
+      request(`/host-initializations/${encodeURIComponent(id)}/advance`, commandReceiptSchema, { method: 'POST', body: { expectedVersion } }),
+    retryHostInitialization: (id: string, expectedVersion: number) =>
+      request(`/host-initializations/${encodeURIComponent(id)}/retry`, commandReceiptSchema, { method: 'POST', body: { expectedVersion } }),
     listResourceObjects: (query: ResourceObjectQuery = {}): Promise<Page<ResourceObject>> => request(pathWithQuery('/resource-objects', query), pageSchema(resourceObjectSchema)),
     getResourceObject: (id: string): Promise<ResourceObject> => request(`/resource-objects/${encodeURIComponent(id)}`, resourceObjectSchema),
     listBindings: (query: ResourceBindingQuery = {}): Promise<Page<ResourceBinding>> => request(pathWithQuery('/bindings', query), pageSchema(resourceBindingSchema)),

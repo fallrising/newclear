@@ -4,7 +4,7 @@ import type { Center, SessionView } from '../../domain/schemas'
 export type RouteKey = 'rd.overview' | 'rd.apps' | 'rd.app-detail' | 'rd.environment-detail'
   | 'rd.catalog' | 'rd.catalog-request' | 'rd.requests' | 'rd.request-detail'
   | 'rd.pipelines' | 'rd.pipeline-detail' | 'rd.release-detail' | 'ops.releases' | 'ops.release-detail'
-  | 'ops.overview' | 'ops.cmdb' | 'ops.ci-detail' | 'ops.topology' | 'ops.requests' | 'ops.request-detail'
+  | 'ops.overview' | 'ops.host-initializations' | 'ops.cmdb' | 'ops.ci-detail' | 'ops.topology' | 'ops.requests' | 'ops.request-detail'
   | 'ops.jobs' | 'ops.job-detail' | 'ops.capacity' | 'admin.overview' | 'admin.access' | 'admin.users' | 'admin.features' | 'admin.routes' | 'admin.notifications' | 'admin.navigation'
   | 'admin.catalog' | 'admin.cmdb-models' | 'admin.audit' | 'guide'
   | 'rd.delivery' | 'rd.configuration' | 'rd.traffic' | 'ops.service-change'
@@ -35,6 +35,7 @@ export const routeRegistry: readonly RegisteredRoute[] = [
   { key: 'rd.pipeline-detail', path: '/rd/pipelines/:runId', center: 'rd', requiredAction: 'pipeline.read', crossCenterRead: true, navigation: { label: 'Pipeline 詳情', group: '研發中心', order: 19, visible: false } },
   { key: 'rd.release-detail', path: '/rd/releases/:releaseId', center: 'rd', requiredAction: 'release.read', crossCenterRead: true, navigation: { label: '發布詳情', group: '研發中心', order: 19, visible: false } },
   { key: 'ops.overview', path: '/ops', center: 'ops', requiredAction: 'ci.read', navigation: { label: '維運中心', group: '工作空間', order: 20, visible: true } },
+  { key: 'ops.host-initializations', path: '/ops/host-initializations', center: 'ops', requiredAction: 'ci.update', navigation: { label: '主機初始化與軟體分發', group: '維運中心', order: 21, visible: false } },
   { key: 'ops.cmdb', path: '/ops/cmdb', center: 'ops', requiredAction: 'ci.read', navigation: { label: 'CMDB', group: '維運中心', order: 21, visible: true } },
   { key: 'ops.ci-detail', path: '/ops/cmdb/:ciId', center: 'ops', requiredAction: 'ci.read', crossCenterRead: true, navigation: { label: 'CI 詳細資料', group: '維運中心', order: 22, visible: false } },
   { key: 'ops.topology', path: '/ops/topology', center: 'ops', requiredAction: 'ci.read', crossCenterRead: true, navigation: { label: '依賴拓撲', group: '維運中心', order: 23, visible: true } },

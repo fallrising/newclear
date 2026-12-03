@@ -1,3 +1,4 @@
+import { expectedMigratedCis } from './seed/fixtures/expected-migrated-cis'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createController, SNAPSHOT_KEY, type DemoController, type StorageLike } from './controller'
@@ -39,7 +40,9 @@ describe('W2 validated atomic W1 migration', () => {
     expect(migrated.observations).toEqual({ ...original.snapshot.observations, infrastructureMetrics: [] })
     for (const [key, collection] of Object.entries(original.snapshot.entities)) {
       const result = migrated.entities[key as keyof typeof original.snapshot.entities]
-      if (['cis', 'catalogs', 'navigation'].includes(key)) expect(result.slice(0, collection.length)).toEqual(collection)
+      if (key === 'cis') {
+        expect(result.slice(0, collection.length)).toEqual(expectedMigratedCis(original.snapshot.entities.cis))
+      } else if (['catalogs', 'navigation'].includes(key)) expect(result.slice(0, collection.length)).toEqual(collection)
       else if (['users', 'teams'].includes(key)) expect(result).toEqual(collection.map(row => ({ ...row, source: 'seed' })))
       else expect(result).toEqual(collection)
     }

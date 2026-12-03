@@ -39,6 +39,7 @@ async function activeInfra(h: ReturnType<typeof harness>, severity: 'warning' | 
 describe('W4 monitoring canonical domain', () => {
   it('keeps strict legacy v3 proof before additive migration and rejects corrupt v4 revision lineage', () => {
     const s = seed()
+    delete s.hostCursorsV1
     const legacy = legacySnapshotV3Schema.parse({ ...s, schemaVersion: 3, seedVersion: 'dim-gate-w3-v1',
       entities: { ...Object.fromEntries(Object.entries(s.entities).filter(([name]) => !['infrastructureIncidents', 'monitorPolicies', 'alertRules', 'sloPolicies', 'silences', 'alertEvaluations', 'notificationDeliveries', 'platformFeatures', 'platformRoutes', 'channels', 'notificationTemplates', 'notificationPolicies', 'notificationSubscriptions', 'notificationAttempts'].includes(name))),
         users: s.entities.users.map(({ source: _source, ...user }) => { void _source; return user }),

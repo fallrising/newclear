@@ -7,13 +7,32 @@ import { demoPersonaIds } from '../domain/policy'
 
 const seedTeamIds = new Set(['team-commerce', 'team-platform', 'team-data'])
 
+// Original demo inventory classified these two immutable fixture machines as KVM.
+function restoreBootstrapHardware(snapshot: Snapshot): Snapshot {
+  if (snapshot.hostCursorsV1 !== undefined) return snapshot
+  for (const index of [19, 20]) {
+    const ci = snapshot.entities.cis.find(row => row.id === `ci-onprem-${index}`)
+    if (!ci || ci.version !== 1 || ci.name !== `onprem-compute-${index}` || ci.orgId !== 'org-demo'
+      || ci.kind !== 'compute' || ci.provider !== 'onprem' || ci.source !== 'discovered'
+      || ci.poolId !== 'pool-idc-sg' || ci.locationId !== 'location-idc-sg'
+      || ci.externalId !== `onprem-external-${index}`) continue
+    const originalHardware = { assetTag: `asset-${index}`, serialRef: `serial-${index}`, hypervisor: 'kvm',
+      cpu: 2, memoryMiB: 2048, managementIp: `203.0.113.${index}` }
+    if (Object.keys(ci.attributes).length === Object.keys(originalHardware).length
+      && Object.entries(originalHardware).every(([key, value]) => ci.attributes[key] === value))
+      ci.attributes.hypervisor = 'baremetal'
+  }
+  snapshot.hostCursorsV1 = {}
+  return snapshot
+}
+
 /** Pure upgrades. Original bytes remain untouched until the controller's one atomic write. */
 export function readStoredSnapshot(value: unknown): Snapshot {
   const current = snapshotSchema.safeParse(value)
   if (current.success) {
     const errors = integrityErrors(current.data)
     if (errors.length) throw new Error(`Invalid W5 relationships: ${errors.join('; ')}`)
-    return current.data
+    return restoreBootstrapHardware(current.data)
   }
   const upgradeV4 = (original: LegacySnapshotV4): Snapshot => {
     const errors = legacyV4IntegrityErrors(original)
@@ -35,7 +54,7 @@ export function readStoredSnapshot(value: unknown): Snapshot {
       } })
     const migratedErrors = integrityErrors(migrated)
     if (migratedErrors.length) throw new Error(`Invalid migrated relationships: ${migratedErrors.join('; ')}`)
-    return migrated
+    return restoreBootstrapHardware(migrated)
   }
   const v4 = legacySnapshotV4Schema.safeParse(value)
   if (v4.success) return upgradeV4(v4.data)

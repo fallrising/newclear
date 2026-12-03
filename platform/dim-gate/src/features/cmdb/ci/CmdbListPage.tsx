@@ -41,7 +41,10 @@ export function CmdbListPage({ session }: { session: SessionView }) {
   const canCreate = session.effectiveActions.includes('ci.create')
   const anyFilter = Boolean(provider || freshness || health || q.trim())
   return <section className="cmdb-page" aria-label="配置項資源清單">
-    <PageHeading eyebrow="OPS CENTER · CMDB" title="配置項資源清單" description="同一組 canonical CI 供 RD、Ops、拓撲與容量投影使用；所有統計只包含目前 scope。" action={canCreate ? <CiOnboardingDialog onCommitted={setCreatedId} /> : undefined} />
+    <PageHeading eyebrow="OPS CENTER · CMDB" title="配置項資源清單" description="同一組 canonical CI 供 RD、Ops、拓撲與容量投影使用；所有統計只包含目前 scope。" action={<div className="guide-scenario-actions">
+      {session.effectiveActions.includes('ci.update') && <Button asChild variant="outline"><Link to="/ops/host-initializations">主機初始化與軟體分發</Link></Button>}
+      {canCreate && <CiOnboardingDialog onCommitted={setCreatedId} />}
+    </div>} />
     {createdId && <div className="success-state" role="status"><CheckCircle2 size={18} aria-hidden="true" />CI 已提交並寫入示範狀態：<Link to={`/ops/cmdb/${createdId}`}>{createdId}</Link></div>}
     <section className="panel ci-counts" aria-label="Provider 可見數量">
       <h2>可見配置項</h2>

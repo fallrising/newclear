@@ -101,3 +101,5 @@ W4 exit 為 AC-WS-12/15–18：服務與基建授權分離、prod 獨立批准�
 ## W5 platform governance delta (2026-09-23)
 
 [W5 integration contract](../W5-INTEGRATION-CONTRACT.md) revision 2 fixes the implementation boundary for this section. W5 acceptance covers AC-WS-13/14 plus regression AC-WS-15–18. Test no automatic User login/grant, self/last-admin, stable cohort/authorization intersection, route failure/recovery, recipient redaction/dedupe/retry/revoke, strict v1–v4→v5 migration, current-scope HTTP and browser race. Run unchanged native, full Chromium, Firefox/WebKit smoke, benchmark and isolation gates; independent fixed-commit review, exact latest PR-head CI and actual merge/postmerge closeout are required.
+
+純鍵盤驗收透過 Tab 找到原生控制項。macOS Chromium 的角色與選項可用原生文字前綴選取，包含中文字鍵事件。以同一應用 A、B 兩筆實際提交驗證固定 A、交接後 Ops 仍讀回 A 的編號，核准、交付、診斷、回滾與三次健康採樣均經由 UI 操作。

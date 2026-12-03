@@ -173,3 +173,7 @@ Variant fe-round2，T-0380 FE2-2：原批准 DESIGN M1–M3 的 review-only pers
 ## T-0002 手機追蹤申請
 
 固定申請後，Guide 在選單下顯示對應的交付步驟；單號和狀態優先顯示，演示準備可展開。見[圖解手冊](USER-GUIDE.md)與[驗證紀錄](../SUCCESS.md)。
+
+## T-0003 純鍵盤交接與恢復
+
+macOS Chromium 已從 RD 送單走到 Ops 接手、交付、兩次發布、事件調查、回滾與三筆恢復樣本。操作入口見[鍵盤說明](USER-GUIDE.md#用鍵盤操作)，本輪驗收見 [SUCCESS](../SUCCESS.md#t-0003-純鍵盤交接)。

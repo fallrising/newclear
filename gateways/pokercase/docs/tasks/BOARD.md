@@ -37,13 +37,23 @@ Issue [#1293](https://github.com/fallrising/newclear/issues/1293); [acceptance a
 
 ## T-1322 — Local AGY ACP text route
 
-[#1322](https://github.com/fallrising/newclear/issues/1322), [wire evidence and plan](T-1322-agy-acp.md). The direct ACP probe passed; Pi through the gateway is still pending.
+[#1322](https://github.com/fallrising/newclear/issues/1322), [wire evidence](T-1322-agy-acp.md) and [merged gateway usage](../AGY-ACP.md). [PR #1325](https://github.com/fallrising/newclear/pull/1325) merged as `161e22e57fab1bec890623afc52c9128e581c3ea`; real Pi/Neon Medium text, final-head CI, independent review and remote readback passed.
 
 | ID | Task | AC | Status | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-1322-1 | Explicit CLI route and model handshake | ACP-1 | in_progress | 2026-12-01T18:54:00Z | | 2026-12-01T18:54:00Z |
-| T-1322-2 | Isolated stdio failure fixtures and shutdown | ACP-2 | todo | | | 2026-12-01T18:54:00Z |
-| T-1322-3 | Real Pi text, ledger, exact-head CI and review | ACP-3 | todo | | | 2026-12-01T18:54:00Z |
+| T-1322-1 | Explicit CLI route and model handshake | ACP-1 | done | 2026-12-01T18:54:00Z | 2026-12-01T19:30:50Z | 2026-12-01T19:30:50Z |
+| T-1322-2 | Isolated stdio failure fixtures and shutdown | ACP-2 | done | 2026-12-01T18:54:00Z | 2026-12-01T19:30:50Z | 2026-12-01T19:30:50Z |
+| T-1322-3 | Real Pi text, ledger, exact-head CI and review | ACP-3 | done | 2026-12-01T18:54:00Z | 2026-12-01T19:30:50Z | 2026-12-01T19:30:50Z |
+
+## T-1338 — One Pi-owned tool through AGY ACP
+
+[#1338](https://github.com/fallrising/newclear/issues/1338); [design and permission-gate evidence](T-1338-agy-acp-tool.md).
+
+| ID | Task | AC | Status | start | end | last_activity |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-1338-1 | Selective permission and pending MCP callback | TOOL-ACP-1 | done | 2026-12-01T19:42:21Z | 2026-12-03T08:20:10Z | 2026-12-03T08:20:10Z |
+| T-1338-2 | Single Pi tool bridge with fake ACP | TOOL-ACP-2 | in_progress | 2026-12-03T08:20:10Z | | 2026-12-03T08:22:16Z |
+| T-1338-3 | Real Pi/Neon tool and reviewed delivery | TOOL-ACP-3 | todo | | | 2026-12-01T19:43:47Z |
 
 ## T-1289 — Pi CLI × Antigravity text stream
 

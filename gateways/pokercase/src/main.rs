@@ -1,6 +1,8 @@
 mod admin;
 mod agy;
 #[cfg(unix)]
+#[cfg(test)]
+mod agy_acp_pending;
 mod agy_acp_process;
 mod agy_acp_route;
 #[cfg(unix)]

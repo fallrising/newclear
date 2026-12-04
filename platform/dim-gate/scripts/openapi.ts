@@ -35,7 +35,7 @@ const errors = Object.fromEntries([401, 403, 404, 409, 415, 422, 429, 500, 501, 
 }]))
 const paths: Record<string, Record<string, unknown>> = {}
 const ids = new Set<string>()
-const implementedMilestones = ['M0', 'M1', 'M2', 'M3', 'M4', 'W2', 'W3', 'W4', 'T-0004']
+const implementedMilestones = ['M0', 'M1', 'M2', 'M3', 'M4', 'W2', 'W3', 'W4', 'T-0004', 'T-0005']
 for (const operation of operations) {
   if (ids.has(operation.id)) throw new Error(`Duplicate operation ID: ${operation.id}`)
   ids.add(operation.id)
@@ -71,7 +71,7 @@ for (const operation of operations) {
 const document = {
   openapi: '3.1.0',
   info: { title: 'dim-gate BFF and demo controls', version: '0.4.0-w4',
-    description: `Generated from Zod. M0–M4, W2–W4 and T-0004 provide ${operations.filter((operation) => implementedMilestones.includes(operation.milestone)).length} executable operations. Cross-entity scope, provider attributes, capacity and state invariants are enforced by the domain and behavioral tests, not fully expressible in JSON Schema. No real cloud, telemetry collector, external notification or live authentication is provided.` },
+    description: `Generated from Zod. M0–M4, W2–W4 and T-0004–T-0005 provide ${operations.filter((operation) => implementedMilestones.includes(operation.milestone)).length} executable operations. Cross-entity scope, provider attributes, capacity and state invariants are enforced by the domain and behavioral tests, not fully expressible in JSON Schema. No real cloud, telemetry collector, external notification or live authentication is provided.` },
   servers: [{ url: '/dim-gate', description: 'Default application base; api/v1 and __demo/v1 are relative to this base.' }],
   security: [{ DemoPersona: [], DemoSession: [] }],
   paths,

@@ -147,6 +147,7 @@ export function createApiClient() {
       getMetrics: true, listTraces: true, getTrace: true, listLogs: true, listIncidents: true, getIncident: true, acknowledgeIncident: true, investigateIncident: true, listIntegrations: true, testIntegration: true
     }, getClientIdentity),
     ...deferredClient(() => import('./clients/resources').then(module => module.createResourcesClient(request)), {
+      getClusterHandoff: true, createClusterHandoff: true, reportClusterHandoff: true, observeClusterHandoff: true,
       listHostInitializations: true, advanceHostInitialization: true, retryHostInitialization: true,
       listResourceObjects: true, getResourceObject: true, listBindings: true, getBinding: true, listResourceInventory: true, getResourceInventory: true, getServiceResources: true, listWorkItems: true, listChanges: true, getChange: true, createChange: true, patchChange: true, changeAction: true
     }, getClientIdentity),

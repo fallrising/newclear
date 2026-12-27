@@ -54,7 +54,7 @@ export function HostInitializationPage() {
   const hosts = useQuery({ queryKey: queryKey('host-initializations'), queryFn: () => api.listHostInitializations() })
   return <>
     <PageHeading eyebrow="OPS · CMDB" title="主機初始化與軟體分發"
-      description="在示範環境中逐機註冊管理 Agent、派送固定版本的 OSS 清單，並核對 JDK 與探針的安裝結果。"
+      description="AWS EC2、阿里雲 ECS 與機房主機都能安裝管理 Agent。逐機演練註冊、派送 OSS 清單，以及 JDK 與 JVM 探針驗證。"
       action={<Button asChild variant="outline"><Link to="/ops/cmdb">返回 CMDB</Link></Button>} />
     {hosts.isPending ? <LoadingState /> : hosts.isError ? <ErrorState error={hosts.error} onRetry={() => void hosts.refetch()} /> :
       <div className="host-grid">{hosts.data.items.map(host => <HostCard key={host.id} host={host} refresh={hosts.refetch} />)}

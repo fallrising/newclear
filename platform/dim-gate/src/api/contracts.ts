@@ -1,6 +1,7 @@
 /** Wire contract registry. Planned operations are contracts, not implemented handlers. */
 import { z } from 'zod'
 import * as d from '../domain/schemas.ts'
+import { clusterHandoffViewSchema, clusterHandoffInputSchema, clusterObservationInputSchema } from '../domain/cluster-handoff.ts'
 import { hostInitializationSchema, hostInitializationListSchema } from '../domain/host-initialization.ts'
 import { organizationViewSchema, applicationDetailSchema, environmentDetailSchema, incidentViewSchema, entitySearchHitSchema, topologyViewSchema, capacitySchema } from './wire-views.ts'
 import { controlResultSchema, personaBodySchema, resetBodySchema } from './control-dto.ts'
@@ -78,10 +79,13 @@ export const wireSchemas = {
   MonitoringAction: d.monitoringActionInputSchema, CreateSilence: d.createSilenceInputSchema,
   HostInitialization: hostInitializationSchema,
   HostInitializationList: hostInitializationListSchema,
+  ClusterHandoffView: clusterHandoffViewSchema,
+  CreateClusterHandoff: clusterHandoffInputSchema,
+  ClusterObservation: clusterObservationInputSchema,
 }
 
 export type Operation = {
-  method: 'get' | 'post' | 'patch' | 'delete'; path: string; id: string; milestone: 'M0' | 'M1' | 'M2' | 'M3' | 'M4' | 'W2' | 'W3' | 'W4' | 'W5' | 'T-0004';
+  method: 'get' | 'post' | 'patch' | 'delete'; path: string; id: string; milestone: 'M0' | 'M1' | 'M2' | 'M3' | 'M4' | 'W2' | 'W3' | 'W4' | 'W5' | 'T-0004' | 'T-0005';
   query?: z.ZodObject; body?: z.ZodType; data: z.ZodType; status: 200 | 201 | 202; demo?: boolean;
 }
 export const operations: Operation[] = []
@@ -117,6 +121,10 @@ registerAlertingContracts(context)
 read('/host-initializations', 'listHostInitializations', w.HostInitializationList, 'T-0004')
 command('post', '/host-initializations/{id}/advance', 'advanceHostInitialization', s.VersionCommand, 'T-0004')
 command('post', '/host-initializations/{id}/retry', 'retryHostInitialization', s.VersionCommand, 'T-0004')
+read('/cluster-handoffs/{ciId}', 'getClusterHandoff', w.ClusterHandoffView, 'T-0005')
+command('post', '/cluster-handoffs/{ciId}/handoff', 'createClusterHandoff', w.CreateClusterHandoff, 'T-0005')
+command('post', '/cluster-handoffs/{ciId}/report', 'reportClusterHandoff', s.VersionCommand, 'T-0005')
+command('post', '/cluster-handoffs/{ciId}/observe', 'observeClusterHandoff', w.ClusterObservation, 'T-0005')
 
 const publishedOperationOrder = 'getSession,getOrganization,getNavigation,getDashboard,listApplications,listCIs,getCI,search,getApplication,getEnvironment,listRelations,getTopology,listPools,getCapacity,listCatalog,getCatalog,listRequests,getRequest,listJobs,getJob,listPipelines,getPipeline,listReleases,getRelease,getMetrics,listTraces,getTrace,listLogs,listIncidents,getIncident,listAudit,getAccess,getAdminNavigation,getModels,listIntegrations,createCI,patchCI,createRelation,deleteRelation,createRequest,patchRequest,submitRequest,approveRequest,rejectRequest,cancelRequest,provisionRequest,retryRequest,createPipeline,cancelPipeline,retryPipeline,approveRelease,rejectRelease,rollbackRelease,acknowledgeIncident,investigateIncident,createAssignment,revokeAssignment,patchUser,patchNavigation,createCatalogRevision,patchCatalog,publishCatalog,disableCatalog,createModelField,patchModelField,testIntegration,getPersonas,getGuide,setPersona,resetDemo,advanceClock,setScenario'.split(',')
 const operationRank = new Map(publishedOperationOrder.map((operationId, rank) => [operationId, rank]))

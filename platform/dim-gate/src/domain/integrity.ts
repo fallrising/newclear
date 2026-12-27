@@ -1,3 +1,4 @@
+import { demoHandoffClusterId } from './cluster-handoff'
 import { serviceDeliveryIntegrityErrors } from './service-delivery-integrity'
 import type { LegacySnapshot, LegacySnapshotV2, LegacySnapshotV3, Snapshot } from './schemas'
 import type { LegacySnapshotV4 } from './schema-models'
@@ -14,6 +15,13 @@ import { notificationIntegrityErrors } from './notification-integrity'
 export function integrityErrors(snapshot: Snapshot, includeW5 = true): string[] {
   const errors: string[] = []
   const entities = snapshot.entities
+  if (snapshot.clusterHandoff) {
+    const cluster = entities.cis.find(ci => ci.id === demoHandoffClusterId && ci.kind === 'cluster')
+    if (!cluster) errors.push('clusterHandoff: missing cluster')
+    else if (snapshot.clusterHandoff.state === 'verified' &&
+      (!cluster.observedAt || cluster.attributes.versionLabel !== snapshot.clusterHandoff.targetVersion))
+      errors.push('clusterHandoff: verified target disagrees with the observed cluster')
+  }
   const scopedCollections = Object.entries(entities).filter(([key]) => key !== 'organizations')
   for (const [name, collection] of Object.entries(entities)) {
     if (name === 'catalogHistory') continue

@@ -1,3 +1,4 @@
+import { prepareClusterHandoff } from './cluster-handoff-operations'
 import { prepareHostInitialization } from './host-operations'
 import type { CommandInput } from './command-input-schemas'
 import { advanceClockSchema, commandInputSchema, createAssignmentInputSchema, createCatalogRevisionInputSchema, createCiInputSchema, createModelFieldInputSchema, createRelationInputSchema, createRequestInputSchema, createTeamInputSchema, createUserInputSchema, deleteRelationInputSchema, patchCatalogInputSchema, patchCiSchema, patchModelFieldInputSchema, patchNavigationInputSchema, patchRequestInputSchema, patchTeamInputSchema, patchUserInputSchema, publishCatalogInputSchema, reasonCommandSchema, revokeAssignmentSchema, versionCommandSchema } from './command-input-schemas'
@@ -178,7 +179,7 @@ export function executeCommand(state: Snapshot, raw: CommandInput, persist: (nex
   const delivery = prepareDelivery(state, policy, input)
   const observation = prepareObservation(state, policy, input, advanceProvisioning)
   const monitoring = prepareMonitoring(state, policy, input, advanceProvisioning)
-  const host = prepareHostInitialization(state, policy, input)
+  const infrastructure = prepareHostInitialization(state, policy, input) ?? prepareClusterHandoff(state, policy, input)
   const feature = prepareFeature(state, policy, input)
   const platformRoute = preparePlatformRoute(state, policy, input)
   const notification = prepareNotification(state, policy, input)
@@ -206,10 +207,10 @@ export function executeCommand(state: Snapshot, raw: CommandInput, persist: (nex
   if (!patchCiId && !createCi && !createRelation && !deleteRelationId && !assignmentId && !createRequest
     && !patchRequestId && !requestActionMatch && !createAssignment && !createUser && !patchUserId && !createTeam && !patchTeamId && !patchNavigationId
     && !catalogRevisionId && !patchCatalogId && !catalogActionMatch && !createModelField && !patchModelFieldId
-    && !scenario && !clock && !delivery && !observation && !resource && !service && !monitoring && !feature && !platformRoute && !notification && !host) fail(501, 'NOT_IMPLEMENTED', '此操作尚未在目前里程碑提供。')
+    && !scenario && !clock && !delivery && !observation && !resource && !service && !monitoring && !feature && !platformRoute && !notification && !infrastructure) fail(501, 'NOT_IMPLEMENTED', '此操作尚未在目前里程碑提供。')
 
   let body: unknown
-  if (delivery || observation || resource || service || monitoring || feature || platformRoute || notification || host) body = input.body
+  if (delivery || observation || resource || service || monitoring || feature || platformRoute || notification || infrastructure) body = input.body
   else if (patchCiId) body = parse(patchCiSchema, input.body)
   else if (createCi) body = parse(createCiInputSchema, input.body)
   else if (createRelation) body = parse(createRelationInputSchema, input.body)
@@ -237,7 +238,7 @@ export function executeCommand(state: Snapshot, raw: CommandInput, persist: (nex
   let ci: CI | undefined
   let relation: Relation | undefined
   let environmentRequest: DomainRequest | undefined
-  if (delivery || observation || resource || service || monitoring || feature || platformRoute || notification || host) {
+  if (delivery || observation || resource || service || monitoring || feature || platformRoute || notification || infrastructure) {
     // prepareDelivery / prepareObservation already checked the current role, resource and stage before replay.
   } else if (patchCiId) {
     ci = state.entities.cis.find((entry) => entry.id === patchCiId && policy.canReadCi(entry))
@@ -307,8 +308,8 @@ export function executeCommand(state: Snapshot, raw: CommandInput, persist: (nex
   let auditPoolIdsOverride: string[] | undefined
   let auditStagesOverride: ('dev' | 'staging' | 'prod')[] | undefined
 
-  if (delivery || observation || resource || service || monitoring || feature || platformRoute || notification || host) {
-    const result = host ? host.apply(next) : notification ? notification.apply(next) : platformRoute ? platformRoute.apply(next) : feature ? feature.apply(next) : monitoring ? monitoring.apply(next) : service ? service.apply(next) : resource ? resource.apply(next) : delivery ? { ...delivery.apply(next), poolIds: [] } : observation!.apply(next)
+  if (delivery || observation || resource || service || monitoring || feature || platformRoute || notification || infrastructure) {
+    const result = infrastructure ? infrastructure.apply(next) : notification ? notification.apply(next) : platformRoute ? platformRoute.apply(next) : feature ? feature.apply(next) : monitoring ? monitoring.apply(next) : service ? service.apply(next) : resource ? resource.apply(next) : delivery ? { ...delivery.apply(next), poolIds: [] } : observation!.apply(next)
     ;({ entityType, entityId, entityVersion, action, reason, fields, changed, operationId } = result)
     correlationOverride = result.correlationId; auditProjectIdsOverride = result.projectIds; auditPoolIdsOverride = result.poolIds; auditStagesOverride = result.stages
   } else if (patchCiId) {

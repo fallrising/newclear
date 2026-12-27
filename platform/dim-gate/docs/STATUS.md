@@ -181,3 +181,7 @@ macOS Chromium 已從 RD 送單走到 Ops 接手、交付、兩次發布、事�
 ## T-0004 主機初始化與軟體分發
 
 Ops 從 CMDB 開啟[主機初始化示範](USER-GUIDE.md#初始化主機並安裝-jdk-與-skywalking)，可分別驗證 Terraform 建機、機房既有 OS 或全新裸機的註冊流程。固定版本清單、逐機重試與正式接線邊界詳見[設計](sdd/15-host-initialization.md)。
+
+## T-0005 託管叢集的外部交接
+
+checkout 開發環境可追蹤 AWS 示範叢集的升級負責團隊與版本。Ops 登記維護時段、外部回報與獨立觀測，RD 從服務頁核對進度並返回原環境。主機初始化頁也標明 EC2、ECS 與機房主機皆可安裝管理 Agent。見[手冊](USER-GUIDE.md#追蹤託管叢集的外部升級)及[本輪驗收](../SUCCESS.md#t-0005-叢集升級外部交接)。

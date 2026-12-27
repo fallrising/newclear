@@ -1,3 +1,4 @@
+import { clusterHandoffView } from './cluster-handoff-operations'
 import { listHostInitializations } from './host-operations'
 import type { CommandInput } from './command-input-schemas'
 import { readServiceDelivery } from './service-delivery-views'
@@ -222,6 +223,11 @@ export function createEngine(initial: Snapshot, persist: (next: Snapshot) => voi
   function read(path: string, query: URLSearchParams, actorId: string): unknown {
     const policy = context(actorId)
     const entities = state.entities
+    const clusterHandoff = /^\/cluster-handoffs\/([^/]+)$/.exec(path)
+    if (clusterHandoff) {
+      validateQuery(query, [])
+      return clusterHandoffView(state, policy, clusterHandoff[1])
+    }
     if (path === '/host-initializations') {
       validateQuery(query, [])
       return listHostInitializations(state, policy)

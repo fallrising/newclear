@@ -1,3 +1,4 @@
+import { clusterHandoffRecordSchema } from './cluster-handoff.ts'
 import { z } from 'zod'
 import { hostCursorsV1Schema } from './host-initialization.ts'
 import { idSchema, nameSchema, timestampSchema, versionSchema, stageSchema } from './schema-primitives.ts'
@@ -427,6 +428,7 @@ export const legacySnapshotV4Schema = legacySnapshotV3Schema.extend({ schemaVers
 })
 export const snapshotSchema = legacySnapshotV4Schema.extend({ schemaVersion: z.literal(5), seedVersion: z.literal('dim-gate-w5-v1'),
   hostCursorsV1: hostCursorsV1Schema.optional(),
+  clusterHandoff: clusterHandoffRecordSchema.optional(),
   entities: legacySnapshotV4Schema.shape.entities.extend({ users: z.array(userSchema), teams: z.array(teamSchema),
     platformFeatures: z.array(platformFeatureSchema), platformRoutes: z.array(platformRouteSchema),
     channels: z.array(channelSchema), notificationTemplates: z.array(notificationTemplateSchema),

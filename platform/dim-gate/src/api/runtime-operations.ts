@@ -1469,5 +1469,33 @@ export const runtimeOperations: readonly { method: string; path: string; status:
     "status": 200,
     "demo": false,
     "milestone": "T-0004"
+  },
+  {
+    "method": "get",
+    "path": "/cluster-handoffs/{ciId}",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0005"
+  },
+  {
+    "method": "post",
+    "path": "/cluster-handoffs/{ciId}/handoff",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0005"
+  },
+  {
+    "method": "post",
+    "path": "/cluster-handoffs/{ciId}/report",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0005"
+  },
+  {
+    "method": "post",
+    "path": "/cluster-handoffs/{ciId}/observe",
+    "status": 200,
+    "demo": false,
+    "milestone": "T-0005"
   }
 ]

@@ -7,6 +7,7 @@ import {
   type patchChangeInputSchema, type resourceObjectListQuerySchema, type resourceBindingListQuerySchema,
   type resourceInventoryQuerySchema, type changeListQuerySchema, type workItemListQuerySchema,
 } from '../../domain/schema-models'
+import { clusterHandoffViewSchema, type clusterHandoffInputSchema } from '../../domain/cluster-handoff'
 import { hostInitializationListSchema } from '../../domain/host-initialization'
 import type { ApiRequest } from '../core/request'
 
@@ -25,6 +26,14 @@ const pathWithQuery = (path: string, input: Record<string, unknown>) => {
 
 export function createResourcesClient(request: ApiRequest) {
   return {
+    getClusterHandoff: (ciId: string) =>
+      request(`/cluster-handoffs/${encodeURIComponent(ciId)}`, clusterHandoffViewSchema),
+    createClusterHandoff: (ciId: string, body: z.input<typeof clusterHandoffInputSchema>) =>
+      request(`/cluster-handoffs/${encodeURIComponent(ciId)}/handoff`, commandReceiptSchema, { method: 'POST', body }),
+    reportClusterHandoff: (ciId: string, expectedVersion: number) =>
+      request(`/cluster-handoffs/${encodeURIComponent(ciId)}/report`, commandReceiptSchema, { method: 'POST', body: { expectedVersion } }),
+    observeClusterHandoff: (ciId: string, expectedVersion: number, observedVersion: string) =>
+      request(`/cluster-handoffs/${encodeURIComponent(ciId)}/observe`, commandReceiptSchema, { method: 'POST', body: { expectedVersion, observedVersion } }),
     listHostInitializations: () => request('/host-initializations', hostInitializationListSchema),
     advanceHostInitialization: (id: string, expectedVersion: number) =>
       request(`/host-initializations/${encodeURIComponent(id)}/advance`, commandReceiptSchema, { method: 'POST', body: { expectedVersion } }),

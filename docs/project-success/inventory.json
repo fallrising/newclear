@@ -165,8 +165,8 @@
     },
     {
       "path": "labs/portless-lab",
-      "last_source_update": "2026-12-28T17:27:13Z",
-      "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"
+      "last_source_update": "2026-12-28T17:39:59Z",
+      "source_commit": "6c998a7dc4ef718535f57d8c15f10d9e6183cc09"
     },
     {
       "path": "labs/retro-economy",

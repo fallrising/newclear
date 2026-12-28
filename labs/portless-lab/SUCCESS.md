@@ -5,7 +5,7 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2026-12-29
-source_commit: 6a4934d261570ccf52f9047fc4be1837946752d5
+source_commit: 6c998a7dc4ef718535f57d8c15f10d9e6183cc09
 ---
 
 # Portless lab 成功契約
@@ -35,4 +35,4 @@ source_commit: 6a4934d261570ccf52f9047fc4be1837946752d5
 
 ## 可用版本
 
-`usable_tag: none`。`source_commit` 暫記本次完整 checkout 基準；runtime 完成後更新至實作 commit，套件來源另記於 lock。
+`usable_tag: none`。`source_commit` 指向已驗證的 runtime 實作 commit；其後僅補證據與索引，套件來源另記於 lock。

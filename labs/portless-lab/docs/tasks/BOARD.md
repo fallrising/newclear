@@ -11,11 +11,11 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0001-01 | 主導：來源鎖定、啟動入口與契約 | AC-01 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:36:42Z |
-| T-0001-02 | runtime worker：真代理路由與換 port 驗收 | AC-02 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:36:42Z |
-| T-0001-03 | runtime worker：真 linked worktree 名稱驗收 | AC-03 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:36:42Z |
-| T-0001-04 | runtime worker：生命週期與失敗清理 | AC-04 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:36:42Z |
-| T-0001-05 | 主導：文件／索引、CI、獨立審查與 Draft PR | AC-05 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:36:42Z |
+| T-0001-01 | 主導：來源鎖定、啟動入口與契約 | AC-01 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:39:59Z |
+| T-0001-02 | runtime worker：真代理路由與換 port 驗收 | AC-02 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:39:59Z |
+| T-0001-03 | runtime worker：真 linked worktree 名稱驗收 | AC-03 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:39:59Z |
+| T-0001-04 | runtime worker：生命週期與失敗清理 | AC-04 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:39:59Z |
+| T-0001-05 | 主導：文件／索引、CI、獨立審查與 Draft PR | AC-05 | in_progress | 2026-12-28T17:27:13Z | — | 2026-12-28T17:39:59Z |
 
 合併前保持 `in_progress`；若停在等待 owner，任務欄明示。合併後依根規範另補 `done`／`end`。
 

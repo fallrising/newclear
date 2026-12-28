@@ -93,6 +93,7 @@ Boundaries between components are recorded in [PORTFOLIO.md](https://github.com/
 - [refs/INDEX.md](https://github.com/fallrising/newclear/blob/main/refs/INDEX.md): 67 repositories written by other people, kept as an index of notes and tags rather than forks. Nothing there is this author's work.
 - [LICENSE](https://github.com/fallrising/newclear/blob/main/LICENSE): MIT at the root. `systems/ojbquay` and `specs/fleet` are Apache-2.0 per their own `LICENSE`.
 
+- [labs/alma-lab](https://github.com/fallrising/newclear/blob/main/labs/alma-lab/README.md): **ungraded** — pinned real Alma CLI parser, subagent step/report helpers and thread-state reconciliation on synthetic inputs. Node24 offline; no full app/server/model execution.
 - [labs/agent-office-lab](https://github.com/fallrising/newclear/blob/main/labs/agent-office-lab/README.md): **ungraded** — local-first Office lab; historical native OpenCode + Strata task and cancellation verified. Grok, Pi and the three-provider MVP remain incomplete.
 
 - [Cross-snapshot restore qualification](https://github.com/fallrising/newclear/blob/main/platform/cloud-lab/docs/evidence/m1-restore-qualification.md): six isolated real workerd/Python-runner cases, no restored collection, original artifact and unknown preservation; 438 tests and two detected mutations. XR qualified local logical D1 restore; subsequent RX verifies historical unknown/started remote data restoration, while active-process failover and full mainline remain pending.

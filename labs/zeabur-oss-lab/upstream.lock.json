@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "purpose": "Research provenance only; not approval to deploy a historical release.",
+  "researched_on": "2026-12-28",
+  "timezone": "Asia/Singapore",
+  "upstream": {
+    "repository": "https://github.com/zeabur-oss/zeabur",
+    "license": "Apache-2.0",
+    "latest_stable_observed": {
+      "tag": "v0.3.15",
+      "commit": "d46233e4f3ad2f66e084efd0e9fa492bc5372f64",
+      "published_at": "2026-12-23T11:21:40Z",
+      "chart_version": "0.3.15",
+      "identity_chart_dependency": "0.3.16",
+      "chart_asset": {
+        "filename": "zeabur-0.3.15.tgz",
+        "published_digest": "sha256:d1b8f6c4bdd488d8bbd3fe526fd2b0cef789ac53ab8a0b9fdf6cfe4737de8069",
+        "digest_evidence": "GitHub release API metadata",
+        "bytes_downloaded": false,
+        "checksum_verified": false,
+        "signature_verified": false
+      }
+    },
+    "main_observed": {
+      "commit": "3227e9b2a993164956b0ba3e8784c9fa31e96ad6",
+      "chart_version_string": "0.3.15",
+      "identity_chart_dependency": "0.4.0",
+      "note": "The chart version string does not identify the published artifact."
+    },
+    "prompts": {
+      "repository": "https://github.com/zeabur-oss/website",
+      "commit": "50f701d772ea187fa51b1dd3a0423b96c17de1a2",
+      "files": [
+        "public/zh-TW/prompts/vps-cluster.md",
+        "public/zh-TW/prompts/create-hosts.md"
+      ]
+    }
+  },
+  "deployment_target": null,
+  "runtime_validation": "not_run",
+  "unresolved_before_deployment": [
+    "Current supported stable and changes since this research snapshot",
+    "Verified chart OCI digest and target-platform image digests",
+    "Matching Zeatend, Kubernetes, Identity CLI/server and Helm versions",
+    "Ingress, CNI policy enforcement, DNS/TLS and internal OIDC discovery",
+    "Installed operators, storage, registry, Catalog and backup dependencies",
+    "Private target inventory and explicit per-step owner approvals"
+  ]
+}

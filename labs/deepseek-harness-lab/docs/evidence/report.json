@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "upstream": "https://github.com/deepseek-ai/deepseek-harness",
+  "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+  "version": "0.4.0-rc.1",
+  "runtime": "v24.22.3",
+  "inputs": "synthetic session-event fragments, job output and JSON; no model, plugin or network calls",
+  "scenario_count": 12,
+  "scenarios": [
+    {
+      "id": "work-empty-log",
+      "status": "passed",
+      "observation": {
+        "accountingTurn": null,
+        "droppedUnrun": false
+      }
+    },
+    {
+      "id": "work-stepped-turn-completed",
+      "status": "passed",
+      "observation": {
+        "accountingTurn": 1,
+        "reason": "completed"
+      }
+    },
+    {
+      "id": "work-claimed-before-step-blocked",
+      "status": "passed",
+      "observation": {
+        "accountingTurn": 2,
+        "reason": "blocked",
+        "enteredModelStep": false
+      }
+    },
+    {
+      "id": "work-claimed-interrupted-or-failed",
+      "status": "passed",
+      "observation": {
+        "accountedWithoutModelStep": [
+          "aborted",
+          "interrupted",
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "work-empty-completed-claim-is-not-execution",
+      "status": "passed",
+      "observation": {
+        "accountingTurn": null,
+        "enteredModelStep": false
+      }
+    },
+    {
+      "id": "work-cancellation-versus-replacement",
+      "status": "passed",
+      "observation": {
+        "canceledUnrun": true,
+        "replacedStillPending": true
+      }
+    },
+    {
+      "id": "work-incremental-and-batch-replay",
+      "status": "passed",
+      "observation": {
+        "accountingTurn": 7,
+        "droppedUnrun": false,
+        "incrementalEqualsBatch": true
+      }
+    },
+    {
+      "id": "output-retention-and-absolute-offsets",
+      "status": "passed",
+      "observation": {
+        "chunks": [
+          {
+            "at": 7,
+            "text": "OK\n",
+            "channel": "stderr"
+          },
+          {
+            "at": 10,
+            "text": "完成\n",
+            "channel": "stdout"
+          }
+        ],
+        "next": 17,
+        "lossy": true
+      }
+    },
+    {
+      "id": "output-oversized-unicode-tail",
+      "status": "passed",
+      "observation": {
+        "chunks": [
+          {
+            "at": 6,
+            "text": "好",
+            "gapBefore": true
+          }
+        ],
+        "next": 9,
+        "lossy": true
+      }
+    },
+    {
+      "id": "output-resume-and-empty-append",
+      "status": "passed",
+      "observation": {
+        "priorCursor": 3,
+        "next": 6,
+        "lossy": false,
+        "atEnd": []
+      }
+    },
+    {
+      "id": "storage-atomic-replace-and-normal-reopen",
+      "status": "passed",
+      "observation": {
+        "storedEvents": 6,
+        "reopenedAccountingTurn": 9,
+        "temporarySiblingsRemaining": 0
+      }
+    },
+    {
+      "id": "storage-failed-replacement-cleans-temp",
+      "status": "passed",
+      "observation": {
+        "replacement": "rejected",
+        "originalSentinel": "preserved",
+        "temporarySiblingsRemaining": 0
+      }
+    }
+  ]
+}

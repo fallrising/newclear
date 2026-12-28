@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "inputs": "synthetic authored policies",
+  "cases": [
+    {
+      "id": "minimal",
+      "file": "minimal.yaml",
+      "sha256": "40e8ea3c83808a732b401e833da5b0d533f3d444c00532b2d8181d073411cf08",
+      "expected_exit": 0,
+      "diagnostics": [
+        "Policy is valid (offline)",
+        "Gateway checks"
+      ]
+    },
+    {
+      "id": "scoped-network",
+      "file": "scoped-network.yaml",
+      "sha256": "7efc6a98949e1fb6dbbcfc7984892fc0e1b1eea017b1cc1b4879a2ceaa6a60d6",
+      "expected_exit": 0,
+      "diagnostics": [
+        "Policy is valid (offline)",
+        "Gateway checks"
+      ]
+    },
+    {
+      "id": "missing-version",
+      "file": "missing-version.yaml",
+      "sha256": "8474ba07977f04df6d7fbfc90c60cc0931512da39d50075e9ff09a5e0753da20",
+      "expected_exit": 1,
+      "diagnostics": [
+        "version"
+      ]
+    },
+    {
+      "id": "unknown-field",
+      "file": "unknown-field.yaml",
+      "sha256": "ac2b694f2f14d8a8448d737bc96218c24246ebe9d6f67e4eef1d342b85233398",
+      "expected_exit": 1,
+      "diagnostics": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "root-process",
+      "file": "root-process.yaml",
+      "sha256": "ee43587453ea4fb2b30c40cd3aede85318ac3a764e8b2181772b152a2f1a1ced",
+      "expected_exit": 1,
+      "diagnostics": [
+        "run_as_user",
+        "run_as_group"
+      ]
+    },
+    {
+      "id": "relative-path",
+      "file": "relative-path.yaml",
+      "sha256": "a0dd824653113d4a3c293c2ed6729f9fe494bdfb220baae3a6c4465f80c8c581",
+      "expected_exit": 1,
+      "diagnostics": [
+        "path must be absolute"
+      ]
+    },
+    {
+      "id": "broad-root",
+      "file": "broad-root.yaml",
+      "sha256": "cefd27f04a7e0e02223f42d1f531ffeba4f239729e66458221e565d5e3655441",
+      "expected_exit": 1,
+      "diagnostics": [
+        "overly broad"
+      ]
+    },
+    {
+      "id": "blank-binding",
+      "file": "blank-binding.yaml",
+      "sha256": "3671350fff98a2b059c67b94198767950f7ce60e18e1a527a7b65cee72340350",
+      "expected_exit": 1,
+      "diagnostics": [
+        "credential_binding.provider"
+      ]
+    },
+    {
+      "id": "conflicting-endpoints",
+      "file": "conflicting-endpoints.yaml",
+      "sha256": "da60c260ac66911a53cd2552bc921b9c6f25a19f5f6a137f475df6e52843903c",
+      "expected_exit": 1,
+      "diagnostics": [
+        "overlap",
+        "conflicting"
+      ]
+    },
+    {
+      "id": "duplicate-version",
+      "file": "duplicate-version.yaml",
+      "sha256": "51971ea37a0ce7d7c62ca98198b801f2dd28d15e189f291a4c8898629f4635bf",
+      "expected_exit": 1,
+      "diagnostics": [
+        "duplicate"
+      ]
+    }
+  ]
+}

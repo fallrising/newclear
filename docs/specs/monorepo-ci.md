@@ -215,3 +215,11 @@ and itself. It runs dependency-free `make check` and `make run` on Node24.22.3,
 matching the fixed upstream engine. Three unmodified MIT modules exercise synthetic
 work accounting, bounded UTF8 output and atomic writes in fresh temporary directories.
 No full harness/plugin runtime, model, native build, secret, deploy or release.
+
+## OpenShell lab
+
+`.github/workflows/openshell-lab-ci.yml` scopes to `labs/openshell-lab/**` and itself.
+Python3.12 on Linuxx86_64 first prepares the checksum-pinned official OpenShell
+CLI, then runs `make check` and `make run` on authored synthetic policies.
+Only preparation downloads; runtime invokes offline `policy lint`, with no gateway,
+sandbox, Docker, provider credential, model, deploy or release.

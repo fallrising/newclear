@@ -1,0 +1,4 @@
+# Synthetic authored policy; validation only, never applied to a sandbox.
+version: 1
+filesystem_policy:
+  read_write: [relative]

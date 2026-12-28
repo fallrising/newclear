@@ -1,0 +1,8 @@
+# Synthetic authored policy; validation only, never applied to a sandbox.
+version: 1
+network_policies:
+  bound:
+    endpoints:
+      - host: example.com
+        port: 443
+        credential_binding: {provider: ' '}

@@ -139,6 +139,11 @@
       "source_commit": "49afef64d4d6b18eb18a82788a3e27a62f299079"
     },
     {
+      "path": "labs/openshell-lab",
+      "last_source_update": "2026-12-28T03:38:18Z",
+      "source_commit": "b26656e09776421433bd9a1bf7d552ababe30ca4"
+    },
+    {
       "path": "labs/openviking-context",
       "last_source_update": "2026-10-04T03:03:55+08:00",
       "source_commit": "f1fca73da051e3201999205a5dc9b28ff8226ac1"

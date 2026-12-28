@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/yetone/alma",
+  "commit": "33f2be8e8e49b757c16cc49e7852f2dab109e00c",
+  "version": "0.4.3155",
+  "license": "MIT",
+  "files": {
+    "LICENSE": {
+      "sha256": "749938219373286d16763a4a163c53dbbd0b90e8f4cba56857c965cef337671a",
+      "git_blob": "f5a50156ae763f959f5ade367cc5fc746f9b2631"
+    },
+    "electron/headless/cli.ts": {
+      "sha256": "813a47a0f2a74ef825c61e60c20546aac86860926354d047707fb4c9c3045fd9",
+      "git_blob": "d7120285d3358b24e9f20c305d9ceb67a04b1d2b"
+    },
+    "electron/tools/emptySubagentResult.ts": {
+      "sha256": "f9854e32efb8855850d6a09682b03a16172251cbd8b1284b8d9facd9252560bc",
+      "git_blob": "4d004a449d43162747a5659b03d2fb03d324cd48"
+    },
+    "shared/lib/threadStateLedger.ts": {
+      "sha256": "562b1d53628dd5c9932ab59c147b384a5266b6d6007dc25346376404ac9bd3fd",
+      "git_blob": "058ba6afe0e21c9ea024ac149095bf2fd8a43d2f"
+    }
+  }
+}

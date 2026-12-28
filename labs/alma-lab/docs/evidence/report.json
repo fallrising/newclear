@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "upstream": "https://github.com/yetone/alma",
+  "commit": "33f2be8e8e49b757c16cc49e7852f2dab109e00c",
+  "version": "0.4.3155",
+  "runtime": "v24.22.3",
+  "inputs": "synthetic; no server, model or provider calls",
+  "scenario_count": 12,
+  "scenarios": [
+    {
+      "id": "cli-defaults",
+      "status": "passed",
+      "observation": {
+        "command": "serve",
+        "port": 23001
+      }
+    },
+    {
+      "id": "cli-explicit-over-environment",
+      "status": "passed",
+      "observation": {
+        "command": "status",
+        "port": 23101,
+        "dataDir": "/synthetic/alma"
+      }
+    },
+    {
+      "id": "cli-errors-and-help",
+      "status": "passed",
+      "observation": "Invalid values report errors; help selects help without opening a database."
+    },
+    {
+      "id": "subagent-final-report-reserve",
+      "status": "passed",
+      "observation": {
+        "maxSteps": 10,
+        "reportStep": 9,
+        "toolChoice": "none"
+      }
+    },
+    {
+      "id": "subagent-empty-is-incomplete",
+      "status": "passed",
+      "observation": "The subagent finished without writing a final answer. It ran 3 tool call(s) over 10 step(s): Read×2, Edit. Finish reason: length. That means it hit the output limit mid-thought — re-run with a narrower task. Treat this as an INCOMPLETE result: inspect what it changed, or re-run with a more specific instruction."
+    },
+    {
+      "id": "ledger-stale-fetch-keeps-stream",
+      "status": "passed",
+      "observation": [
+        "user-1",
+        "assistant-1"
+      ]
+    },
+    {
+      "id": "ledger-new-snapshot-may-drop",
+      "status": "passed",
+      "observation": {
+        "authoritativeDrops": [
+          "old-branch"
+        ]
+      }
+    },
+    {
+      "id": "ledger-cache-updates-metadata-only",
+      "status": "passed",
+      "observation": {
+        "title": "Updated title",
+        "messages": 1
+      }
+    },
+    {
+      "id": "ledger-optimistic-claim-deduplicates",
+      "status": "passed",
+      "observation": {
+        "count": 1,
+        "retainedSlot": "client-slot"
+      }
+    },
+    {
+      "id": "ledger-tombstone-stays-deleted",
+      "status": "passed",
+      "observation": [
+        "kept-1"
+      ]
+    },
+    {
+      "id": "ledger-entry-fence-and-repeat-fetch",
+      "status": "passed",
+      "observation": "Stale route cache is blocked; an already applied fetch is not applied as authoritative twice."
+    },
+    {
+      "id": "ledger-vanish-guard-restores-order",
+      "status": "passed",
+      "observation": [
+        "user-1",
+        "assistant-1"
+      ]
+    }
+  ]
+}

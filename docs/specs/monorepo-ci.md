@@ -199,3 +199,11 @@ use credentials, change VPS state, publish an image or perform deployment.
 ## Tiny Tactics
 
 The path-scoped `tiny-tactics-ci.yml` checks the TypeScript build and deterministic battle rules on Node 24, then runs the five-round desktop journey in Chrome against a loopback Python server. The job retains screenshots and the playthrough receipt, including restart and missing-asset cases.
+
+## Alma lab
+
+`.github/workflows/alma-lab-ci.yml` is scoped to `labs/alma-lab/**` and itself.
+It runs dependency-free Node24 `make check` and `make run` against three exact
+MIT-licensed upstream modules on synthetic inputs. It verifies source hashes,
+CLI parsing, subagent step/report behavior and in-memory thread reconciliation;
+no upstream install, server, model, native dependency, secret, deploy or release.

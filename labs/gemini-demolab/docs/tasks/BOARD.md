@@ -12,13 +12,15 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0001-1 | 固定完整上游、保留授權與逐檔來源 | AC-01 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:22:28Z |
-| T-0001-2 | 四技能繁中導覽、提示詞、專案內取用與更新說明 | AC-02 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:22:28Z |
-| T-0001-3 | 離線完整性、負例、實際複製與腳本靜態驗證 | AC-03 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:22:28Z |
-| T-0001-4 | 索引、獨立審查、CI 與 Draft PR 回讀 | AC-04 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:22:28Z |
+| T-0001-1 | 固定完整上游、保留授權與逐檔來源（已驗；等 owner） | AC-01 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:25:43Z |
+| T-0001-2 | 四技能繁中導覽、提示詞、專案內取用與更新說明（已驗；等 owner） | AC-02 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:25:43Z |
+| T-0001-3 | 離線完整性、負例、實際複製與腳本靜態驗證（已驗；等 owner） | AC-03 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:25:43Z |
+| T-0001-4 | 索引、獨立審查、CI 與 Draft PR 回讀（已驗；等 owner） | AC-04 | in_progress | 2026-12-28T15:14:27Z | — | 2026-12-28T15:25:43Z |
 
 ## 交接
 
 固定快照、繁中 README、12 次複製、9 項測試、根索引與 workflow lint 已通過，獨立審查 ACCEPT。
-正提交工作分支與建立 Draft PR；詳細結果見 [evidence](../evidence/README.md)。
+已建立 [Draft PR #1361](https://github.com/fallrising/newclear/pull/1361)，實作 commit `8ff769e35f4b1c5df0fb81eb7f230bd32cced5c5` 四項 CI 均通過，遠端內容已回讀。
+詳細證據與後續文件 commit 的 CI 入口見 [evidence](../evidence/README.md)。
+唯一下一步：等 owner 檢視 Draft；若批准合併，再按根規範核對當前 head 與 gates。此次沒有部署或真模型驗收。
 任務板須等 PR 合併後才改 `done`；Draft 交付時保留 `in_progress` 並註記等 owner。

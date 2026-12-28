@@ -1,6 +1,7 @@
 # M1 驗證紀錄
 
 日期：2026-12-28。範圍是固定 skills／原碼、繁中導覽、離線核對與專案內複製。
+實作 commit：[`8ff769e35f4b1c5df0fb81eb7f230bd32cced5c5`](https://github.com/fallrising/newclear/commit/8ff769e35f4b1c5df0fb81eb7f230bd32cced5c5)。
 來源基準：newclear `6a4934d261570ccf52f9047fc4be1837946752d5`；
 上游 `google-gemini/demolab@19edd061dae1c4d792928177b7b8a16f0de8e7b6`。
 上游 tree 與所有原檔透過 GitHub app 讀取，22 檔的 Git blob SHA、大小與 mode 逐一比對；未執行上游腳本來取得來源。
@@ -30,7 +31,22 @@ README 複製驗證只證明檔案搬運與保留規則，**不是** Codex／Cla
 獨立 reviewer 結論 **ACCEPT**：重跑 lab gates 與 helper help，將上游 app tree 與全部 blobs 比對，
 另由實際 vendor bytes／mode 重建 Git tree，精確等於 `8859a76b45dfc758b32e7f442a2602849db7748f`。
 README 的模型、依賴、重試與 QA 差異已對原碼覆核。
-Draft PR 及其 head SHA、GitHub Actions 結果於提交後回填。本次不合併、不 deploy、不發 tag。
+已建立 [Draft PR #1361](https://github.com/fallrising/newclear/pull/1361)，初次 head 為上述實作 commit；實作 commit 的四項 GitHub Actions 均為 success。
+後續 commit 僅更新證據、任務與 source_commit，程式與固定原檔不變。本次不合併、不 deploy、不發 tag。
+
+### 實作 commit 的 CI
+
+以下 runs 對應 `8ff769e35f4b1c5df0fb81eb7f230bd32cced5c5`，全部 completed / success：
+
+| Workflow | 結果 | Run |
+| --- | --- | --- |
+| Gemini DemoLab offline checks | success | [52325415324](https://github.com/fallrising/newclear/actions/runs/52325415324) |
+| Project success contracts | success | [52325415128](https://github.com/fallrising/newclear/actions/runs/52325415128) |
+| llms.txt CI | success | [52325415230](https://github.com/fallrising/newclear/actions/runs/52325415230) |
+| Workflow static validation | success | [52325415133](https://github.com/fallrising/newclear/actions/runs/52325415133) |
+
+文件收尾 commit 會再次觸發 gates；最終 head SHA 與其 CI run 保存於 [PR #1361](https://github.com/fallrising/newclear/pull/1361) 描述和 Checks。
+這裡保留實作 commit 的歷史結果，不把較早 run 冒充後續 commit 的測試。
 
 ## 未執行的驗收
 
@@ -55,3 +71,9 @@ Draft PR 及其 head SHA、GitHub Actions 結果於提交後回填。本次不�
 GitHub app 已確認 repository 讀寫權限，並成功建立獨立工作分支。
 終端指定環境既有的可信 CA bundle 後，完成全部 13,985 個 tracked files 的 checkout；未關閉憑證驗證。
 後續索引檢查使用完整 checkout，沒有把部分檔案下載描述為全量驗證。
+
+終端 push 回報 `fatal: could not read Username for 'https://github.com': No such device or address`。
+改用已驗證寫入權限的 GitHub app：以最新 main tree 為基準一次建立 41 檔變更的 tree，
+回傳的 tree `ca3351c9d65512035a54a69fb803f8532b7c88da` 與本地已驗證 tree 完全一致。
+再建立 commit，以 `expected_sha` 與 `force:false` 更新工作分支；回讀 ref、README、lock，
+並透過終端 fetch 核對兩份完整 tree 無差異。沒有直接更新 main 或 force push。

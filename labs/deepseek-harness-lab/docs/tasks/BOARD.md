@@ -8,8 +8,10 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0001-01 | 固定上游原碼、來源與授權 | AC-01 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:40:08Z |
-| T-0001-02 | 工作結算與事件 replay | AC-02 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:40:08Z |
-| T-0001-03 | bounded job output | AC-03 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:40:08Z |
-| T-0001-04 | atomic storage 真 filesystem 實驗 | AC-04 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:40:08Z |
-| T-0001-05 | 本機、CI、獨立審查與交付 | AC-05 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:40:08Z |
+| T-0001-01 | 固定上游原碼、來源與授權 | AC-01 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:46:46Z |
+| T-0001-02 | 工作結算與事件 replay | AC-02 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:46:46Z |
+| T-0001-03 | bounded job output | AC-03 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:46:46Z |
+| T-0001-04 | atomic storage 真 filesystem 實驗 | AC-04 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:46:46Z |
+| T-0001-05 | 本機、CI、獨立審查與交付 | AC-05 | in_progress | 2026-12-28T02:40:08Z | | 2026-12-28T02:46:46Z |
+
+runtime commit `3431bd90db4255862a643d69ea7964b6c8e24093`；12個情境、5個 tests、本機 gates 通過，獨立 reviewer ACCEPT。遠端 CI／PR 交付待完成。

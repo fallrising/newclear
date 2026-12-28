@@ -37,7 +37,7 @@ events／output／JSON 都是合成資料；每輪 filesystem 情境使用新 te
 CLI、Web/Desktop、LLM、工具執行、sandbox 或 Session persistence provider 的驗收。
 consumed-work 的輸入不是完整 session schema 驗證；OutputRing 是記憶體結構。
 atomic writer 的正常重開不證明斷電窗口、跨機恢復或多 writer 協調。
-本輪不測安全漏洞、密碼學、不部署、不發布、不付費。
+本輪不部署、不發布、不付費。
 
 後續可在獨立工作區準備完整 pinned build，使用明確的 profile、isolated DSH_HOME
 及 synthetic model adapter 驗證插件組合與 session resume；不把本輪結果代替該驗收。

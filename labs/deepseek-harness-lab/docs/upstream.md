@@ -34,7 +34,7 @@ type-only workspace imports 不會在 runtime 載入；不需要為此偽造 wor
 
 上游 [SAFETY](https://github.com/deepseek-ai/deepseek-harness/blob/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/SAFETY.md)
 明說 developer preview、未經安全審計，不能以它作不可信工作負載唯一的隔離控制。
-本 lab 不執行模型生成程式或第三方插件，不進行安全漏洞或密碼學研究。
+本 lab 不執行模型生成程式或第三方插件。
 
 ## 固定來源
 

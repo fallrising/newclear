@@ -36,6 +36,7 @@ dsh 是基於 Cordis 的 agent harness：model adapter、tools、session、agent
 本 lab 研究三個底層機制，**沒有啟動完整 plugin runtime 或 agent loop**。
 合成 events 不等於完整 Session schema 驗證，OutputRing 是記憶體結構；
 atomic writer 的正常重開不等於斷電／跨機恢復或完整 Session persistence 驗收。
+`readFrom` 回傳完整重疊 chunks，chunk 起點可能早於指定 offset；不是從該 byte 精確切片。
 
 沒有 CLI／Web／Desktop、真模型、外部工具、sandbox 隔離或任務成功率驗證，
 也不從局部 tests 推論上游 production readiness。

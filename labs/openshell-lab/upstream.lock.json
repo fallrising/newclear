@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/ai-openshell/openshell",
+  "tag": "v0.1.14",
+  "version": "0.1.14",
+  "commit": "7cccb5afd881b06427c0aa0f053f8e429befd348",
+  "research_main_commit": "36f79396a74589c0a97eb562542cc0c44261d287",
+  "license": "Apache-2.0",
+  "license_file": {
+    "path": "vendor/openshell/LICENSE",
+    "sha256": "d07c0367e2861e7fe70fa1b679f879f4fa2f9138ade4457d44ecf8b2e135bb45",
+    "git_blob": "f13d24c3fa482d61605d600e5ac1248799bd4107"
+  },
+  "notices": {
+    "url": "https://github.com/ai-openshell/openshell/blob/7cccb5afd881b06427c0aa0f053f8e429befd348/THIRD-PARTY-NOTICES",
+    "git_blob": "0a9bb7f725c2f50edaeb0c20804c67ed97af4447",
+    "distribution": "Official binary is downloaded into an ignored local cache, not redistributed in this repository."
+  },
+  "artifact": {
+    "platform": "x86_64-unknown-linux-musl",
+    "url": "https://github.com/ai-openshell/openshell/releases/download/v0.1.14/openshell-x86_64-unknown-linux-musl.tar.gz",
+    "archive_name": "openshell-x86_64-unknown-linux-musl.tar.gz",
+    "archive_bytes": 11611389,
+    "archive_sha256": "227cdf8cc2f02441002e8a4d5a85292acc2ee2dc83446233e6f14f57f64dbfbb",
+    "archive_checksum_source": "GitHub release asset digest for v0.1.14",
+    "member": "openshell",
+    "binary_bytes": 29472512,
+    "binary_sha256": "e8f0b6ad0b4fce6d484ef7b9e9e731d41c2618168ea4a24f9599eea6a32f9d73",
+    "binary_checksum_source": "Computed from the exact official archive after verifying its release asset digest"
+  }
+}

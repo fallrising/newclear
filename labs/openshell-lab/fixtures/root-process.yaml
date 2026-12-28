@@ -1,0 +1,5 @@
+# Synthetic authored policy; validation only, never applied to a sandbox.
+version: 1
+process:
+  run_as_user: root
+  run_as_group: root

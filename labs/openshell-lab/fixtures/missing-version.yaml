@@ -1,0 +1,2 @@
+# Synthetic authored policy; validation only, never applied to a sandbox.
+process: {}

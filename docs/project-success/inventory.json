@@ -129,6 +129,11 @@
       "source_commit": "7d0c0bf5f9c6bbc0c4058cb4d53ac001be7d39c2"
     },
     {
+      "path": "labs/middleware-observatory",
+      "last_source_update": "2026-12-28T17:53:27Z",
+      "source_commit": "228a77bf72dacf40bb8c162b7b7319266a46ca12"
+    },
+    {
       "path": "labs/mithril-research",
       "last_source_update": "2026-10-17T20:28:21+08:00",
       "source_commit": "777e74483bef1fd011bb8a16c230ad293a238028"

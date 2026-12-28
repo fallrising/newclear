@@ -1,0 +1,15 @@
+{
+  "name": "middleware-observatory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "start": "npm run build && node scripts/serve.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "build": "node scripts/build.js",
+    "test:browser": "node tests/browser.js"
+  },
+  "devDependencies": { "playwright-core": "1.62.1" }
+}

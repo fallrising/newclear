@@ -21,7 +21,7 @@
 | [labs/aweshore](labs/aweshore/SUCCESS.md) | labs | 保存個人筆記與 avatar LLM 的早期 PKM 實驗 | 參考／封存 | 尚無已核准標記 | 2026-09-27 |
 | [labs/bee-swarm](labs/bee-swarm/SUCCESS.md) | labs | 保存以 GitHub 角色協作及 SimPy 探索流程的概念框架 | 參考／封存 | 尚無已核准標記 | 2026-09-24 |
 | [labs/browser-fingerprint](labs/browser-fingerprint/SUCCESS.md) | labs | 觀測瀏覽器設備訊號與任務操作事件以比較測試環境 | 完成 | 尚無已核准標記 | 2026-10-03 |
-| [labs/cydrive-lab](labs/cydrive-lab/SUCCESS.md) | labs | 固定 CyDrive 的 Web UI、WebDAV 與傳輸失敗行為試用實驗 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-28 |
+| [labs/cydrive-lab](labs/cydrive-lab/SUCCESS.md) | labs | 固定 CyDrive 的 Web UI、WebDAV 與傳輸失敗行為試用實驗 | 完成 | 尚無已核准標記 | 2026-12-28 |
 | [labs/deepseek-harness-lab](labs/deepseek-harness-lab/SUCCESS.md) | labs | 固定 DeepSeek Harness 原碼的工作結算、輸出保留與本機 atomic storage 離線實驗 | 完成 | 尚無已核准標記 | 2026-12-28 |
 | [labs/eru-vps-mvp](labs/eru-vps-mvp/SUCCESS.md) | labs | 驗證四台 VPS 的 Eru 排程、受控重建與控制面恢復 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-18 |
 | [labs/gamecraft-study](labs/gamecraft-study/SUCCESS.md) | labs | 從可重跑的第三方遊戲提煉可移植的遊戲製作模板 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-01 |

@@ -14,7 +14,7 @@ run/check/demo 只用已準備來源。來源錯版或 tracked/untracked 污染�
 | AC-01 | Given 固定來源與依賴，When prepare/check，Then 核對 SHA、乾淨工作樹及授權，錯版／污染拒跑。 | source guard、版本 lock |
 | AC-02 | Given 合成檔案與沒有 Telegram 的本機服務，When Web UI／WebDAV 真 HTTP 讀寫，Then 核對 auth、內容、目錄與刪除結果。 | 上游測試、協定 probes |
 | AC-03 | Given 合成傳輸失敗／階層與分塊資料，When 呼叫真上游方法，Then 保留成功與已知缺陷的可重現觀測。 | 只在 Telegram transport 邊界使用 fake，不代表雲端驗收 |
-| AC-04 | Given fresh demo scope，When 啟動／結束，Then 可試原生 dashboard，顯示 local-only 標示、無真 token／掛載／外部連線、暫存可回收。 | HTTP demo smoke |
+| AC-04 | Given fresh demo scope，When 啟動／結束，Then 可試原生 dashboard，顯示 local-only 標示、無真 token／掛載、後端無外部連線、暫存可回收。 | HTTP demo smoke |
 | AC-05 | Given 完整 checkout，When 本地 gates、獨立審查及 CI／PR，Then 記錄結果與真 Telegram 尚未驗的缺口。 | 根索引、path-scoped CI、審查與交付 |
 
 ## 邊界與失敗

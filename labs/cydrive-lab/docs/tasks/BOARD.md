@@ -7,8 +7,11 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0001-01 | 固定來源、依賴與授權 | AC-01 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:35:27Z |
-| T-0001-02 | Web UI／WebDAV 真 HTTP | AC-02 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:35:27Z |
-| T-0001-03 | 合成失敗行為觀測 | AC-03 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:35:27Z |
-| T-0001-04 | local-only demo | AC-04 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:35:27Z |
-| T-0001-05 | 本機、CI、審查與交付 | AC-05 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:35:27Z |
+| T-0001-01 | 固定來源、依賴與授權 | AC-01 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:43:37Z |
+| T-0001-02 | Web UI／WebDAV 真 HTTP | AC-02 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:43:37Z |
+| T-0001-03 | 合成失敗行為觀測 | AC-03 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:43:37Z |
+| T-0001-04 | local-only demo | AC-04 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:43:37Z |
+| T-0001-05 | 本機、CI、審查與交付 | AC-05 | in_progress | 2026-12-28T13:35:27Z | | 2026-12-28T13:43:37Z |
+
+本機1個guard、11個上游tests、9個probes及Chromium操作通過；獨立審查修正後ACCEPT。
+[PR1358](https://github.com/fallrising/newclear/pull/1358)四項CI success，最終文件候選與正常合併待回讀；本輪未連真Telegram、不發布tag。

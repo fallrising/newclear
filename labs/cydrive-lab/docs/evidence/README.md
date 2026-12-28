@@ -57,6 +57,12 @@ CLI未啟動watcher／離線補送掃描，故不能採信「零佔用」及自�
 
 ## CI、獨立審查與未驗範圍
 
-遠端CI／PR、獨立審查：待候選提交後補入；不以本機結果冒充。
+[PR1358](https://github.com/fallrising/newclear/pull/1358)；[獨立複審ACCEPT](review.md)。
+候選`37b39e55c3b8f9fb8abb79815a6ab7b7dcefd7a0`的遠端CI全部success：
+[CyDrive lab](https://github.com/fallrising/newclear/actions/runs/52307291216)、
+[project contracts](https://github.com/fallrising/newclear/actions/runs/52307290987)、
+[llms](https://github.com/fallrising/newclear/actions/runs/52307291010)、
+[workflow lint](https://github.com/fallrising/newclear/actions/runs/52307290979)。
+其後只補文件與證據；最終候選CI與正常合併由PR／任務板回讀記錄。
 真Telegram整合、2GB以上檔案、Windows掛載、重啟後雲端還原、效能及帳號風險均未驗。
 建議只用可丟棄資料探索介面，不拿本版當唯一備份。未發布usable tag。

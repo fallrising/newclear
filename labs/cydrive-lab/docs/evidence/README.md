@@ -11,6 +11,8 @@
   原版 tests 與本機 HTTP 都執行真上游程式；只有 Telegram transport 在 probes 使用記憶體替身。
   不建立 Telethon client/session、不用 token、不發訊息、不掛載磁碟、不修改 registry。
 
+實驗／demo候選commit：`e7f68a6d78836becb65a779a0b28c1073c8a106f`。其後若只補證據／索引，不改runtime。
+
 ## 本機命令與結果
 
 所有 make 命令 cwd=`labs/cydrive-lab`；根檢查 cwd=repo根目錄。
@@ -23,6 +25,7 @@ shell預設 sandbox無法連下載proxy／建立localhost socket，經命令工�
 | `make check` | 成功；1個source guard regression（乾淨／tracked污染／untracked污染／錯版）及原版11項測試 |
 | `make run` | 成功；9項，3個功能場景、6個已知缺陷觀測；不是9個產品功能通過 |
 | headless Chromium | 原生dashboard上傳合成txt、列檔、下載bytes、搜尋、刪除、local-only橫幅通過；pageerror為0 |
+| demo重複啟動／port衝突 | 保留原始OSError98，既有登入檔bytes不變；未留下新demo暫存 |
 | 非loopback HTTP | 200；`is_configured=false`、Telegram disabled |
 | `python3 scripts/check_indexes.py`（CI相同opencc依賴） | 66個項目契約、9個llms檔、0錯誤 |
 | `python3 .github/scripts/check_workflows.py --cache-dir <task-cache>` | actionlint1.7.12、51個根workflow通過 |

@@ -5,7 +5,7 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2026-12-28
-source_commit: ae4da61064fb7faa35e2d2df931a45f6616b5c3f
+source_commit: e7f68a6d78836becb65a779a0b28c1073c8a106f
 ---
 
 # CyDrive lab 成功契約
@@ -19,15 +19,16 @@ source_commit: ae4da61064fb7faa35e2d2df931a45f6616b5c3f
 
 | AC ID | Given / When / Then | 狀態 | 證據或缺口 |
 | --- | --- | --- | --- |
-| AC-01 | Given 固定來源，When prepare/check，Then SHA、乾淨工作樹與授權可核對，污染拒跑。 | pending | 實作與驗證中。 |
-| AC-02 | Given 合成檔案，When 本機 Web UI／WebDAV 真 HTTP 操作，Then auth、內容、目錄與刪除可核對。 | pending | 實作與驗證中。 |
-| AC-03 | Given 傳輸失敗／階層／分塊，When 真方法配 transport fake，Then 留下可重現的缺陷觀測。 | pending | 實作與驗證中；不代表真 Telegram。 |
-| AC-04 | Given fresh demo scope，When 啟動／結束，Then 原生介面可試且 local-only、無憑證／掛載／外部連線。 | pending | 實作與驗證中。 |
+| AC-01 | Given 固定來源，When prepare/check，Then SHA、乾淨工作樹與授權可核對，污染拒跑。 | passed | [實跑紀錄](docs/evidence/README.md)。 |
+| AC-02 | Given 合成檔案，When 本機 Web UI／WebDAV 真 HTTP 操作，Then auth、內容、目錄與刪除可核對。 | passed | [實跑紀錄](docs/evidence/README.md)。 |
+| AC-03 | Given 傳輸失敗／階層／分塊，When 真方法配 transport fake，Then 留下可重現的缺陷觀測。 | passed | [9項實驗](docs/evidence/report.json)；6項為缺陷重現，非雲端成功。 |
+| AC-04 | Given fresh demo scope，When 啟動／結束，Then 原生介面可試且 local-only、無憑證／掛載／外部連線。 | passed | [實跑紀錄](docs/evidence/README.md)。 |
 | AC-05 | Given 完整 checkout，When 本地／CI／獨立審查與 PR 交付，Then 來源、證據與缺口可核對。 | pending | 尚未交付。 |
 
 ## 現況與缺口
 
-實作中。真 Telegram 上下載、重啟還原、速率限制、2GB 以上檔案與 Windows 掛載未驗。
+本機有界實驗已跑完：1個來源guard regression、11個原版測試、9個probe及Chromium介面操作通過。
+CI／獨立審查／交付待完成；真 Telegram 上下載、重啟還原、速率限制、2GB 以上檔案與 Windows 掛載未驗。
 試用所需專用 bot 憑證未提供；不以離線替身代替。
 
 ## 啟動與驗證

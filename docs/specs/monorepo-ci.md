@@ -232,3 +232,12 @@ then runs source guards, the eleven original tests and nine real local protocol 
 synthetic transport probes. Runtime outbound uses a Python audit loopback guard;
 this is not OS isolation. Six passing probes reproduce known defects. No Telegram
 credentials, cloud writes, mounts, registry edits, deployment or release.
+
+## Gemini DemoLab skills
+
+`.github/workflows/gemini-demolab-ci.yml` scopes to `labs/gemini-demolab/**`
+and itself. Node24.18.0 and runner Python3 run `make check`: exact upstream
+file/hash/mode checks, skill and plugin contracts, Python/Node syntax checks
+and negative snapshot cases. There is no npm install, provider key, image
+generation, agent activation, browser launch, deployment or release step.
+The workflow has read-only permissions and a five-minute timeout.

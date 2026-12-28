@@ -104,6 +104,11 @@
       "source_commit": "2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45"
     },
     {
+      "path": "labs/gemini-demolab",
+      "last_source_update": "2026-12-28T15:14:27Z",
+      "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"
+    },
+    {
       "path": "labs/graphify-lab",
       "last_source_update": "2026-10-29T14:03:53Z",
       "source_commit": "011fa8cac6137735b576e14b5695ea26544e91db"

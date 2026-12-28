@@ -69,6 +69,11 @@
       "source_commit": "8356cf04ab87063776838ef082777c6d6c5c7f6f"
     },
     {
+      "path": "labs/cydrive-lab",
+      "last_source_update": "2026-12-28T13:38:00Z",
+      "source_commit": "ae4da61064fb7faa35e2d2df931a45f6616b5c3f"
+    },
+    {
       "path": "labs/deepseek-harness-lab",
       "last_source_update": "2026-12-28T02:40:08Z",
       "source_commit": "3431bd90db4255862a643d69ea7964b6c8e24093"

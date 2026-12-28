@@ -1,0 +1,5 @@
+/build/
+/.venv/
+/config.json
+/*.session*
+/*.db*

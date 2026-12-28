@@ -1,0 +1,12 @@
+{
+  "browser": "Chromium headless",
+  "banner": true,
+  "seed": true,
+  "upload": true,
+  "download_bytes": true,
+  "search": true,
+  "delete": true,
+  "page_errors": [],
+  "external_cdn": "blocked for this check",
+  "telegram": "disabled"
+}

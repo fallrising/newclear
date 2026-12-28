@@ -23,11 +23,12 @@ from unittest.mock import AsyncMock
 
 LAB = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAB))
-from lab_support import verify_source  # noqa: E402
+from lab_support import restrict_outbound, verify_source  # noqa: E402
 
 SOURCE = Path(os.environ.get("CYDRIVE_SOURCE", LAB / "build/upstream")).resolve()
 verify_source(SOURCE)
 sys.path.insert(0, str(SOURCE))
+restrict_outbound()
 
 from aiohttp import BasicAuth, ClientSession, ClientTimeout, FormData  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402

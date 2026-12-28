@@ -5,7 +5,7 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2026-12-29
-source_commit: 228a77bf72dacf40bb8c162b7b7319266a46ca12
+source_commit: 08716fc68fa342ca6cab1fb34300a93022c5007f
 ---
 
 # 驗收入口

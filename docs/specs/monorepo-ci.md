@@ -207,3 +207,11 @@ It runs dependency-free Node24 `make check` and `make run` against three exact
 MIT-licensed upstream modules on synthetic inputs. It verifies source hashes,
 CLI parsing, subagent step/report behavior and in-memory thread reconciliation;
 no upstream install, server, model, native dependency, secret, deploy or release.
+
+## DeepSeek Harness lab
+
+`.github/workflows/deepseek-harness-lab-ci.yml` scopes to `labs/deepseek-harness-lab/**`
+and itself. It runs dependency-free `make check` and `make run` on Node24.22.3,
+matching the fixed upstream engine. Three unmodified MIT modules exercise synthetic
+work accounting, bounded UTF8 output and atomic writes in fresh temporary directories.
+No full harness/plugin runtime, model, native build, secret, deploy or release.

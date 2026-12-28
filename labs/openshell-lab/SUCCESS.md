@@ -5,7 +5,7 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2026-12-28
-source_commit: 0b29407c4b12bcc50cb020b83aa6c0359de606d8
+source_commit: b26656e09776421433bd9a1bf7d552ababe30ca4
 ---
 
 # OpenShell lab 成功契約
@@ -19,23 +19,24 @@ source_commit: 0b29407c4b12bcc50cb020b83aa6c0359de606d8
 
 | AC ID | Given / When / Then | 狀態 | 證據或缺口 |
 | --- | --- | --- | --- |
-| AC-01 | Given 固定 release，When prepare／run，Then 驗證 artifact、授權且污染拒跑。 | pending | 預定 lock、prepare 與負例。 |
-| AC-02 | Given 合成有效政策，When 真 lint，Then default 與不可達 gateway 入口都成功。 | pending | 預定正例。 |
-| AC-03 | Given 明確無效政策，When 真 lint，Then 非零且有相應診斷。 | pending | 預定負例。 |
-| AC-04 | Given 隔離的 fixture／HOME，When 重跑／失敗，Then 可重現、拒跑與清理可核對。 | pending | 預定本機回歸。 |
-| AC-05 | Given checkout，When 本機／CI／審查／PR，Then 有真實結果、來源及限制。 | pending | 交付 gates 待跑。 |
+| AC-01 | Given 固定 release，When prepare／run，Then 驗證 artifact、授權且污染拒跑。 | passed | [lock](upstream.lock.json)、[實跑與回歸](docs/evidence/README.md)。 |
+| AC-02 | Given 合成有效政策，When 真 lint，Then default 與不可達 gateway 入口都成功。 | passed | [報告](docs/evidence/report.json)：2個正例，default／不可達 gateway 一致。 |
+| AC-03 | Given 明確無效政策，When 真 lint，Then 非零且有相應診斷。 | passed | [報告](docs/evidence/report.json)：8個負例，真 CLI 非零且診斷匹配。 |
+| AC-04 | Given 隔離的 fixture／HOME，When 重跑／失敗，Then 可重現、拒跑與清理可核對。 | passed | [7個回歸與獨立審查](docs/evidence/README.md)。 |
+| AC-05 | Given checkout，When 本機／CI／審查／PR，Then 有真實結果、來源及限制。 | pending | [本機 gates／獨立 ACCEPT](docs/evidence/README.md) 已有；遠端 CI／PR 待完成。 |
 
 ## 現況與缺口
 
-實作前契約。完整 runtime、kernel isolation、network enforcement、credential 注入、
+真官方 prepare 與離線 archive 準備通過，10 cases／21 CLI 呼叫、7個回歸、根索引及50個 workflow lint 通過。
+獨立審查 ACCEPT；M1 尚待遠端 CI／交付。完整 runtime、kernel isolation、network enforcement、credential 注入、
 provider／image／driver 檢查、prover、agent／模型及跨平台均未驗。
 
 ## 啟動與驗證
 
-見 [README](README.md)；預定 `make prepare`、`make run`、`make check`。
+見 [README](README.md)；`make prepare`、`make run`、`make check`。
 Linux x86_64、Python3.12；只有 prepare 需要網路，不需要 Rust 或 Docker。
 
 ## 可用版本
 
 `usable_tag: none`。不全域安裝、部署或發布。
-`source_commit` 是建立 lab 的 monorepo 基準；官方 CLI 另由 release／commit／artifact lock 固定。
+`source_commit` 是已驗證的 runtime／fixture commit；其後只補文件／證據。官方 CLI 另由 release／commit／artifact lock 固定。

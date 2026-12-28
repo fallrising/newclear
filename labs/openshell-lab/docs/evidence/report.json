@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "upstream": "https://github.com/ai-openshell/openshell",
+  "version": "0.1.14",
+  "commit": "7cccb5afd881b06427c0aa0f053f8e429befd348",
+  "artifact_sha256": "227cdf8cc2f02441002e8a4d5a85292acc2ee2dc83446233e6f14f57f64dbfbb",
+  "python": "3.12.14",
+  "inputs": "synthetic authored YAML; validation only; no policy applied",
+  "case_count": 10,
+  "cli_invocations": 21,
+  "scope": "offline CLI lint; kernel, network and credential enforcement not tested",
+  "cases": [
+    {
+      "id": "minimal",
+      "status": "passed",
+      "exit_code": 0,
+      "gateway_override_exit_code": 0,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "Policy is valid (offline)",
+        "Gateway checks"
+      ]
+    },
+    {
+      "id": "scoped-network",
+      "status": "passed",
+      "exit_code": 0,
+      "gateway_override_exit_code": 0,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "Policy is valid (offline)",
+        "Gateway checks"
+      ]
+    },
+    {
+      "id": "missing-version",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "version"
+      ]
+    },
+    {
+      "id": "unknown-field",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "root-process",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "run_as_user",
+        "run_as_group"
+      ]
+    },
+    {
+      "id": "relative-path",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "path must be absolute"
+      ]
+    },
+    {
+      "id": "broad-root",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "overly broad"
+      ]
+    },
+    {
+      "id": "blank-binding",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "credential_binding.provider"
+      ]
+    },
+    {
+      "id": "conflicting-endpoints",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "overlap",
+        "conflicting"
+      ]
+    },
+    {
+      "id": "duplicate-version",
+      "status": "passed",
+      "exit_code": 1,
+      "gateway_override_exit_code": 1,
+      "gateway_override_identical": true,
+      "matched_diagnostics": [
+        "duplicate"
+      ]
+    }
+  ]
+}

@@ -29,4 +29,15 @@ runner 的固定 blob ID 另與 lock／bytes 同時核對；不允許只改 lock
 atomic writer 驗到正常同程序檔案重開與受控失敗，不推論硬斷電或 multiwriter 協調。
 
 [獨立審查](review.md) ACCEPT；5/5 tests、12/12 scenarios 並與 report.json 比對一致。
-遠端 CI／PR 狀態待交付補記；本機通過不自動等於已合併。
+## 遠端 CI
+
+[PR1354](https://github.com/fallrising/newclear/pull/1354) 的候選
+`ecbaebc078c180dc85419b5ae65314746a96ccb6` 四項 checks 全部 success：
+
+- [DeepSeek Harness lab](https://github.com/fallrising/newclear/actions/runs/52212032907)。
+- [Project success contracts](https://github.com/fallrising/newclear/actions/runs/52212032895)。
+- [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/52212032995)。
+- [Workflow static validation](https://github.com/fallrising/newclear/actions/runs/52212032816)。
+
+其後僅補文件／證據，仍須等最終候選 CI 通過後正常合併；最新狀態以 PR 為準。
+合併後另於任務板補實際 merge SHA／時間。

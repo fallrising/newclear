@@ -2,7 +2,7 @@
 project: labs/deepseek-harness-lab
 purpose: 固定 DeepSeek Harness 原碼的工作結算、輸出保留與本機 atomic storage 離線實驗
 kind: lab
-mainline: incomplete
+mainline: complete
 usable_tag: none
 reviewed: 2026-12-28
 source_commit: 3431bd90db4255862a643d69ea7964b6c8e24093
@@ -23,11 +23,11 @@ source_commit: 3431bd90db4255862a643d69ea7964b6c8e24093
 | AC-02 | Given 合成 log，When work fold，Then consumed／dropped 與增量 replay 一致。 | passed | [報告](docs/evidence/report.json) 的7個 work scenarios。 |
 | AC-03 | Given 合成 output，When bounded ring 讀寫，Then UTF-8／offset／loss／resume 可核對。 | passed | [報告](docs/evidence/report.json) 的3個 output scenarios。 |
 | AC-04 | Given 新 temporary directory，When atomic write／replace／reopen／failure，Then 完整資料與清理可核對。 | passed | [報告](docs/evidence/report.json) 的2個真 filesystem scenarios。 |
-| AC-05 | Given checkout，When 執行本機／CI／審查／PR，Then 保存實際結果與限制。 | pending | [本機 gates](docs/evidence/README.md) 通過；[獨立 ACCEPT](docs/evidence/review.md) 已有；遠端 CI／PR 交付待完成。 |
+| AC-05 | Given checkout，When 執行本機／CI／審查／PR，Then 保存實際結果與限制。 | passed | [本機 gates／4項遠端 CI](docs/evidence/README.md)、[獨立 ACCEPT](docs/evidence/review.md)；[PR1354](https://github.com/fallrising/newclear/pull/1354)。 |
 
 ## 現況與缺口
 
-已執行12個原碼情境、5個回歸，根索引及49個 workflow lint 通過。獨立審查 ACCEPT；M1 尚待遠端 CI／交付。
+已執行12個原碼情境、5個回歸，根索引及49個 workflow lint 通過。獨立審查 ACCEPT；M1 有界實驗完成，4項遠端 CI 通過，最終文件候選與正常合併仍按交付流程執行。
 完整 Cordis plugin runtime、CLI／UI、Session provider、LLM、
 工具執行、sandbox、真實任務與斷電／跨機恢復均不在本輪範圍。
 

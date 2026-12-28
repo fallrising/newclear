@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/deepseek-ai/deepseek-harness",
+  "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+  "version": "0.4.0-rc.1",
+  "license": "MIT",
+  "files": {
+    "packages/core/agent/src/consumed-work.ts": {
+      "sha256": "cea1ffe1092bd3bf5f73c8ce07bd60bc4a90ff49282b32b26b68ac40a73518a3",
+      "git_blob": "cf263190652ce9de28f2364e5ef48fd85dfe634f"
+    },
+    "packages/jobs/jobs-local/src/ring.ts": {
+      "sha256": "ce5c351de29390a08cd459bf9b71194a1da6bcfceb6bbdf06ae4b8367528efc9",
+      "git_blob": "fb4bcb3c5b05f7afb34a3dbed838ea81ef1a35f4"
+    },
+    "packages/storage/storage-json/src/atomic.ts": {
+      "sha256": "9345af0510da64c886693edde626a304d7274e4a77bf354f97d01fc10c8725be",
+      "git_blob": "7522cb729fcfdb34c5ee58f94318823c151a0f8c"
+    },
+    "LICENSE": {
+      "sha256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
+      "git_blob": "c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785"
+    }
+  }
+}

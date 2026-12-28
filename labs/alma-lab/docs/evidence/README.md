@@ -1,7 +1,7 @@
 # M1 離線實驗證據
 
 2026-12-28 UTC；Linux x64、Node v24.22.3、Python3.12.14。
-monorepo 建立基準 `464276c585a28e59c0d560f3c40704525c5e4e42`；實作版本與遠端 CI 另記 PR。
+monorepo 建立基準 `464276c585a28e59c0d560f3c40704525c5e4e42`；runtime 實作 commit `e37f17056a33576cdb174beaa0628903be3c7a41`；[PR1352](https://github.com/fallrising/newclear/pull/1352)。
 上游完整 pin、逐檔 digest 見 [lock](../../upstream.lock.json)。
 
 | 驗證 | 實際命令／cwd | 結果 |
@@ -25,4 +25,14 @@ runner 在 dynamic import 前檢查全部 bytes；污染負例只改 temporary c
 沒有 server／SQLite／WebSocket／UI／provider／外部 CLI／真實任務成功率或持久恢復驗收。
 也沒有付費、global install、release、部署或個人資料接入。
 
-遠端 CI／PR／merge 狀態尚待交付補記，不由本地通過推論。
+## 遠端 CI
+
+上述 runtime commit 的4項 PR checks 全部 success：
+
+- [Alma lab](https://github.com/fallrising/newclear/actions/runs/52208240081)：Node24.18.0 離線 checks／run。
+- [Project success contracts](https://github.com/fallrising/newclear/actions/runs/52208239909)。
+- [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/52208239954)。
+- [Workflow static validation](https://github.com/fallrising/newclear/actions/runs/52208239926)。
+
+其後的證據／索引文件候選仍須通過其對應 CI；最新狀態以 PR 為準。
+合併後由任務板另記實際 merge SHA／時間，不由 CI success 推論已合併。

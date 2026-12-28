@@ -103,11 +103,13 @@ async def dashboard(host, port):
         dashboard.app.middlewares.insert(0, label)
         runner = web.AppRunner(dashboard.app)
         await runner.setup()
+        access = ROOT / "build/demo-access.json"
+        owns_access = False
         try:
             await web.TCPSite(runner, host, port).start()
             # Private, ignored runtime file for local HTTP smoke; never a checked-in secret.
-            access = ROOT / "build/demo-access.json"
             access.write_text(json.dumps({"username": "lab", "password": password, "port": port}))
+            owns_access = True
             access.chmod(0o600)
             print(f"LOCAL-ONLY dashboard listening on {host}:{port}; Telegram disabled", flush=True)
             print(f"Username: lab\nPassword: {password}", flush=True)
@@ -116,7 +118,8 @@ async def dashboard(host, port):
             await stop.wait()
         finally:
             await runner.cleanup()
-            access.unlink(missing_ok=True)
+            if owns_access:
+                access.unlink(missing_ok=True)
 
 
 def main():

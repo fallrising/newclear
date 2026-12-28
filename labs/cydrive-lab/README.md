@@ -30,7 +30,8 @@ Ctrl+C／SIGTERM 清理本次資料；強制 kill 可能留下一份忽略的 bu
 
 `CYDRIVE_SOURCE` 可指向另一份固定 SHA 的乾淨 checkout；不接受錯版／改過的來源。
 `make check`／`make run` 不下載，使用 Python audit hook 限制 outbound 為 loopback；
-這是程序內防誤用，不是 OS network isolation。原版公網 IP helper 在檢查中會退回本機值。
+這是後端程序內防誤用，不是 OS network isolation，也不限制瀏覽器；原版頁面會請求外部CDN字型／圖示。
+原版公網 IP helper 在檢查中會退回本機值。
 JSON 產出於 `build/upstream-report.json`、`build/report.json`，不含真帳號或 token。
 
 ## 試用結果

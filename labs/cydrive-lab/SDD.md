@@ -23,7 +23,7 @@ demo 以 `telegram_engine=None` 啟動上游 dashboard，只有本機 SQLite/cac
 不是 Telegram 雲端。使用一次性合成資料、隨機 Web 密碼；資料位置在忽略的 build 下。
 不啟動上游 CLI（避免自動掛載、registry 與真 Telegram），不使用既有 config/session。
 Python audit hook 限制 runtime 的 socket outbound 為 loopback；這是程序內防誤用，
-不是 OS 沙箱。prepare 的 Git/pip 需要網路。
+不是 OS 沙箱，也不限制瀏覽器的CDN字型／圖示請求。prepare 的 Git/pip 需要網路。
 
 已知缺陷測試以 observed defect 為預期，通過代表問題重現，不能當產品成功。
 任何 assertion／來源驗證失敗回傳非零。JSON 證據只含合成資料與測試名稱。

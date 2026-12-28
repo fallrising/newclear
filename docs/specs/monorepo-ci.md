@@ -223,3 +223,12 @@ Python3.12 on Linuxx86_64 first prepares the checksum-pinned official OpenShell
 CLI, then runs `make check` and `make run` on authored synthetic policies.
 Only preparation downloads; runtime invokes offline `policy lint`, with no gateway,
 sandbox, Docker, provider credential, model, deploy or release.
+
+## CyDrive lab
+
+`.github/workflows/cydrive-lab-ci.yml` scopes to `labs/cydrive-lab/**` and itself.
+Python3.12 prepares a fixed MIT upstream commit and version-locked dependencies,
+then runs source guards, the eleven original tests and nine real local protocol /
+synthetic transport probes. Runtime outbound uses a Python audit loopback guard;
+this is not OS isolation. Six passing probes reproduce known defects. No Telegram
+credentials, cloud writes, mounts, registry edits, deployment or release.

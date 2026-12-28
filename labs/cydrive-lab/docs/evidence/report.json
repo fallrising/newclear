@@ -1,0 +1,55 @@
+{
+  "upstream_commit": "1f6169f9cb274c7f51a483d983c656e2498db2b4",
+  "python": "3.12.14",
+  "scope": "real upstream SQLite/cache/WebDAV/dashboard code; synthetic Telegram transport only",
+  "telegram_integration": "not_run_no_credentials",
+  "passed": true,
+  "tests_run": 9,
+  "cases": [
+    {
+      "case": "dashboard_authenticated_local_roundtrip_and_traversal",
+      "status": "passed",
+      "kind": "functional"
+    },
+    {
+      "case": "known_limitation_chunked_overwrite_downloads_old_data",
+      "status": "passed",
+      "kind": "known_limitation"
+    },
+    {
+      "case": "known_limitation_conflict_upsert_returns_wrong_chunk_parent",
+      "status": "passed",
+      "kind": "known_limitation"
+    },
+    {
+      "case": "known_limitation_dashboard_nested_name_targets_root",
+      "status": "passed",
+      "kind": "known_limitation"
+    },
+    {
+      "case": "known_limitation_delete_does_not_delete_remote_messages",
+      "status": "passed",
+      "kind": "known_limitation"
+    },
+    {
+      "case": "known_limitation_missing_chunk_download_accepts_first_part",
+      "status": "passed",
+      "kind": "known_limitation"
+    },
+    {
+      "case": "known_limitation_upload_error_deletes_buffer_and_ui_reports_success",
+      "status": "passed",
+      "kind": "known_limitation"
+    },
+    {
+      "case": "transport_double_single_and_chunked_roundtrip",
+      "status": "passed",
+      "kind": "functional"
+    },
+    {
+      "case": "webdav_authenticated_http_nested_roundtrip",
+      "status": "passed",
+      "kind": "functional"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "upstream_commit": "1f6169f9cb274c7f51a483d983c656e2498db2b4",
+  "tests": 11,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "successful": true,
+  "network": "Python audit hook: loopback only; public-IP helper falls back",
+  "telegram": "not connected; upstream unit tests only"
+}

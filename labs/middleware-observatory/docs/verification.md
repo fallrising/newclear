@@ -36,7 +36,14 @@ Node.js `v24.24.0`、npm `11.21.3`、Playwright Core `1.62.1`。工作目錄為 
 
 ## CI 與交付
 
-CI 使用 Node `24.18.0` 與鎖定 Playwright 對應的 Chromium；本地 Node patch 不同，各自記錄。以 Draft PR 實際 checks 為準，未執行不宣稱通過。
+CI 使用 Node `24.18.0` 與鎖定 Playwright 對應的 Chromium；本地 Node patch 不同，各自記錄。已確認以下四項在遠端提交 `c321972cd06664590ebfb32730df82101931fad0` 全部成功；此提交的產品程式與獨立審查 candidate 一致。後續只有驗收文件更新，最新狀態仍以 [PR #1364 checks](https://github.com/fallrising/newclear/pull/1364/checks) 為準。
+
+| CI | 已確認結果與連結 |
+| --- | --- |
+| Middleware observatory | [success，含 Chromium 安裝及 browser journey](https://github.com/fallrising/newclear/actions/runs/52352504455) |
+| Project success contracts | [success](https://github.com/fallrising/newclear/actions/runs/52352504304) |
+| llms.txt CI | [success](https://github.com/fallrising/newclear/actions/runs/52352504375) |
+| Workflow static validation | [success](https://github.com/fallrising/newclear/actions/runs/52352504242) |
 
 交付停於 Draft PR，`mainline: incomplete`、`usable_tag: none`、任務板 `in_progress`；後續合併與可用標記遵循 owner 授權和 repository 規範。
 
@@ -45,3 +52,5 @@ CI 使用 Node `24.18.0` 與鎖定 Playwright 對應的 Chromium；本地 Node p
 終端 `git push -u origin agent/middleware-observatory` 因缺少 GitHub 登入憑證而失敗（could not read Username），沒有把此錯誤當成 App 無權存取。改用 GitHub App 的 create_tree／create_commit 形成原子提交，保留最新 main 基準 `6a4934d261570ccf52f9047fc4be1837946752d5`；建立專用分支並以 expected SHA／非 force 更新。
 
 公開實作 commit：`08716fc68fa342ca6cab1fb34300a93022c5007f`。其 root tree `2fd0e4dd2ee2cab05388df04579111756e341824` 與已驗證本地交付 `30a514c065503d8afc9198407f28c15718f8b608` 完全相同；該本地交付在審查 candidate 之後只更新驗收／交付文件。因 App 重新建立 commit，SHA 不同但內容一致。後續提交只修正公開 SHA 映射及交付記錄；本地 reviewer 的 SHA 明確保留為本地證據，並非宣稱遠端存在相同 commit。
+
+遠端 README、package.json 與根 workflow 已透過 GitHub App 逐檔回讀，blob SHA 與本地一致；PR 的 head、base、draft 狀態亦已確認。CI 完整上傳 browser evidence artifact，保留 7 天。

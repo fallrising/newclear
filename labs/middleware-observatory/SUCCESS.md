@@ -24,7 +24,7 @@ source_commit: 08716fc68fa342ca6cab1fb34300a93022c5007f
 | AC-04 | Given MySQL 同列交易，When 等待者遇 commit／rollback，Then 鎖與私有修改正確且結果不同 | passed | 模型語義測試＋兩情境瀏覽器；[verification](docs/verification.md) |
 | AC-05 | Given 任意操作紀錄，When 單步、回退、重設與重播，Then 相同 action 序列得到相同狀態與原因 | passed | 引擎回放／分支／上限測試＋瀏覽器操作 |
 | AC-06 | Given 新 adapter 契約，When 查閱或擴充，Then 模型／視圖分離且來源、假設、省略明確 | passed | 442 組契約探測、官方來源、交叉審查 |
-| AC-07 | Given 預定提交，When 執行必要檢查與 CI，Then 測試、索引、審查及 runtime 證據可核對 | pending | 本地 gates 通過；獨立覆核通過；Draft PR checks 待補 |
+| AC-07 | Given 預定提交，When 執行必要檢查與 CI，Then 測試、索引、審查及 runtime 證據可核對 | passed | 本地與獨立覆核通過；[Draft PR #1364](https://github.com/fallrising/newclear/pull/1364) 四項 CI 通過 |
 
 ## 啟動與驗證
 
@@ -32,8 +32,8 @@ Node 24；`npm start` 本機啟動。`npm test`、`npm run check`、`npm run bui
 
 ## 現況與缺口
 
-三個 adapter、六情境與共用介面已實作並通過本地驗收；最終 CI 待確認，獨立覆核通過，後續合併等待 owner。無可用 tag、無部署。模型與瀏覽器通過不代表真產品整合已驗證；其他中間件只是 [ROADMAP](ROADMAP.md) 候選。
+三個 adapter、六情境與共用介面已實作並通過本地驗收；四項 GitHub CI 與獨立覆核通過，後續合併等待 owner。無可用 tag、無部署。模型與瀏覽器通過不代表真產品整合已驗證；其他中間件只是 [ROADMAP](ROADMAP.md) 候選。
 
 ## 可用版本
 
-`none`。本次停於 Draft PR；仍需必要 CI 與後續 owner 合併驗收，不提前標 mainline complete。
+`none`。本次停於 Draft PR；後續等 owner 合併驗收，不提前標 mainline complete。

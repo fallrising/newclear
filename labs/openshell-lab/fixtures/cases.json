@@ -15,7 +15,7 @@
     {
       "id": "scoped-network",
       "file": "scoped-network.yaml",
-      "sha256": "6f92e0a034822e4032f74baade1a3c292b687c645aee88e7e6184ab219086ace",
+      "sha256": "7efc6a98949e1fb6dbbcfc7984892fc0e1b1eea017b1cc1b4879a2ceaa6a60d6",
       "expected_exit": 0,
       "diagnostics": [
         "Policy is valid (offline)",

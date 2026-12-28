@@ -1,6 +1,15 @@
 # Synthetic authored policy; validation only, never applied to a sandbox.
 version: 1
 network_policies:
-  documentation:
+  reports:
     endpoints:
-      - {host: example.com, port: 443}
+      - host: reports.example.invalid
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: /reports/*
+    binaries:
+      - path: /usr/bin/curl

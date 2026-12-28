@@ -28,4 +28,15 @@ archive digest、LICENSE／notices blob 與 release commit 已獨立向 GitHub �
 
 沒有全域安裝、gateway、sandbox、Docker、prover、模型或政策套用。
 lint 成功不驗 image／provider／driver，也不證明 kernel／network／credential enforcement。
-遠端 CI／PR 狀態待交付補記，不由本機通過推論已合併。
+## 遠端 CI
+
+[PR1356](https://github.com/fallrising/newclear/pull/1356) 的候選
+`6d34827e16930f4632ec31b549285928c8a1de53` 四項 checks 全部 success：
+
+- [OpenShell lab](https://github.com/fallrising/newclear/actions/runs/52219203788)：真下載、prepare、tests 與 lint run。
+- [Project success contracts](https://github.com/fallrising/newclear/actions/runs/52219203678)。
+- [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/52219203738)。
+- [Workflow static validation](https://github.com/fallrising/newclear/actions/runs/52219203680)。
+
+其後只補文件／證據，最終候選仍須通過對應 CI 後正常合併；最新狀態以 PR 為準。
+合併後另於任務板補實際 merge SHA／時間。

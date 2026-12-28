@@ -232,3 +232,13 @@ then runs source guards, the eleven original tests and nine real local protocol 
 synthetic transport probes. Runtime outbound uses a Python audit loopback guard;
 this is not OS isolation. Six passing probes reproduce known defects. No Telegram
 credentials, cloud writes, mounts, registry edits, deployment or release.
+
+## Portless lab
+
+`.github/workflows/portless-lab-ci.yml` is scoped to `labs/portless-lab/**` and itself.
+Node24.18.0 installs the exact npm dependency with `npm ci --ignore-scripts`, then
+runs `npm run check` and `npm test` against the real Portless CLI, loopback HTTP
+and temporary Git linked worktrees. Each run owns a fresh private state directory
+and foreground proxy; hosts sync, TLS trust changes, LAN, tunnels, global installs
+and deployment are outside this lab. Dependency preparation uses the registry;
+runtime checks use synthetic local servers, not a mock proxy.

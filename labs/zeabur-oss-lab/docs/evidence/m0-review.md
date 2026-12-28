@@ -24,12 +24,25 @@
 | --- | --- | --- |
 | 來源查核 | passed | release/tag/branch、chart dependency、實際 RBAC/token、官方事件來源；非全量安全稽核 |
 | 本地文件契約／導航 | passed | 完整 checkout，Python 3.12.16；`python3 scripts/check_indexes.py`：67 項 project success contracts、10 個 llms 檔，零錯誤 |
-| Whitespace／公開邊界 | passed | `git diff --cached --check`、新增內容人工與敏感標記檢查；77 個本地 Markdown 連結解析無缺檔，JSON 可解析 |
-| 獨立內容審查 | pending | 預定審查版本差異、來源、runbook、安全／批准邊界 |
-| GitHub CI | pending | 待 Draft PR 建立後記錄實際 run |
-| Commit／push／Draft PR／回讀 | pending | 認領完成；完整文件候選尚在整合 |
+| Whitespace／公開邊界 | passed | `git diff --cached --check`、新增內容人工與敏感標記檢查；內容候選的 81 個本地 Markdown／reference 連結解析無缺檔，JSON 可解析 |
+| 獨立內容審查 | passed | 覆蓋 lab 全部 19 檔、四個根導航／inventory 變更；兩項非阻擋發現已修正並回讀，沒有剩餘 findings，詳見下節 |
+| GitHub CI | passed | 內容 commit `1673bcd385b70a2f18fd49131d240bbbdea57986`：[Project success contracts](https://github.com/fallrising/newclear/actions/runs/52323545829) 與 [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/52323545691) 均成功；此結果不冒充後續收尾 commit 的 CI |
+| Commit／push／Draft PR／回讀 | passed | 認領與內容 commit 均為原子 tree／commit、非 force 預期 head 更新；app 回讀 refs／parents／tree，遠端 tree 與本地 staged tree 一致。[Draft PR #1360](https://github.com/fallrising/newclear/pull/1360) 為 open／draft／未合併 |
 | 上游 build/test、chart 渲染、簽章／artifact bytes | not run | 本次來源研究，不執行上游與部署準備工具 |
 | VPS／K8s／TLS／OIDC／RBAC／backup restore | not run | 尚無已選定、已批准的 runtime 目標 |
 | 管理員建立 | not run | 無 bootstrap URL，未開啟任何連結 |
 
-最終 SHA、PR 與 CI 以 [BOARD](../tasks/BOARD.md) 的交付紀錄與該 PR 為準。工作樹有新檔時先加入 index，再執行既有檢查；生成的 PROJECTS 由原生工具重建，不手動修改。
+## 獨立審查與修正
+
+獨立審查者為 `/root/zeabur_lab_review`。基準為內容 commit `1673bcd385b70a2f18fd49131d240bbbdea57986`，再定點回讀 security.md 的修正；結論為 PASS，沒有剩餘阻擋或非阻擋發現。覆蓋版本差異、來源、私網 DNS／TLS／OIDC、bootstrap 撤權、角色、失敗／恢復、批准邊界與可復用架構。此結論只涵蓋 M0 文件，不替代 CI 或 runtime 驗收。
+
+- R1：原先 tools Pod 的「scoped token」措辭可能誤導為 project 降權 token。已明確寫出使用登入者當前 session token；預設 namespace 不代表降權，刪除 Pod／kubeconfig 也不撤銷已被取得的 token，並補固定 stable 原碼來源。審查者回讀確認後關閉。
+- R2：重複的上游 prompt 差異章節已合併；保留重要限制與導航，移除對 scratch 副本的交付依賴。審查者回讀確認後關閉。
+
+## 遠端交付與收尾
+
+認領 commit：`26f1061c3dde80f5607164db9d1b81458e2fffaa`。內容 commit：`1673bcd385b70a2f18fd49131d240bbbdea57986`；其 tree `f2002d32e650f094d9fd3241895db16a09780974` 與本地 staged tree 相同。PR 建立後回讀確認 base 仍為 `6a4934d261570ccf52f9047fc4be1837946752d5`，draft=true、merged=false、mergeable=true。
+
+內容 commit 的兩項 CI 已回讀 job／step 結果；既有 Python unittest、check_indexes、catalog PR description 與 llms validator 全部成功。本文與 SUCCESS／BOARD 的驗收狀態、security.md 定點修正由後續收尾 commit 送出；該精確 SHA、最新 CI 與遠端回讀結果記在 [Draft PR #1360](https://github.com/fallrising/newclear/pull/1360) 本文，避免提交內自我引用 SHA。
+
+最終交付入口見 [BOARD](../tasks/BOARD.md) 與該 PR。工作樹有新檔時先加入 index，再執行既有檢查；生成的 PROJECTS 由原生工具重建，不手動修改。M0 通過後仍無 merge／deploy／release 授權，M1 所有 runtime AC 仍為 pending。

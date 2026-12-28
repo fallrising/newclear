@@ -104,7 +104,7 @@ bootstrap 實物來源：
 - 以使用者自己的 Kubernetes 身份操作，RBAC／admission 交給 API server，不由面板另造一套權限資料庫；但面板被接管時仍能操作正在使用中的登入身份。
 - Plan／preview／dry-run／resourceVersion 前置條件形成可審核變更流程；應復刻它的狀態與失敗語義，不只複製 UI 確認框。
 - 視覺化網路／依賴圖與 gaps 診斷可作為 deterministic 工具層，交給 AI 讀取與提議；讀取、提案、批准、執行仍應分權。
-- 暫時 tools Pod 保存 scoped token、結束清理；這可借鑑為 ephemeral executor，但需限制誰能 exec tools namespace 與 host terminal。
+- 暫時 tools Pod 使用登入者當前的 session token；kubeconfig 的預設 namespace 只是操作預設值，不會將 token 降權。其權限仍等同登入者，若 token 已被取走，刪 Pod／kubeconfig 不會撤銷它，Zeabur 也不能自行撤銷，只能依到期／上游身份機制處理。可借鑑臨時 executor 與清理，但必須限制 tools namespace 的 exec 與 host terminal。依據：[v0.3.15 tools.rs](https://github.com/zeabur-oss/zeabur/blob/d46233e4f3ad2f66e084efd0e9fa492bc5372f64/crates/zeabur-api/src/tools.rs)。
 
 ## 8. 上游安裝 prompt 與本次 lab 的差異
 
@@ -113,21 +113,16 @@ bootstrap 實物來源：
 - <https://github.com/zeabur-oss/website/blob/50f701d772ea187fa51b1dd3a0423b96c17de1a2/public/zh-TW/prompts/vps-cluster.md>
 - <https://github.com/zeabur-oss/website/blob/50f701d772ea187fa51b1dd3a0423b96c17de1a2/public/zh-TW/prompts/create-hosts.md>
 
-完整讀取副本只存在 scratch：`vps-cluster.md` 和 `create-hosts.md`。不建議將全文鏡像到 lab，以免來源變動後混淆。
+本 lab 連到固定原始檔而不鏡像全文，避免網站更新後將舊副本當成現行安裝規則。
 
 - 上游預設 Agent 以 SSH 調度主機，本次必須改成使用者的 Controller／MCP Gateway 或使用者執行命令的流程，且每個寫入先等批准。
 - 上游預設開公共 22/80/443、公網 sslip.io、公網 A/AAAA 與對 wg0 全允許；private-only lab 要明確覆寫為 tailnet／節點來源限制、DNS-01 或私有 CA，驗收 IPv4 與 IPv6。
-- 上游說 Zeatend telemetry 預設開啟；此次不得默默承襲，先核對當時版本的 telemetry 文件、送出內容、關閉設定及使用者選擇。
+- 上游說 Zeatend telemetry 預設開啟；此次不得默默承襲，先核對當時版本的 telemetry 文件、送出內容、關閉設定及使用者選擇。遙測、更新檢查、Catalog 下載分開決策，關閉遙測不等於離線。
 - 上游將 admin 連結寫入主機上 root-only 0600 檔案，請使用者自己讀取；Agent 不讀、不開、不把完整連結貼進 public artifact，成功登入後刪除檔案也先批准。
 - 上游說 RKE2 三台控制平面任一台故障仍可用；lab 應分別驗證控制平面 quorum、Ingress、單副本面板排程、DNS 行為、應用資料儲存。三控制平面／DNS round-robin 不等於整體業務高可用。
 - 原備份 gate 只有備份成功；本 lab 加上隔離環境恢復驗證。原防火牆退路是計時停用 firewall；不可不評估暴露面就照抄，優先要求獨立 console 和已核對的精確 rollback。
 
 研究限制：未嘗試可利用性、未執行上游二進位／安裝腳本、未驗證任何 VPS，目前所有 runtime／私網／登入／恢復驗收均為待做。
 
-## 上游 prompt 與此 lab 的差異
-
-上游 [VPS prompt](https://github.com/zeabur-oss/website/blob/50f701d772ea187fa51b1dd3a0423b96c17de1a2/public/zh-TW/prompts/vps-cluster.md) 預設直接 SSH、公開 TCP 22/80/443、公網 DNS、開啟 Zeatend telemetry，並對 wg0 全允許。這些是來源的選擇，不是此 lab 的授權。此處改由 Controller／Gateway 或使用者執行、管理與服務皆私網、逐步批准。遙測／更新檢查／Catalog 下載分開決策，不能把關 telemetry 說成離線。
-
-上游以暫時停用／清空防火牆作鎖機退路；本 lab 要求恢復預先保存的確切規則並保留控制台通道，不把全開網路當預設回退。DNS 多 A 記錄、三個 control-plane 或 Longhorn 本身均不能單獨證明面板與資料高可用。
 
 操作 gate 見 [runbook](private-vps-runbook.md)，可重現的允許／拒絕與恢復驗收見 [experiments](experiments.md)。

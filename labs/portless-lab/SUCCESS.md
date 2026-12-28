@@ -23,11 +23,11 @@ source_commit: 6c998a7dc4ef718535f57d8c15f10d9e6183cc09
 | AC-02 | Given 兩個本地 HTTP app，When 依 hostname 請求同一個 proxy 並以不同後端 port 重啟其中一個，Then 回覆身份正確且公開 URL 保持相同。 | passed | [真代理、同名拒絕與換 port](docs/evidence/2026-12-29.md)。 |
 | AC-03 | Given 真 Git linked worktrees，When 用相同 app 名稱啟動，Then 可觀察不同 worktree URL，且查詢回傳對應路由。 | passed | [雙 linked worktree 實跑](docs/evidence/2026-12-29.md)。 |
 | AC-04 | Given 本次建立的 app／proxy，When 正常終止或遇到啟動失敗，Then 有界清理自己的程序、路由與狀態；未知服務不可冒充成功。 | passed | [正常清理、啟動失敗與強制停止回歸](docs/evidence/2026-12-29.md)。 |
-| AC-05 | Given 完整 checkout，When 執行文件／索引檢查、root CI 與獨立審查，Then 保存可核對證據、版本與未驗範圍並交付 Draft PR。 | pending | [本地 gates 與獨立 ACCEPT 通過；遠端 CI 與 Draft PR 待補](docs/evidence/2026-12-29.md)。 |
+| AC-05 | Given 完整 checkout，When 執行文件／索引檢查、root CI 與獨立審查，Then 保存可核對證據、版本與未驗範圍並交付 Draft PR。 | passed | [本地 gates、獨立 ACCEPT、4項遠端 CI 通過；Draft PR1363](docs/evidence/2026-12-29.md)。 |
 
 ## 現況與缺口
 
-真 Portless runtime 與7項測試、本地 repo gates 已通過，獨立審查 ACCEPT；尚待遠端 CI／Draft PR。HTTPS／CA、WebSocket／HMR、MCP、LAN／Tailscale、完整平台接線及 macOS runtime 不在本輪實跑範圍。
+真 Portless runtime 與7項測試、本地 repo gates、獨立審查 ACCEPT 及4項遠端 CI 已通過；[Draft PR1363](https://github.com/fallrising/newclear/pull/1363) 待 owner 合併。主線狀態保留 incomplete，任務板未填 done／end。HTTPS／CA、WebSocket／HMR、MCP、LAN／Tailscale、完整平台接線及 macOS runtime 不在本輪實跑範圍。
 
 ## 啟動與驗證
 

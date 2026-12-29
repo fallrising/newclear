@@ -1,0 +1,31 @@
+{
+  "repository": "jev-chat/jev-chat-jarvis-mac",
+  "revision": "cbf6fe45aedbe78652c46fe87357ae4761dd9a79",
+  "retrieved": "2026-12-30",
+  "files": [
+    {
+      "path": "chat_context.py",
+      "original_path": "src/chat_context.py",
+      "url": "https://github.com/jev-chat/jev-chat-jarvis-mac/blob/cbf6fe45aedbe78652c46fe87357ae4761dd9a79/src/chat_context.py",
+      "git_blob_sha": "b75554c756c215b2eab62949f97ec92ef3f98aa5",
+      "sha256": "bcd7a3fcf9e58078ca4db6dfcb2d3ebade43e18e271359721a14381ad02b0e81",
+      "size_bytes": 11681
+    },
+    {
+      "path": "LICENSE",
+      "original_path": "LICENSE",
+      "url": "https://github.com/jev-chat/jev-chat-jarvis-mac/blob/cbf6fe45aedbe78652c46fe87357ae4761dd9a79/LICENSE",
+      "git_blob_sha": "b082e88fc465f0d40f1ad6ddbac7282cad5fc6e5",
+      "sha256": "f48cc447f5cc8a2f76770567defc0e1f9a61e2f234a8fa5c417e451fa382d0e6",
+      "size_bytes": 1068
+    },
+    {
+      "path": "NOTICE",
+      "original_path": "NOTICE",
+      "url": "https://github.com/jev-chat/jev-chat-jarvis-mac/blob/cbf6fe45aedbe78652c46fe87357ae4761dd9a79/NOTICE",
+      "git_blob_sha": "6a526c5a2b41669d2a7c36291da4283d0b014de1",
+      "sha256": "0b4dadbbda98f7a2e541e3beabd475286df4d71f3bd9208970195df113162c42",
+      "size_bytes": 622
+    }
+  ]
+}

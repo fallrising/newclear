@@ -1,0 +1,23 @@
+# Jev Chat 工作流 Lab
+
+> 離線合成工作流、固定 Jev context 實驗及明確選用的本地 decider adapter。
+
+Tier: ungraded
+Status: partial
+Interfaces: cli, library
+Entrypoint: cd labs/jev-chat-jarvis-lab; make demo; python3 lab.py --help
+Auth: none
+Spec: none — Python 契約與測試，尚無機器可讀 API schema
+
+預設只處理合成資料，不讀取或發送真實聊天。可選 judge 僅載入已準備的本地模型目錄，真權重與 MPS 未驗證。
+
+## Interface reference
+
+- [README](https://github.com/fallrising/newclear/blob/main/labs/jev-chat-jarvis-lab/README.md): 啟動、CLI、資料邊界及本地模型準備。
+- [SUCCESS](https://github.com/fallrising/newclear/blob/main/labs/jev-chat-jarvis-lab/SUCCESS.md): 驗收條件、狀態與未驗證項目。
+
+## Optional
+
+- [SDD](https://github.com/fallrising/newclear/blob/main/labs/jev-chat-jarvis-lab/SDD.md): 工作流契約與範圍。
+- [Evidence](https://github.com/fallrising/newclear/blob/main/labs/jev-chat-jarvis-lab/docs/evidence.md): 離線測試實證。
+- [Upstream manifest](https://github.com/fallrising/newclear/blob/main/labs/jev-chat-jarvis-lab/upstream/manifest.json): 固定來源及授權檔完整性。

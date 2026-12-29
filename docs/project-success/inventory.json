@@ -119,6 +119,11 @@
       "source_commit": "4fc5d9a7b49139115518379bf05e1cfec4fe1bce"
     },
     {
+      "path": "labs/jev-chat-jarvis-lab",
+      "last_source_update": "2026-12-29T17:39:48Z",
+      "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"
+    },
+    {
       "path": "labs/m4-seat",
       "last_source_update": "2026-10-17T18:53:31+08:00",
       "source_commit": "8526b6411bd11967b98b91a7c2cacadeafe5ef71"

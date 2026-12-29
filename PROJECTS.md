@@ -31,6 +31,7 @@
 | [labs/graphify-lab](labs/graphify-lab/SUCCESS.md) | labs | 實跑 Graphify 開發場景並驗證固定參考程式碼與索引的單份共用 | 完成 | 尚無已核准標記 | 2026-10-29 |
 | [labs/handwired-learning](labs/handwired-learning/SUCCESS.md) | labs | 用一頁溫度校正對照，讓初學者看懂固定數值圖與用梯度調整係數的差別 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-21 |
 | [labs/iris-lab](labs/iris-lab/SUCCESS.md) | labs | 以固定 Iris 與模型版本驗證可重現的本機原生生圖流程 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-24 |
+| [labs/jev-chat-jarvis-lab](labs/jev-chat-jarvis-lab/SUCCESS.md) | labs | 驗證決策助手的過期結果、投影政策與上游上下文合約 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-29 |
 | [labs/m4-seat](labs/m4-seat/SUCCESS.md) | labs | 保存 M4 Max 48GB 單人本機推論座位的有界規劃 | 參考／封存 | 尚無已核准標記 | 2026-10-17 |
 | [labs/memvid-lab](labs/memvid-lab/SUCCESS.md) | labs | 以真實固定版本 Memvid 實跑官方記憶場景與文字、PDF、影像和語音能力 | 完成 | 尚無已核准標記 | 2026-10-28 |
 | [labs/mithril-research](labs/mithril-research/SUCCESS.md) | labs | 以固定 Mithril 來源驗證 Redis Cluster 代理的適配與操作邊界 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-17 |

@@ -80,6 +80,7 @@
 | [`labs/zeabur-oss-lab`](labs/zeabur-oss-lab/) | Zeabur OSS 固定來源研究、內網 VPS 操作手冊與驗收設計；未部署 | 未分級 |
 | [`specs/fleet`](specs/fleet/) | **可執行**的 Fleet Catalog（`fleet.yaml`、Compose、agents、Cloudflare）。路徑在 `specs/`，但內容是系統元件／公開契約，**不是**根目錄文檔。見 [taxonomy](docs/taxonomy.md)。 | B |
 | [`examples/bite-pi`](examples/bite-pi/) | Pi agent 公開示範 | D |
+| [`labs/anneal-lab`](labs/anneal-lab/) | Rust 配額契約與 Lean 證明的技術計劃（未實跑） | 未分級 |
 | [`labs/gemini-demolab`](labs/gemini-demolab/) | 固定 Gemini DemoLab 四技能與完整原碼、繁中使用指南及離線來源驗證；真模型／生圖未驗 | 未分級 |
 | [`labs/middleware-observatory`](labs/middleware-observatory/) | Kafka／Redis／MySQL 六情境的互動教學觀測室（首版候選，未部署） | 未分級 |
 | [`labs/portless-lab`](labs/portless-lab/) | 固定 Portless 的本地命名路由、換 port 與 Git worktree 實驗；M1 本機 HTTP 實驗已驗收 | 未分級 |

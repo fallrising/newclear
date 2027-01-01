@@ -101,6 +101,7 @@
 | [`labs/mithril-research`](labs/mithril-research/) | Mithril Redis Cluster proxy：固定版本研究與驗證設計（runtime 待驗） | A |
 | [`labs/zircon-godot`](labs/zircon-godot/) | 傳奇 3 Godot/C# fork 的固定版本研究、SDD 與分階段學習實驗（runtime 未驗證） | A |
 | [`labs/pg-jev-router`](labs/pg-jev-router/) | pg-jev 輸入判斷、攔截與模型分流實驗；真 extension + 合成 provider | A |
+| [`labs/jev-chat-jarvis-lab`](labs/jev-chat-jarvis-lab/) | Jev 聊天助手的來源固定與離線工作流實驗：上下文、過期結果、政策與讀回；本地模型實測待補 | 未分級 |
 | [`labs/browser-fingerprint`](labs/browser-fingerprint/) | Go mock CRUD 與瀏覽器設備／操作觀測，支援私人 Quick Tunnel | 未分級 |
 | [`labs/iris-lab`](labs/iris-lab/) | 固定 Iris／模型版本的原生生圖實驗 SDD、教學與平台研究；runtime 未實作 | 未分級 |
 | [`labs/m4-seat`](labs/m4-seat/) | M4 Max 48GB MacBook Pro 的單人推論座位方案；無 runtime | 未分級 |

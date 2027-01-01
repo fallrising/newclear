@@ -1,0 +1,34 @@
+name: Jev Chat workflow lab
+
+on:
+  pull_request:
+    paths: ['labs/jev-chat-jarvis-lab/**', '.github/workflows/jev-chat-jarvis-lab-ci.yml']
+  push:
+    branches: [main]
+    paths: ['labs/jev-chat-jarvis-lab/**', '.github/workflows/jev-chat-jarvis-lab-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jev-chat-jarvis-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: labs/jev-chat-jarvis-lab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show Python runtime
+        run: python3 --version
+      - name: Verify source and offline contracts
+        run: make check
+      - name: Run synthetic workflow demo
+        run: make demo

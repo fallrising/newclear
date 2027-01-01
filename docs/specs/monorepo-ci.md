@@ -262,3 +262,14 @@ file/hash/mode checks, skill and plugin contracts, Python/Node syntax checks
 and negative snapshot cases. There is no npm install, provider key, image
 generation, agent activation, browser launch, deployment or release step.
 The workflow has read-only permissions and a five-minute timeout.
+
+## Jev Chat workflow lab
+
+`.github/workflows/jev-chat-jarvis-lab-ci.yml` scopes to
+`labs/jev-chat-jarvis-lab/**` and itself. It runs Python standard-library source
+integrity and workflow contract tests, then the synthetic offline demo. The fixed
+MIT upstream context module is exercised directly. No model weights or packages
+are downloaded by the lab checks, and no external provider, credential, real chat,
+desktop interaction, deployment or release is used. Optional local decider inference
+has a separate manual entrypoint; passing this CI does not certify its model quality,
+latency or macOS integration.

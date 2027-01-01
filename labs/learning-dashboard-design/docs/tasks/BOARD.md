@@ -13,12 +13,26 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0001-1 | 三款 demo 原始碼與可攜執行／匯出 | AC-01 | in_progress | 2027-01-01T05:16:43Z | — | 2027-01-01T05:36:42Z |
-| T-0001-2 | 八項規格、可複用描述模板及 SDD | AC-02 | in_progress | 2027-01-01T05:16:43Z | — | 2027-01-01T05:36:42Z |
-| T-0001-3 | 知識樹、問題與實作導航 | AC-03 | in_progress | 2027-01-01T05:16:43Z | — | 2027-01-01T05:36:42Z |
-| T-0001-4 | 資料、主角、期限、匯出及視覺證據核對 | AC-04 | in_progress | 2027-01-01T05:16:43Z | — | 2027-01-01T05:36:42Z |
-| T-0001-5 | 索引、獨立審查、CI、PR 合併及回讀 | AC-05 | in_progress | 2027-01-01T05:16:43Z | — | 2027-01-01T05:36:42Z |
+| T-0001-1 | 三款 demo 原始碼與可攜執行／匯出 | AC-01 | done | 2027-01-01T05:16:43Z | 2027-01-01T05:37:51Z | 2027-01-01T05:38:17Z |
+| T-0001-2 | 八項規格、可複用描述模板及 SDD | AC-02 | done | 2027-01-01T05:16:43Z | 2027-01-01T05:37:51Z | 2027-01-01T05:38:17Z |
+| T-0001-3 | 知識樹、問題與實作導航 | AC-03 | done | 2027-01-01T05:16:43Z | 2027-01-01T05:37:51Z | 2027-01-01T05:38:17Z |
+| T-0001-4 | 資料、主角、期限、匯出及視覺證據核對 | AC-04 | done | 2027-01-01T05:16:43Z | 2027-01-01T05:37:51Z | 2027-01-01T05:38:17Z |
+| T-0001-5 | 索引、獨立審查、CI、PR 合併及回讀 | AC-05 | done | 2027-01-01T05:16:43Z | 2027-01-01T05:37:51Z | 2027-01-01T05:38:17Z |
+
+## 合併與回讀
+
+- 實作 [PR #1382](https://github.com/fallrising/newclear/pull/1382) 已於 `2027-01-01T05:37:51Z` 正常合併；merged=true、state=closed。
+- 實作 head：`99dc7687afb8044ef201f8abdb12a2d8a587ec51`；merge commit：`2c45b2b801c6b8b75688237ada1873ceea12367b`。
+- 合併後透過 GitHub app 回讀 commit，再以完整 checkout fetch main；遠端／本地 tree 均為 `d5fdb407a44a79183edac1c763ab67012d4b5051`，與獨立 reviewer 最終 ACCEPT 的 tree 相同。
+- 四個 exact-head CI workflow 均 completed/success；沒有以舊 head、空狀態或本地檢查替代遠端 gates。
+
+| CI | 結果 |
+| --- | --- |
+| [Learning dashboard design lab](https://github.com/fallrising/newclear/actions/runs/53095474791) | success |
+| [Project success contracts](https://github.com/fallrising/newclear/actions/runs/53095474848) | success |
+| [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/53095474799) | success |
+| [Workflow static validation](https://github.com/fallrising/newclear/actions/runs/53095475327) | success |
 
 ## 交接
 
-原始碼、規格、知識樹、本地 gates、獨立程式／文件審查與本輪瀏覽器驗收完成；Draft [PR #1382](https://github.com/fallrising/newclear/pull/1382) 已建立；final review 指出的 C320 學伴避讓已修正並回讀，下一步為最終 CI 與正常合併回讀。合併後另以只改任務板的 PR 補實際合併時間與 `done`。
+本次依根 AGENTS 的合併後規則，只修改本任務板來記錄 `done` 與實際合併時間。三款示範、文件、知識樹與驗收已進 main；本結案 PR 合併回讀後，再以小型狀態回填 PR 將 SUCCESS／PROJECTS 投影為已完成，不新增任務或擴張本輪 AC。

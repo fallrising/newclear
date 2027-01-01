@@ -34,6 +34,7 @@
 | [labs/handwired-learning](labs/handwired-learning/SUCCESS.md) | labs | 用一頁溫度校正對照，讓初學者看懂固定數值圖與用梯度調整係數的差別 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-21 |
 | [labs/iris-lab](labs/iris-lab/SUCCESS.md) | labs | 以固定 Iris 與模型版本驗證可重現的本機原生生圖流程 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-24 |
 | [labs/jev-chat-jarvis-lab](labs/jev-chat-jarvis-lab/SUCCESS.md) | labs | 驗證決策助手的過期結果、投影政策與上游上下文合約 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-29 |
+| [labs/learning-dashboard-design](labs/learning-dashboard-design/SUCCESS.md) | labs | 用三款學習儀表板示範可複用的規格描述、時間視覺化與驗收方法 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
 | [labs/m4-seat](labs/m4-seat/SUCCESS.md) | labs | 保存 M4 Max 48GB 單人本機推論座位的有界規劃 | 參考／封存 | 尚無已核准標記 | 2026-10-17 |
 | [labs/memvid-lab](labs/memvid-lab/SUCCESS.md) | labs | 以真實固定版本 Memvid 實跑官方記憶場景與文字、PDF、影像和語音能力 | 完成 | 尚無已核准標記 | 2026-10-28 |
 | [labs/middleware-observatory](labs/middleware-observatory/SUCCESS.md) | labs | 用可干預與重播的瀏覽器模型理解 Kafka、Redis、MySQL 的因果與故障邊界 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-28 |

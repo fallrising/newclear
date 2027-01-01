@@ -253,3 +253,12 @@ and temporary Git linked worktrees. Each run owns a fresh private state director
 and foreground proxy; hosts sync, TLS trust changes, LAN, tunnels, global installs
 and deployment are outside this lab. Dependency preparation uses the registry;
 runtime checks use synthetic local servers, not a mock proxy.
+
+## Gemini DemoLab skills
+
+`.github/workflows/gemini-demolab-ci.yml` scopes to `labs/gemini-demolab/**`
+and itself. Node24.18.0 and runner Python3 run `make check`: exact upstream
+file/hash/mode checks, skill and plugin contracts, Python/Node syntax checks
+and negative snapshot cases. There is no npm install, provider key, image
+generation, agent activation, browser launch, deployment or release step.
+The workflow has read-only permissions and a five-minute timeout.

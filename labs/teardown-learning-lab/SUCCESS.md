@@ -27,7 +27,7 @@ source_commit: 4fa382c721fa88771108cb5a9f396c7d41f341c7
 | AC-01 | Given 固定 teardown 來源及既有 lab，When 審閱來源分析，Then 能逐項定位原碼、說明重用關係、區分幾何／近似／實測／設計設定，且不把內部一致宣稱為物理或教學驗證 | passed | [來源檢視](docs/source-review.md)；2027-01-01 獨立來源／文件審查通過 |
 | AC-02 | Given 初始點數 0 與 M1 加 10，When 審閱模型方案，Then 五個案例的 10／10／20／10／0、交易邊界、租約、舊 ACK 拒收、事件排序及回放分支皆有唯一可實作語義 | passed | [SDD](SDD.md)、[驗證計畫](docs/validation-plan.md)；2027-01-01 獨立文件覆核通過，索引／fork／stale ACK 歧義已修正 |
 | AC-03 | Given 一般 queue 首題，When 審閱正反情境與實作規劃，Then 10／10／20／10／0、原子性前提及 Kafka offset 差異明確，未來 3D 僅為提案，且重用調查、技術取捨與分層驗證沒有偽稱 runtime 已存在 | passed | [SDD](SDD.md)、[驗證計畫](docs/validation-plan.md)；2027-01-01 獨立文件覆核通過，索引／fork／stale ACK 歧義已修正 |
-| AC-04 | Given 預定文件提交，When 執行根契約與導航檢查並審查公開邊界，Then 索引、來源、任務與證據可核對，無私人資訊或未實作能力宣稱 | pending | 根結構與導航、staged whitespace、公開邊界審查已通過；GitHub CI 與提交回讀待本 PR 執行 |
+| AC-04 | Given 預定文件提交，When 執行根契約與導航檢查並審查公開邊界，Then 索引、來源、任務與證據可核對，無私人資訊或未實作能力宣稱 | passed | 根結構／導航、whitespace、公開邊界審查與 [PR #1378](https://github.com/fallrising/newclear/pull/1378) 候選提交的兩項 GitHub CI 通過；遠端 tree 與本地一致，詳見下方紀錄 |
 | AC-05 | Given 實作後的純模型，When 執行五個固定情境與非法操作序列，Then 結果及每一步不變量符合規格，輸入狀態未被改寫 | pending | runtime 未實作；需真正執行模型的測試 |
 | AC-06 | Given 固定版本、seed 與事件紀錄，When 重播、分支、匯出及再匯入，Then 狀態、事件原因、順序與分支識別一致，錯版本及無效紀錄明確拒收 | pending | engine／格式未實作；需原始紀錄與測試結果 |
 | AC-07 | Given 已實作介面，When 桌面、窄螢幕、鍵盤及 reduced-motion 操作，Then 圖、readouts、解說來自同一狀態且可停／手動恢復，無閒置自動播放 | pending | 需真瀏覽器與無外部請求證據 |
@@ -42,10 +42,10 @@ source_commit: 4fa382c721fa88771108cb5a9f396c7d41f341c7
 
 ## 現況與缺口
 
-`2027-01-01`：根據 newclear `5d7fcfcf3811235a18c562ad4933d43f2d0bcde8` 的現行契約與 teardown `a91262ac1109051e014662d42ecb0b7bc1f113b1` 的原碼檢視建立方案。這是來源與設計紀錄，沒有安裝／執行 teardown，沒有實作本 lab。AC-01～AC-03 的獨立文件審查已通過；AC-04 尚待 GitHub CI 與提交回讀。AC-05～AC-09 的 runtime 與真人項持續 pending。
+`2027-01-01`：根據 newclear `5d7fcfcf3811235a18c562ad4933d43f2d0bcde8` 的現行契約與 teardown `a91262ac1109051e014662d42ecb0b7bc1f113b1` 的原碼檢視建立方案。這是來源與設計紀錄，沒有安裝／執行 teardown，沒有實作本 lab。AC-01～AC-04 的文件審查、結構檢查與候選提交 CI 已通過。AC-05～AC-09 的 runtime 與真人項持續 pending。
 
 
-文件整合基準為 `4fa382c721fa88771108cb5a9f396c7d41f341c7`。2027-01-01 在完整 repo 根目錄以 Python 3.12.16、opencc-python-reimplemented 0.1.7 執行現行檢查：`python3 scripts/check_indexes.py` 通過 72 個項目契約與 11 個 llms.txt 導航，`python3 -m unittest discover -s scripts/tests -v` 為 21/21 通過，`git diff --cached --check` 通過。這是文件／治理檢查，沒有執行本 lab runtime。獨立 reviewer 複核來源及修訂後規格，最後無 blocker／major／minor；GitHub CI 與實際提交識別另由本 PR 記錄。
+文件整合基準為 `4fa382c721fa88771108cb5a9f396c7d41f341c7`。2027-01-01 在完整 repo 根目錄以 Python 3.12.16、opencc-python-reimplemented 0.1.7 執行現行檢查：`python3 scripts/check_indexes.py` 通過 72 個項目契約與 11 個 llms.txt 導航，`python3 -m unittest discover -s scripts/tests -v` 為 21/21 通過，`git diff --cached --check` 通過。這是文件／治理檢查，沒有執行本 lab runtime。獨立 reviewer 複核來源及修訂後規格，最後無 blocker／major／minor；候選提交 `2508e21584ce9098938a10b1b86950342c636912` 的 [CI run 53093961732](https://github.com/fallrising/newclear/actions/runs/53093961732) 與 [CI run 53093961731](https://github.com/fallrising/newclear/actions/runs/53093961731) 均 success；GitHub commit 回讀的 tree `60629e12b3dfa8164bb47f546d87afdcb9abc7c6` 與本地候選完全一致。此後只補本 SUCCESS 驗收紀錄；最終 head 仍須通過同一 PR 的檢查後才合併，合併／結案證據由 PR 與 BOARD 保存。
 
 缺口：adapter 相容性決策、模型與 UI、版本化紀錄格式、真瀏覽器證據、真人教學試用及可重現交付。來源分析不保證上游物理正確或教學有效。
 

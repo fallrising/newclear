@@ -109,6 +109,7 @@
 | [`labs/gamecraft-study`](labs/gamecraft-study/) | 以 Cinderwatch 為首個研究，實作 Godot 石渡鎮與可玩章節〈溪林失蹤者〉；另有共用素材的離線預覽 | 未分級 |
 | [`labs/retro-economy`](labs/retro-economy/) | 原創復古 RPG 的小鎮經濟、職業分工與交易玩法 SDD；未實作 | 未分級 |
 | [`labs/handwired-learning`](labs/handwired-learning/) | 普通 JS 與固定數值圖對照的入門實驗 SDD；未實作 | 未分級 |
+| [`labs/teardown-learning-lab`](labs/teardown-learning-lab/) | teardown 方法抽取與可驗證互動教具 SDD；首題為一般 queue ACK gap／冪等，僅方案 | 未分級 |
 
 ### 已封存工具
 

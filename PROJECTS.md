@@ -46,6 +46,7 @@
 | [labs/pixelorama-class-showcase](labs/pixelorama-class-showcase/SUCCESS.md) | labs | 驗證 Pixelorama 素材管線與四職業能力值展示 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-30 |
 | [labs/portless-lab](labs/portless-lab/SUCCESS.md) | labs | 固定 Portless 套件的本地命名路由、動態 port 與 worktree 生命週期實驗 | 完成 | 尚無已核准標記 | 2027-01-01 |
 | [labs/retro-economy](labs/retro-economy/SUCCESS.md) | labs | 驗證兩職業的瀏覽器循環、故障恢復與受控策略下補給流通 | 完成 | 尚無已核准標記 | 2026-10-21 |
+| [labs/teardown-learning-lab](labs/teardown-learning-lab/SUCCESS.md) | labs | 以可驗證模型、事件重播及學習活動研究互動拆解如何幫助理解系統因果 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
 | [labs/tiny-tactics](labs/tiny-tactics/SUCCESS.md) | labs | 在桌面瀏覽器排陣並守住五回合的單人自走棋 | 完成 | 尚無已核准標記 | 2026-12-01 |
 | [labs/street-alley](labs/street-alley/SUCCESS.md) | labs | 雨後街巷第一人稱取件原型 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |
 | [labs/token-economizer-lab](labs/token-economizer-lab/SUCCESS.md) | labs | 實跑 TokenEconomizer 三種成本控制機制的固定版本離線實驗 | 完成 | 尚無已核准標記 | 2026-11-01 |

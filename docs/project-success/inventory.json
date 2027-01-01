@@ -194,6 +194,11 @@
       "source_commit": "222c1a8a736dbb3ac89f34345a7bc73fa887aba8"
     },
     {
+      "path": "labs/teardown-learning-lab",
+      "last_source_update": "2027-01-01T05:21:10Z",
+      "source_commit": "4fa382c721fa88771108cb5a9f396c7d41f341c7"
+    },
+    {
       "path": "labs/tiny-tactics",
       "last_source_update": "2026-12-01T10:32:37Z",
       "source_commit": "a798e1505d81e3caf125ed128795d9a5841a2da9"

@@ -1,0 +1,26 @@
+# Zeabur OSS private VPS lab
+
+> Pinned-source research, private deployment gates and acceptance scenarios for a future disposable VPS experiment.
+
+Tier: ungraded
+Status: spec-only
+Interfaces: spec
+Entrypoint: labs/zeabur-oss-lab/README.md
+Auth: none for public research; future host and cluster changes require explicit per-step approval
+Spec: none — research and manual acceptance contracts; no callable runtime
+
+The lab has no installer or hosted service. Research pins are not an approved deployment target. Bootstrap links belong to the owner and must never be opened by an agent.
+
+## Interface reference
+
+- [README](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/README.md): scope and entry points.
+- [SUCCESS](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/SUCCESS.md): current acceptance and missing runtime evidence.
+- [VPS runbook](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/docs/private-vps-runbook.md): host/no-host/existing-cluster routing and private access gates.
+- [Continuation prompt](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/prompts/continue-vps.md): resume with read-only inventory and approval boundaries.
+
+## Optional
+
+- [Sources](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/docs/sources.md): upstream provenance and release/main differences.
+- [Architecture](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/docs/architecture.md): source-backed abstractions and limitations.
+- [Security](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/docs/security.md): incident scope, RBAC and private networking.
+- [Experiments](https://github.com/fallrising/newclear/blob/main/labs/zeabur-oss-lab/docs/experiments.md): positive, negative and recovery acceptance.

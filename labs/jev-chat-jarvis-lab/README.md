@@ -121,4 +121,4 @@ Jev 原始來源固定在 [`cbf6fe45aedbe78652c46fe87357ae4761dd9a79`](https://g
 Mapika 的選項 slot 格式參考官方 [`prompt.py`](https://github.com/Mapika/decider/blob/main/decider/prompt.py)；
 這是實驗 adapter 的設計依據，不是已達成真模型相容性的聲明。
 
-本元件 `Status: partial`、`mainline: incomplete`、`usable_tag: none`。本輪交付 Draft PR，沒有部署或發版。
+本元件 `Status: partial`、`mainline: incomplete`、`usable_tag: none`。離線 Lab 的交付、合併與驗證紀錄見 [PR #1366](https://github.com/fallrising/newclear/pull/1366)。真模型驗收仍待完成，沒有部署或發版。

@@ -53,3 +53,11 @@ Mapika 模型準備參考 revision 為 `7614a6c7ea5a047aa7d7bcfb1a0015469381c3e3
 `SUCCESS.md` 的 `source_commit: 6a4934d261570ccf52f9047fc4be1837946752d5` 僅是治理／起始基準。
 本輪新增程式的候選 commit、遠端驗證及 review 結果以 Draft PR 為準。
 維持 `mainline: incomplete`、`usable_tag: none`，不得將此離線驗證讀成真模型或正式產品已完成。
+
+## 2027-01-01 合併續作
+
+使用者已明確要求合併本次 PR。原實作候選為 `d64c2509fb911247b4702c313bd34b9638254c86`；
+本次保留最新 main 的其他元件，處理 CI 文件追加位置的衝突與交接文字，沒有修改 Lab 程式、測試或上游來源。
+原始日期與數字保留為歷史實測；本次重新執行的命令、精確候選及遠端 CI 結果記錄於
+[PR #1366](https://github.com/fallrising/newclear/pull/1366)。
+AC-6 的交接證據已補齊；AC-5 真模型／CPU／MPS 仍待指定本地環境驗收，不能由合併或合成測試推論已通過。

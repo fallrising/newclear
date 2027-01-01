@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece9df">
+  <meta name="description" content="用可操作、可回放的場景理解 Kafka、Redis、MySQL 的資料流與故障。">
+  <title>Middleware Observatory · 中間件觀測室</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#experiment">跳至實驗操作</a>
+  <header class="masthead">
+    <a class="brand" href="#" aria-label="中間件觀測室首頁">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>MIDDLEWARE</strong><small>OBSERVATORY / 中間件觀測室</small></span>
+    </a>
+    <div class="edition"><span class="status-dot"></span> INTERACTIVE SYSTEMS LAB <span class="edition-no">/ 001</span></div>
+  </header>
+
+  <div class="intro">
+    <div><p class="eyebrow">從一個操作，理解整個系統</p><h1>讓看不見的機制，變得可觀察。</h1></div>
+    <p>選一個情境，先預測，再動手。<br>看資料往哪裡走、為什麼等待、故障後留下什麼。</p>
+  </div>
+  <p id="error" class="error-banner" role="alert" hidden></p>
+
+  <main class="layout">
+    <aside class="library" aria-label="實驗目錄">
+      <div class="section-kicker">01 / 選擇系統 <span id="module-count"></span></div>
+      <nav id="modules" aria-label="中間件"></nav>
+      <div class="scenario-section">
+        <label class="section-kicker" for="scenario">02 / 選擇情境</label>
+        <select id="scenario"></select>
+        <p id="scenario-description" class="muted"></p>
+      </div>
+      <div class="question-card">
+        <span class="mini-label">先想一想</span>
+        <p id="question"></p>
+        <details id="answer"><summary>看解釋</summary><p id="answer-text"></p></details>
+      </div>
+      <div class="lab-note"><span aria-hidden="true">◈</span><p>這裡的每一盞燈，都來自模型狀態。<br>教學子集 · 合成資料 · 可重播</p></div>
+    </aside>
+
+    <section class="workspace" id="experiment" tabindex="-1" aria-label="互動實驗">
+      <div class="workspace-heading">
+        <div><p class="eyebrow" id="module-subtitle"></p><h2 id="module-title"></h2></div>
+        <div class="view-options"><button id="view-toggle" class="quiet-button" aria-pressed="false">切換平面</button><span class="model-label">教學模型</span></div>
+      </div>
+      <div class="metrics" id="metrics" aria-label="模型指標"></div>
+      <div class="stage-wrap">
+        <div class="stage-caption"><span><i class="status-dot"></i> LIVE MODEL STATE</span><span id="step-counter">STEP 00</span></div>
+        <div class="stage-scroll" tabindex="0" role="region" aria-label="元件拓撲，可左右捲動">
+          <svg id="topology" viewBox="0 0 1040 540" aria-labelledby="topology-title topology-desc" role="group">
+            <title id="topology-title">中間件拓撲</title><desc id="topology-desc">選擇元件可查看狀態與責任。</desc>
+          </svg>
+        </div>
+        <div class="stage-footer"><span>點選元件查看狀態 · 窄螢幕可左右滑動</span><div class="legend"><span><i class="healthy"></i>正常</span><span><i class="busy"></i>處理中</span><span><i class="warning"></i>需注意</span><span><i class="offline"></i>離線</span></div></div>
+      </div>
+      <p id="model-summary" class="model-summary" aria-live="polite"></p>
+      <div class="transport">
+        <div class="transport-buttons"><button id="back" class="icon-button" aria-label="上一步">←</button><button id="play" class="dark-button">▶ 播放情境</button><button id="step" class="accent-button">下一步 →</button><button id="reset" class="quiet-button">重設</button></div>
+        <span id="progress-label"></span>
+      </div>
+      <div class="guide"><span id="mode-label" class="mini-label">引導情境</span><p id="step-caption"></p></div>
+      <section class="action-section" aria-labelledby="action-title"><div class="section-kicker" id="action-title">03 / 自由操作 <span>干預會切換至自由探索</span></div><div id="actions" class="action-buttons"></div></section>
+    </section>
+
+    <aside class="inspector" aria-label="觀測面板">
+      <div class="inspector-title"><span class="section-kicker">INSPECTOR</span><span class="crosshair" aria-hidden="true">⌖</span></div>
+      <section class="node-inspector" aria-labelledby="node-name"><span id="node-role" class="mini-label"></span><h3 id="node-name"></h3><dl id="node-details"></dl><p id="node-explanation"></p></section>
+      <section class="event-inspector" aria-labelledby="event-title"><span class="mini-label">這一步發生什麼</span><h3 id="event-title"></h3><p id="event-actor" class="event-actor"></p><p id="event-reason"></p><div id="changes"></div></section>
+    </aside>
+
+    <section class="timeline-panel" aria-labelledby="timeline-title"><div class="timeline-heading"><h2 id="timeline-title">事件時間線 <small>點選任一步，回到當時</small></h2><button id="export" class="quiet-button">匯出實驗紀錄 ↗</button></div><ol id="timeline"></ol><p class="history-note">從過去自由操作會取代後續紀錄。單次最多 200 步；重新整理後回到情境起點。</p></section>
+
+    <section class="reference-panel" aria-label="模型邊界與來源"><div><h2>理解，也理解邊界。</h2><p id="module-description"></p><details><summary>查看完整狀態 JSON</summary><pre id="raw-state"></pre></details></div><div><h3>固定前提</h3><ul id="assumptions"></ul></div><div><h3>本模型省略</h3><ul id="limitations"></ul><h3 class="sources-heading">繼續讀官方文件 ↗</h3><ul id="sources" class="sources"></ul></div></section>
+  </main>
+  <footer><span>MIDDLEWARE OBSERVATORY <b>·</b> 學習系統如何運作</span><a href="./README.md">使用說明與擴充路線 ↗</a></footer>
+  <noscript>請啟用 JavaScript 以執行互動教學模型。此頁不連線任何中間件。</noscript>
+</body>
+</html>

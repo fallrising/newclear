@@ -208,6 +208,17 @@ MIT-licensed upstream modules on synthetic inputs. It verifies source hashes,
 CLI parsing, subagent step/report behavior and in-memory thread reconciliation;
 no upstream install, server, model, native dependency, secret, deploy or release.
 
+## Middleware Observatory
+
+Middleware Observatory adds `.github/workflows/middleware-observatory-ci.yml`,
+scoped to `labs/middleware-observatory/**` and itself. Node 24.18.0 runs locked
+`npm ci --ignore-scripts`, model/engine tests, adapter contract checks and a static
+build, then six Chromium scenario journeys via Playwright Core 1.62.1. Desktop,
+mobile, keyboard, replay and browser-health evidence is retained for seven days.
+The ten-minute job has read-only permissions and no middleware daemon, secrets,
+deployment or publishing. Dependency/browser preparation downloads publicly;
+the UI test rejects non-loopback requests.
+
 ## DeepSeek Harness lab
 
 `.github/workflows/deepseek-harness-lab-ci.yml` scopes to `labs/deepseek-harness-lab/**`
@@ -232,6 +243,25 @@ then runs source guards, the eleven original tests and nine real local protocol 
 synthetic transport probes. Runtime outbound uses a Python audit loopback guard;
 this is not OS isolation. Six passing probes reproduce known defects. No Telegram
 credentials, cloud writes, mounts, registry edits, deployment or release.
+
+## Portless lab
+
+`.github/workflows/portless-lab-ci.yml` is scoped to `labs/portless-lab/**` and itself.
+Node24.18.0 installs the exact npm dependency with `npm ci --ignore-scripts`, then
+runs `npm run check` and `npm test` against the real Portless CLI, loopback HTTP
+and temporary Git linked worktrees. Each run owns a fresh private state directory
+and foreground proxy; hosts sync, TLS trust changes, LAN, tunnels, global installs
+and deployment are outside this lab. Dependency preparation uses the registry;
+runtime checks use synthetic local servers, not a mock proxy.
+
+## Gemini DemoLab skills
+
+`.github/workflows/gemini-demolab-ci.yml` scopes to `labs/gemini-demolab/**`
+and itself. Node24.18.0 and runner Python3 run `make check`: exact upstream
+file/hash/mode checks, skill and plugin contracts, Python/Node syntax checks
+and negative snapshot cases. There is no npm install, provider key, image
+generation, agent activation, browser launch, deployment or release step.
+The workflow has read-only permissions and a five-minute timeout.
 
 ## Jev Chat workflow lab
 

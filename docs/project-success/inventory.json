@@ -189,6 +189,11 @@
       "source_commit": "8bf48551f524086d81fa66d946c984f8052152ff"
     },
     {
+      "path": "labs/unkernel-lab",
+      "last_source_update": "2027-01-01T05:01:17Z",
+      "source_commit": "28266fad78999ad50e65271fcd0dbfc9bcbabbfb"
+    },
+    {
       "path": "labs/zeabur-oss-lab",
       "last_source_update": "2026-12-28T15:02:15Z",
       "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"

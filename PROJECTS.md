@@ -45,6 +45,7 @@
 | [labs/street-alley](labs/street-alley/SUCCESS.md) | labs | 雨後街巷第一人稱取件原型 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |
 | [labs/token-economizer-lab](labs/token-economizer-lab/SUCCESS.md) | labs | 實跑 TokenEconomizer 三種成本控制機制的固定版本離線實驗 | 完成 | 尚無已核准標記 | 2026-11-01 |
 | [labs/virtual-office-lab](labs/virtual-office-lab/SUCCESS.md) | labs | 以隱私最小化的公開狀態投影呈現多 Agent 虛擬辦公室 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-30 |
+| [labs/unkernel-lab](labs/unkernel-lab/SUCCESS.md) | labs | 驗證離線 Linux 執行、候選隔離與過期任務拒收 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
 | [labs/zeabur-oss-lab](labs/zeabur-oss-lab/SUCCESS.md) | labs | 固定 Zeabur OSS 來源並規劃可批准的內網 VPS 實驗與架構復用 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-28 |
 | [labs/zircon-godot](labs/zircon-godot/SUCCESS.md) | labs | 研究並規劃 Zircon C# 伺服器與 Godot 客戶端的有界遊戲實驗 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-03 |
 | [platform/agent-platform](platform/agent-platform/SUCCESS.md) | platform | 以網頁派送、監看與介入隔離的程式代理任務 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-18 |

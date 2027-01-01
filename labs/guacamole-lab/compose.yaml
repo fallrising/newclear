@@ -10,6 +10,7 @@
     },
     "guacd": {
       "image": "guacamole/guacd:1.6.0",
+      "healthcheck": {"interval": "5s"},
       "networks": ["proxy", "fixtures"],
       "restart": "unless-stopped"
     },

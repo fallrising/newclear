@@ -42,6 +42,7 @@
 | [labs/openviking-context](labs/openviking-context/SUCCESS.md) | labs | 以來源校驗與 byte 預算驗證共享 context 投影服務 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-03 |
 | [labs/pg-jev-router](labs/pg-jev-router/SUCCESS.md) | labs | 以真 PostgreSQL 擴充套件和合成 provider 驗證輸入路由政策接線 | 完成 | [usable/pg-jev-router/v0.1.0](https://github.com/fallrising/newclear/tree/usable/pg-jev-router/v0.1.0/labs/pg-jev-router) | 2026-10-04 |
 | [labs/pixelorama-class-showcase](labs/pixelorama-class-showcase/SUCCESS.md) | labs | 驗證 Pixelorama 素材管線與四職業能力值展示 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-30 |
+| [labs/portless-lab](labs/portless-lab/SUCCESS.md) | labs | 固定 Portless 套件的本地命名路由、動態 port 與 worktree 生命週期實驗 | 完成 | 尚無已核准標記 | 2027-01-01 |
 | [labs/retro-economy](labs/retro-economy/SUCCESS.md) | labs | 驗證兩職業的瀏覽器循環、故障恢復與受控策略下補給流通 | 完成 | 尚無已核准標記 | 2026-10-21 |
 | [labs/tiny-tactics](labs/tiny-tactics/SUCCESS.md) | labs | 在桌面瀏覽器排陣並守住五回合的單人自走棋 | 完成 | 尚無已核准標記 | 2026-12-01 |
 | [labs/street-alley](labs/street-alley/SUCCESS.md) | labs | 雨後街巷第一人稱取件原型 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |

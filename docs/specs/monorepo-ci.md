@@ -208,6 +208,17 @@ MIT-licensed upstream modules on synthetic inputs. It verifies source hashes,
 CLI parsing, subagent step/report behavior and in-memory thread reconciliation;
 no upstream install, server, model, native dependency, secret, deploy or release.
 
+## Middleware Observatory
+
+Middleware Observatory adds `.github/workflows/middleware-observatory-ci.yml`,
+scoped to `labs/middleware-observatory/**` and itself. Node 24.18.0 runs locked
+`npm ci --ignore-scripts`, model/engine tests, adapter contract checks and a static
+build, then six Chromium scenario journeys via Playwright Core 1.62.1. Desktop,
+mobile, keyboard, replay and browser-health evidence is retained for seven days.
+The ten-minute job has read-only permissions and no middleware daemon, secrets,
+deployment or publishing. Dependency/browser preparation downloads publicly;
+the UI test rejects non-loopback requests.
+
 ## DeepSeek Harness lab
 
 `.github/workflows/deepseek-harness-lab-ci.yml` scopes to `labs/deepseek-harness-lab/**`

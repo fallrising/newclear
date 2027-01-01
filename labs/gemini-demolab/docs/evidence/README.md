@@ -32,7 +32,7 @@ README 複製驗證只證明檔案搬運與保留規則，**不是** Codex／Cla
 另由實際 vendor bytes／mode 重建 Git tree，精確等於 `8859a76b45dfc758b32e7f442a2602849db7748f`。
 README 的模型、依賴、重試與 QA 差異已對原碼覆核。
 已建立 [Draft PR #1361](https://github.com/fallrising/newclear/pull/1361)，初次 head 為上述實作 commit；實作 commit 的四項 GitHub Actions 均為 success。
-後續 commit 僅更新證據、任務與 source_commit，程式與固定原檔不變。本次不合併、不 deploy、不發 tag。
+2026-12-28 後續 commit 僅更新證據、任務與 source_commit，程式與固定原檔不變。當日依 Draft 停止點未合併、未 deploy、未發 tag；2027-01-01 的合併授權與整合覆核另見下段。
 
 ### 實作 commit 的 CI
 
@@ -47,6 +47,33 @@ README 的模型、依賴、重試與 QA 差異已對原碼覆核。
 
 文件收尾 commit 會再次觸發 gates；最終 head SHA 與其 CI run 保存於 [PR #1361](https://github.com/fallrising/newclear/pull/1361) 描述和 Checks。
 這裡保留實作 commit 的歷史結果，不把較早 run 冒充後續 commit 的測試。
+
+## 2027-01-01 合併整合覆核
+
+Owner 明確指示「合併PR」，解除原 Draft 停止點。合併前原 head 為
+`0efaf582a0e24ddd41c5612c3ad5b382cb3b2a64`，本次整合 main
+`6bdc7970125418a865e832d0520858a002325ea9`；desk 規範來源仍為
+`09aa008a66383c0326f08f9b1cc699e4b07afcf7`，適用規範已重讀，認領見 [任務板](../tasks/BOARD.md)。
+
+README 與 llms 導覽衝突採保留雙方新增列的方式解決。main 上的 unkernel、Zeabur、Middleware Observatory
+完整保留，包括整合期間新合併的兩份任務板收尾；PROJECTS 由既有生成器重建。
+相對上述 main 仍只有原定 41 檔 lab／CI／導航變更，沒有刪除其他 lab。
+
+以下為本次完整 checkout 的重新執行結果，cwd 與 runtime 同上：
+
+| 檢查 | 結果 |
+| --- | --- |
+| `make -C labs/gemini-demolab check` | passed；22 檔、177,801 bytes、4 skills；3 Python AST、2 Node 語法、9 tests |
+| `python3 scripts/check_project_success.py --write-index` 與 diff 覆核 | 由生成器更新本 lab 的 complete 狀態，保留全部 main 項目 |
+| `python3 scripts/check_indexes.py` | passed；70 project contracts、11 llms、0 errors；同一 task venv 依賴 |
+| `python3 .github/scripts/check_workflows.py --cache-dir <task-cache>` | passed；actionlint 1.7.12，53 個根 workflow |
+| `git diff --cached --check` | passed；原單檔 LICENSE attribute 不變 |
+
+比對原 head 確認 vendor、lock、README 使用流程、Makefile、驗證腳本、測試與 lab workflow 均無變更；
+12 次複製、拒覆寫及 helper help 沿用上段明確標明日期的原始證據，未宣稱本次重跑。
+整合後 head 的四項 CI 與獨立 reviewer 結論另外記於 [PR #1361](https://github.com/fallrising/newclear/pull/1361)；
+只有新 head 的必要 gates 通過才執行合併，實際 merge SHA／時間由合併後的 board-only PR 記錄。
+上游版本、使用範圍及下列未驗項目沒有改變。
 
 ## 未執行的驗收
 

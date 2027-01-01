@@ -6,7 +6,7 @@
 
 - 原始 demo：`bf26b926ea3f21954d96c024801d9fd1334f8921`，三款展示使用合成資料與原創素材。
 - newclear 整合基準：`02053606dc63b080890382ce89e1ce251c2f01b1`。
-- 實作與合併 SHA：完成交付後記入本頁及 [任務板](../tasks/BOARD.md)。
+- 驗收實作 head：`99dc7687afb8044ef201f8abdb12a2d8a587ec51`；實作與結案 merge SHA 見下方交付表及 [任務板](../tasks/BOARD.md)。
 - 規範來源及認領見 [T-0001](../tasks/BOARD.md)。
 
 ## 歷史桌面截圖
@@ -89,10 +89,29 @@ final review 指出 C320 的學伴原先伸入文案區，長目標名稱可能�
 
 ## 獨立審查與遠端 CI
 
-- 獨立 reviewer 接受候選 tree `cc41987c2913cfa6d01d92ff9aa13389c974b7be`（基準 `6435143babced555b471eed5ee51b929fa8256de`），唯讀檢視 46 個變更路徑並重跑 build／check／export、索引、空白、相對連結與歷史圖片雜湊；沒有阻擋項。
-- 本輪瀏覽器結果由整合者實際操作；reviewer 沒有冒稱執行過瀏覽器或遠端 CI。後續證據與狀態差異再送 final review。
-- GitHub [PR #1382](https://github.com/fallrising/newclear/pull/1382) 已建立為 Draft；初次原子提交 `472d5b0968ede241b1ce428cb22bcf5d829ba2aa` 的 tree 與本地完全一致。窄版修正與最終 CI／合併結果待遠端交付後補記；不以本地成功代替遠端狀態。
+1. 初次獨立 reviewer 接受候選 tree `cc41987c2913cfa6d01d92ff9aa13389c974b7be`（基準 `6435143babced555b471eed5ee51b929fa8256de`），唯讀檢視 46 個變更路徑並重跑 build／check／export、索引、空白、相對連結與歷史圖片雜湊。
+2. 補入本輪瀏覽器證據後，final review 指出 C320 學伴遮字風險；修正並重驗後，reviewer 最終 **ACCEPT** tree `d5fdb407a44a79183edac1c763ab67012d4b5051`（實作 head `99dc7687afb8044ef201f8abdb12a2d8a587ec51`）。獨立核對保存圖片與差異，沒有冒稱執行整合者的 CUA 操作。
+3. BOARD-only 收尾的 tree `286f5bc69bb50f3f1109c2a468af7cc741f66e09` 另經 reviewer **ACCEPT**；其透過 GitHub app 核對前一個 PR 的真實合併時間、SHA 與四個 CI runs。
 
+| PR / head | Workflow | 結果 |
+| --- | --- | --- |
+| #1382 / `99dc7687afb8044ef201f8abdb12a2d8a587ec51` | [Learning dashboard design lab](https://github.com/fallrising/newclear/actions/runs/53095474791) | completed / success |
+| #1382 / 同上 | [Project success contracts](https://github.com/fallrising/newclear/actions/runs/53095474848) | completed / success |
+| #1382 / 同上 | [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/53095474799) | completed / success |
+| #1382 / 同上 | [Workflow static validation](https://github.com/fallrising/newclear/actions/runs/53095475327) | completed / success |
+| #1384 / `402fbe7049c6c84b6d3e1d0b7d06dea417a8e07a` | [Learning dashboard design lab](https://github.com/fallrising/newclear/actions/runs/53095655913) | completed / success |
+| #1384 / 同上 | [Project success contracts](https://github.com/fallrising/newclear/actions/runs/53095655850) | completed / success |
+
+## 正常合併與遠端回讀
+
+終端 push 遇到缺少認證後，另以 GitHub app 確認讀寫權限；以最新基準建立 atomic tree/commit，所有分支更新使用 `force: false` 與 `expected_sha`。每次 tree 都與本地 Git index 完全一致，圖片／字型 blob SHA 逐一核對。沒有跳過認領、review 或 CI。
+
+| 交付 | 已確認的合併結果 | 回讀 |
+| --- | --- | --- |
+| [實作 PR #1382](https://github.com/fallrising/newclear/pull/1382) | `2027-01-01T05:37:51Z`；merge `2c45b2b801c6b8b75688237ada1873ceea12367b` | API merged=true/state=closed；merge tree `d5fdb407a44a79183edac1c763ab67012d4b5051` 與已驗收實作一致；完整 checkout fetch main 再核對 |
+| [BOARD-only PR #1384](https://github.com/fallrising/newclear/pull/1384) | `2027-01-01T05:39:47Z`；merge `3172bcaa79e44365b950b324d0f52340e36f03d7` | API merged=true/state=closed；merge tree `286f5bc69bb50f3f1109c2a468af7cc741f66e09` 一致；五列 AC 已 done，end 為實作 PR 的真實合併時間 |
+
+SUCCESS／PROJECTS 的完成狀態在上述兩個 PR 已合併並回讀之後才投影，`source_commit` 指向實際驗收的實作 head，不指向尚未存在的自我提交。這個狀態回填不新增功能、任務或 AC。
 
 ## 限制
 

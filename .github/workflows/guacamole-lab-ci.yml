@@ -1,0 +1,40 @@
+name: Guacamole lab CI
+
+on:
+  pull_request:
+    paths:
+      - labs/guacamole-lab/**
+      - .github/workflows/guacamole-lab-ci.yml
+  push:
+    branches: [main]
+    paths:
+      - labs/guacamole-lab/**
+      - .github/workflows/guacamole-lab-ci.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guacamole-lab-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts-and-tunnels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: labs/guacamole-lab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7, verified 2027-01-01
+        with:
+          node-version: "24.18.0"
+          package-manager-cache: false
+      - name: Offline state and configuration contracts
+        run: make check
+      - name: Real SSH and VNC tunnels, permissions and normal restart
+        run: make integration

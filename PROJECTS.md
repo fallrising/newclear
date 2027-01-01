@@ -29,6 +29,7 @@
 | [labs/glyph-crossing](labs/glyph-crossing/SUCCESS.md) | labs | 霧渡口：單人字元 RPG 第一關 | 參考／封存 | 尚無已核准標記 | 2026-11-30 |
 | [labs/glyph-optics](labs/glyph-optics/SUCCESS.md) | labs | 字元光學台：WebGL 局部 grid 與後處理比較 | 完成 | 尚無已核准標記 | 2026-11-30 |
 | [labs/graphify-lab](labs/graphify-lab/SUCCESS.md) | labs | 實跑 Graphify 開發場景並驗證固定參考程式碼與索引的單份共用 | 完成 | 尚無已核准標記 | 2026-10-29 |
+| [labs/guacamole-lab](labs/guacamole-lab/SUCCESS.md) | labs | 驗證私網瀏覽器遠端工作台、連線權限與可重建資料生命週期 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
 | [labs/handwired-learning](labs/handwired-learning/SUCCESS.md) | labs | 用一頁溫度校正對照，讓初學者看懂固定數值圖與用梯度調整係數的差別 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-21 |
 | [labs/iris-lab](labs/iris-lab/SUCCESS.md) | labs | 以固定 Iris 與模型版本驗證可重現的本機原生生圖流程 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-24 |
 | [labs/m4-seat](labs/m4-seat/SUCCESS.md) | labs | 保存 M4 Max 48GB 單人本機推論座位的有界規劃 | 參考／封存 | 尚無已核准標記 | 2026-10-17 |

@@ -1,0 +1,4 @@
+{
+  "services": {"guacd": {"networks": ["targets"]}},
+  "networks": {"targets": {"internal": false}}
+}

@@ -232,3 +232,19 @@ then runs source guards, the eleven original tests and nine real local protocol 
 synthetic transport probes. Runtime outbound uses a Python audit loopback guard;
 this is not OS isolation. Six passing probes reproduce known defects. No Telegram
 credentials, cloud writes, mounts, registry edits, deployment or release.
+
+## Guacamole lab
+
+`.github/workflows/guacamole-lab-ci.yml` scopes to `labs/guacamole-lab/**` and
+itself. On Node 24.18.0 and hosted Linux Docker Compose, `make check` verifies
+offline state/configuration contracts. `make integration` creates a fresh owned
+project, initializes the official Guacamole/PostgreSQL schema with random local
+credentials, exercises real SSH and VNC WebSocket tunnels against synthetic
+targets, checks denied access and SSH host identity, then checks persistence
+through normal down/up. Its finally block removes only that integration project.
+Public image/package preparation requires network; fixture runtime uses an
+internal container network with only the web endpoint bound to loopback.
+The job has contents-read permissions, no persisted checkout credentials and a
+15-minute timeout. It prints only sanitized results; generated credentials,
+tokens, Compose configuration and state are not uploaded. This gate does not
+prove browser/mobile interaction, real private-VM access, RDP or deployment.

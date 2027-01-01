@@ -22,4 +22,4 @@ HTTPS／WebSocket／MCP 等上游能力只作來源說明，不以本輪 HTTP �
 ## 交付
 
 繁中 README、來源 lock、可執行示範、真實整合測試、必要驗收／任務紀錄、root path-scoped CI 與索引更新。
-Git 交付停止在 Draft PR；未經當次明確授權不 merge、release 或 deploy。
+首次 Git 交付為 Draft PR；2027-01-01 owner 已明確授權合併。release、usable tag 或 deploy 另需授權。

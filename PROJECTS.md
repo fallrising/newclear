@@ -33,6 +33,7 @@
 | [labs/iris-lab](labs/iris-lab/SUCCESS.md) | labs | 以固定 Iris 與模型版本驗證可重現的本機原生生圖流程 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-24 |
 | [labs/m4-seat](labs/m4-seat/SUCCESS.md) | labs | 保存 M4 Max 48GB 單人本機推論座位的有界規劃 | 參考／封存 | 尚無已核准標記 | 2026-10-17 |
 | [labs/memvid-lab](labs/memvid-lab/SUCCESS.md) | labs | 以真實固定版本 Memvid 實跑官方記憶場景與文字、PDF、影像和語音能力 | 完成 | 尚無已核准標記 | 2026-10-28 |
+| [labs/middleware-observatory](labs/middleware-observatory/SUCCESS.md) | labs | 用可干預與重播的瀏覽器模型理解 Kafka、Redis、MySQL 的因果與故障邊界 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-28 |
 | [labs/mithril-research](labs/mithril-research/SUCCESS.md) | labs | 以固定 Mithril 來源驗證 Redis Cluster 代理的適配與操作邊界 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-17 |
 | [labs/open-compute](labs/open-compute/SUCCESS.md) | labs | 驗證固定 open-compute release 的有界持久狀態與人工操作生命週期 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-17 |
 | [labs/openmmo-lab](labs/openmmo-lab/SUCCESS.md) | labs | 建立固定 OpenMMO 的本機雙人世界與持久化試驗入口 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-03 |
@@ -40,12 +41,14 @@
 | [labs/openviking-context](labs/openviking-context/SUCCESS.md) | labs | 以來源校驗與 byte 預算驗證共享 context 投影服務 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-03 |
 | [labs/pg-jev-router](labs/pg-jev-router/SUCCESS.md) | labs | 以真 PostgreSQL 擴充套件和合成 provider 驗證輸入路由政策接線 | 完成 | [usable/pg-jev-router/v0.1.0](https://github.com/fallrising/newclear/tree/usable/pg-jev-router/v0.1.0/labs/pg-jev-router) | 2026-10-04 |
 | [labs/pixelorama-class-showcase](labs/pixelorama-class-showcase/SUCCESS.md) | labs | 驗證 Pixelorama 素材管線與四職業能力值展示 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-30 |
-| [labs/portless-lab](labs/portless-lab/SUCCESS.md) | labs | 固定 Portless 套件的本地命名路由、動態 port 與 worktree 生命週期實驗 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-28 |
+| [labs/portless-lab](labs/portless-lab/SUCCESS.md) | labs | 固定 Portless 套件的本地命名路由、動態 port 與 worktree 生命週期實驗 | 完成 | 尚無已核准標記 | 2027-01-01 |
 | [labs/retro-economy](labs/retro-economy/SUCCESS.md) | labs | 驗證兩職業的瀏覽器循環、故障恢復與受控策略下補給流通 | 完成 | 尚無已核准標記 | 2026-10-21 |
 | [labs/tiny-tactics](labs/tiny-tactics/SUCCESS.md) | labs | 在桌面瀏覽器排陣並守住五回合的單人自走棋 | 完成 | 尚無已核准標記 | 2026-12-01 |
 | [labs/street-alley](labs/street-alley/SUCCESS.md) | labs | 雨後街巷第一人稱取件原型 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-30 |
 | [labs/token-economizer-lab](labs/token-economizer-lab/SUCCESS.md) | labs | 實跑 TokenEconomizer 三種成本控制機制的固定版本離線實驗 | 完成 | 尚無已核准標記 | 2026-11-01 |
 | [labs/virtual-office-lab](labs/virtual-office-lab/SUCCESS.md) | labs | 以隱私最小化的公開狀態投影呈現多 Agent 虛擬辦公室 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-30 |
+| [labs/unkernel-lab](labs/unkernel-lab/SUCCESS.md) | labs | 驗證離線 Linux 執行、候選隔離與過期任務拒收 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
+| [labs/zeabur-oss-lab](labs/zeabur-oss-lab/SUCCESS.md) | labs | 固定 Zeabur OSS 來源並規劃可批准的內網 VPS 實驗與架構復用 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-28 |
 | [labs/zircon-godot](labs/zircon-godot/SUCCESS.md) | labs | 研究並規劃 Zircon C# 伺服器與 Godot 客戶端的有界遊戲實驗 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-03 |
 | [platform/agent-platform](platform/agent-platform/SUCCESS.md) | platform | 以網頁派送、監看與介入隔離的程式代理任務 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-18 |
 | [platform/agent-workforce](platform/agent-workforce/SUCCESS.md) | platform | 持久協調不同代理產品的身份、授權、會話與工作交付 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-20 |

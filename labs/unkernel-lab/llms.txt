@@ -1,0 +1,15 @@
+# unkernel offline execution lab
+
+> Experimental design for disposable Linux workspaces and stale attempt rejection.
+
+Tier: ungraded
+Status: spec-only
+Interfaces: spec
+Entrypoint: labs/unkernel-lab/README.md
+Auth: none
+Spec: none — no callable runtime
+
+## Interface reference
+
+- [Design](https://github.com/fallrising/newclear/blob/main/labs/unkernel-lab/SDD.md): fixtures, evidence and fault scenarios.
+- [Acceptance](https://github.com/fallrising/newclear/blob/main/labs/unkernel-lab/SUCCESS.md): pending runtime gates.

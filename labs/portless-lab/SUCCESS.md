@@ -2,9 +2,9 @@
 project: labs/portless-lab
 purpose: 固定 Portless 套件的本地命名路由、動態 port 與 worktree 生命週期實驗
 kind: lab
-mainline: incomplete
+mainline: complete
 usable_tag: none
-reviewed: 2026-12-29
+reviewed: 2027-01-01
 source_commit: 6c998a7dc4ef718535f57d8c15f10d9e6183cc09
 ---
 
@@ -13,7 +13,7 @@ source_commit: 6c998a7dc4ef718535f57d8c15f10d9e6183cc09
 ## 主線與範圍
 
 [SDD](SDD.md) 定義 M1：讓讀者執行真 Portless，觀察它相對於 hosts／靜態反向代理增加的服務登記、port 分配、worktree 命名與程序清理。
-本次 owner 直接授權新增 lab；交付到 Draft PR。這不是生產 gateway、完整開發環境隔離或 VPS 部署。
+owner 直接授權新增 lab，首次交付為 Draft PR；2027-01-01 已追加合併授權。這不是生產 gateway、完整開發環境隔離或 VPS 部署。
 
 ## 驗收條件
 
@@ -27,7 +27,9 @@ source_commit: 6c998a7dc4ef718535f57d8c15f10d9e6183cc09
 
 ## 現況與缺口
 
-真 Portless runtime 與7項測試、本地 repo gates、獨立審查 ACCEPT 及4項遠端 CI 已通過；[Draft PR1363](https://github.com/fallrising/newclear/pull/1363) 待 owner 合併。主線狀態保留 incomplete，任務板未填 done／end。HTTPS／CA、WebSocket／HMR、MCP、LAN／Tailscale、完整平台接線及 macOS runtime 不在本輪實跑範圍。
+M1 原定的本機 HTTP 實驗已完成：真 Portless runtime、7項測試、README 操作入口、本地 repo gates、獨立審查與遠端 CI 均有[固定版本證據](docs/evidence/2026-12-29.md)。2027-01-01 合併授權後整合當前 main；本次整合與覆驗紀錄另列於同一證據文件，最新 CI 與實際合併狀態見 [PR1363](https://github.com/fallrising/newclear/pull/1363)。任務板的 done／end 只在取得實際合併時間後補記。
+
+HTTPS／CA、WebSocket／HMR、MCP、LAN／Tailscale、完整平台接線及 macOS runtime 不在 M1 實跑範圍；後續擴充另立里程碑。
 
 ## 啟動與驗證
 
@@ -35,4 +37,4 @@ source_commit: 6c998a7dc4ef718535f57d8c15f10d9e6183cc09
 
 ## 可用版本
 
-`usable_tag: none`。`source_commit` 指向已驗證的 runtime 實作 commit；其後僅補證據與索引，套件來源另記於 lock。
+`usable_tag: none`：本輪授權為合併，未授權 release／打標。`source_commit` 保留已驗證的 runtime 實作 commit；合併整合不修改本 lab 的程式、測試、依賴或 workflow，套件來源另記於 lock。

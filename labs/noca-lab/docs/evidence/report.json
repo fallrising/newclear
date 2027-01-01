@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "upstream_commit": "3e901c089916543881f0ca2b10014e2e4ef0be1e",
+  "python": "3.12.14",
+  "boundary": {
+    "program": "genuine noca_agent Lite CLI subprocesses",
+    "controller": "synthetic loopback HTTPS; never executes commands",
+    "network_guard": "Python socket audit hook; not OS isolation",
+    "model_calls": 0,
+    "desktop_actions": 0,
+    "codex_harness": "not executed"
+  },
+  "cli_commands": 21,
+  "https_requests": 3,
+  "cases": [
+    {
+      "name": "static-catalog-without-model-or-network",
+      "status": "passed",
+      "routes": 69
+    },
+    {
+      "name": "request-before-session-rejected",
+      "status": "passed",
+      "exit_code": 2
+    },
+    {
+      "name": "cross-process-session-conflict-and-force",
+      "status": "passed"
+    },
+    {
+      "name": "authenticated-verified-tls-roundtrip",
+      "status": "passed",
+      "http_status": 200
+    },
+    {
+      "name": "set-cookie-excluded-from-cli-headers",
+      "status": "passed"
+    },
+    {
+      "name": "invalid-route-and-path-rejected-before-network",
+      "status": "passed",
+      "rejected_cases": 3
+    },
+    {
+      "name": "sqlite-request-audit-and-named-field-redaction",
+      "status": "passed",
+      "response_bodies_persisted": false
+    },
+    {
+      "name": "http-error-is-data-not-cli-failure",
+      "status": "passed",
+      "http_status": 422,
+      "exit_code": 0
+    },
+    {
+      "name": "untrusted-tls-refused-and-logged",
+      "status": "passed",
+      "exit_code": 5
+    },
+    {
+      "name": "terminated-session-persists-and-refuses-more-requests",
+      "status": "passed"
+    },
+    {
+      "name": "private-state-certificates-and-server-cleaned",
+      "status": "passed"
+    }
+  ],
+  "source_integrity_regressions": {
+    "modified_pinned_file": "rejected",
+    "unexpected_runtime_file": "rejected",
+    "cli_processes_started": 0,
+    "private_copy_cleaned": true
+  }
+}

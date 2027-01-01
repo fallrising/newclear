@@ -72,9 +72,9 @@ python3 lab.py reset --confirm guaclab-替換成實際十二位十六進位值
 | `make check` | 私有／可重入 state、symlink/remote Docker 拒絕、預設網路與 port 政策、錯誤輸出不洩密、密碼格式與官方向量互通、語法 | 沒有啟動 Docker，不算認證或桌面 E2E |
 | `python3 lab.py check --docker` | 真實 Compose 解析，使用 `config --quiet` | 不啟動服務 |
 | `python3 lab.py smoke` | 真實 Web 登入、預設帳密拒絕、viewer 權限；fixture 模式另走 SSH/VNC WebSocket tunnel，以鍵盤操作寫唯一標記，並驗證 SSH key 不符被拒絕 | 沒有瀏覽器繪圖，不能證明手機 UX、剪貼簿或真實桌面接管 |
-| `make integration` | 全新隨機 project 跑兩次真 smoke，跨 `down/up` 比對 connection IDs，最後明確 reset 自有資料 | 不使用既有 lab 資料，要求沒有 `.state` 的 checkout |
+| `make integration` | 解析預設及選配 Compose 模型，於全新隨機 project 跑兩次真 smoke，跨 `down/up` 比對 connection IDs，最後明確 reset 自有資料 | 選配外連模型只做解析，不啟動；不使用既有 lab 資料，要求沒有 `.state` 的 checkout |
 
-CI 只應保留 sanitize 後的結果，不上傳 `.state/`、容器 env、`docker compose config`、原始 API body、完整服務 logs 或真實錄影。CLI 故意只回錯誤階段與 exit code；在自己可信任環境除錯時先確認 log 不含敏感資料，再自行查看。
+CI 只應保留 sanitize 後的結果，不上傳 `.state/`、容器 env、`docker compose config`、原始 API body、完整服務 logs 或真實錄影。CLI 回錯誤階段、exit code 與固定錯誤分類；服務啟動失敗時最多再做三個各五秒的診斷，只印固定 service/state/health、exit code 與 fixture 的固定 stage／health reason。健康檢查失敗仍回非零，診斷失敗不覆蓋原錯誤。分類只是定位線索，不宣稱已證明根因。在可信任環境進一步除錯時，先確認 log 不含敏感資料，再自行查看。
 
 ## 真實私網與選配功能
 

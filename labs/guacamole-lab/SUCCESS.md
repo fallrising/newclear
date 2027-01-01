@@ -18,16 +18,18 @@ source_commit: 6a4934d261570ccf52f9047fc4be1837946752d5
 
 | ID | Given / When / Then | 狀態 | 證據／缺口 |
 | --- | --- | --- | --- |
-| AC-1 | Given 空白 lab；When init、再次 init、異常狀態；Then 私有 state、重入不換密碼，symlink／錯誤 project 被拒絕。 | passed | 2027-01-01 `make check` 的 11 個離線測試通過。 |
-| AC-2 | Given 預設及選配 Compose；When check 與真實 Compose 解析；Then Web 只 loopback，DB/guacd/fixture 無 host port，映像固定，預設網路 internal。 | pending | 靜態 policy check 通過；worker 無 Docker，Compose 解析交 CI。 |
-| AC-3 | Given 真實核心服務；When Web login 與權限 smoke；Then 自訂管理員成功，預設帳密拒絕，viewer 不能新增或讀未授權連線。 | pending | `make integration`；尚未於 worker 執行。 |
-| AC-4 | Given 真實合成 fixture；When SSH/VNC WebSocket tunnel 輸入及錯誤 SSH key；Then 唯一標記成功，key 不符拒絕，測試 token 清理。 | pending | `make integration`；尚未於 worker 執行。 |
-| AC-5 | Given 初始化後的 lab；When down 再 up，明確 reset；Then 帳號／connection IDs 保留，僅確認後刪本 lab 資料。 | pending | integration 已實作；尚未於 worker 執行。 |
+| AC-1 | Given 空白 lab；When init、再次 init、異常狀態；Then 私有 state、重入不換密碼，symlink／錯誤 project 被拒絕。 | passed | 2027-01-01 `make check` 的 16 個離線測試通過。 |
+| AC-2 | Given 預設及選配 Compose；When check 與真實 Compose 解析；Then Web 只 loopback，DB/guacd/fixture 無 host port，映像固定，預設網路 internal。 | pending | 首輪 CI 通過預設解析，選配解析已補入 integration，待下一輪真實 CI。 |
+| AC-3 | Given 真實核心服務；When Web login 與權限 smoke；Then 自訂管理員成功，預設帳密拒絕，viewer 不能新增或讀未授權連線。 | pending | 首輪 CI 在服務啟動失敗，尚未進入本項。 |
+| AC-4 | Given 真實合成 fixture；When SSH/VNC WebSocket tunnel 輸入及錯誤 SSH key；Then 唯一標記成功，key 不符拒絕，測試 token 清理。 | pending | 首輪 CI 在服務啟動失敗，尚未進入本項。 |
+| AC-5 | Given 初始化後的 lab；When down 再 up，明確 reset；Then 帳號／connection IDs 保留，僅確認後刪本 lab 資料。 | pending | 首輪 CI 在服務啟動失敗，尚未取得正常重啟驗收。 |
 | AC-6 | Given 真實 VM／手機；When 按 runbook 操作；Then 同一桌面、手機互動、RDP 憑證及故障／分享／錄影邊界符合記錄。 | pending | [人工 runbook](docs/runbook.md) 尚未執行。 |
 
 ## 現況與缺口
 
-2027-01-01 isolated worker 草稿通過 11 個 Python unittest、Compose 靜態政策、Node 語法與 shell 語法檢查。worker 沒有 Docker，因此沒有把 mock 或語法通過當成服務可用。主導整合後須記錄 scoped CI 的實際 commit、run URL 與容器 smoke 結果，再更新相關 AC。
+2027-01-01 本機通過 16 個 Python unittest、Compose 靜態政策、Node 與 shell 語法檢查。本機沒有 Docker；真實整合交由 GitHub Actions。
+
+首輪 head `4af096c8f965981b054648b6158819e908913fd9` 的 [runtime CI](https://github.com/fallrising/newclear/actions/runs/53092814937) 在 Service startup 階段失敗（exit 1）。資料庫啟動及 bootstrap 已越過，但未驗證登入、桌面或正常重啟。新增固定 enum 的有界啟動診斷，不輸出原始子程序內容；fixture 等待視窗可見後才設定焦點，並補選配 Compose 的真實解析。這些增補尚待下一輪 CI，不能由時序猜測首輪唯一根因。
 
 映像固定為已查證 tag，未取得 registry digest；fixture apt 套件未鎖完整版本。WebSocket smoke 不繪製畫面，也不代表手機 UX 已通過。
 

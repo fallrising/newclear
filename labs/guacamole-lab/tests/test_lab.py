@@ -1,4 +1,6 @@
 """Offline invariants only. Docker/HTTP/SSH/VNC acceptance lives in make integration."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -8,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from lab import Lab, LabError, password_record
+from lab import Lab, LabError, failure_kind, main, password_record, service_states
 
 
 class LabTests(unittest.TestCase):
@@ -117,6 +119,76 @@ class LabTests(unittest.TestCase):
             with self.assertRaises(LabError):
                 self.lab.docker()
             run.assert_not_called()
+
+    def test_failure_classification_returns_only_fixed_enum(self):
+        secret = "synthetic-password-must-not-appear"
+        self.assertEqual(failure_kind(secret, "container fixture is unhealthy " + secret), "unhealthy")
+        self.assertEqual(failure_kind("failed to solve " + secret, ""), "build_failed")
+        self.assertEqual(failure_kind("", "pull access denied " + secret), "pull_denied")
+        self.assertEqual(failure_kind(secret, secret), "unclassified")
+
+    def test_service_diagnostics_discard_arbitrary_fields_and_values(self):
+        secret = "synthetic-token-must-not-appear"
+        raw = json.dumps([
+            {"Service": "fixture", "State": "running", "Health": "unhealthy", "ExitCode": 0, "Command": secret},
+            {"Service": "web", "State": secret, "Health": secret, "ExitCode": secret},
+            {"Service": secret, "State": "running", "Health": "healthy", "ExitCode": 0},
+        ])
+        result = service_states(raw)
+        self.assertNotIn(secret, json.dumps(result))
+        self.assertEqual(result[3], {"service": "fixture", "state": "running", "health": "unhealthy", "exit_code": 0})
+        self.assertEqual(result[2]["state"], "unknown")
+
+    def test_fixture_diagnostics_are_bounded_and_sanitize_probe_output(self):
+        self.lab.init()
+        self.lab.meta["fixtures"] = True
+        secret = self.lab.credentials["admin"]
+        def compose(arguments, stage, input_text=None, timeout=180):
+            self.assertEqual(timeout, 5)
+            return "[]" if arguments[0] == "ps" else secret
+        stderr = io.StringIO()
+        with patch.object(self.lab, "compose", side_effect=compose) as call, contextlib.redirect_stderr(stderr):
+            self.lab.startup_diagnostics()
+        self.assertEqual(call.call_count, 3)
+        self.assertNotIn(secret, stderr.getvalue())
+        report = json.loads(stderr.getvalue())
+        self.assertEqual(report["startup_diagnostics"]["fixture_health"], "unavailable")
+        self.assertEqual(report["startup_diagnostics"]["fixture_stage"], "unavailable")
+
+    def test_diagnostic_failure_preserves_primary_startup_failure(self):
+        self.lab.init()
+        primary = LabError("Service startup failed (exit 1; kind=unhealthy; output withheld)")
+        secret = self.lab.credentials["admin"]
+        def compose(arguments, stage, input_text=None, timeout=180):
+            if stage == "Service startup":
+                raise primary
+            return ""
+        stderr = io.StringIO()
+        with patch.object(self.lab, "docker"), patch.object(self.lab, "bootstrap"), \
+             patch.object(self.lab, "compose", side_effect=compose), \
+             patch.object(self.lab, "startup_diagnostics", side_effect=RuntimeError(secret)), \
+             contextlib.redirect_stderr(stderr):
+            with self.assertRaises(LabError) as error:
+                self.lab.up(fixtures=True)
+        self.assertIs(error.exception, primary)
+        self.assertNotIn(secret, stderr.getvalue())
+        self.assertEqual(json.loads(stderr.getvalue()), {"startup_diagnostics": "unavailable"})
+
+    def test_cli_startup_failure_stays_nonzero_after_safe_diagnostics(self):
+        self.lab.init()
+        secret = self.lab.credentials["admin"]
+        def compose(arguments, stage, input_text=None, timeout=180):
+            if stage == "Service startup":
+                raise LabError("Service startup failed (exit 1; kind=unhealthy; output withheld)")
+            return "[]" if arguments[0] == "ps" else secret
+        stderr = io.StringIO()
+        with patch("lab.Lab", return_value=self.lab), patch("sys.argv", ["lab.py", "up", "--fixtures"]), \
+             patch.object(self.lab, "docker"), patch.object(self.lab, "bootstrap"), \
+             patch.object(self.lab, "compose", side_effect=compose), contextlib.redirect_stderr(stderr):
+            result = main()
+        self.assertEqual(result, 1)
+        self.assertIn("kind=unhealthy", stderr.getvalue())
+        self.assertNotIn(secret, stderr.getvalue())
 
 
 if __name__ == "__main__":

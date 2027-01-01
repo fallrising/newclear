@@ -68,6 +68,46 @@ def sql_string(value):
     return "'" + value.replace("'", "''") + "'"
 
 
+def failure_kind(stdout, stderr):
+    """Classify bounded captured output; return only a fixed enum, never a fragment."""
+    output = "\n".join((part or "")[-32768:] for part in (stdout, stderr)).casefold()
+    for kind, markers in (
+        ("rate_limit", ("toomanyrequests", "rate limit", "too many requests")),
+        ("pull_denied", ("pull access denied", "requested access to the resource is denied")),
+        ("manifest_unknown", ("manifest unknown", "no matching manifest")),
+        ("unhealthy", ("unhealthy", "didn't pass its healthcheck", "did not pass its healthcheck")),
+        ("build_failed", ("failed to solve", "failed to build", "build failed")),
+        ("address_in_use", ("address already in use", "port is already allocated")),
+        ("network_failure", ("temporary failure resolving", "could not resolve", "network is unreachable")),
+        ("container_exited", ("container exited", "container is not running")),
+    ):
+        if any(marker in output for marker in markers):
+            return kind
+    return "unclassified"
+
+
+def service_states(raw):
+    """Reduce Compose ps JSON to fixed service names, enums and bounded exit codes."""
+    require(len(raw) <= 65536, "Service diagnostic response exceeds its bound")
+    try:
+        parsed = json.loads(raw)
+        rows = parsed if isinstance(parsed, list) else [parsed]
+    except ValueError:
+        rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    require(len(rows) <= 32 and all(isinstance(row, dict) for row in rows), "Invalid service diagnostic response")
+    allowed_states = {"created", "running", "paused", "restarting", "removing", "exited", "dead"}
+    allowed_health = {"healthy", "unhealthy", "starting"}
+    result = []
+    for service in ("db", "guacd", "web", "fixture"):
+        matching = [row for row in rows if row.get("Service") == service]
+        row = matching[0] if len(matching) == 1 else {}
+        state, health, code = row.get("State"), row.get("Health"), row.get("ExitCode")
+        result.append({"service": service, "state": state if isinstance(state, str) and state in allowed_states else "unknown",
+                       "health": health if isinstance(health, str) and health in allowed_health else ("none" if health == "" else "unknown"),
+                       "exit_code": code if type(code) is int and 0 <= code <= 255 else None})
+    return result
+
+
 class Lab:
     def __init__(self, root=ROOT):
         self.root = Path(root)
@@ -139,9 +179,12 @@ class Lab:
         try:
             result = subprocess.run(arguments, cwd=self.root, env=env, input=input_text,
                                     text=True, capture_output=True, timeout=timeout, check=False)
-        except (OSError, subprocess.TimeoutExpired):
-            raise LabError(f"{stage} could not finish; check local dependencies and service readiness") from None
-        require(result.returncode == 0, f"{stage} failed (exit {result.returncode}; output withheld)")
+        except subprocess.TimeoutExpired:
+            raise LabError(f"{stage} could not finish (kind=timeout; output withheld)") from None
+        except OSError:
+            raise LabError(f"{stage} could not finish (kind=process_unavailable; output withheld)") from None
+        require(result.returncode == 0,
+                f"{stage} failed (exit {result.returncode}; kind={failure_kind(result.stdout, result.stderr)}; output withheld)")
         return result.stdout
 
     def docker(self):
@@ -259,6 +302,31 @@ COMMIT;
     def connections(self, token):
         return self.api("GET", "/session/data/postgresql/connections", token)
 
+    def startup_diagnostics(self):
+        """At most three five-second local reads; only fixed enums leave this method."""
+        report = {"startup_diagnostics": {"services": "unavailable"}}
+        details = report["startup_diagnostics"]
+        try:
+            raw = self.compose(["ps", "--all", "--format", "json"], "Service diagnostic inspection", timeout=5)
+            details["services"] = service_states(raw)
+        except (LabError, ValueError, TypeError):
+            pass
+        if self.meta["fixtures"]:
+            probes = {
+                "fixture_health": (["sh", "-c", "/usr/local/bin/fixture-ready || :"],
+                                   {"ready", "host_key_missing", "sshd_not_running", "terminal_not_present", "vnc_not_listening"}),
+                "fixture_stage": (["cat", "/tmp/fixture-stage"],
+                                  {"credentials", "ssh", "display", "terminal", "focus", "vnc"}),
+            }
+            for name, (command, allowed) in probes.items():
+                try:
+                    output = self.compose(["exec", "-T", "fixture"] + command, "Fixture diagnostic probe", timeout=5).strip()
+                    outcome = output if output in allowed else "unavailable"
+                except LabError:
+                    outcome = "unavailable"
+                details[name] = outcome
+        print(json.dumps(report), file=sys.stderr)
+
     def up(self, fixtures=False, private_targets=False):
         self.load().docker()
         self.check()
@@ -271,8 +339,15 @@ COMMIT;
         if not fixtures:
             self.compose(["stop", "fixture"], "Optional fixture shutdown")
         services = ["guacd", "web"] + (["fixture"] if fixtures else [])
-        self.compose(["up", "-d", "--build", "--wait", "--wait-timeout", "120"] + services,
-                     "Service startup", timeout=600)
+        try:
+            self.compose(["up", "-d", "--build", "--wait", "--wait-timeout", "120"] + services,
+                         "Service startup", timeout=600)
+        except LabError:
+            try:
+                self.startup_diagnostics()
+            except Exception:
+                print(json.dumps({"startup_diagnostics": "unavailable"}), file=sys.stderr)
+            raise
         deadline = time.monotonic() + 120
         while True:
             try:
@@ -403,6 +478,13 @@ COMMIT;
         self.init(port)
         project = self.meta["project"]
         try:
+            self.docker()
+            self.meta["private_targets"] = True
+            try:
+                self.compose(["config", "--quiet"], "Private-target Compose validation")
+            finally:
+                self.meta["private_targets"] = False
+            print(json.dumps({"private_target_compose_validation": True}))
             self.up(fixtures=True)
             before = self.smoke()
             self.down()

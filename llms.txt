@@ -59,6 +59,7 @@ Boundaries between components are recorded in [PORTFOLIO.md](https://github.com/
 
 ## Specifications, labs and examples
 
+- [labs/noca-lab](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/llms.txt): **ungraded** — pinned NVIDIA NOCA research and real Lite CLI with a synthetic local HTTPS controller; no live Codex harness, desktop, model or OpenShell isolation acceptance.
 - [labs/learning-dashboard-design](https://github.com/fallrising/newclear/blob/main/labs/learning-dashboard-design/README.md): **ungraded** — three synthetic learning dashboard demos, reusable specification templates, a design knowledge tree, portable HTML export and explicit visual acceptance evidence. Local design lab; no personal learning account or deployment.
 - [labs/gemini-demolab](https://github.com/fallrising/newclear/blob/main/labs/gemini-demolab/README.md): **ungraded** — pinned Google Gemini DemoLab skills, Traditional Chinese usage guide, offline integrity checks and per-project copy instructions. No live agent, model, image API or website runtime acceptance.
 - [labs/middleware-observatory](https://github.com/fallrising/newclear/blob/main/labs/middleware-observatory/README.md): **ungraded** — original browser teaching models for Kafka, Redis and MySQL with shared topology, interventions and replay; six scenarios implemented and locally verified; initial teaching model, no live daemon or deployment.

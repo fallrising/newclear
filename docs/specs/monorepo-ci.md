@@ -290,6 +290,16 @@ desktop interaction, deployment or release is used. Optional local decider infer
 has a separate manual entrypoint; passing this CI does not certify its model quality,
 latency or macOS integration.
 
+## NOCA lab
+
+`.github/workflows/noca-lab-ci.yml` scopes to `labs/noca-lab/**` and itself.
+Python3.12 and uv0.13.9 prepare a fixed NVIDIA NOCA commit with its locked
+dependencies, then run `make check` and `make run` against the actual Lite CLI
+and a synthetic loopback HTTPS controller. Preparation downloads public sources;
+runtime exercises sessions, routing, TLS and audit behavior without a model,
+provider credential, real desktop controller, Codex binary, OpenShell, Docker,
+deployment or release. The job uses read-only permissions and a ten-minute timeout.
+
 ## Learning dashboard design lab
 
 `.github/workflows/learning-dashboard-design-ci.yml` scopes to

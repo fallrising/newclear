@@ -164,6 +164,11 @@
       "source_commit": "777e74483bef1fd011bb8a16c230ad293a238028"
     },
     {
+      "path": "labs/noca-lab",
+      "last_source_update": "2027-01-01T05:39:02Z",
+      "source_commit": "2632698e3aee95e9482354682114f0028b314c0c"
+    },
+    {
       "path": "labs/open-compute",
       "last_source_update": "2026-10-18T00:22:35+08:00",
       "source_commit": "8c5e35d4ace3e36f0c686e36fa5ae98b8de4aeac"

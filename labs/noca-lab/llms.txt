@@ -1,0 +1,23 @@
+# NOCA computer-use lab
+
+> Fixed-source NOCA research and real Lite CLI experiments with a synthetic local HTTPS controller.
+
+Tier: ungraded
+Status: partial
+Interfaces: cli, spec
+Entrypoint: make -C labs/noca-lab prepare; make -C labs/noca-lab check; make -C labs/noca-lab run
+Auth: none — synthetic local credentials only; no model provider
+Spec: none — this lab invokes the pinned upstream CLI rather than publishing a service API
+
+Desktop, browser, model and Codex harness integration remain unverified; the controller is synthetic.
+
+## Interface reference
+
+- [Entry](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/README.md): requirements, commands and boundaries.
+- [Experiments](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/docs/experiments.md): local experiment and manual integration procedure.
+- [Acceptance](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/SUCCESS.md): dated results and remaining gaps.
+
+## Optional
+
+- [Architecture](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/docs/architecture.md): Codex, native agent and Lite paths.
+- [Design](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/SDD.md): bounded scope and ACs.

@@ -5,7 +5,7 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2027-01-01
-source_commit: 05f6c30754f43ce3602622b41c74cdf4ac64bd8f
+source_commit: 2632698e3aee95e9482354682114f0028b314c0c
 ---
 
 # NOCA lab 成功契約
@@ -37,4 +37,4 @@ source_commit: 05f6c30754f43ce3602622b41c74cdf4ac64bd8f
 
 ## 可用版本
 
-`usable_tag: none`；本輪不發布。`source_commit` 目前記錄 monorepo 開工基準。
+`usable_tag: none`；本輪不發布。`source_commit` 記錄已實跑的 lab 程式與來源 lock；其後只補交付證據／整合 main。

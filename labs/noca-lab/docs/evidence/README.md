@@ -40,3 +40,9 @@ Lite 本機協定範圍。普通命令 sandbox 不允許建立 loopback socket�
 外層命令執行；這是驗證環境限制，不代表 NOCA 的 sandbox enforcement 測試。
 
 所有 HTTPS 回覆來自合成 controller，且它不執行請求內容。詳見 [實驗手冊](../experiments.md)。
+
+## 交付候選
+
+已實跑的程式與 lock commit：`2632698e3aee95e9482354682114f0028b314c0c`。
+[PR1383](https://github.com/fallrising/newclear/pull/1383) 合併並行 main 的共享索引插入，保留兩個 lab；
+整合後根索引76項契約／13個llms檔及57個workflow lint通過，NOCA程式與lock未改。

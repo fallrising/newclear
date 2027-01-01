@@ -13,15 +13,23 @@
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-0001-1 | 固定完整上游、保留授權與逐檔來源；合併前覆核 | AC-01 | in_progress | 2026-12-28T15:14:27Z | — | 2027-01-01T05:10:48Z |
-| T-0001-2 | 四技能繁中導覽、提示詞、專案內取用與更新說明；合併前覆核 | AC-02 | in_progress | 2026-12-28T15:14:27Z | — | 2027-01-01T05:10:48Z |
-| T-0001-3 | 離線完整性、負例、實際複製與腳本靜態驗證；整合重驗 | AC-03 | in_progress | 2026-12-28T15:14:27Z | — | 2027-01-01T05:10:48Z |
-| T-0001-4 | 索引、獨立審查、CI、PR 回讀與授權合併 | AC-04 | in_progress | 2026-12-28T15:14:27Z | — | 2027-01-01T05:10:48Z |
+| T-0001-1 | 固定完整上游、保留授權與逐檔來源 | AC-01 | done | 2026-12-28T15:14:27Z | 2027-01-01T05:12:52Z | 2027-01-01T05:13:08Z |
+| T-0001-2 | 四技能繁中導覽、提示詞、專案內取用與更新說明 | AC-02 | done | 2026-12-28T15:14:27Z | 2027-01-01T05:12:52Z | 2027-01-01T05:13:08Z |
+| T-0001-3 | 離線完整性、負例、實際複製與腳本靜態驗證 | AC-03 | done | 2026-12-28T15:14:27Z | 2027-01-01T05:12:52Z | 2027-01-01T05:13:08Z |
+| T-0001-4 | 索引、獨立審查、CI、PR 回讀與授權合併 | AC-04 | done | 2026-12-28T15:14:27Z | 2027-01-01T05:12:52Z | 2027-01-01T05:13:08Z |
 
 ## 交接
 
-固定快照、繁中 README、12 次複製、9 項測試、根索引與 workflow lint 已通過，獨立審查 ACCEPT。
-已建立 [Draft PR #1361](https://github.com/fallrising/newclear/pull/1361)，實作 commit `8ff769e35f4b1c5df0fb81eb7f230bd32cced5c5` 四項 CI 均通過，遠端內容已回讀。
-詳細證據與後續文件 commit 的 CI 入口見 [evidence](../evidence/README.md)。
-當前下一步：整合 main、驗證 candidate 與其最新 CI，通過後按 owner 授權合併 #1361。此次沒有部署或真模型驗收。
-任務板須等 PR 實際合併後才改 `done`，`end` 使用 GitHub 的 `merged_at`；最後依根規範另走 board-only PR 收尾。
+[PR #1361](https://github.com/fallrising/newclear/pull/1361) 已合併至 main，四項 AC 已完成。
+固定快照、繁中 README、12 次複製與拒覆寫、9 項離線測試、根索引、workflow lint 及獨立審查證據見 [evidence](../evidence/README.md)。
+後續使用直接由 [README](../../README.md) 選擇技能及目標專案；M1 固定來源與離線入口已交付，外部模型／生圖／網站 runtime 維持原未驗範圍。
+
+## 合併收尾
+
+- GitHub 回讀：PR #1361 `merged=true`、`state=closed`；合併時間 `2027-01-01T05:12:52Z`，merge commit [`2035674a263ac2358b47fbd113f56c8be9676684`](https://github.com/fallrising/newclear/commit/2035674a263ac2358b47fbd113f56c8be9676684)。四列 `end` 均使用此實際合併時間。
+- 合併前 head：`052e2e094dfa5c22c910d63fdc854281fdaab969`，整合 main `6bdc7970125418a865e832d0520858a002325ea9`。GitHub app 以兩個 parent 建立正常 merge commit，使用 expected_sha、force:false 更新工作分支。
+- 已驗證與獨立審查的 tree、遠端 head tree、實際 merge tree 均為 `ee4962f934a909ad9be513fac5e39f6b57de7ee9`。README 與 lock 回讀一致，main 的 14,041 個既有檔案完整保留。
+- 本次完整 checkout 重跑：`make -C labs/gemini-demolab check` 22 檔／4 skills／9 tests 通過；`scripts/check_indexes.py` 70 contracts／11 llms 通過；actionlint 1.7.12 的 53 workflows 與 staged whitespace 通過。
+- 獨立 reviewer：ACCEPT，覆核 exact tree、41 個預定路徑與來源未變；另重跑 lab gate、根索引及 whitespace 通過。
+- 上述合併前 head 的四項 CI 全部成功：[Gemini DemoLab offline checks](https://github.com/fallrising/newclear/actions/runs/53092876434)、[Project success contracts](https://github.com/fallrising/newclear/actions/runs/53092876338)、[llms.txt CI](https://github.com/fallrising/newclear/actions/runs/53092876332)、[Workflow static validation](https://github.com/fallrising/newclear/actions/runs/53092876336)。
+- 收尾依據：根 AGENTS @ `2035674a263ac2358b47fbd113f56c8be9676684` 的結束條件。本次後續 PR 僅修改本任務板，將已合併的 T-0001 記為 done；主導 agent 認領此記錄收尾，正常 PR 檢查與合併後回讀。

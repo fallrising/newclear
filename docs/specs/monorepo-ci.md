@@ -196,6 +196,22 @@ are `contents: read`, checkout does not persist credentials, and the job has a
 five-minute timeout. It does not build upstream, run Redis/Mithril, connect SSH,
 use credentials, change VPS state, publish an image or perform deployment.
 
+## Guacamole lab
+
+`.github/workflows/guacamole-lab-ci.yml` scopes to `labs/guacamole-lab/**` and
+itself. On Node 24.18.0 and hosted Linux Docker Compose, `make check` verifies
+offline state/configuration contracts. `make integration` creates a fresh owned
+project, initializes the official Guacamole/PostgreSQL schema with random local
+credentials, exercises real SSH and VNC WebSocket tunnels against synthetic
+targets, checks denied access and SSH host identity, then checks persistence
+through normal down/up. Its finally block removes only that integration project.
+Public image/package preparation requires network; fixture runtime uses an
+internal container network with only the web endpoint bound to loopback.
+The job has contents-read permissions, no persisted checkout credentials and a
+15-minute timeout. It prints only sanitized results; generated credentials,
+tokens, Compose configuration and state are not uploaded. This gate does not
+prove browser/mobile interaction, real private-VM access, RDP or deployment.
+
 ## Tiny Tactics
 
 The path-scoped `tiny-tactics-ci.yml` checks the TypeScript build and deterministic battle rules on Node 24, then runs the five-round desktop journey in Chrome against a loopback Python server. The job retains screenshots and the playthrough receipt, including restart and missing-asset cases.
@@ -207,6 +223,17 @@ It runs dependency-free Node24 `make check` and `make run` against three exact
 MIT-licensed upstream modules on synthetic inputs. It verifies source hashes,
 CLI parsing, subagent step/report behavior and in-memory thread reconciliation;
 no upstream install, server, model, native dependency, secret, deploy or release.
+
+## Middleware Observatory
+
+Middleware Observatory adds `.github/workflows/middleware-observatory-ci.yml`,
+scoped to `labs/middleware-observatory/**` and itself. Node 24.18.0 runs locked
+`npm ci --ignore-scripts`, model/engine tests, adapter contract checks and a static
+build, then six Chromium scenario journeys via Playwright Core 1.62.1. Desktop,
+mobile, keyboard, replay and browser-health evidence is retained for seven days.
+The ten-minute job has read-only permissions and no middleware daemon, secrets,
+deployment or publishing. Dependency/browser preparation downloads publicly;
+the UI test rejects non-loopback requests.
 
 ## DeepSeek Harness lab
 
@@ -232,19 +259,3 @@ then runs source guards, the eleven original tests and nine real local protocol 
 synthetic transport probes. Runtime outbound uses a Python audit loopback guard;
 this is not OS isolation. Six passing probes reproduce known defects. No Telegram
 credentials, cloud writes, mounts, registry edits, deployment or release.
-
-## Guacamole lab
-
-`.github/workflows/guacamole-lab-ci.yml` scopes to `labs/guacamole-lab/**` and
-itself. On Node 24.18.0 and hosted Linux Docker Compose, `make check` verifies
-offline state/configuration contracts. `make integration` creates a fresh owned
-project, initializes the official Guacamole/PostgreSQL schema with random local
-credentials, exercises real SSH and VNC WebSocket tunnels against synthetic
-targets, checks denied access and SSH host identity, then checks persistence
-through normal down/up. Its finally block removes only that integration project.
-Public image/package preparation requires network; fixture runtime uses an
-internal container network with only the web endpoint bound to loopback.
-The job has contents-read permissions, no persisted checkout credentials and a
-15-minute timeout. It prints only sanitized results; generated credentials,
-tokens, Compose configuration and state are not uploaded. This gate does not
-prove browser/mobile interaction, real private-VM access, RDP or deployment.

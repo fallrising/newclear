@@ -134,6 +134,11 @@
       "source_commit": "7d0c0bf5f9c6bbc0c4058cb4d53ac001be7d39c2"
     },
     {
+      "path": "labs/middleware-observatory",
+      "last_source_update": "2026-12-28T17:55:24Z",
+      "source_commit": "08716fc68fa342ca6cab1fb34300a93022c5007f"
+    },
+    {
       "path": "labs/mithril-research",
       "last_source_update": "2026-10-17T20:28:21+08:00",
       "source_commit": "777e74483bef1fd011bb8a16c230ad293a238028"
@@ -192,6 +197,11 @@
       "path": "labs/virtual-office-lab",
       "last_source_update": "2026-10-30T17:00:00Z",
       "source_commit": "8bf48551f524086d81fa66d946c984f8052152ff"
+    },
+    {
+      "path": "labs/unkernel-lab",
+      "last_source_update": "2027-01-01T05:01:17Z",
+      "source_commit": "28266fad78999ad50e65271fcd0dbfc9bcbabbfb"
     },
     {
       "path": "labs/zeabur-oss-lab",

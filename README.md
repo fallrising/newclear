@@ -77,6 +77,7 @@
 | 路徑 | 說明 | 文檔檔 |
 | --- | --- | --- |
 | [`labs/noca-lab`](labs/noca-lab/) | 固定 NVIDIA NOCA 的 Codex 整合研究與真 Lite CLI 本機協定實驗；合成 controller，未驗真桌面／模型 | 未分級 |
+| [`labs/learning-dashboard-design`](labs/learning-dashboard-design/) | 三款學習儀表板、規格描述模板、知識樹與可攜 HTML 實驗 | 未分級 |
 | [`labs/unkernel-lab`](labs/unkernel-lab/) | unkernel 離線 Linux 工作區、快照與過期任務拒收實驗方案（未實跑） | 未分級 |
 | [`labs/zeabur-oss-lab`](labs/zeabur-oss-lab/) | Zeabur OSS 固定來源研究、內網 VPS 操作手冊與驗收設計；未部署 | 未分級 |
 | [`specs/fleet`](specs/fleet/) | **可執行**的 Fleet Catalog（`fleet.yaml`、Compose、agents、Cloudflare）。路徑在 `specs/`，但內容是系統元件／公開契約，**不是**根目錄文檔。見 [taxonomy](docs/taxonomy.md)。 | B |

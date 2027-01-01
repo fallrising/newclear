@@ -283,3 +283,14 @@ and a synthetic loopback HTTPS controller. Preparation downloads public sources;
 runtime exercises sessions, routing, TLS and audit behavior without a model,
 provider credential, real desktop controller, Codex binary, OpenShell, Docker,
 deployment or release. The job uses read-only permissions and a ten-minute timeout.
+
+## Learning dashboard design lab
+
+`.github/workflows/learning-dashboard-design-ci.yml` scopes to
+`labs/learning-dashboard-design/**` and itself. Node24.18.0 runs dependency-free
+`npm run build`, `npm run check` and `npm run export`: shared synthetic data,
+card/render contracts, HTTP and optional fixed-expiry behavior, and portable
+HTML packaging. Browser/layout evidence is recorded separately in the lab;
+these Node checks do not prove visual hierarchy or full accessibility.
+The five-minute job has read-only permissions and no secrets, deployment,
+release or package installation step.

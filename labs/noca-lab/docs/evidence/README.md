@@ -27,7 +27,15 @@ HTTP422 在 exit0 封套中保留 status，`lite-status.error_count` 增加；
 
 ## CI 與獨立審查
 
-[獨立審查 ACCEPT](review.md)，列明實際範圍及候選檔案 hash；遠端 CI 待 PR 執行。
+[獨立審查 ACCEPT](review.md)，列明實際範圍及候選檔案 hash；遠端 CI 基準 `c64e65bf8df04740d0a6c25c5929f5b62b5086b1` 的4項檢查皆 success：
+
+- [NOCA lab](https://github.com/fallrising/newclear/actions/runs/53095683291)
+- [Project success contracts](https://github.com/fallrising/newclear/actions/runs/53095683201)
+- [Workflow static validation](https://github.com/fallrising/newclear/actions/runs/53095683233)
+- [llms.txt CI](https://github.com/fallrising/newclear/actions/runs/53095683197)
+
+最終文件更新後仍核對候選 head 的 CI；合併與遠端讀回見[任務板](../tasks/BOARD.md)。
+獨立 reviewer 另對 `c64e65bf8df04740d0a6c25c5929f5b62b5086b1` 相對 main 的完整diff給予ACCEPT，無阻擋問題。
 
 ## 尚未執行
 

@@ -76,6 +76,7 @@
 
 | 路徑 | 說明 | 文檔檔 |
 | --- | --- | --- |
+| [`labs/zeabur-oss-lab`](labs/zeabur-oss-lab/) | Zeabur OSS 固定來源研究、內網 VPS 操作手冊與驗收設計；未部署 | 未分級 |
 | [`specs/fleet`](specs/fleet/) | **可執行**的 Fleet Catalog（`fleet.yaml`、Compose、agents、Cloudflare）。路徑在 `specs/`，但內容是系統元件／公開契約，**不是**根目錄文檔。見 [taxonomy](docs/taxonomy.md)。 | B |
 | [`examples/bite-pi`](examples/bite-pi/) | Pi agent 公開示範 | D |
 | [`labs/middleware-observatory`](labs/middleware-observatory/) | Kafka／Redis／MySQL 六情境的互動教學觀測室（首版候選，未部署） | 未分級 |

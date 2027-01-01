@@ -31,6 +31,7 @@
 | [labs/glyph-optics](labs/glyph-optics/SUCCESS.md) | labs | 字元光學台：WebGL 局部 grid 與後處理比較 | 完成 | 尚無已核准標記 | 2026-11-30 |
 | [labs/gemini-demolab](labs/gemini-demolab/SUCCESS.md) | labs | 固定 Gemini DemoLab 四技能與原碼，提供繁中使用入口及離線來源驗證 | 完成 | 尚無已核准標記 | 2026-12-28 |
 | [labs/graphify-lab](labs/graphify-lab/SUCCESS.md) | labs | 實跑 Graphify 開發場景並驗證固定參考程式碼與索引的單份共用 | 完成 | 尚無已核准標記 | 2026-10-29 |
+| [labs/guacamole-lab](labs/guacamole-lab/SUCCESS.md) | labs | 驗證私網瀏覽器遠端工作台、連線權限與可重建資料生命週期 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
 | [labs/handwired-learning](labs/handwired-learning/SUCCESS.md) | labs | 用一頁溫度校正對照，讓初學者看懂固定數值圖與用梯度調整係數的差別 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-21 |
 | [labs/iris-lab](labs/iris-lab/SUCCESS.md) | labs | 以固定 Iris 與模型版本驗證可重現的本機原生生圖流程 | 未完成／待驗收 | 尚無已核准標記 | 2026-10-24 |
 | [labs/jev-chat-jarvis-lab](labs/jev-chat-jarvis-lab/SUCCESS.md) | labs | 驗證決策助手的過期結果、投影政策與上游上下文合約 | 未完成／待驗收 | 尚無已核准標記 | 2026-12-29 |

@@ -196,6 +196,22 @@ are `contents: read`, checkout does not persist credentials, and the job has a
 five-minute timeout. It does not build upstream, run Redis/Mithril, connect SSH,
 use credentials, change VPS state, publish an image or perform deployment.
 
+## Guacamole lab
+
+`.github/workflows/guacamole-lab-ci.yml` scopes to `labs/guacamole-lab/**` and
+itself. On Node 24.18.0 and hosted Linux Docker Compose, `make check` verifies
+offline state/configuration contracts. `make integration` creates a fresh owned
+project, initializes the official Guacamole/PostgreSQL schema with random local
+credentials, exercises real SSH and VNC WebSocket tunnels against synthetic
+targets, checks denied access and SSH host identity, then checks persistence
+through normal down/up. Its finally block removes only that integration project.
+Public image/package preparation requires network; fixture runtime uses an
+internal container network with only the web endpoint bound to loopback.
+The job has contents-read permissions, no persisted checkout credentials and a
+15-minute timeout. It prints only sanitized results; generated credentials,
+tokens, Compose configuration and state are not uploaded. This gate does not
+prove browser/mobile interaction, real private-VM access, RDP or deployment.
+
 ## Tiny Tactics
 
 The path-scoped `tiny-tactics-ci.yml` checks the TypeScript build and deterministic battle rules on Node 24, then runs the five-round desktop journey in Chrome against a loopback Python server. The job retains screenshots and the playthrough receipt, including restart and missing-asset cases.

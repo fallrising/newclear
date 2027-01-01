@@ -1,0 +1,21 @@
+{
+  "reviewed": "2027-01-01",
+  "images": {
+    "web": "guacamole/guacamole:1.6.0",
+    "guacd": "guacamole/guacd:1.6.0",
+    "db": "postgres:16.16-bookworm",
+    "fixture_base": "debian:bookworm-20261218-slim"
+  },
+  "digest_status": "Tags are verified; registry digests have not been independently retrieved. Tags and apt packages are not immutable locks.",
+  "source_blobs": [
+    {"repository": "moby/moby", "ref": "v28.0.0", "path": "libnetwork/endpoint.go", "git_blob_sha": "4bca0cf31670f59559b9283ca12158d00e7935a8"},
+    {"repository": "apache/guacamole-server", "ref": "1.6.0", "path": "Dockerfile", "git_blob_sha": "8ec9f4b69bf8da23003efd2d3427080ac15f5302"},
+    {"repository": "apache/guacamole-client", "ref": "1.6.0", "path": "extensions/guacamole-auth-jdbc/modules/guacamole-auth-jdbc-postgresql/schema/002-create-admin-user.sql", "git_blob_sha": "3a58771f1b9fe65e3dfbb630f59d4315e991b0e0"},
+    {"repository": "apache/guacamole-client", "ref": "1.6.0", "path": "guacamole/src/main/java/org/apache/guacamole/tunnel/TunnelRequest.java", "git_blob_sha": "fe58e18d4875969e8e1132380493865994aa3eff"},
+    {"repository": "apache/guacamole-client", "ref": "1.6.0", "path": "guacamole/src/main/java/org/apache/guacamole/rest/auth/TokenRESTService.java", "git_blob_sha": "427af7f3998bb03e22303ce65b469c8462062b34"},
+    {"repository": "apache/guacamole-server", "ref": "1.6.0", "path": "src/common-ssh/key.c", "git_blob_sha": "a7f861d890c3b59d3f0ca85132e1483f64ca8cd7"},
+    {"repository": "apache/guacamole-server", "ref": "1.6.0", "path": "src/common-ssh/ssh.c", "git_blob_sha": "37bd9d7022f4140cacac5a178d07d352c432e5dc"},
+    {"repository": "docker-library/official-images", "path": "library/postgres", "git_blob_sha": "ea66003c5ab27756b7fddf236d5fb14629ec5890"},
+    {"repository": "docker-library/official-images", "path": "library/debian", "git_blob_sha": "c99ef684973f1b854534c584a27a00d07eaf3d92"}
+  ]
+}

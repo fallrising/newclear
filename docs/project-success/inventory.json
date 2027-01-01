@@ -119,6 +119,11 @@
       "source_commit": "011fa8cac6137735b576e14b5695ea26544e91db"
     },
     {
+      "path": "labs/guacamole-lab",
+      "last_source_update": "2027-01-01T04:57:50Z",
+      "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"
+    },
+    {
       "path": "labs/handwired-learning",
       "last_source_update": "2026-10-22T01:17:24+08:00",
       "source_commit": "222c1a8a736dbb3ac89f34345a7bc73fa887aba8"

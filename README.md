@@ -79,6 +79,7 @@
 | [`labs/zeabur-oss-lab`](labs/zeabur-oss-lab/) | Zeabur OSS 固定來源研究、內網 VPS 操作手冊與驗收設計；未部署 | 未分級 |
 | [`specs/fleet`](specs/fleet/) | **可執行**的 Fleet Catalog（`fleet.yaml`、Compose、agents、Cloudflare）。路徑在 `specs/`，但內容是系統元件／公開契約，**不是**根目錄文檔。見 [taxonomy](docs/taxonomy.md)。 | B |
 | [`examples/bite-pi`](examples/bite-pi/) | Pi agent 公開示範 | D |
+| [`labs/middleware-observatory`](labs/middleware-observatory/) | Kafka／Redis／MySQL 六情境的互動教學觀測室（首版候選，未部署） | 未分級 |
 | [`labs/alma-lab`](labs/alma-lab/) | 固定 Alma 原碼的 headless CLI、subagent budget 與訊息狀態合併離線實驗；未啟動完整 App | 未分級 |
 | [`labs/deepseek-harness-lab`](labs/deepseek-harness-lab/) | 固定 DeepSeek Harness 原碼的工作結算、bounded output 與 atomic storage 離線實驗；完整 harness 未驗 | 未分級 |
 | [`labs/openshell-lab`](labs/openshell-lab/) | 固定官方 OpenShell CLI 的離線政策 lint 正負例；未啟動 gateway／sandbox | 未分級 |

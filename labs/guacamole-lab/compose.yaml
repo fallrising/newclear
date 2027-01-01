@@ -18,7 +18,7 @@
       "image": "guacamole/guacamole:1.6.0",
       "env_file": [".state/web.env"],
       "ports": ["127.0.0.1:${LAB_PORT}:8080"],
-      "networks": ["database", "proxy"],
+      "networks": ["frontend", "database", "proxy"],
       "depends_on": {"db": {"condition": "service_healthy"}, "guacd": {"condition": "service_started"}},
       "restart": "unless-stopped"
     },
@@ -33,5 +33,5 @@
     }
   },
   "volumes": {"database": {}, "fixture_keys": {}},
-  "networks": {"database": {"internal": true}, "proxy": {"internal": true}, "fixtures": {"internal": true}}
+  "networks": {"frontend": {"internal": false}, "database": {"internal": true}, "proxy": {"internal": true}, "fixtures": {"internal": true}}
 }

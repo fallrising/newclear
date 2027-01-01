@@ -8,9 +8,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
-from lab import Lab, LabError, failure_kind, main, password_record, service_states
+from lab import APIError, APIUnavailableError, Lab, LabError, failure_kind, main, password_record, service_states, web_log_signals
 
 
 class LabTests(unittest.TestCase):
@@ -93,6 +94,22 @@ class LabTests(unittest.TestCase):
         path = self.root / "compose.yaml"
         config = json.loads(path.read_text())
         config["services"]["guacd"]["ports"] = ["4822:4822"]
+        path.write_text(json.dumps(config))
+        with self.assertRaises(LabError):
+            self.lab.check()
+
+    def test_backend_cannot_join_the_frontend_network(self):
+        path = self.root / "compose.yaml"
+        config = json.loads(path.read_text())
+        config["services"]["db"]["networks"].append("frontend")
+        path.write_text(json.dumps(config))
+        with self.assertRaises(LabError):
+            self.lab.check()
+
+    def test_web_requires_a_publishable_frontend_network(self):
+        path = self.root / "compose.yaml"
+        config = json.loads(path.read_text())
+        config["networks"]["frontend"]["internal"] = True
         path.write_text(json.dumps(config))
         with self.assertRaises(LabError):
             self.lab.check()
@@ -188,6 +205,57 @@ class LabTests(unittest.TestCase):
             result = main()
         self.assertEqual(result, 1)
         self.assertIn("kind=unhealthy", stderr.getvalue())
+        self.assertNotIn(secret, stderr.getvalue())
+
+    def test_api_transport_classification_does_not_expose_exception_text(self):
+        self.lab.init()
+        secret = self.lab.credentials["admin"]
+        with patch("urllib.request.build_opener") as opener:
+            opener.return_value.open.side_effect = urllib.error.URLError(ConnectionRefusedError(secret))
+            with self.assertRaises(APIUnavailableError) as error:
+                self.lab.login("labadmin", secret)
+        self.assertEqual(error.exception.kind, "connection_refused")
+        self.assertNotIn(secret, str(error.exception))
+
+    def test_web_diagnostic_signals_never_return_log_fragments(self):
+        secret = "synthetic-token-must-not-appear"
+        result = web_log_signals("password authentication failed " + secret)
+        self.assertTrue(result["postgresql_password_rejected"])
+        self.assertTrue(all(type(value) is bool for value in result.values()))
+        self.assertNotIn(secret, json.dumps(result))
+        with self.assertRaises(LabError):
+            web_log_signals("x" * 131073)
+
+    def test_readiness_diagnostics_bound_reads_and_hide_logs(self):
+        self.lab.init()
+        secret = self.lab.credentials["admin"]
+        def compose(arguments, stage, input_text=None, timeout=180):
+            self.assertEqual(timeout, 5)
+            return "[]" if arguments[0] == "ps" else "Server startup in 123 milliseconds " + secret
+        stderr = io.StringIO()
+        with patch.object(self.lab, "compose", side_effect=compose) as call, contextlib.redirect_stderr(stderr):
+            self.lab.readiness_diagnostics(APIError(403))
+        self.assertEqual(call.call_count, 2)
+        self.assertNotIn(secret, stderr.getvalue())
+        report = json.loads(stderr.getvalue())["readiness_diagnostics"]
+        self.assertEqual(report["last_http_status"], 403)
+        self.assertTrue(report["web_signals"]["tomcat_started"])
+
+    def test_cli_readiness_failure_stays_nonzero_when_diagnostics_fail(self):
+        self.lab.init()
+        secret = self.lab.credentials["admin"]
+        stderr = io.StringIO()
+        with patch("lab.Lab", return_value=self.lab), patch("sys.argv", ["lab.py", "up", "--fixtures"]), \
+             patch.object(self.lab, "docker"), patch.object(self.lab, "bootstrap"), \
+             patch.object(self.lab, "compose", side_effect=lambda args, *a, **kw: "127.0.0.1:18080" if args[0] == "port" else ""), \
+             patch.object(self.lab, "login", side_effect=APIError(403)), \
+             patch.object(self.lab, "readiness_diagnostics", side_effect=RuntimeError(secret)), \
+             patch("time.monotonic", side_effect=[0, 121]), contextlib.redirect_stderr(stderr), \
+             contextlib.redirect_stdout(io.StringIO()):
+            result = main()
+        self.assertEqual(result, 1)
+        self.assertIn("Guacamole did not become ready within 120 seconds", stderr.getvalue())
+        self.assertIn('"readiness_diagnostics": "unavailable"', stderr.getvalue())
         self.assertNotIn(secret, stderr.getvalue())
 
 

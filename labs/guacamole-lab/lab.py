@@ -34,6 +34,12 @@ class APIError(LabError):
         super().__init__(f"Guacamole API failed (HTTP {status}; response withheld)")
 
 
+class APIUnavailableError(LabError):
+    def __init__(self, kind):
+        self.kind = kind if kind in {"connection_refused", "timeout", "transport_error", "invalid_json"} else "unclassified"
+        super().__init__(f"Local Guacamole API unavailable (kind={self.kind}; response withheld)")
+
+
 def require(value, message):
     if not value:
         raise LabError(message)
@@ -106,6 +112,22 @@ def service_states(raw):
                        "health": health if isinstance(health, str) and health in allowed_health else ("none" if health == "" else "unknown"),
                        "exit_code": code if type(code) is int and 0 <= code <= 255 else None})
     return result
+
+
+def web_log_signals(raw):
+    """Return only fixed booleans from a bounded log tail; never return log text."""
+    require(len(raw) <= 131072, "Web diagnostic response exceeds its bound")
+    text = raw.casefold()
+    return {name: any(marker in text for marker in markers) for name, markers in (
+        ("tomcat_started", ("server startup in",)),
+        ("postgresql_module_loaded", ("postgresql authentication",)),
+        ("postgresql_password_rejected", ("password authentication failed",)),
+        ("database_connection_failed", ("connection refused", "connection attempt failed", "could not connect to server")),
+        ("database_permission_denied", ("permission denied for",)),
+        ("missing_object_reported", ("does not exist",)),
+        ("authentication_log_present", ("authentication attempt", "authentication failure",)),
+        ("required_configuration_missing", ("must be specified", "required environment variable",)),
+    )}
 
 
 class Lab:
@@ -218,7 +240,13 @@ class Lab:
             require(not services[name].get("ports"), "Internal services must not publish ports")
         for name in ("web", "db", "guacd"):
             require(services[name]["image"] == lock["images"][name], "Image differs from reviewed lock")
-        require(all(n.get("internal") is True for n in config["networks"].values()), "Default networks must be internal")
+        require(config["networks"] == {"frontend": {"internal": False}, "database": {"internal": True},
+                                       "proxy": {"internal": True}, "fixtures": {"internal": True}},
+                "Only the Web frontend network may provide default outgoing routing")
+        expected_networks = {"db": {"database"}, "guacd": {"proxy", "fixtures"},
+                             "web": {"frontend", "database", "proxy"}, "fixture": {"fixtures"}}
+        require(all(set(services[name]["networks"]) == expected for name, expected in expected_networks.items()),
+                "Unexpected default network membership")
         require(not any(s.get("network_mode") or s.get("privileged") for s in services.values()), "Unexpected host/privileged access")
         require(all(not v.get("external") and not v.get("name") for v in config["volumes"].values()), "Volumes must be scoped to this project")
         override = json.loads((self.root / "compose.private.yaml").read_text())
@@ -288,8 +316,14 @@ COMMIT;
             status = error.code
             error.close()
             raise APIError(status) from None
-        except (urllib.error.URLError, TimeoutError, ValueError):
-            raise LabError("Local Guacamole API unavailable or returned invalid JSON") from None
+        except urllib.error.URLError as error:
+            reason = error.reason
+            kind = "connection_refused" if isinstance(reason, ConnectionRefusedError) else ("timeout" if isinstance(reason, TimeoutError) else "transport_error")
+            raise APIUnavailableError(kind) from None
+        except (TimeoutError, ConnectionError) as error:
+            raise APIUnavailableError("timeout" if isinstance(error, TimeoutError) else "transport_error") from None
+        except ValueError:
+            raise APIUnavailableError("invalid_json") from None
 
     def login(self, username, password):
         data = self.api("POST", "/tokens", body={"username": username, "password": password}, form=True)
@@ -327,6 +361,23 @@ COMMIT;
                 details[name] = outcome
         print(json.dumps(report), file=sys.stderr)
 
+    def readiness_diagnostics(self, error):
+        """Two five-second reads; HTTP status, fixed enums and booleans only."""
+        status = error.status if isinstance(error, APIError) and type(error.status) is int and 100 <= error.status <= 599 else None
+        kind = "http_error" if isinstance(error, APIError) else (error.kind if isinstance(error, APIUnavailableError) else "provider_mismatch")
+        report = {"last_error": kind, "last_http_status": status, "services": "unavailable", "web_signals": "unavailable"}
+        try:
+            raw = self.compose(["ps", "--all", "--format", "json"], "Readiness service inspection", timeout=5)
+            report["services"] = service_states(raw)
+        except (LabError, ValueError, TypeError):
+            pass
+        try:
+            raw = self.compose(["logs", "--no-color", "--tail", "80", "web"], "Readiness Web inspection", timeout=5)
+            report["web_signals"] = web_log_signals(raw)
+        except (LabError, ValueError, TypeError):
+            pass
+        print(json.dumps({"readiness_diagnostics": report}), file=sys.stderr)
+
     def up(self, fixtures=False, private_targets=False):
         self.load().docker()
         self.check()
@@ -348,13 +399,21 @@ COMMIT;
             except Exception:
                 print(json.dumps({"startup_diagnostics": "unavailable"}), file=sys.stderr)
             raise
+        binding = self.compose(["port", "web", "8080"], "Web loopback publishing verification").strip()
+        require(binding == f"127.0.0.1:{self.meta['port']}", "Web loopback port was not published as configured")
+        print(json.dumps({"published_loopback_verified": True}))
         deadline = time.monotonic() + 120
         while True:
             try:
                 token = self.login("labadmin", self.credentials["admin"])
                 break
-            except LabError:
-                require(time.monotonic() < deadline, "Guacamole did not become ready within 120 seconds")
+            except LabError as error:
+                if time.monotonic() >= deadline:
+                    try:
+                        self.readiness_diagnostics(error)
+                    except Exception:
+                        print(json.dumps({"readiness_diagnostics": "unavailable"}), file=sys.stderr)
+                    raise LabError("Guacamole did not become ready within 120 seconds") from None
                 time.sleep(2)
         try:
             self.seed(token, fixtures)

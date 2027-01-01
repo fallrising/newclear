@@ -18,16 +18,16 @@ source_commit: 6a4934d261570ccf52f9047fc4be1837946752d5
 
 | ID | Given / When / Then | 狀態 | 證據／缺口 |
 | --- | --- | --- | --- |
-| AC-1 | Given 空白 lab；When init、再次 init、異常狀態；Then 私有 state、重入不換密碼，symlink／錯誤 project 被拒絕。 | passed | 2027-01-01 `make check` 的 16 個離線測試通過。 |
-| AC-2 | Given 預設及選配 Compose；When check 與真實 Compose 解析；Then Web 只 loopback，DB/guacd/fixture 無 host port，映像固定，預設網路 internal。 | passed | 第二輪 CI 通過預設及選配 Compose 解析；靜態政策檢查通過。 |
-| AC-3 | Given 真實核心服務；When Web login 與權限 smoke；Then 自訂管理員成功，預設帳密拒絕，viewer 不能新增或讀未授權連線。 | pending | 首輪 CI 在服務啟動失敗，尚未進入本項。 |
-| AC-4 | Given 真實合成 fixture；When SSH/VNC WebSocket tunnel 輸入及錯誤 SSH key；Then 唯一標記成功，key 不符拒絕，測試 token 清理。 | pending | 首輪 CI 在服務啟動失敗，尚未進入本項。 |
-| AC-5 | Given 初始化後的 lab；When down 再 up，明確 reset；Then 帳號／connection IDs 保留，僅確認後刪本 lab 資料。 | pending | 首輪 CI 在服務啟動失敗，尚未取得正常重啟驗收。 |
+| AC-1 | Given 空白 lab；When init、再次 init、異常狀態；Then 私有 state、重入不換密碼，symlink／錯誤 project 被拒絕。 | passed | 2027-01-01 `make check` 的 22 個離線測試通過。 |
+| AC-2 | Given 預設及選配 Compose；When check 與真實 Compose 解析；Then Web 只 loopback，DB/guacd/fixture 無 host port，映像固定，後端網路 internal、僅 Web 有 frontend。 | pending | 舊版預設／選配 Compose 解析已通過；本輪加入 publishable frontend 與實際 port 映射驗證，待新 runtime。 |
+| AC-3 | Given 真實核心服務；When Web login 與權限 smoke；Then 自訂管理員成功，預設帳密拒絕，viewer 不能新增或讀未授權連線。 | pending | 第三輪已越過服務健康檢查，但 Web readiness 逾時；尚無本項成功證據。 |
+| AC-4 | Given 真實合成 fixture；When SSH/VNC WebSocket tunnel 輸入及錯誤 SSH key；Then 唯一標記成功，key 不符拒絕，測試 token 清理。 | pending | 第三輪已越過服務健康檢查，但 Web readiness 逾時；尚無本項成功證據。 |
+| AC-5 | Given 初始化後的 lab；When down 再 up，明確 reset；Then 帳號／connection IDs 保留，僅確認後刪本 lab 資料。 | pending | 第三輪 Web readiness 逾時，尚未取得正常重啟驗收。 |
 | AC-6 | Given 真實 VM／手機；When 按 runbook 操作；Then 同一桌面、手機互動、RDP 憑證及故障／分享／錄影邊界符合記錄。 | pending | [人工 runbook](docs/runbook.md) 尚未執行。 |
 
 ## 現況與缺口
 
-2027-01-01 本機通過 16 個 Python unittest、Compose 靜態政策、Node 與 shell 語法檢查。本機沒有 Docker；真實整合交由 GitHub Actions。
+2027-01-01 本機通過 22 個 Python unittest、Compose 靜態政策、Node 與 shell 語法檢查。本機沒有 Docker；真實整合交由 GitHub Actions。
 
 首輪 head `4af096c8f965981b054648b6158819e908913fd9` 的 [runtime CI](https://github.com/fallrising/newclear/actions/runs/53092814937) 在 Service startup 階段失敗（exit 1）。資料庫啟動及 bootstrap 已越過，但未驗證登入、桌面或正常重啟。新增固定 enum 的有界啟動診斷，不輸出原始子程序內容；fixture 等待視窗可見後才設定焦點，並補選配 Compose 的真實解析。這些增補尚待下一輪 CI，不能由時序猜測首輪唯一根因。
 
@@ -42,3 +42,5 @@ source_commit: 6a4934d261570ccf52f9047fc4be1837946752d5
 ## 可用版本
 
 `usable_tag: none`。本次只交付第一階段 lab；不發布 usable tag，不宣稱真實私網／手機驗收完成。合併與發布證據由主導在 PR 與本文件補入。
+
+第三輪 head `02a73016243a379430a0a954fdeeacfeeb8e3b3a` 的 [runtime CI](https://github.com/fallrising/newclear/actions/runs/53094662151) 已通過容器健康檢查，之後 Web readiness 120 秒逾時。官方 [Moby 說明](https://github.com/moby/moby/discussions/53256) 與 `libnetwork/endpoint.go` 證實僅連 internal 網路不會建立 host port publishing，指出原本 Web 拓樸的缺口；舊 log 未保留 transport 分類，不能據此排除其他登入問題。本輪加入 Web 獨享的 frontend、保留唯一 loopback port，後端仍 internal；啟動時直接驗證實際映射，並加入固定類別／HTTP status／布林 log 特徵的有界 readiness 診斷。尚待第四輪實測，不將來源核對視為 runtime 成功。

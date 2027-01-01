@@ -34,9 +34,9 @@
 
 | 檢查 | cwd | 結果 |
 | --- | --- | --- |
-| `npm run build` | `labs/learning-dashboard-design` | passed；13 個資產，Worker 144,712 bytes |
+| `npm run build` | `labs/learning-dashboard-design` | passed；13 個資產，Worker 144,744 bytes |
 | `npm run check` | `labs/learning-dashboard-design` | passed；資料／24 組 render／13 卡／HTTP／固定 TTL／真實 dev server／匯出模組 |
-| `npm run export` | `labs/learning-dashboard-design` | passed；單檔 HTML 174,528 bytes、7 個內嵌 ES modules |
+| `npm run export` | `labs/learning-dashboard-design` | passed；單檔 HTML 174,554 bytes、7 個內嵌 ES modules |
 | `python3 scripts/check_indexes.py` | repo 根 | passed；75 個 SUCCESS 契約、12 個 component llms.txt，0 errors |
 | `python3 .github/scripts/check_workflows.py --cache-dir <外部快取>` | repo 根 | passed；actionlint 1.7.12，56 個 root workflow |
 | `git diff --cached --check` | repo 根 | passed |
@@ -78,13 +78,20 @@ Workflow 使用與 repo 既有規範一致的 Node 24.18.0；上述本地版本�
 | `sprint-current.jpg` | 120221 | `26243daf9edec6d5e6c7a12e072278ed2bc0ef11f7f13efbdfdf52ee56ed7272` |
 | `sprint-320.jpg` | 88233 | `61544cdfc922f6c348ce3dc031864439ce87bc91ebae2efabd4e7c09142819c7` |
 | `garden-current.jpg` | 116043 | `909b1b54a75d37ccccab3dc3c2406423e5341f4879adbf17a2f505cd8c531e58` |
-| `garden-320.jpg` | 75902 | `df512771a2cebdd0c6993355082d162f337fa7686b55354ebaacfb3bab2c31b9` |
+| `garden-320.jpg` | 75792 | `545b8543e7ce02f83d0969322eca232486f47285b9f75f316dd346f63a691438` |
+| `garden-320-long-name.jpg` | 84727 | `4f2458c21ffa41acfbbafe87c1194d2708239b6fc85b7261228e431043bcd743` |
+
+### 審查發現與修正
+
+final review 指出 C320 的學伴原先伸入文案區，長目標名稱可能被遮住。已在 780 px 以下把學伴放回獨立的 120 px 圖景區，文案與名稱接在圖景之後；桌面不變。重新 build／check／export 均通過。
+
+實際回讀 320／390 px：空白文案與學伴外框的垂直間距約 8.21 px；40 字名稱約 11.21 px，兩種狀態皆無水平溢出。另保存 [40 字名稱截圖](images/garden-320-long-name.jpg)。`garden-320.jpg` 已換成修正後原圖；桌面圖仍適用，因該修正只在窄斷點生效。窄版輸入以鍵盤 Enter 開啟／送出／重新留白，40 字文字完整顯示。
 
 ## 獨立審查與遠端 CI
 
 - 獨立 reviewer 接受候選 tree `cc41987c2913cfa6d01d92ff9aa13389c974b7be`（基準 `6435143babced555b471eed5ee51b929fa8256de`），唯讀檢視 46 個變更路徑並重跑 build／check／export、索引、空白、相對連結與歷史圖片雜湊；沒有阻擋項。
 - 本輪瀏覽器結果由整合者實際操作；reviewer 沒有冒稱執行過瀏覽器或遠端 CI。後續證據與狀態差異再送 final review。
-- GitHub PR／CI／合併結果：待遠端交付後補記；不以本地成功代替遠端狀態。
+- GitHub [PR #1382](https://github.com/fallrising/newclear/pull/1382) 已建立為 Draft；初次原子提交 `472d5b0968ede241b1ce428cb22bcf5d829ba2aa` 的 tree 與本地完全一致。窄版修正與最終 CI／合併結果待遠端交付後補記；不以本地成功代替遠端狀態。
 
 
 ## 限制

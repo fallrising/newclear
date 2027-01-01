@@ -5,7 +5,7 @@ kind: lab
 mainline: incomplete
 usable_tag: none
 reviewed: 2027-01-01
-source_commit: 6435143babced555b471eed5ee51b929fa8256de
+source_commit: 472d5b0968ede241b1ce428cb22bcf5d829ba2aa
 ---
 
 # Learning Dashboard Design 成功契約

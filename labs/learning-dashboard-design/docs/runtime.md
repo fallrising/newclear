@@ -81,5 +81,5 @@ Worker 每個請求先查到期時間，到期當下及之後，頁面、程式�
 - 單檔匯出七個模組通過 JavaScript 語法檢查；實際載入打包後的資料、展示設定與三個 render 模組。它們不再有相對模組路徑或網路 fetch。
 - B 的時數增益由 `daily.byCourse.systems` 推導為 **+11%**；當它沒有正增益時使用中性文字。C 的課程詳情對下降、零變化與缺少比較基準使用中性文字；透過實際點擊 handler 與最小 DOM 邊界替身驗證。
 
-三份 CSS、`web/data.js`、`web/ui.js`、今日視圖與原創字型／favicon 均與來源 byte 相同。必要變更是 `app.js`／`index.html` 頁尾與設定載入、新增 `site-info.js`，以及 B／C 的增益語義。
+共用與 sprint CSS、`web/data.js`、`web/ui.js`、今日視圖與原創字型／favicon 均與來源 byte 相同。`garden.css` 額外修正窄螢幕學伴與文案的避讓：學伴留在圖景區，長名稱接在後方。其餘必要變更是 `app.js`／`index.html` 頁尾與設定載入、新增 `site-info.js`，以及 B／C 的增益語義。
 本文件的 Node 檢查沒有測量像素排版、實際滑鼠與鍵盤行為、離線瀏覽器載入或完整無障礙。瀏覽器截圖與互動證據另見 [驗證紀錄](evidence/README.md)，歷史證據需保留其版本與差異說明。

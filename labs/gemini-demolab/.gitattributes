@@ -1,0 +1,3 @@
+# Keep the pinned upstream LICENSE byte-for-byte, including its final blank line.
+# All other whitespace checks remain active; the snapshot verifier checks bytes.
+vendor/demolab/LICENSE whitespace=-blank-at-eof

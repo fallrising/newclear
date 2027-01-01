@@ -109,6 +109,11 @@
       "source_commit": "2b23ef7a81c2e0fa298bf4045176dfafa9ab9d45"
     },
     {
+      "path": "labs/gemini-demolab",
+      "last_source_update": "2026-12-28T15:23:38Z",
+      "source_commit": "8ff769e35f4b1c5df0fb81eb7f230bd32cced5c5"
+    },
+    {
       "path": "labs/graphify-lab",
       "last_source_update": "2026-10-29T14:03:53Z",
       "source_commit": "011fa8cac6137735b576e14b5695ea26544e91db"
@@ -132,6 +137,11 @@
       "path": "labs/memvid-lab",
       "last_source_update": "2026-10-28T11:50:42Z",
       "source_commit": "7d0c0bf5f9c6bbc0c4058cb4d53ac001be7d39c2"
+    },
+    {
+      "path": "labs/middleware-observatory",
+      "last_source_update": "2026-12-28T17:55:24Z",
+      "source_commit": "08716fc68fa342ca6cab1fb34300a93022c5007f"
     },
     {
       "path": "labs/mithril-research",
@@ -169,6 +179,11 @@
       "source_commit": "427f557b94ce56a97a0daa9427d894dae64fc8fe"
     },
     {
+      "path": "labs/portless-lab",
+      "last_source_update": "2027-01-01T05:09:43Z",
+      "source_commit": "6c998a7dc4ef718535f57d8c15f10d9e6183cc09"
+    },
+    {
       "path": "labs/retro-economy",
       "last_source_update": "2026-10-22T01:17:24+08:00",
       "source_commit": "222c1a8a736dbb3ac89f34345a7bc73fa887aba8"
@@ -192,6 +207,16 @@
       "path": "labs/virtual-office-lab",
       "last_source_update": "2026-10-30T17:00:00Z",
       "source_commit": "8bf48551f524086d81fa66d946c984f8052152ff"
+    },
+    {
+      "path": "labs/unkernel-lab",
+      "last_source_update": "2027-01-01T05:01:17Z",
+      "source_commit": "28266fad78999ad50e65271fcd0dbfc9bcbabbfb"
+    },
+    {
+      "path": "labs/zeabur-oss-lab",
+      "last_source_update": "2026-12-28T15:02:15Z",
+      "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"
     },
     {
       "path": "labs/zircon-godot",

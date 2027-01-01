@@ -134,6 +134,11 @@
       "source_commit": "6a4934d261570ccf52f9047fc4be1837946752d5"
     },
     {
+      "path": "labs/learning-dashboard-design",
+      "last_source_update": "2027-01-01T05:16:43Z",
+      "source_commit": "6435143babced555b471eed5ee51b929fa8256de"
+    },
+    {
       "path": "labs/m4-seat",
       "last_source_update": "2026-10-17T18:53:31+08:00",
       "source_commit": "8526b6411bd11967b98b91a7c2cacadeafe5ef71"

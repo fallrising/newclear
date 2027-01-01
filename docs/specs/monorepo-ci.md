@@ -273,3 +273,14 @@ are downloaded by the lab checks, and no external provider, credential, real cha
 desktop interaction, deployment or release is used. Optional local decider inference
 has a separate manual entrypoint; passing this CI does not certify its model quality,
 latency or macOS integration.
+
+## Learning dashboard design lab
+
+`.github/workflows/learning-dashboard-design-ci.yml` scopes to
+`labs/learning-dashboard-design/**` and itself. Node24.18.0 runs dependency-free
+`npm run build`, `npm run check` and `npm run export`: shared synthetic data,
+card/render contracts, HTTP and optional fixed-expiry behavior, and portable
+HTML packaging. Browser/layout evidence is recorded separately in the lab;
+these Node checks do not prove visual hierarchy or full accessibility.
+The five-minute job has read-only permissions and no secrets, deployment,
+release or package installation step.

@@ -47,3 +47,7 @@ codex remote-control stop
 從 App 移除本次專案連線；停止任務、取消配對。若此次專用 CLI 登入無需保留，手動 `codex logout`。在自有 disposable scope 內審核並清理 marker，停止 VM 需另確認。不能以回滾為理由刪除其他工作區或全域憑證。
 
 只記錄 UTC 時間、OS/架構、CLI/App 版本、AC ID、PASS/FAIL/BLOCKED/SKIPPED、操作方法與是否位於遠端、預期/實際結果、清理狀態。不得記錄 hostname、私有 IP、使用者、絕對路徑、auth、code、token、原始含秘密 log 或私人 repo。若缺真實宿主則保持 pending。
+
+## C. 視覺工具擴充
+
+另見 [L2/L3 Visual Worker](visual-workers.md)。實驗只接合成應用；不授權公網服務、現有桌面或私人瀏覽器 profile。

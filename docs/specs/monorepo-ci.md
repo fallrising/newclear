@@ -313,4 +313,4 @@ release or package installation step.
 
 ## Codex Linux Worker lab
 
-`.github/workflows/codex-linux-worker-lab-ci.yml` scopes to `labs/codex-linux-worker-lab/**` and itself. Runs Python 3.12 standard-library unit tests on synthetic CLI and OS boundaries; no login, SSH, daemon, credentials, model, deployment, or release.
+`.github/workflows/codex-linux-worker-lab-ci.yml` scopes to `labs/codex-linux-worker-lab/**` and itself. Runs Python 3.12 standard-library unit tests and two local fixture integration gates: pinned npm Playwright MCP with runner Chrome headless via stdio, and fixture-only MCP with Xvfb/xdotool/Tk/PNG. Node 24.18.0 and locked npm dependencies; hosted runner system GUI dependency installation only. Synthetic loopback page/private display, no account login, SSH, production daemon, credentials, model, deployment, or release. Real Codex/mobile composition remains pending.

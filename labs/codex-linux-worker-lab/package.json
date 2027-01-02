@@ -1,0 +1,8 @@
+{
+  "name": "codex-linux-worker-visual-lab",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "@playwright/mcp": "0.0.87"
+  }
+}

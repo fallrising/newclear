@@ -39,6 +39,11 @@
       "source_commit": "9d23bd72850af83d32dcd1081b44d09bc4fc7b8d"
     },
     {
+      "path": "labs/agent-engineering-lab",
+      "last_source_update": "2027-01-01T05:50:30Z",
+      "source_commit": "a75ad16d319e7835bac474e477ff5a036c17874b"
+    },
+    {
       "path": "labs/agent-office-lab",
       "last_source_update": "2026-11-08T02:39:37Z",
       "source_commit": "64c8ad59620e9068f0beede99365b7d656f00825"

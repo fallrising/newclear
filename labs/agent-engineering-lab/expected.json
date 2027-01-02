@@ -1,0 +1,6 @@
+{
+  "version": "demo-v2",
+  "start": {"value": "queue inspect", "line": 3},
+  "access": {"value": "read-only", "line": 4},
+  "remote": {"value": "unverified", "line": 5}
+}

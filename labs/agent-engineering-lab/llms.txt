@@ -1,0 +1,15 @@
+# Agent Engineering Lab
+
+> Offline prompts and evidence checks for a fixed repository research exercise.
+
+Tier: ungraded
+Status: partial
+Interfaces: cli, spec
+Entrypoint: python3 labs/agent-engineering-lab/lab.py prompt chatgpt
+Auth: none
+Spec: none — fixed JSON example and Python checker, no service API
+
+## Interface reference
+
+- [Usage](https://github.com/fallrising/newclear/blob/main/labs/agent-engineering-lab/README.md): commands and limits.
+- [Acceptance](https://github.com/fallrising/newclear/blob/main/labs/agent-engineering-lab/SUCCESS.md): offline results and pending live trials.

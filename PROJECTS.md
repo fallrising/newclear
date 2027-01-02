@@ -15,6 +15,7 @@
 | [examples/bite-pi](examples/bite-pi/SUCCESS.md) | examples | 保留 Pi 驅動基礎平台產生器與 9router 接線示範 | 參考／封存 | 尚無已核准標記 | 2026-09-24 |
 | [gateways/edge-relay](gateways/edge-relay/SUCCESS.md) | gateways | 以可替換的反向通道與通知 adapters 安全連接受授權的本機服務 | 未完成／待驗收 | 尚無已核准標記 | 2026-11-02 |
 | [gateways/pokercase](gateways/pokercase/SUCCESS.md) | gateways | 以 thinrouter 提供個人訂閱憑證的多協定 LLM gateway | 未完成／待驗收 | 尚無已核准標記 | 2026-10-11 |
+| [labs/agent-engineering-lab](labs/agent-engineering-lab/SUCCESS.md) | labs | 比較同一份 repo 研究流程在 Claude Code、Codex、ChatGPT 的證據一致性 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |
 | [labs/agent-office-lab](labs/agent-office-lab/SUCCESS.md) | labs | 驗證本地優先的 OpenCode、Grok、Pi、Cursor 四工位 Agent Office | 未完成／待驗收 | 尚無已核准標記 | 2026-11-08 |
 | [labs/alma-lab](labs/alma-lab/SUCCESS.md) | labs | 固定 Alma 原碼的 headless CLI、subagent budget 與訊息狀態合併離線實驗 | 完成 | 尚無已核准標記 | 2026-12-28 |
 | [labs/anneal-lab](labs/anneal-lab/SUCCESS.md) | labs | 評估 Anneal 能否在 Rust 配額決策重構時驗證行為契約並識別錯誤 | 未完成／待驗收 | 尚無已核准標記 | 2027-01-01 |

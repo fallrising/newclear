@@ -19,7 +19,7 @@ Owner 直接指示：新增 L2 Browser Worker、L3 Computer Use Worker 實驗模
 
 | ID | 任務 | 對應 AC | 狀態 | start | end | last_activity |
 | --- | --- | --- | --- | --- | --- | --- |
-| 05 | 真 Playwright MCP headless fixture | AC-05 | in_progress | 2027-01-02T13:04:24Z | | 2027-01-02T13:04:24Z |
-| 06 | 獨立 Xvfb fixture-only MCP 實驗 | AC-06 | in_progress | 2027-01-02T13:04:24Z | | 2027-01-02T13:04:24Z |
-| 07 | GUI 工具契約和拒絕測試 | AC-07 | in_progress | 2027-01-02T13:04:24Z | | 2027-01-02T13:04:24Z |
+| 05 | 真 Playwright MCP headless fixture | AC-05 | in_progress | 2027-01-02T13:04:24Z | | 2027-01-02T13:14:51Z |
+| 06 | 獨立 Xvfb fixture-only MCP 實驗 | AC-06 | in_progress | 2027-01-02T13:04:24Z | | 2027-01-02T13:14:51Z |
+| 07 | GUI 工具契約和拒絕測試 | AC-07 | in_progress | 2027-01-02T13:04:24Z | | 2027-01-02T13:14:51Z |
 | 08 | Codex CLI / 手機真實整合 | AC-08 | todo | | | |

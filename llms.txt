@@ -59,6 +59,7 @@ Boundaries between components are recorded in [PORTFOLIO.md](https://github.com/
 
 ## Specifications, labs and examples
 
+- [labs/codex-linux-worker-lab](https://github.com/fallrising/newclear/blob/main/labs/codex-linux-worker-lab/README.md): **ungraded** — Linux Codex Worker Remote SSH and experimental headless pairing; offline preflight, live host pending.
 - [labs/agent-engineering-lab](https://github.com/fallrising/newclear/blob/main/labs/agent-engineering-lab/llms.txt): **ungraded** — offline research prompts and evidence checks, live trials pending.
 - [labs/noca-lab](https://github.com/fallrising/newclear/blob/main/labs/noca-lab/llms.txt): **ungraded** — pinned NVIDIA NOCA research and real Lite CLI with a synthetic local HTTPS controller; no live Codex harness, desktop, model or OpenShell isolation acceptance.
 - [labs/learning-dashboard-design](https://github.com/fallrising/newclear/blob/main/labs/learning-dashboard-design/README.md): **ungraded** — three synthetic learning dashboard demos, reusable specification templates, a design knowledge tree, portable HTML export and explicit visual acceptance evidence. Local design lab; no personal learning account or deployment.

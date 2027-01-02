@@ -310,3 +310,7 @@ HTML packaging. Browser/layout evidence is recorded separately in the lab;
 these Node checks do not prove visual hierarchy or full accessibility.
 The five-minute job has read-only permissions and no secrets, deployment,
 release or package installation step.
+
+## Codex Linux Worker lab
+
+`.github/workflows/codex-linux-worker-lab-ci.yml` scopes to `labs/codex-linux-worker-lab/**` and itself. Runs Python 3.12 standard-library unit tests on synthetic CLI and OS boundaries; no login, SSH, daemon, credentials, model, deployment, or release.

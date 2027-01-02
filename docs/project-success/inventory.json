@@ -79,6 +79,11 @@
       "source_commit": "8356cf04ab87063776838ef082777c6d6c5c7f6f"
     },
     {
+      "path": "labs/codex-linux-worker-lab",
+      "last_source_update": "2027-01-02T12:34:19Z",
+      "source_commit": "4604aacd8aff23b4b499cd4cb200ac8a4ca1687f"
+    },
+    {
       "path": "labs/cydrive-lab",
       "last_source_update": "2026-12-28T13:38:00Z",
       "source_commit": "e7f68a6d78836becb65a779a0b28c1073c8a106f"

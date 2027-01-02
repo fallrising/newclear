@@ -31,7 +31,7 @@ source_commit: 4604aacd8aff23b4b499cd4cb200ac8a4ca1687f
 
 見 [README](README.md)。M1 Python 3.12.16 執行 python3 -m unittest -v，8/8 通過；測試使用合成 CLI 與 OS 邊界，不登入、不連私人主機或呼叫模型。
 
-T-0002 Python 3.12.16 工具測試 5/5，npm ci (Node 24.24.0 / npm 11.21.3) 與真實 Playwright MCP initialize/tools/list 通過；本機 chromium wrapper 的 binary 缺失、Xvfb/xdotool 不存在，兩個實際 smoke 均未通過。本機限制仍保留；GitHub hosted Ubuntu 24.04 的 [CI run 53302258416](https://github.com/fallrising/newclear/actions/runs/53302258416) 在候選 commit `b48ba56354cf7efa589d40760f0bee88a646700d` 真實執行兩項 smoke 皆通過（browser navigation/click/snapshot/PNG；Xvfb mouse/keyboard/denied coordinate/marker/PNG），另 13/13 單元、Project success contracts、Workflow static validation 全通過。未使用模型或真實 Codex 客戶端。
+T-0002 Python 3.12.16 工具測試 5/5，npm ci (Node 24.24.0 / npm 11.21.3) 與真實 Playwright MCP initialize/tools/list 通過；本機 chromium wrapper 的 binary 缺失、Xvfb/xdotool 不存在，兩個實際 smoke 均未通過。本機限制仍保留；GitHub hosted Ubuntu 24.04 的 [CI run 53302258416](https://github.com/fallrising/newclear/actions/runs/53302258416) 在候選 commit `b48ba56354cf7efa589d40760f0bee88a646700d` 真實執行兩項 smoke 皆通過（browser navigation/click/snapshot/PNG；Xvfb mouse/keyboard/denied coordinate/marker/PNG），第二輪 [CI run 53302432680](https://github.com/fallrising/newclear/actions/runs/53302432680) 瀏覽器通過但 GUI submit 未成功；移除延遲 focus callback，改用視窗映射及 focus 完成後的 readiness marker，須由 [PR 最新 CI](https://github.com/fallrising/newclear/pull/1392/checks) 通過才允許合併。第一輪另 13/13 單元、Project success contracts、Workflow static validation 全通過。未使用模型或真實 Codex 客戶端。
 
 ## 現況與缺口
 

@@ -86,7 +86,7 @@ def worker(temp):
         for _ in range(60):
             result = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "^Worker GUI fixture$"],
                                     capture_output=True, text=True, timeout=2)
-            if result.returncode == 0 and len(result.stdout.splitlines()) == 1:
+            if (root / "ready").is_file() and result.returncode == 0 and len(result.stdout.splitlines()) == 1:
                 break
             time.sleep(0.1)
         else:

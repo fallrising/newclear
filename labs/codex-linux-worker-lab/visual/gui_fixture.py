@@ -15,5 +15,10 @@ def submit():
         status.configure(text="LAB_GUI_OK")
         pathlib.Path(sys.argv[1]).write_text("LAB_GUI_OK")
 tk.Button(root, text="Submit fixture", command=submit).place(x=30, y=95, width=160, height=36)
-root.after(100, root.focus_force)
+# Do not announce readiness until the window is mapped and input focus is set.
+root.update_idletasks()
+root.update()
+entry.focus_force()
+root.update()
+pathlib.Path(sys.argv[1]).with_name("ready").touch()
 root.mainloop()

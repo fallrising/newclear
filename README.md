@@ -76,6 +76,7 @@
 
 | 路徑 | 說明 | 文檔檔 |
 | --- | --- | --- |
+| [`labs/codex-linux-worker-lab`](labs/codex-linux-worker-lab/) | Linux Codex Worker：Remote SSH 基線、headless 配對研究與唯讀預檢（真實宿主待驗） | 未分級 |
 | [`labs/agent-engineering-lab`](labs/agent-engineering-lab/) | Claude Code、Codex、ChatGPT 共用 repo 研究任務及離線證據檢查，真實宿主待驗 | 未分級 |
 | [`labs/noca-lab`](labs/noca-lab/) | 固定 NVIDIA NOCA 的 Codex 整合研究與真 Lite CLI 本機協定實驗；合成 controller，未驗真桌面／模型 | 未分級 |
 | [`labs/learning-dashboard-design`](labs/learning-dashboard-design/) | 三款學習儀表板、規格描述模板、知識樹與可攜 HTML 實驗 | 未分級 |
